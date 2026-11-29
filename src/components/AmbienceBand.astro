@@ -1,0 +1,273 @@
+---
+// Backgrounds (D80): the band under the header rule, in the 2rem that main's top padding had,
+// so it moves nothing. "Show a finding" opens a card with one finding from Jimmy's papers; the
+// picker is a radio group, "Background: Plain · Sea life · Memory pieces", inline from 40em and
+// behind a "Background" button below that. The head script (BaseHead) has already chosen the
+// background before first paint; the control script here only reacts to the visitor, and loads
+// the art (src/scripts/ambience/) after first paint for Sea life and Memory pieces. Without
+// JavaScript the band is not shown and the page is plain.
+const CHOICES = [
+  { value: 'plain', label: 'Plain' },
+  { value: 'sea', label: 'Sea life' },
+  { value: 'pieces', label: 'Memory pieces' },
+] as const;
+---
+
+<div class="container amb-band" data-amb-band>
+  <button type="button" class="amb-find" aria-haspopup="dialog" data-amb-find>
+    <svg class="amb-find__icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+      <path d="M3.5 14.5 9 5.5l7.5 6"></path>
+      <circle cx="3.5" cy="14.5" r="2.25"></circle>
+      <circle cx="9" cy="5.5" r="2.25"></circle>
+      <circle cx="16.5" cy="11.5" r="2.25"></circle>
+    </svg>
+    Show a finding
+  </button>
+  <div class="amb-pick" data-amb-pick>
+    <button
+      type="button"
+      class="amb-toggle"
+      aria-expanded="false"
+      aria-controls="amb-choices"
+      aria-label="Background: Plain"
+      data-amb-toggle
+    >
+      Background
+      <svg class="amb-toggle__icon" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+        <path d="M2.5 4.5 6 8l3.5-3.5"></path>
+      </svg>
+    </button>
+    <div
+      class="amb-choices"
+      id="amb-choices"
+      role="radiogroup"
+      aria-labelledby="amb-label"
+      data-amb-choices
+    >
+      <span class="amb-label" id="amb-label">
+        Background
+      </span>
+      {CHOICES.map(({ value, label }) => (
+        <label class="amb-choice" data-amb-choice={value}>
+          <input type="radio" name="ambience" value={value} />
+          <span class="amb-choice__box">{label}</span>
+        </label>
+      ))}
+    </div>
+  </div>
+</div>
+
+<script>
+  import '../scripts/ambience/control.ts';
+</script>
+
+<style is:global>
+  /* Shown only where scripts run (BaseHead adds .js before first paint), and never in print.
+     It is exactly as tall as the top padding of main it replaces, so the page does not move. */
+  .amb-band {
+    display: none;
+  }
+
+  @media screen {
+    html.js .amb-band {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0 var(--space-5);
+      min-height: var(--space-6);
+      font-size: var(--text-sm);
+      line-height: 1.2;
+    }
+  }
+
+  .amb-find,
+  .amb-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    min-height: var(--space-6);
+    padding: 0 var(--space-1);
+    border: 0;
+    background: none;
+    color: var(--color-link);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .amb-find:hover,
+  .amb-toggle:hover {
+    color: var(--color-link-hover);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .amb-find__icon {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+
+  .amb-find__icon circle {
+    fill: var(--color-bg);
+  }
+
+  .amb-toggle__icon {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: rotate 0.15s;
+  }
+
+  .amb-toggle[aria-expanded='true'] .amb-toggle__icon {
+    rotate: 180deg;
+  }
+
+  .amb-pick {
+    display: flex;
+    align-items: center;
+  }
+
+  .amb-choices {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-1);
+  }
+
+  .amb-label {
+    margin-right: var(--space-1);
+    color: var(--color-text-muted);
+  }
+
+  .amb-label::after {
+    content: ':';
+  }
+
+  /* Each choice is a target of 2rem; its pill is drawn a little smaller inside it. */
+  .amb-choice {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--space-6);
+    cursor: pointer;
+  }
+
+  .amb-choice input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .amb-choice__box {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 1.75rem;
+    padding: 0.15rem 0.7em;
+    border: 1px solid var(--color-rule);
+    border-radius: 999px;
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+
+  .amb-choice:hover .amb-choice__box {
+    border-color: var(--color-border);
+  }
+
+  /* The current background: a check, heavier type and a dark border, never color alone. It
+     follows html[data-ambience], which the head script sets before first paint. */
+  html[data-ambience='plain'] [data-amb-choice='plain'] .amb-choice__box,
+  html[data-ambience='sea'] [data-amb-choice='sea'] .amb-choice__box,
+  html[data-ambience='pieces'] [data-amb-choice='pieces'] .amb-choice__box {
+    border-color: var(--color-text);
+    font-weight: 650;
+  }
+
+  html[data-ambience='plain'] [data-amb-choice='plain'] .amb-choice__box::before,
+  html[data-ambience='sea'] [data-amb-choice='sea'] .amb-choice__box::before,
+  html[data-ambience='pieces'] [data-amb-choice='pieces'] .amb-choice__box::before {
+    content: '';
+    width: 0.55em;
+    height: 0.3em;
+    margin-bottom: 0.2em;
+    border: solid currentColor;
+    border-width: 0 0 2px 2px;
+    rotate: -45deg;
+  }
+
+  .amb-choice input:focus-visible + .amb-choice__box,
+  .amb-find:focus-visible,
+  .amb-toggle:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* From 40em the choices sit in the band; below, behind the "Background" button. */
+  @media (min-width: 40em) {
+    .amb-toggle {
+      display: none;
+    }
+  }
+
+  @media (max-width: 39.99em) {
+    .amb-choices {
+      position: absolute;
+      top: 100%;
+      right: var(--gutter);
+      z-index: 20;
+      display: none;
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--space-1);
+      width: max-content;
+      max-width: calc(100% - 2 * var(--gutter));
+      padding: var(--space-2) var(--space-3) var(--space-3);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      background: var(--color-bg);
+      box-shadow: 0 12px 28px -14px color-mix(in srgb, var(--color-text) 45%, transparent);
+    }
+
+    .amb-pick.is-open .amb-choices {
+      display: flex;
+    }
+
+    .amb-label {
+      padding: var(--space-1) 0;
+      font-weight: 600;
+    }
+
+    .amb-label::after {
+      content: none;
+    }
+
+    .amb-choice__box {
+      flex: 1;
+      min-height: 2.5rem;
+      padding-inline: 0.85em;
+    }
+  }
+
+  /* Forced colors and Save-Data: plain, and no picker; "Show a finding" stays. */
+  html.amb-lock .amb-pick {
+    display: none;
+  }
+
+  @media (forced-colors: active) {
+    .amb-pick {
+      display: none;
+    }
+  }
+</style>

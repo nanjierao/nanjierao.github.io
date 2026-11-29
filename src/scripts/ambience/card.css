@@ -1,0 +1,432 @@
+/*
+ * The finding card (D80). Loaded with card.ts, so a page whose visitor never asks for a finding
+ * carries none of it. Colors are the site's tokens, in both themes.
+ */
+
+/* The dialog covers the window; the card sits in it, over a light veil of the page color. */
+.amb-dlg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: var(--space-4);
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  overflow: hidden;
+}
+
+.amb-dlg[open] {
+  display: grid;
+  place-items: center;
+}
+
+.amb-dlg::backdrop {
+  background: rgb(128 128 128 / 0.4);
+  background: color-mix(in srgb, var(--color-bg) 78%, transparent);
+}
+
+.amb-card {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 31rem);
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-bg);
+  box-shadow: 0 18px 48px -22px color-mix(in srgb, var(--color-text) 55%, transparent);
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+
+.amb-card p {
+  margin: 0 0 var(--space-3);
+}
+
+/* The heading and Close stay in view while the card scrolls (large text, small windows). */
+.amb-card__top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-5);
+  background: var(--color-bg);
+}
+
+.amb-card__h,
+.amb-card__h3 {
+  margin: 0;
+  font: 600 var(--text-sm) / 1.3 var(--font-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.amb-card__n {
+  margin-left: 0.4em;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.amb-x {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.amb-x svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+.amb-x:hover {
+  border-color: var(--color-border);
+}
+
+.amb-card__body {
+  padding: 0 var(--space-5) var(--space-5);
+}
+
+/* The number, large and in the serif, heading the finding. */
+.amb-big {
+  display: block;
+  margin-bottom: var(--space-2);
+  font: 600 clamp(2.25rem, 1.9rem + 1.2vw, 3rem) / 1.05 var(--font-serif);
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+}
+
+.amb-card__text {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  line-height: 1.45;
+}
+
+.amb-card__text:focus {
+  outline: none;
+}
+
+.amb-card__note {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.amb-card__src {
+  font-size: var(--text-sm);
+}
+
+.amb-card__src a {
+  overflow-wrap: anywhere;
+}
+
+.amb-card .amb-card__act {
+  margin: var(--space-4) 0 0;
+}
+
+.amb-next {
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-link);
+  border-radius: var(--radius);
+  background: var(--color-link);
+  color: var(--color-bg);
+  font: 600 var(--text-sm) var(--font-sans);
+  cursor: pointer;
+}
+
+.amb-next:hover {
+  background: var(--color-link-hover);
+  border-color: var(--color-link-hover);
+}
+
+.amb-card__threads {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-rule);
+}
+
+.amb-card__h3 {
+  margin-bottom: var(--space-3);
+}
+
+/* Two columns on a wide screen: the finding, then its threads. */
+@media (min-width: 56em) {
+  .amb-card {
+    width: min(100%, 52rem);
+  }
+
+  .amb-card__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  .amb-card__threads {
+    margin-top: 0;
+    padding: 0 0 0 var(--space-6);
+    border-top: 0;
+    border-left: 1px solid var(--color-rule);
+  }
+}
+
+/* Threads: line style and label tell them apart, color only adds to that. */
+.amb-k0 {
+  --k: var(--color-link);
+  --k-style: solid;
+}
+
+.amb-k1 {
+  --k: var(--color-series-b);
+  --k-style: dashed;
+}
+
+.amb-key {
+  display: inline-block;
+  flex: none;
+  width: 1.5rem;
+  border-top: 2px var(--k-style) var(--k);
+}
+
+/* The timeline: the papers in time order as rows, one lane per thread, a dot per finding.
+   Findings of one paper sit side by side in their row, so the lanes never cross. */
+.amb-tl {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) repeat(var(--lanes), minmax(2rem, max-content));
+  justify-content: start;
+  column-gap: var(--space-5);
+  margin: 0 0 var(--space-4);
+  font-size: 0.8125rem;
+  line-height: 1.25;
+}
+
+.amb-tl__lane-h {
+  display: flex;
+  justify-content: center;
+  padding-bottom: 0.35rem;
+  font-size: 0.75rem;
+}
+
+/* A lane's head: a short stroke in its line's style, as in the list below. */
+.amb-tl__lane-h .amb-key {
+  width: 1.25rem;
+  margin-top: 0.4rem;
+}
+
+.amb-tl__work {
+  padding: 0.3rem 0;
+  overflow-wrap: anywhere;
+}
+
+.amb-tl__work.is-quiet {
+  color: var(--color-text-muted);
+}
+
+.amb-tl__cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding-inline: 2px;
+}
+
+.amb-tl__cell::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  display: none;
+  border-left: 2px var(--k-style) var(--k);
+  translate: -1px 0;
+}
+
+.amb-tl__cell.is-first::before,
+.amb-tl__cell.is-last::before,
+.amb-tl__cell.is-mid::before {
+  display: block;
+}
+
+.amb-tl__cell.is-first::before {
+  top: 50%;
+}
+
+.amb-tl__cell.is-last::before {
+  bottom: 50%;
+}
+
+/* Dots keep one size at any text size, so a paper's findings fit side by side in its lane. */
+.amb-dot {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--k);
+  box-shadow: 0 0 0 2px var(--color-bg);
+}
+
+.amb-dot.is-current {
+  width: 12px;
+  height: 12px;
+  background: var(--color-text);
+  box-shadow:
+    0 0 0 2px var(--color-bg),
+    0 0 0 3.5px var(--color-text);
+}
+
+.amb-ths {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.amb-ths > li + li {
+  margin-top: var(--space-4);
+}
+
+.amb-th__name {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-weight: 600;
+}
+
+.amb-card .amb-th__name,
+.amb-card .amb-th__also {
+  margin-bottom: 0.25rem;
+}
+
+.amb-card .amb-th__line {
+  margin-bottom: 0.4rem;
+  color: var(--color-text-muted);
+}
+
+.amb-th__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.amb-th__list li {
+  margin: 0;
+}
+
+.amb-go {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 1.125rem;
+  background: var(--color-surface);
+  color: var(--color-link);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.amb-go:hover {
+  border-color: var(--color-link);
+}
+
+.amb-go__w {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.amb-card :is(button, a):focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Over the veil, on a wide screen: the carriers on this finding's threads, the curves that join
+   them, and a ring with a leader line from this finding's carrier to the card. */
+.amb-ov {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.amb-ov__thread {
+  fill: none;
+  stroke: var(--k);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.amb-ov__thread.amb-k1 {
+  stroke-dasharray: 6 5;
+}
+
+.amb-ov__carrier {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.amb-ov__hit {
+  fill: transparent;
+}
+
+.amb-ov__ring {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 2;
+}
+
+.amb-ov__leader {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 4;
+}
+
+@media (forced-colors: active) {
+  .amb-ov {
+    display: none;
+  }
+
+  .amb-dot,
+  .amb-key,
+  .amb-tl__cell::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+    border-color: CanvasText;
+  }
+
+  .amb-dot.is-current {
+    background: Highlight;
+  }
+}
+
+@media print {
+  .amb-dlg {
+    display: none !important;
+  }
+}
