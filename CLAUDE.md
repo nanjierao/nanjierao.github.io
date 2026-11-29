@@ -182,6 +182,17 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   Accessibility 100, Best Practices ≥ 95, SEO 100; ≤ 50 KB gzipped JS; LCP < 2.0 s; CLS < 0.05.
   Demo pages may exceed the JS budget but must lazy-load it. The home page carries all nine
   sketch scenes and may go over the LCP budget (D76: Jimmy accepted a slower home page).
+- Backgrounds (D80): Plain, Sea life and Memory pieces. The head script (BaseHead) picks one
+  before first paint: the visitor's stored choice, else one at random for the visit; Plain under
+  forced colors, Save-Data, print and blocked storage, and nothing of it without JavaScript. The
+  control is the band under the header's rule (`AmbienceBand.astro`), exactly as tall as the top
+  padding of main it replaces, so no page moves. Art goes only where the art module
+  (`src/scripts/ambience/art.ts`) measures free margin, never by window width alone; its colors
+  are tokens mixed with `--color-bg` inside the bounds in `art.css`; transforms and opacity only,
+  about 60 animations at most, none under reduced motion; it loads after first paint, only for
+  the two art backgrounds. The card's findings are built in `src/data/ambience.ts` from the
+  pages' own data, numbers tested against facts.md; none from §15, the class study or the
+  IEEE VR 2020 quiz result. The rest of the end-to-end suite runs on Plain (playwright.config.ts).
 - Videos as click-to-load YouTube facades on youtube-nocookie.com, never autoplaying iframes.
 - Prefer a figure or a table to a paragraph of numbers (D59). Figures are build-time HTML/CSS
   components in `src/components/figures/` (no JavaScript); research pages are MDX so figures

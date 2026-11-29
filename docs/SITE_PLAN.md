@@ -229,6 +229,13 @@ Full spec and copy: `content/life-portal.md`. Five acts:
   for Chinese text.
 - Accessibility WCAG 2.2 AA; light/dark; reduced motion; every interactive has a keyboard path and
   a no-JS or no-camera fallback.
+- Backgrounds (D80): Plain, Sea life (paper cut-out sea creatures) and Memory pieces (a chandelier
+  of small tiles), one drawn at random for a first visit and changeable in the band under the
+  header ("Background: Plain · Sea life · Memory pieces", with "Show a finding" beside it). The
+  art lives only in measured free margins (a small motif in the band where there are none), and
+  each creature or framed tile stands for one paper: a click opens a card with one of 17 findings,
+  its paper, and the threads it shares with the others as a small timeline. Original SVG; the
+  photos that inspired it stay out of the repository.
 
 ## 9. Architecture
 
@@ -352,4 +359,5 @@ Later
 Headline (facts.md §3) and bio; status line (§2); umbrella line (D45); working
 papers and the 2019 Chinese paper (D28); reflections (D12, D34); design direction (S2); optional
 touches (D36); statement PDFs on /cv; whether and when to switch on live AI (S8); which paper
-PDFs to host, and his exception to facts.md §15 for published papers (D78).
+PDFs to host, and his exception to facts.md §15 for published papers (D78); the backgrounds'
+uniform random pick, their findings and threads, and the band's words (D80).

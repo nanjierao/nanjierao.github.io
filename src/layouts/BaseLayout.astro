@@ -53,6 +53,14 @@ const props = Astro.props;
     padding-top: var(--space-6);
   }
 
+  /* Where scripts run, the background band (D80) at the foot of the header takes this space,
+     at the same height, so nothing below it moves. */
+  @media screen {
+    :global(html.js) main {
+      padding-top: 0;
+    }
+  }
+
   main:focus {
     outline: none;
   }

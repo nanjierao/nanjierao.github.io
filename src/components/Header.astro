@@ -1,5 +1,6 @@
 ---
 import { NAV, PERSON } from '../data/site.ts';
+import AmbienceBand from './AmbienceBand.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
 const path = Astro.url.pathname;
@@ -9,27 +10,32 @@ const current = (href: string) =>
 ---
 
 <header class="site-header">
-  <div class="container site-header__inner">
-    <a class="site-header__name" href="/" aria-current={path === '/' ? 'page' : undefined}>
-      {PERSON.displayName}
-    </a>
-    <nav aria-label="Main">
-      <ul class="site-nav">
-        {NAV.map((item) => (
-          <li>
-            <a href={item.href} aria-current={current(item.href)}>
-              {item.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-    <ThemeToggle />
+  <div class="site-header__bar">
+    <div class="container site-header__inner">
+      <a class="site-header__name" href="/" aria-current={path === '/' ? 'page' : undefined}>
+        {PERSON.displayName}
+      </a>
+      <nav aria-label="Main">
+        <ul class="site-nav">
+          {NAV.map((item) => (
+            <li>
+              <a href={item.href} aria-current={current(item.href)}>
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <ThemeToggle />
+    </div>
   </div>
+  <AmbienceBand />
 </header>
 
 <style>
-  .site-header {
+  /* The rule under the header runs the full width; the background band (D80) sits under it,
+     inside the header, where main's top padding was. */
+  .site-header__bar {
     border-bottom: 1px solid var(--color-rule);
   }
 

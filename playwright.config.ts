@@ -18,6 +18,15 @@ export default defineConfig({
     baseURL: 'http://localhost:4321',
     trace: 'retain-on-failure',
     launchOptions,
+    // Every visit draws one of three backgrounds at random (D80). The tests see the site on
+    // Plain, as a visitor who chose it would, so results do not vary from run to run;
+    // tests/e2e/ambience.spec.ts sets its own.
+    storageState: {
+      cookies: [],
+      origins: [
+        { origin: 'http://localhost:4321', localStorage: [{ name: 'ambience', value: 'plain' }] },
+      ],
+    },
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], launchOptions } },
