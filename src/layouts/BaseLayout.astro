@@ -10,6 +10,8 @@ interface Props {
   jsonLd?: Record<string, unknown>;
   ogType?: 'website' | 'article' | 'profile';
   canonical?: boolean;
+  /** Join the title without an em dash (D88: the Teaching page uses none). */
+  noEmDash?: boolean;
 }
 
 const props = Astro.props;

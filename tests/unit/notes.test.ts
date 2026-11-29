@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { isMap, isScalar, isSeq, parseDocument, Scalar } from 'yaml';
 import { NOTE_CARD_MAX, NOTE_LINE_MAX, noteSchema } from '../../src/content/schemas.ts';
-import { TEACHING_ASSISTANT } from '../../src/data/cv.ts';
+import { TEACHING_ASSISTANT, TEACHING_MENTORING } from '../../src/data/cv.ts';
 import { PERSON } from '../../src/data/site.ts';
 import {
   formatNoteDay,
@@ -150,10 +150,18 @@ const MORE_FORBIDDEN: ReadonlyArray<readonly [what: string, pattern: RegExp]> = 
   ],
 ];
 
-/** Course codes the site already shows on /teaching and /cv: public, and none is the class study's. */
-const PUBLIC_COURSES = TEACHING_ASSISTANT.items.flatMap(
-  (item) => item.course.match(/\b[A-Z]{3} \d{4}\b/g) ?? [],
-);
+/**
+ * Course codes the site already shows on /teaching: the courses Jimmy assisted in, from his own
+ * list (facts.md §8, D88), and the one in the page's Mentoring section (facts.md §9). They are
+ * public, and none is the class study's (TODO(jimmy), D88: confirm this for the codes added on
+ * Nov 29, 2026), so a note may name them; any other code waits for Jimmy (add-note skill, step 3).
+ */
+const PUBLIC_COURSES = [
+  ...new Set([
+    ...TEACHING_ASSISTANT.rows.map((row) => row.code),
+    ...TEACHING_MENTORING.flatMap((line) => line.match(/\b[A-Z]{3} \d{4}\b/g) ?? []),
+  ]),
+];
 
 /** What the patterns flag in one line, by what it looks like; never the line itself. */
 function flags(line: string): string[] {

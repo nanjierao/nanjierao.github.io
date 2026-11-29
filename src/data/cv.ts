@@ -65,40 +65,157 @@ export const STATUS = {
   degreeMonth: { start: '2026-12-01', end: '2026-12-31' },
 } as const;
 
-export interface TeachingItem {
-  course: string;
-  term?: string;
-  details: string;
+/** One row of the Teaching page's table: a course Jimmy assisted in, in one term. */
+export interface TeachingRow {
+  /** "Fall 2026", "Summer 2025", "Spring 2023". */
+  term: string;
+  /** The course number, e.g. "COP 3530". */
+  code: string;
+  /** The course's name as Jimmy wrote it. */
+  title: string;
+  /** Left out where Jimmy left the cell blank. */
+  instructor?: string;
+  notes: string;
 }
 
-/** facts.md §8. "About 150 in total across sections", never "a room of 150". */
+/**
+ * facts.md §8 (Jimmy, Nov 29, 2026; D88): the role line, the summary, the courses newest first
+ * and the line below them. The Teaching page shows them all; the CV shows the role line and
+ * the courses with their terms. No line here uses an em dash (D88).
+ */
 export const TEACHING_ASSISTANT = {
   role: 'Teaching Assistant',
-  where: 'UF CISE',
-  when: 'Aug 2018 – present',
-  items: [
+  where: 'CISE, University of Florida',
+  when: 'Fall 2021 to Fall 2026',
+  /** Tested against the rows: 8 distinct courses, 11 distinct terms. */
+  summary: 'Eight courses over eleven semesters.',
+  rows: [
     {
-      course: 'COP 3530 Data Structures & Algorithms',
       term: 'Fall 2026',
-      details:
-        'Weekly discussion sections for about 150 students in total; office hours in person and on Zoom at the same time.',
+      code: 'COP 3530',
+      title: 'Data Structures and Algorithms',
+      notes: 'Led weekly discussion sections',
     },
     {
-      course: 'CIS 4360 Computer & Information Security',
+      term: 'Fall 2026',
+      code: 'CIS 4360',
+      title: 'Computer and Info Security',
+      instructor: 'Dr. Resch',
+      notes: 'Sole TA from Sept; graded in-person section',
+    },
+    {
+      term: 'Summer 2026',
+      code: 'CIS 4362',
+      title: 'Intro to Cryptology',
+      instructor: 'Dr. Resch',
+      notes: 'Co-TA, in-person and online sections',
+    },
+    {
       term: 'Spring 2026',
-      details: 'Grading cycles; built a Canvas API gradebook workflow.',
+      code: 'CIS 4360',
+      title: 'Computer and Info Security',
+      instructor: 'Dr. Rampazzi',
+      notes: 'Graded quizzes and midterm, designed partial credit, wrote the midterm review',
     },
     {
-      course:
-        'CAP 5100 Human-Computer Interaction and CAP 5108 Research Methods (graduate, co-taught)',
-      details: 'Lectures, office hours, rubric design, and course-development feedback to faculty.',
+      term: 'Fall 2025',
+      code: 'CIS 4930',
+      title: 'Enterprise Software Engineering',
+      instructor: 'Simonne',
+      notes: '20 hrs/week',
     },
     {
-      course: 'Programming class sessions and tutoring',
-      details: 'Taught programming class sessions; one-on-one tutoring in office hours.',
+      term: 'Summer 2025',
+      code: 'CIS 4362',
+      title: 'Intro to Cryptology',
+      instructor: 'Dr. Resch',
+      notes: '20 hrs/week',
     },
-  ] satisfies TeachingItem[],
+    {
+      term: 'Spring 2025',
+      code: 'CAP 5771',
+      title: 'Intro to Data Science (graduate)',
+      instructor: 'Dr. Grant',
+      notes: '20 hrs/week',
+    },
+    {
+      term: 'Spring 2024',
+      code: 'CIS 4930',
+      title: 'Enterprise Software Engineering',
+      instructor: 'Wright',
+      notes: '20 hrs/week',
+    },
+    {
+      term: 'Fall 2023',
+      code: 'CGS 3065',
+      title: 'Legal and Social Issues',
+      instructor: 'Dr. McNealy',
+      notes: 'Graded pitches and discussion posts',
+    },
+    {
+      term: 'Spring 2023',
+      code: 'CAP 4770',
+      title: 'Intro to Data Science',
+      instructor: 'Dr. Jiang',
+      notes: '10 hrs/week',
+    },
+    {
+      term: 'Spring 2023',
+      code: 'CIS 4930',
+      title: 'Enterprise Software Engineering',
+      notes: '10 hrs/week',
+    },
+    {
+      term: 'Fall 2022',
+      code: 'CGS 3065',
+      title: 'Legal and Social Issues',
+      notes: 'Online course; graded discussion posts',
+    },
+    {
+      term: 'Fall 2021',
+      code: 'CGS 3065',
+      title: 'Legal and Social Issues',
+      instructor: 'Dr. McNealy',
+      notes: '10 hrs/week',
+    },
+    {
+      term: 'Fall 2021',
+      code: 'CIS 4930',
+      title: 'Intro to Machine Learning',
+      instructor: 'Dr. Rangarajan',
+      notes: '10 hrs/week',
+    },
+  ] satisfies TeachingRow[],
+  /** The line below the table. */
+  across: 'Across these courses: grading, office hours, discussion sections, exam review.',
 };
+
+/**
+ * The courses of TEACHING_ASSISTANT, each once (a course is its number and name: CIS 4930 is
+ * two courses), in the order they first appear, newest first, with their terms newest first.
+ * The CV lists them this way.
+ */
+export function teachingCourses(
+  rows: readonly TeachingRow[] = TEACHING_ASSISTANT.rows,
+): Array<{ code: string; title: string; terms: string[] }> {
+  const courses = new Map<string, { code: string; title: string; terms: string[] }>();
+  for (const row of rows) {
+    const key = `${row.code} ${row.title}`;
+    const course = courses.get(key) ?? { code: row.code, title: row.title, terms: [] };
+    if (!course.terms.includes(row.term)) course.terms.push(row.term);
+    courses.set(key, course);
+  }
+  return [...courses.values()];
+}
+
+/**
+ * facts.md §9: the Mentoring section of the Teaching page, in Jimmy's words of Nov 29, 2026
+ * (D88). /about, /research/experiments/ and the CV keep MENTORING_REVIEWING and MENTORING.
+ */
+export const TEACHING_MENTORING: string[] = [
+  'Mentor undergraduate, master’s and PhD students on research projects, from study design to analysis.',
+  'Spring 2022: graduate mentor, UF CURE undergraduate research course (EGN 4912, “Understanding Learning on the Web”).',
+];
 
 /** facts.md §8: teaching before UF. */
 export const EARLIER_TEACHING: string[] = [
@@ -202,10 +319,11 @@ export const TIMELINE: Array<{ group: string; items: TimelineItem[] }> = [
         when: '2012–2016',
       },
       {
+        // facts.md §8: Fall 2021 to Fall 2026, drawn by year (facts.md gives no months).
         label: 'Teaching assistant, UF CISE',
-        start: '2018-08',
-        end: 'present',
-        when: '2018–present',
+        start: '2021',
+        end: '2026',
+        when: '2021–2026',
       },
     ],
   },
