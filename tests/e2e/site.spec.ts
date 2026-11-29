@@ -767,6 +767,72 @@ test.describe('CS-UDT phone demo', () => {
   });
 });
 
+// The prototype as the DTRUE 2026 extended abstract states it (facts.md §5.3, D86): the LLM step is
+// the design's and the demo uses keyword rules; the replay's counts come with their conditions and
+// with the abstract's sentence on what a confirmation means; where the rule's channels meet, the
+// rewritten lines use the abstract's words. The texts are pinned whole, as the unit tests
+// (tests/unit/csudt-claims.test.ts) hold them to facts.md.
+test('the CS-UDT pages say what is built and what the replay shows (D86)', async ({ page }) => {
+  const meaning =
+    'With a citywide simulated pressure drop, confirmations mark where reports and posts coincided: mechanism behavior, not detection performance';
+  await page.goto('/research/civic-digital-twins/');
+  const civic = page.locator('main');
+  await expect(civic).toContainText(
+    'In the design, an LLM parses citizen reports and social posts into hazard events; the demo substitutes keyword rules for the LLM.',
+  );
+  await expect(civic.locator('.flow')).toContainText('Sensor anomaly');
+  await expect(civic.locator('.flow')).not.toContainText('Official');
+  const replay = civic.locator('.fig').filter({ has: page.locator('.replay') });
+  await expect(replay.locator('.fig__note')).toHaveText(
+    `The first confirmation is from the run with simulated phone barometers in 14 neighborhoods, which gave four confirmed cells and three open quests by hour 19; official stations alone, as in a zero-install deployment, gave one. ${meaning}. The replay is simulated and all community content is synthetic.`,
+  );
+  await expect(civic).not.toContainText('storm’s peak');
+
+  await page.goto('/builds/cs-udt/');
+  const rows = await page
+    .locator('.datasheet')
+    .evaluate((dl) =>
+      Object.fromEntries(
+        [...dl.querySelectorAll('dt')].map((dt) => [
+          dt.textContent!.trim(),
+          dt.nextElementSibling!.textContent!.trim(),
+        ]),
+      ),
+    );
+  expect(rows.Pipeline).toBe(
+    'In the design, an LLM parses citizen reports and social posts into hazard events; the demo substitutes keyword rules for the LLM',
+  );
+  expect(rows.Verification).toBe(
+    'Three-channel convergence rule: a sensor anomaly, a citizen report and a social post in the same ~2.8 km grid cell, within ±4 h of one of them, whatever their content',
+  );
+  expect(rows.Engagement).toBe(
+    'When only two channels are present, nearby residents get a one-tap verification quest; in the demo, the quests are set in advance',
+  );
+  expect(rows.Replay).toBe(
+    `Simulated 30-hour replay modeled on Hurricane Irma (Sep 10–12, 2017): with simulated phone barometers in 14 neighborhoods, the first three-channel confirmation came 10.8 hours in, and by hour 19 there were four confirmed cells and three open quests; official stations alone, as in a zero-install deployment, gave one. ${meaning}`,
+  );
+  await expect(page.locator('main')).not.toContainText('LLM pipeline');
+
+  // On /builds the prototype has no "AI and LLMs" mark and no "LLM pipeline" tag.
+  await page.goto('/builds/');
+  const row = page
+    .locator('.matrix tbody tr')
+    .filter({ has: page.getByRole('link', { name: 'CS-UDT flood digital twin' }) });
+  const areas = await page.locator('.matrix thead th.matrix__area').allTextContents();
+  const ai = areas.findIndex((text) => text.trim() === 'AI and LLMs');
+  expect(ai).toBeGreaterThanOrEqual(0);
+  await expect(row.locator('td').nth(ai)).toHaveText('no');
+  const card = page
+    .locator('.build-card')
+    .filter({ has: page.getByRole('link', { name: 'CS-UDT flood digital twin' }) });
+  await expect(card.locator('.tag-list')).not.toContainText('LLM');
+
+  await page.goto('/demos/csudt/');
+  await expect(page.locator('main')).toContainText(
+    'In the design, an LLM parses the reports and posts; in this demo, keyword rules do, even where its labels say “LLM”.',
+  );
+});
+
 test.describe('learners and teachers on the home page (D66)', () => {
   const SECTION = '#learners-and-teachers';
 
@@ -1130,7 +1196,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
     await tab(page, 'city').click();
     const city = scene(page, 'city');
     const status = shown(city.locator('.sk__status'));
-    const sensor = city.getByRole('switch', { name: 'Official sensor' });
+    const sensor = city.getByRole('switch', { name: 'Sensor', exact: true });
     const report = city.getByRole('switch', { name: 'Citizen report' });
     const post = city.getByRole('switch', { name: 'Social post' });
     await expect(sensor).toBeChecked();
@@ -1156,11 +1222,22 @@ test.describe('sketch scenes on the home page (D68)', () => {
     await expect(city.locator('[data-entry][data-off] .sk__off-note')).toHaveText('switched off');
     await expect(city.locator('[data-entry][data-off] .sk__why')).toBeHidden();
     expect(await height()).toBe(before);
-    // The step is done: the replay's numbers, all from facts.md §5.3.
-    await expect(city.locator('.sk__results')).toBeVisible();
-    await expect(city.locator('.sk__results')).toContainText('10.8 hours into a 30-hour');
-    await expect(city.locator('.sk__results')).toContainText(
-      'four confirmed cells and three open quests',
+    // The step is done: the replay's numbers, all from facts.md §5.3, with the conditions the
+    // DTRUE 2026 abstract gives them (D86).
+    const results = city.locator('.sk__results');
+    await expect(results).toBeVisible();
+    await expect(results).toContainText('10.8 hours into a 30-hour');
+    await expect(results).toContainText(
+      'three channels first coincided in one cell (with simulated phone barometers)',
+    );
+    await expect(results).toContainText(
+      'By hour 19, simulated phone barometers in 14 neighborhoods gave four confirmed cells and three open quests; official stations alone, as in a zero-install deployment, gave one.',
+    );
+    await expect(results).toContainText('mechanism behavior, not detection performance.');
+    await expect(results).not.toContainText('storm’s peak');
+    // The note under the scene says the demo's keyword rules stand in for the LLM.
+    await expect(city.locator('.sk__source')).toContainText(
+      'In the demo, keyword rules stand in for the LLM.',
     );
 
     await report.uncheck();
@@ -1264,7 +1341,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
         .evaluateAll((paths) => paths.filter((p) => /M[^M]*M/.test(p.getAttribute('d') ?? ''))),
     ).toHaveLength(0);
     // The step, its status line and its results are out of reach while it draws.
-    await expect(city.getByRole('switch', { name: 'Official sensor' })).toBeHidden();
+    await expect(city.getByRole('switch', { name: 'Sensor', exact: true })).toBeHidden();
     await expect(shown(city.locator('.sk__status'))).toHaveCount(0);
     await expect(city.locator('.sk__after .sk__locked')).toBeHidden();
     // Then the data arrives: cards on a wire, a first row, and the map cell starts to count.
@@ -1280,7 +1357,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
     for (const caption of await city.locator('.sk__steps li').all())
       await expect(caption).toHaveCSS('opacity', '1');
     await expect(city.locator('[data-entry][data-on]')).toHaveCount(3);
-    await expect(city.getByRole('switch', { name: 'Official sensor' })).toBeVisible();
+    await expect(city.getByRole('switch', { name: 'Sensor', exact: true })).toBeVisible();
     // With all three channels the cell is filled and ticked.
     await expect(city.locator('svg[data-svg]')).toHaveAttribute('data-count', '3');
     await expect(city.locator('[data-part="cell-tick"]')).toBeVisible();

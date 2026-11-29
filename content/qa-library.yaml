@@ -128,9 +128,11 @@ items:
       Sense–Engage–Govern is a design framework for gamified, LLM-assisted crowd-sourced urban
       digital twins, coauthored with Jatin Verma and Ava Prator and presented orally at DTRUE 2026,
       where it received a Best Paper Mention. The CS-UDT prototype for
-      Jacksonville flooding confirms an event only when an official sensor anomaly, a resident's
-      report, and a social post agree in the same map cell. In a simulated Hurricane Irma replay,
-      the first three-channel confirmation came 10.8 hours into a 30-hour window.
+      Jacksonville flooding confirms an event only when a sensor anomaly, a resident's report, and
+      a social post co-occur in the same map cell. In a simulated Hurricane Irma replay with phone
+      barometers in 14 neighborhoods, the first three-channel confirmation came 10.8 hours into a
+      30-hour window. With a citywide simulated pressure drop, confirmations mark where reports
+      and posts coincided: mechanism behavior, not detection performance.
     sources: [/research/civic-digital-twins/, /demos/csudt/]
     audience: [faculty, industry]
     status: ready
@@ -211,8 +213,7 @@ items:
       He builds LLM pipelines with OpenAI, Claude, and Gemini models — structured outputs,
       retrieval, tool use — and evaluates them like measurement instruments, including checking
       each generated claim against its source. Examples: the interest-extraction pipeline in his
-      dissertation, GPT-4o vision for recognizing hands-on activities, and the LLM parsing stage of
-      the flood digital twin.
+      dissertation and GPT-4o vision for recognizing hands-on activities.
     sources: [/builds/, /research/]
     audience: [industry]
     status: ready
@@ -304,8 +305,8 @@ items:
     q: "Is he giving any talks soon?"
     a: >-
       He presented the Sense–Engage–Govern framework orally at DTRUE 2026 on UF's Jacksonville
-      campus on November 20, 2026, where it received a Best Paper Mention. The flood demo from the
-      talk is live on this site.
+      campus on November 20, 2026, where it received a Best Paper Mention. A version of the talk's
+      flood demo runs on this site.
     sources: [/talks/dtrue-2026/, /demos/csudt/]
     audience: [general]
     status: ready
