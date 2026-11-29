@@ -3,10 +3,12 @@
 // from follow the word cloud (LearnersTeachers.astro).
 import SketchScenes from './SketchScenes.astro';
 import { TITLE } from '../data/learners-teachers.ts';
+import { POSITIONING } from '../data/site.ts';
 ---
 
 <section class="scenes" id="scenes" aria-labelledby="scenes-heading">
   <h2 id="scenes-heading">{TITLE}</h2>
+  <p class="scenes__line">{POSITIONING}</p>
   <SketchScenes skipTo="#topics-heading" />
 </section>
 
@@ -21,6 +23,13 @@ import { TITLE } from '../data/learners-teachers.ts';
   .scenes h2 {
     margin-top: var(--space-5);
     margin-bottom: var(--space-2);
+  }
+
+  /* The positioning line (D82), the one sentence of what I study, over the scenes that show it. */
+  .scenes__line {
+    max-width: 42rem;
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-lg);
   }
 
   .scenes :global(.sk) {

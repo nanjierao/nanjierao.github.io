@@ -2946,19 +2946,37 @@ test.describe('who and where in the intro strip (D64)', () => {
     const box = async (selector: string) => (await page.locator(selector).boundingBox())!;
     const photo = await box('.intro__photo');
     const name = await box('#intro-name');
-    const line = await box('.intro__line');
+    const role = await box('.intro__role');
     const width = page.viewportSize()!.width;
     if (width < 768) {
       expect(photo.x + photo.width).toBeLessThanOrEqual(name.x);
-      expect(line.y).toBeGreaterThanOrEqual(photo.y + photo.height);
+      expect(role.y).toBeGreaterThanOrEqual(photo.y + photo.height);
     } else {
-      expect(photo.x).toBeGreaterThanOrEqual(line.x + line.width);
+      expect(photo.x).toBeGreaterThanOrEqual(role.x + role.width);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       width,
     );
     // SITE_PLAN §4: the heading of the sketch scenes shows in the first screen (D79).
     expect((await box('#scenes-heading')).y).toBeLessThan(page.viewportSize()!.height);
+  });
+
+  test('says what I study once, under the heading of the sketch scenes (D82)', async ({ page }) => {
+    await isolate(page);
+    await page.goto('/');
+    const line =
+      'I study where an AI’s knowledge of a person should come from, and how anyone can check it.';
+    // The intro strip has no line of its own; the sentence opens the scenes' section.
+    await expect(page.locator('.intro p')).not.toContainText([line]);
+    await expect(page.locator('.intro__line')).toHaveCount(0);
+    const first = page.locator('#scenes > p').first();
+    await expect(first).toHaveText(line);
+    const heading = (await page.locator('#scenes-heading').boundingBox())!;
+    const box = (await first.boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(heading.y + heading.height);
+    expect(box.y - (heading.y + heading.height)).toBeLessThan(32);
+    expect(await page.locator('meta[name="description"]').getAttribute('content')).toBe(line);
+    await expect(page.getByText(line, { exact: true })).toHaveCount(1);
   });
 });
 

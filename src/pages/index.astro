@@ -66,7 +66,6 @@ const cvPdf = hasCvPdf();
       <a href={STATUS.labUrl}>{STATUS.labShort}</a>, advised by{' '}
       <a href={STATUS.advisorUrl}>{STATUS.advisor}</a>
     </p>
-    <p class="intro__line">{POSITIONING}</p>
     <ul class="intro__actions" aria-label="Quick links">
       <li>
         <a class="button button--primary" href={cvPdf ? CV_PDF_HREF : '/cv/'}>
@@ -257,7 +256,6 @@ const cvPdf = hasCvPdf();
     grid-template-areas:
       'photo name'
       'role role'
-      'line line'
       'actions actions'
       'links links';
     column-gap: var(--space-4);
@@ -284,16 +282,9 @@ const cvPdf = hasCvPdf();
   .intro__role {
     grid-area: role;
     max-width: 42rem;
-    margin: var(--space-3) 0 0;
+    margin: var(--space-3) 0 var(--space-5);
     font-size: var(--text-sm);
     color: var(--color-text-muted);
-  }
-
-  .intro__line {
-    grid-area: line;
-    font-size: var(--text-lg);
-    max-width: 42rem;
-    margin: var(--space-3) 0 var(--space-5);
   }
 
   .intro__actions {
@@ -310,7 +301,6 @@ const cvPdf = hasCvPdf();
       grid-template-areas:
         'name photo'
         'role photo'
-        'line photo'
         'actions photo'
         'links photo';
       column-gap: var(--space-6);
@@ -346,7 +336,6 @@ const cvPdf = hasCvPdf();
       grid-template-areas:
         'name name photo'
         'role role photo'
-        'line line photo'
         'actions links photo';
     }
 
