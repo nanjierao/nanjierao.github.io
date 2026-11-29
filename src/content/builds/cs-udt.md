@@ -5,15 +5,18 @@ order: 1
 summary: A crowd-sourced urban digital twin for hurricane flooding in Jacksonville, with a zero-install citizen client and a planner dashboard. The demo runs on simulated data.
 datasheet:
   - { label: Client, value: 'Zero-install browser client' }
-  - { label: Pipeline, value: 'In the design, an LLM parses citizen reports and social posts into hazard events; the demo substitutes keyword rules for the LLM' }
+  - { label: Pipeline, value: 'In the live demo at DTRUE 2026, a server sent each report and post to an LLM (Claude) to parse into a hazard event, with keyword rules as a fallback. The copy on this site has no server and uses keyword rules only' }
+  - { label: Hosting, value: 'The talk’s version runs on Cloudflare Workers with a D1 database. It stores no exact coordinates, strips photo metadata before storing a photo, and keeps device ids only as hashes' }
   - { label: Verification, value: 'Three-channel convergence rule: a sensor anomaly, a citizen report and a social post in the same ~2.8 km grid cell, within ±4 h of one of them, whatever their content' }
   - { label: Engagement, value: 'When only two channels are present, nearby residents get a one-tap verification quest; in the demo, the quests are set in advance' }
   - { label: Replay, value: 'Simulated 30-hour replay modeled on Hurricane Irma (Sep 10–12, 2017): with simulated phone barometers in 14 neighborhoods, the first three-channel confirmation came 10.8 hours in, and by hour 19 there were four confirmed cells and three open quests; official stations alone, as in a zero-install deployment, gave one. With a citywide simulated pressure drop, confirmations mark where reports and posts coincided: mechanism behavior, not detection performance' }
   - { label: Data, value: 'Simulated replay and synthetic community content' }
   - { label: Paper, value: 'Extended abstract with Jatin Verma and Ava Prator, DTRUE 2026 (oral presentation, Nov 20, 2026; Best Paper Mention)' }
-tags: [digital twin, crowdsensing, web]
-# No AI mark (D61, D86): the LLM step is the design's; the demo uses keyword rules (facts.md §5.3).
-areas: [web]
+tags: [LLM pipeline, digital twin, crowdsensing, web]
+# The AI mark and the LLM pipeline tag (D61, D87): the live demo at DTRUE 2026 parsed each report
+# and post with Claude on a server (Jimmy, Nov 29, 2026; facts.md §5.3). The copy on this site
+# has no server and uses keyword rules only, as the Pipeline line says.
+areas: [ai, web]
 links:
   - { label: Open the demo, href: /demos/csudt/ }
 themes: [civic-digital-twins]

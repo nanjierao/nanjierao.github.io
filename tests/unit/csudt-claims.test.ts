@@ -1,15 +1,18 @@
-// The CS-UDT prototype as the DTRUE 2026 extended abstract states it (D86). Jimmy's own copy of
-// the abstract (Nov 29, 2026, p. 1) says that the LLM step is the design's and that the demo
-// substitutes keyword rules for it, and gives the replay's counts with the conditions they come
-// with; facts.md §5.3 quotes it. Every page that describes the prototype says no more than that:
-// no LLM pipeline as built, no counts "at the storm's peak", no official-only sensor in the rule,
-// and the replay's numbers with their conditions and with the abstract's sentence on what a
-// confirmation means, each number found in facts.md §5.3. Where the lines D86 rewrote say how
-// the channels meet, they use the abstract's words ("present", "coincided"), not "agree": its rule
-// confirms whatever their content. The files Jimmy sent stay out of the repository (facts.md §6,
-// D78), and so does the outside demo address that his slides print.
+// The CS-UDT prototype as the DTRUE 2026 extended abstract states it (D86), and its live demo as
+// Jimmy confirmed it on Nov 29, 2026 (D87). Jimmy's own copy of the abstract (Nov 29, 2026, p. 1)
+// gives the replay's counts with the conditions they come with, and facts.md §5.3 quotes it. It
+// also says that the demo substitutes keyword rules for the LLM step; for the live demo at DTRUE
+// 2026, Jimmy's word holds instead: a server sent each report and post to Claude, with keyword
+// rules as a fallback, and the copy on this site uses keyword rules only. Every page that
+// describes the prototype's LLM step says so in the same two sentences, word for word; no page
+// gives counts "at the storm's peak" or an official-only sensor in the rule, and the replay's
+// numbers come with their conditions and with the abstract's sentence on what a confirmation
+// means, each number found in facts.md §5.3. Where the lines D86 rewrote say how the channels
+// meet, they use the abstract's words ("present", "coincided"), not "agree": its rule confirms
+// whatever their content. The files Jimmy sent stay out of the repository (facts.md §6, D78), and
+// so do the address of the talk's version of the demo and the other details of how it is run.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { extname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
 import { FINDINGS, THREADS } from '../../src/data/ambience.ts';
@@ -18,6 +21,26 @@ import { SCENES } from '../../src/data/sketch-scenes.ts';
 
 const ROOT = join(import.meta.dirname, '..', '..');
 const read = (...parts: string[]) => readFileSync(join(ROOT, ...parts), 'utf8');
+/** Folders that are not the repository's own text: installed, built, cached or generated. */
+const SKIP = new Set([
+  'node_modules',
+  'dist',
+  '.git',
+  '.astro',
+  '.cache',
+  'generated',
+  'test-results',
+  'playwright-report',
+]);
+const TEXT = /^\.(?:astro|[cm]?[jt]sx?|mdx?|ya?ml|json|html?|css|svg|txt|toml)$/;
+/** The repository's text files under a folder, as paths from the root. */
+const textFiles = (dir: string): string[] =>
+  readdirSync(join(ROOT, dir)).flatMap((name) => {
+    if (SKIP.has(name) || name === 'package-lock.json') return [];
+    const path = join(dir, name);
+    if (statSync(join(ROOT, path)).isDirectory()) return textFiles(path);
+    return TEXT.test(extname(name)) ? [path] : [];
+  });
 const FACTS = read('content', 'facts.md').replace(/\*\*/g, '');
 /** facts.md on one line. */
 const FACTS_LINE = FACTS.replace(/\s+/g, ' ');
@@ -45,6 +68,23 @@ const ABSTRACT = {
   meaning:
     'With a citywide simulated pressure drop, confirmations mark where reports and posts coincided: mechanism behavior, not detection performance.',
 };
+
+/**
+ * What the site says of the prototype's LLM step, word for word wherever it describes it (Jimmy,
+ * Nov 29, 2026; facts.md §5.3, D87).
+ */
+const LIVE_DEMO =
+  'In the live demo at DTRUE 2026, a server sent each report and post to an LLM (Claude) to parse into a hazard event, with keyword rules as a fallback. The copy on this site has no server and uses keyword rules only.';
+/** How the talk's version is hosted, in the words of facts.md §5.3 and the build page (D87). */
+const HOSTING =
+  "The talk's version runs on Cloudflare Workers with a D1 database. It stores no exact coordinates, strips photo metadata before storing a photo, and keeps device ids only as hashes.";
+/** D86's design-only reading of the LLM step, which D87 replaced on every page. */
+const D86_READING =
+  /In the design, an LLM|demo substitutes keyword rules|keyword rules stand in for the LLM|in this demo, keyword rules do/i;
+/** What the demo page says of its own labels after the two sentences (facts.md §5.3, D87). */
+const LABELS = 'Where its labels say “LLM”, keyword rules do the parsing.';
+/** A datasheet line has no full stop at its end. */
+const line = (sentences: string) => sentences.replace(/\.$/, '');
 
 /** Every string in a value, however deeply nested. */
 function strings(value: unknown): string[] {
@@ -102,6 +142,7 @@ const PAGES: Record<string, string> = {
     THREADS.find((t) => t.term === 'social media posts')!.line!,
   ].join(' '),
   'the Q&A answer on the digital twin': answers['digital-twin']!,
+  'the Q&A answer on the talk': answers['talk-dtrue']!,
 };
 
 /** Sentences, split at a full stop or semicolon that is not a decimal point. */
@@ -149,13 +190,16 @@ describe('the CS-UDT prototype as the DTRUE 2026 extended abstract states it (D8
   for (const [page, text] of Object.entries(PAGES)) {
     it(`says what is built and what the replay shows on ${page}`, () => {
       const plainText = text.replace(/’/g, "'").replace(/\s+/g, ' ');
-      expect(plainText).not.toMatch(/LLM pipeline|parsed by an LLM|LLM-parsed/i);
+      expect(plainText).not.toMatch(/parsed by an LLM|LLM-parsed/i);
       expect(plainText).not.toMatch(/storm's peak|at the peak/i);
       expect(plainText).not.toMatch(/official sensor/i);
-      // Any sentence that has an LLM parse says it is the design's; the page names the rules.
+      // D86's reading of the LLM step is gone from the pages (D87).
+      expect(plainText, page).not.toMatch(D86_READING);
+      // A page with an LLM parse, or an LLM pipeline, says what the live demo did and what the
+      // copy on this site does, in the two sentences word for word (facts.md §5.3, D87).
       const parsing = sentencesOf(plainText).filter((s) => /\bLLM\b/.test(s) && /\bpars/i.test(s));
-      for (const sentence of parsing) expect(sentence, page).toMatch(/design/);
-      if (parsing.length > 0) expect(plainText, page).toMatch(/keyword rules/);
+      if (parsing.length > 0 || /LLM pipeline/i.test(plainText))
+        expect(plainText, page).toContain(line(LIVE_DEMO));
       // The replay's numbers come with their conditions, and with the abstract's sentence on
       // what a confirmation means: the first confirmed cell is not a flood (facts.md §5.3). A
       // datasheet line has no full stop at its end.
@@ -237,10 +281,7 @@ describe('the CS-UDT prototype as the DTRUE 2026 extended abstract states it (D8
     );
   });
 
-  it('gives the build page the abstract’s rule, the replay word for word, and no AI mark (D61)', () => {
-    expect(datasheet.Pipeline).toBe(
-      'In the design, an LLM parses citizen reports and social posts into hazard events; the demo substitutes keyword rules for the LLM',
-    );
+  it('gives the build page the abstract’s rule and the replay word for word', () => {
     expect(datasheet.Verification).toBe(
       'Three-channel convergence rule: a sensor anomaly, a citizen report and a social post in the same ~2.8 km grid cell, within ±4 h of one of them, whatever their content',
     );
@@ -252,26 +293,97 @@ describe('the CS-UDT prototype as the DTRUE 2026 extended abstract states it (D8
     expect(datasheet.Replay).toBe(
       `Simulated ${hours}-hour replay modeled on Hurricane Irma (Sep 10–12, 2017): with simulated phone barometers in ${neighborhoods} neighborhoods, the first three-channel confirmation came ${firstConfirmation.display} hours in, and by hour ${byHour.hour} there were ${COUNTS}; ${STATIONS_ALONE}. ${ABSTRACT.meaning.replace(/\.$/, '')}`,
     );
-    // The matrix on /builds answers "what has he built with X?": the LLM step is not built.
-    expect(build.data.areas).toEqual(['web']);
-    expect(build.data.tags).not.toContain('LLM pipeline');
+  });
+});
+
+describe('the live demo at DTRUE 2026 as Jimmy confirmed it on Nov 29, 2026 (D87)', () => {
+  it('records his words, what the site says, and what the abstract and the slides say', () => {
+    expect(CIVIC).toContain(
+      'The live demo\'s LLM step (D87). Jimmy, Nov 29, 2026: "我们线下演示确实是claude 后台解析" (in plain English: our in-person demo at DTRUE did parse the reports with Claude on the backend).',
+    );
+    expect(CIVIC).toContain(`The site says it in these words: "${LIVE_DEMO}"`);
+    expect(CIVIC).toContain(
+      'The copy on this site is the two demo files in `public/demos/csudt/` (below), unchanged: no server, keyword rules only.',
+    );
+    // The abstract's own words stay, attributed; the slides mark the parser "planned"; for the
+    // live demo the site follows Jimmy.
+    expect(CIVIC).toContain(
+      `"${ABSTRACT.llm}". For the live demo at DTRUE 2026, Jimmy's word of Nov 29, 2026 above holds instead (D87).`,
+    );
+    expect(CIVIC).toContain(
+      'the talk slides (pp. 17 and 31, which mark the parser "planned") say otherwise; for the live demo, the site follows Jimmy\'s confirmation of Nov 29, 2026.',
+    );
+    // The prototype line no longer calls the LLM step the design's only.
+    expect(CIVIC).toContain(
+      'zero-install browser client; an LLM step that parses citizen reports and social posts into hazard events',
+    );
+    expect(CIVIC).not.toContain('so the LLM step is designed, not built');
   });
 
-  it('says on the demo page that keyword rules do the parse, whatever the demo’s labels say', () => {
-    const demo = PAGES['/demos/csudt/']!.replace(/\s+/g, ' ');
-    expect(demo).toContain(
-      'In the design, an LLM parses the reports and posts; in this demo, keyword rules do, even where its labels say “LLM”.',
+  it('records where the talk pointed, and the hosting, without an address', () => {
+    expect(CIVIC).toContain(
+      "the demo address the talk slides print on pp. 19 and 28 and their two QR codes open a build of the demo that Jatin Verma runs on Cloudflare, the talk's version, not /demos/csudt/. This file does not record its address.",
     );
-    // facts.md names the demo's labels for Jimmy, who decides whether they change.
+    expect(CIVIC).toContain(`in the words the site uses: "${HOSTING}"`);
+    expect(section('## 6. ')).toContain(
+      "Answered on Nov 29, 2026 (D87): the demo address on pp. 19 and 28 and the two QR codes open the talk's version of the demo, a build that Jatin Verma runs on Cloudflare (§5.3), not this site's copy; this file does not record the address.",
+    );
+    expect(section('## 6. ')).not.toContain('an outside demo address on pp. 19 and 28');
+  });
+
+  it('keeps LociVision a question for Jimmy, off the site', () => {
+    expect(CIVIC).toContain(
+      "`TODO(jimmy)` (an option, not on the site; nothing changes until you say so): whether to add LociVision to the site, and with it a line that CS-UDT's hosting follows your LociVision approach.",
+    );
+    for (const file of textFiles('src')) expect(read(file), file).not.toMatch(/LociVision/i);
+  });
+
+  it('gives the build page the two sentences, the Hosting line, and the AI mark again (D61)', () => {
+    expect(datasheet.Pipeline).toBe(line(LIVE_DEMO));
+    expect(datasheet.Hosting!.replace(/’/g, "'")).toBe(line(HOSTING));
+    // The matrix on /builds answers "what has he built with X?": the live demo parsed with an LLM.
+    expect(build.data.areas).toEqual(['ai', 'web']);
+    expect(build.data.tags).toContain('LLM pipeline');
+    expect(read('src', 'content', 'builds', 'cs-udt.md')).not.toContain('No AI mark');
+  });
+
+  it('says on the demo page what the live demo did, and where the talk pointed', () => {
+    const source = read('src', 'pages', 'demos', 'csudt', 'index.astro');
+    const lede = /<p class="lede">([\s\S]*?)<\/p>/.exec(source)![1]!.replace(/\s+/g, ' ').trim();
+    // The two sentences, then the note on the copy's own labels, which still say "LLM".
+    expect(lede.endsWith(` ${LIVE_DEMO} ${LABELS}`), lede).toBe(true);
+    expect(CIVIC).toContain(
+      `/demos/csudt/ says so after the two sentences above (D87): "${LABELS}"`,
+    );
+    // The comment records the QR target without its address, and the question is closed.
+    const comment = source.slice(0, source.indexOf('import '));
+    expect(comment.replace(/\s*\/\/\s*/g, ' ')).toContain(
+      "The talk slides' QR codes open the talk's version instead, a build of the demo that Jatin Verma runs on Cloudflare (Jimmy, Nov 29, 2026; facts.md §5.3, §6; D87). Its address stays out of the repository.",
+    );
+    expect(source).not.toMatch(/TODO\(jimmy\)/);
+    for (const url of source.match(/https?:\/\/[^\s,)]+/g) ?? [])
+      expect(url).toMatch(/^https:\/\/nanjierao\.github\.io\//);
+    // facts.md names the demo files' labels for Jimmy, who decides whether they change.
     expect(CIVIC).toContain('Their labels call the keyword parse "LLM"');
-    // The Q&A answer on his LLM work no longer counts the flood twin's parse among his builds.
-    expect(answers['llm-skills']).not.toMatch(/flood/i);
-    // The talk's QR codes point to a demo outside this site (facts.md §6); this site runs a
-    // version of it, not the talk's own.
+    // In facts.md, "live demo" is the talk's version only; the files here are the site's copy.
+    expect(CIVIC).toContain(
+      "Demo files of the copy on this site (not the live demo at DTRUE 2026, which is the talk's version, above): `public/demos/csudt/csudt_dashboard.html`",
+    );
+    expect(FACTS_LINE).not.toMatch(/Live demo files|\(live demo\)/);
+    expect(FACTS_LINE).toContain(
+      "| CS-UDT flood digital twin (demo files on this site; the talk's version: 5.3) | 2026 |",
+    );
+  });
+
+  it('gives the Q&A answer on the talk the two sentences', () => {
     expect(answers['talk-dtrue']).toContain(
       "A version of the talk's flood demo runs on this site.",
     );
+    expect(answers['talk-dtrue']!.replace(/\s+/g, ' ')).toContain(LIVE_DEMO);
     expect(answers['talk-dtrue']).not.toMatch(/from the talk is live/);
+    // The answer on his LLM work does not count the flood twin among his own examples: who built
+    // the live demo's server step is not in facts.md (D87 leaves it to Jimmy).
+    expect(answers['llm-skills']).not.toMatch(/flood/i);
   });
 });
 
@@ -317,15 +429,86 @@ describe('the files Jimmy sent on Nov 29, 2026 (facts.md §6, D86)', () => {
       );
     for (const file of files('src')) expect(read(file), file).not.toMatch(/orcid\.org/i);
   });
+});
 
-  it('writes no outside demo address into the repository', () => {
-    // His slides print a demo address under workers.dev that is not this site's; it stays out.
-    const host = /\b[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev\b/i;
-    for (const file of [
-      join('content', 'facts.md'),
-      join('docs', 'DECISIONS.md'),
-      join('src', 'pages', 'demos', 'csudt', 'index.astro'),
+describe('what stays out of this public repository (D86, D87)', () => {
+  // The talk's version of the demo runs on Cloudflare; its address, the prototype's own
+  // repository and how its data are stored stay out of this repository. The slides print the
+  // address, and Jimmy's message of Nov 29, 2026 relayed the rest; only the words of facts.md
+  // §5.3 ("Cloudflare Workers with a D1 database") are written here.
+  const HOST = /\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:workers|pages)\.dev\b/i;
+  const DEV_URL = /https?:\/\/[^\s"'<>)]*\.(?:workers|pages)\.dev/i;
+  /** The prototype's own repository, by name (built here so this file does not name it). */
+  const REPOSITORY = new RegExp(['CSUDT', 'Prototype'].join('_'), 'i');
+  /** A link to it, with or without its scheme. */
+  const REPOSITORY_URL = new RegExp(
+    `(?:https?://|\\b(?:www\\.)?github\\.com[/:])[^\\s"'<>)]*${['CSUDT', 'Prototype'].join('_')}`,
+    'i',
+  );
+  /** How the talk's version stores its data: bindings, tables, database ids. */
+  const STORAGE = /\bbindings?\b|d1_databases|database_id|\bcreate table\b|\btable names?\b/i;
+  /** "D1" only in "D1 database". */
+  const D1 = /\bD1\b(?! database)/;
+  /** Details of running it. */
+  const RUNNING = /\b(?:accounts?|api keys?|keys?|costs?|limits?|quotas?|usage)\b/i;
+
+  /** The files D87 changed, besides this one. */
+  const CHANGED = [
+    'content/facts.md',
+    'content/qa-library.yaml',
+    'docs/DECISIONS.md',
+    'docs/SITE_PLAN.md',
+    'src/content/builds/cs-udt.md',
+    'src/content/themes/civic-digital-twins.mdx',
+    'src/data/ambience.ts',
+    'src/data/sketch-scenes.ts',
+    'src/pages/demos/csudt/index.astro',
+  ];
+  const TESTS = [
+    'tests/unit/csudt-claims.test.ts',
+    'tests/unit/ambience.test.ts',
+    'tests/unit/learners-teachers.test.ts',
+    'tests/e2e/site.spec.ts',
+  ];
+  /** D87's row in the decision log. */
+  const d87 = read('docs', 'DECISIONS.md')
+    .split('\n')
+    .find((row) => row.startsWith('| D87 |'));
+
+  it('writes no address, repository name or storage detail into the files D87 changed', () => {
+    for (const file of [...CHANGED, ...TESTS]) {
+      const text = read(file);
+      expect(text, file).not.toMatch(HOST);
+      expect(text, file).not.toMatch(DEV_URL);
+      expect(text, file).not.toMatch(REPOSITORY);
+    }
+    // The decision log's older rows name the Worker's address kind and its tables (D09, D43);
+    // D87's own row and the other files do not.
+    expect(d87, 'the D87 row').toBeDefined();
+    for (const [where, text] of [
+      ...CHANGED.filter((file) => file !== 'docs/DECISIONS.md').map((file) => [file, read(file)]),
+      ['the D87 row', d87!],
+    ]) {
+      expect(text, where).not.toMatch(STORAGE);
+      expect(text, where).not.toMatch(D1);
+    }
+  });
+
+  it('says nothing about running the talk’s version beyond its hosting line', () => {
+    for (const [where, text] of [
+      ['facts.md §5.3', CIVIC],
+      ['the D87 row', d87!],
+      ...Object.entries(PAGES),
     ])
-      expect(read(file), file).not.toMatch(host);
+      expect(text.replace(/’/g, "'"), where).not.toMatch(RUNNING);
+  });
+
+  it('has no address of a workers.dev or pages.dev host, and no link to the prototype’s repository, anywhere', () => {
+    for (const file of textFiles('.')) {
+      const text = read(file);
+      expect(text, file).not.toMatch(HOST);
+      expect(text, file).not.toMatch(DEV_URL);
+      expect(text, file).not.toMatch(REPOSITORY_URL);
+    }
   });
 });

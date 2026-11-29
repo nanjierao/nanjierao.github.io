@@ -191,14 +191,36 @@ they supersede the CVs and the research statement wherever they differ.
   twin coupling, incentive substrate, verification locus, temporal regime, access threshold),
   plus a privacy boundary. Grounded in value-sensitive design, contextual integrity,
   self-determination theory.
-- CS-UDT prototype for Jacksonville hurricane flooding: zero-install browser client; in the
-  design, an LLM parses citizen reports and social posts into hazard events, and the demo
-  substitutes keyword rules for the LLM, so the LLM step is designed, not built (the slides mark
-  it "planned", below); three-channel convergence rule (sensor anomaly + citizen report + social
-  post in the same map cell); when only two are present, nearby residents get a one-tap
-  verification quest (the demo's quests are fixed: set in advance). Until Nov 29, 2026 this line
-  listed an "LLM pipeline" as part of the prototype, called the sensor anomaly "official" and
-  said "when two agree" (D86).
+- CS-UDT prototype for Jacksonville hurricane flooding: zero-install browser client; an LLM step
+  that parses citizen reports and social posts into hazard events (the live demo at DTRUE 2026 ran
+  it on a server; the copy on this site has no server and uses keyword rules: the next item);
+  three-channel convergence rule (sensor anomaly + citizen report + social post in the same map
+  cell); when only two are present, nearby residents get a one-tap verification quest (the demo's
+  quests are fixed: set in advance). Until Nov 29, 2026 this line listed an "LLM pipeline" as part
+  of the prototype, called the sensor anomaly "official" and said "when two agree" (D86). D86 then
+  had it say, from the abstract, that the LLM step was the design's and that the demo substituted
+  keyword rules for it; D87 replaced that the same day with Jimmy's word on the live demo.
+- The live demo's LLM step (D87). Jimmy, Nov 29, 2026: "我们线下演示确实是claude 后台解析"
+  (in plain English: our in-person demo at DTRUE did parse the reports with Claude on the
+  backend). The site says it in these words: "In the live demo at DTRUE 2026, a server sent each
+  report and post to an LLM (Claude) to parse into a hazard event, with keyword rules as a
+  fallback. The copy on this site has no server and uses keyword rules only." The fallback, like
+  the QR target and the hosting below, comes from Jimmy's message of the same day, which relayed
+  his teammate Jatin Verma's notes on running the talk's version (the notes stay out of the
+  repository). The copy on this site is the two demo files in `public/demos/csudt/` (below),
+  unchanged: no server, keyword rules only. The abstract's own words (below: "the demo
+  substitutes keyword rules for the LLM") and the talk slides (pp. 17 and 31, which mark the
+  parser "planned") say otherwise; for the live demo, the site follows Jimmy's confirmation of
+  Nov 29, 2026.
+- Where the talk pointed (Jimmy, Nov 29, 2026; D87): the demo address the talk slides print on
+  pp. 19 and 28 and their two QR codes open a build of the demo that Jatin Verma runs on
+  Cloudflare, the talk's version, not /demos/csudt/. This file does not record its address.
+- Hosting of the talk's version (Jimmy, Nov 29, 2026; D87), in the words the site uses: "The
+  talk's version runs on Cloudflare Workers with a D1 database. It stores no exact coordinates,
+  strips photo metadata before storing a photo, and keeps device ids only as hashes."
+- `TODO(jimmy)` (an option, not on the site; nothing changes until you say so): whether to add
+  LociVision to the site, and with it a line that CS-UDT's hosting follows your LociVision
+  approach.
 - Simulated replay modeled on Hurricane Irma (Sep 10–12, 2017), with simulated phone barometers
   in 14 neighborhoods: first three-channel confirmation **10.8 hours** into a 30-hour replay; by
   hour 19, four confirmed cells and three open quests; official stations alone, as in a
@@ -216,7 +238,8 @@ they supersede the CVs and the research statement wherever they differ.
 - The extended abstract's own words (the copy Jimmy sent on Nov 29, 2026, p. 1; quoted for D86,
   Jimmy reviews; [11] and [12] in them are the abstract's own reference numbers, not §6's):
   - The LLM step: "a large language model (LLM) step that parses citizen reports and social
-    posts into structured hazard events (the demo substitutes keyword rules for the LLM)".
+    posts into structured hazard events (the demo substitutes keyword rules for the LLM)". For
+    the live demo at DTRUE 2026, Jimmy's word of Nov 29, 2026 above holds instead (D87).
   - The rule: "An event is confirmed only when a sensor anomaly, a citizen report, and a social
     post co-occur in the same ~2.8 km grid cell within ±4 h of one of them, whatever their
     content."
@@ -243,11 +266,13 @@ they supersede the CVs and the research statement wherever they differ.
   for papers says the same; this file said "EPiC Series in Technology" before; on Nov 29, 2026
   web search reported the call under both names, and whether this abstract is in the volume is
   open: §6). No link or DOI yet.
-- Live demo files: `public/demos/csudt/csudt_dashboard.html` (planner view) and
+- Demo files of the copy on this site (not the live demo at DTRUE 2026, which is the talk's
+  version, above): `public/demos/csudt/csudt_dashboard.html` (planner view) and
   `csudt_mobile.html` (citizen client). Background: `source/csudt/README.md`. Their labels call
   the keyword parse "LLM" (the client's "Note (the LLM structures this)"; the dashboard's
-  "Social signals (LLM-parsed)" and its "LLM:" chips). `TODO(jimmy)`: say whether to relabel
-  them; they are not changed without your word.
+  "Social signals (LLM-parsed)" and its "LLM:" chips), and /demos/csudt/ says so after the two
+  sentences above (D87): "Where its labels say “LLM”, keyword rules do the parsing."
+  `TODO(jimmy)`: say whether to relabel them; they are not changed without your word.
 
 ### 5.4 Embodied and creative learning
 - Hands as Narrators (ICIDS 2026, full paper): remote web platform logging every video-scrub
@@ -382,15 +407,17 @@ says so.
   on the puppet.
 - Scene 4, flooded street (§5.3; labeled simulated; names the coauthors since the author list
   was verified on Nov 25, 2026): sensor anomaly, citizen report and social post in the same map
-  cell; when two agree, a one-tap verification quest; when three agree, confirmed; in the
-  design an LLM parses reports and posts, and the scene's note says that keyword rules stand in
-  for it in the demo; 10.8 hours into a 30-hour replay, three channels first coincided in one
-  cell, with simulated phone barometers; by hour 19, four confirmed cells and three open quests,
-  and one with official stations alone; the abstract's sentence on mechanism behavior, not
-  detection performance (§5.3). Until Nov 29, 2026 the scene called the sensor "official", had
-  an LLM parse the post, said the three channels first "agreed" and gave the counts "at the
-  storm's peak" (D86). Design: the visitor can switch channels off, and with one channel left
-  the scene says neither rule applies.
+  cell; when two agree, a one-tap verification quest; when three agree, confirmed; an LLM
+  parses the post into a hazard event, and the scene's note gives §5.3's two sentences on the
+  live demo at DTRUE 2026 and the copy on this site (D87); 10.8 hours into a 30-hour replay,
+  three channels first coincided in one cell, with simulated phone barometers; by hour 19, four
+  confirmed cells and three open quests, and one with official stations alone; the abstract's
+  sentence on mechanism behavior, not detection performance (§5.3). Until Nov 29, 2026 the scene
+  called the sensor "official", had an LLM parse the post, said the three channels first
+  "agreed" and gave the counts "at the storm's peak" (D86). From D86 until D87, the same day, its
+  step said "In the design, an LLM parses it" and its note "In the demo, keyword rules stand in
+  for the LLM." Design: the visitor can switch channels off, and with one channel left the scene
+  says neither rule applies.
 
 - Teacher scenes (D73, D75, D76), on the home page in a group of their own, listed on
   /research/teacher-support/; one per teacher-facing paper (§5.5), and for PRIS two, its
@@ -688,8 +715,10 @@ talk (D86). None is hosted yet; each waits on his word:
   "Computing", his word.
 - `TODO(jimmy)` slides: "Dr." before his name on pp. 1 and 28 (the site does not use it before
   the degree is granted, D65); the conference's artwork, with the whole poster hidden by
-  clipping; an outside demo address on pp. 19 and 28 and in two QR codes, not this site's demo;
-  his coauthors' agreement; alt texts that are file names.
+  clipping; his coauthors' agreement; alt texts that are file names. Answered on Nov 29, 2026
+  (D87): the demo address on pp. 19 and 28 and the two QR codes open the talk's version of the
+  demo, a build that Jatin Verma runs on Cloudflare (§5.3), not this site's copy; this file does
+  not record the address.
 
 The publication timeline on /publications/ (Jimmy, Nov 29, 2026; D83): the years 2024 and 2025,
 which have no paper, are marked "Full-time dad", with small line drawings of everyday care (a
@@ -776,7 +805,7 @@ Optional (on Google Scholar, omitted from recent CVs — ask Jimmy): 饶正寿, 
 
 | Build | When | Facts | Media |
 |---|---|---|---|
-| CS-UDT flood digital twin (live demo) | 2026 | See 5.3 | demo files; `TODO` screenshots |
+| CS-UDT flood digital twin (demo files on this site; the talk's version: 5.3) | 2026 | See 5.3 | demo files; `TODO` screenshots |
 | LLM interest-extraction pipeline | ICALT 2026 study | Qualtrics front end, JavaScript backend, OpenAI API, five-step extraction prompt, no cross-call retention; used by 77 participants | `TODO` diagram |
 | Gaze + interaction-log study platform | ICIDS 2026 study (`TODO` build year) | WebGazer.js gaze stream synchronized with time-stamped scrubbing and keystrokes; each inferred episode anchored to a logged event to offset webcam gaze noise; N = 24 | `TODO` |
 | Academic revision checklist (open source, github.com/JimmyRaoUF/academic-revision-checklist) | Oct 2026 (v1.0.0 published Oct 29, 2026) | A revision checklist for academic English, written for a first-time reader: 66 rules (54 with a sentence from the dissertation before and after the fix, 62 with a way to check for it), a 16-item quick list, the method "one case, one rule, the whole document" (fix the sentence where a reader stopped, write the fix as a rule that can be checked, then check the whole document for it), reading protocols, and a script that lists candidates for the mechanical checks (Python 3, no other packages; reads .tex, .md and .txt). The rules come from five weeks and more than 60 revision rounds of his English-language HCI dissertation; each began as one sentence where a reader stopped. In his own revision an abbreviation check flagged 13 places, of which 3 were real problems (the v1.0.0 script has no abbreviation check). "Reads like AI" there means the places where a first-time reader stops or reads twice; it is not a tool for getting past AI detectors. Use: as a checklist, as a Claude Code skill, or pasted into another AI assistant. Rules written in Chinese with English example sentences; SKILL.md in English. Text CC BY 4.0, scripts MIT. First posted in a Zhihu answer. Source: the repository README, v1.0.0 | `TODO` screenshots |

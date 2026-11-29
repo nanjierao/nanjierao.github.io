@@ -11,9 +11,9 @@ builds: [cs-udt]
 # facts.md §5.3 says "Everything in the demo is labeled SIMULATED", but the demo labels its
 # station locations and the phone's sensors as real; the page uses the narrower wording.
 # TODO(jimmy): correct that sentence in facts.md §5.3.
-# The LLM step and the replay as the DTRUE 2026 extended abstract gives them (facts.md §5.3, D86):
-# the LLM step is the design's, and the demo uses keyword rules; the replay's counts carry their
-# conditions.
+# The LLM step as Jimmy confirmed it on Nov 29, 2026 (facts.md §5.3, D87): the live demo at
+# DTRUE 2026 parsed with Claude on a server, and the copy on this site uses keyword rules only.
+# The replay as the DTRUE 2026 extended abstract gives it (D86): its counts carry their conditions.
 ---
 
 import DimensionGrid from '../../components/figures/DimensionGrid.astro';
@@ -36,9 +36,10 @@ on value-sensitive design, contextual integrity, and self-determination theory.
 
 ## CS-UDT: a flood prototype for Jacksonville
 
-Residents take part from a zero-install browser client, so they need no app. In the design, an
-LLM parses citizen reports and social posts into hazard events; the demo substitutes keyword
-rules for the LLM. A convergence rule decides what counts as confirmed:
+Residents take part from a zero-install browser client, so they need no app. In the live demo
+at DTRUE 2026, a server sent each report and post to an LLM (Claude) to parse into a hazard
+event, with keyword rules as a fallback. The copy on this site has no server and uses keyword
+rules only. A convergence rule decides what counts as confirmed:
 
 <Figure title="How the prototype confirms a flood event">
   <Flow

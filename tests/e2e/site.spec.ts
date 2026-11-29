@@ -767,19 +767,23 @@ test.describe('CS-UDT phone demo', () => {
   });
 });
 
-// The prototype as the DTRUE 2026 extended abstract states it (facts.md §5.3, D86): the LLM step is
-// the design's and the demo uses keyword rules; the replay's counts come with their conditions and
-// with the abstract's sentence on what a confirmation means; where the rule's channels meet, the
-// rewritten lines use the abstract's words. The texts are pinned whole, as the unit tests
-// (tests/unit/csudt-claims.test.ts) hold them to facts.md.
-test('the CS-UDT pages say what is built and what the replay shows (D86)', async ({ page }) => {
+// The prototype's LLM step as Jimmy confirmed it on Nov 29, 2026 (facts.md §5.3, D87): the live
+// demo at DTRUE 2026 parsed with Claude on a server, and the copy on this site uses keyword rules
+// only. The replay as the DTRUE 2026 extended abstract states it (D86): its counts come with their
+// conditions and with the abstract's sentence on what a confirmation means; where the rule's
+// channels meet, the rewritten lines use the abstract's words. The texts are pinned whole, as the
+// unit tests (tests/unit/csudt-claims.test.ts) hold them to facts.md.
+test('the CS-UDT pages say what the live demo did and what the replay shows (D86, D87)', async ({
+  page,
+}) => {
   const meaning =
     'With a citywide simulated pressure drop, confirmations mark where reports and posts coincided: mechanism behavior, not detection performance';
+  const liveDemo =
+    'In the live demo at DTRUE 2026, a server sent each report and post to an LLM (Claude) to parse into a hazard event, with keyword rules as a fallback. The copy on this site has no server and uses keyword rules only';
   await page.goto('/research/civic-digital-twins/');
   const civic = page.locator('main');
-  await expect(civic).toContainText(
-    'In the design, an LLM parses citizen reports and social posts into hazard events; the demo substitutes keyword rules for the LLM.',
-  );
+  await expect(civic).toContainText(`${liveDemo}.`);
+  await expect(civic).not.toContainText('In the design');
   await expect(civic.locator('.flow')).toContainText('Sensor anomaly');
   await expect(civic.locator('.flow')).not.toContainText('Official');
   const replay = civic.locator('.fig').filter({ has: page.locator('.replay') });
@@ -799,8 +803,9 @@ test('the CS-UDT pages say what is built and what the replay shows (D86)', async
         ]),
       ),
     );
-  expect(rows.Pipeline).toBe(
-    'In the design, an LLM parses citizen reports and social posts into hazard events; the demo substitutes keyword rules for the LLM',
+  expect(rows.Pipeline).toBe(liveDemo);
+  expect(rows.Hosting).toBe(
+    'The talk’s version runs on Cloudflare Workers with a D1 database. It stores no exact coordinates, strips photo metadata before storing a photo, and keeps device ids only as hashes',
   );
   expect(rows.Verification).toBe(
     'Three-channel convergence rule: a sensor anomaly, a citizen report and a social post in the same ~2.8 km grid cell, within ±4 h of one of them, whatever their content',
@@ -811,9 +816,9 @@ test('the CS-UDT pages say what is built and what the replay shows (D86)', async
   expect(rows.Replay).toBe(
     `Simulated 30-hour replay modeled on Hurricane Irma (Sep 10–12, 2017): with simulated phone barometers in 14 neighborhoods, the first three-channel confirmation came 10.8 hours in, and by hour 19 there were four confirmed cells and three open quests; official stations alone, as in a zero-install deployment, gave one. ${meaning}`,
   );
-  await expect(page.locator('main')).not.toContainText('LLM pipeline');
+  await expect(page.locator('main')).not.toContainText('In the design');
 
-  // On /builds the prototype has no "AI and LLMs" mark and no "LLM pipeline" tag.
+  // On /builds the prototype has the "AI and LLMs" mark and the "LLM pipeline" tag (D61, D87).
   await page.goto('/builds/');
   const row = page
     .locator('.matrix tbody tr')
@@ -821,16 +826,18 @@ test('the CS-UDT pages say what is built and what the replay shows (D86)', async
   const areas = await page.locator('.matrix thead th.matrix__area').allTextContents();
   const ai = areas.findIndex((text) => text.trim() === 'AI and LLMs');
   expect(ai).toBeGreaterThanOrEqual(0);
-  await expect(row.locator('td').nth(ai)).toHaveText('no');
+  await expect(row.locator('td').nth(ai)).toHaveText('yes');
   const card = page
     .locator('.build-card')
     .filter({ has: page.getByRole('link', { name: 'CS-UDT flood digital twin' }) });
-  await expect(card.locator('.tag-list')).not.toContainText('LLM');
+  await expect(card.locator('.tag-list')).toContainText('LLM pipeline');
 
   await page.goto('/demos/csudt/');
-  await expect(page.locator('main')).toContainText(
-    'In the design, an LLM parses the reports and posts; in this demo, keyword rules do, even where its labels say “LLM”.',
+  // The two sentences, then the note on the copy's own labels (facts.md §5.3, D87).
+  await expect(page.locator('main .lede')).toContainText(
+    `${liveDemo}. Where its labels say “LLM”, keyword rules do the parsing.`,
   );
+  await expect(page.locator('main')).not.toContainText('In the design');
 });
 
 test.describe('learners and teachers on the home page (D66)', () => {
@@ -1235,9 +1242,10 @@ test.describe('sketch scenes on the home page (D68)', () => {
     );
     await expect(results).toContainText('mechanism behavior, not detection performance.');
     await expect(results).not.toContainText('storm’s peak');
-    // The note under the scene says the demo's keyword rules stand in for the LLM.
+    // The note under the scene says what the live demo did and what the copy on this site does
+    // (facts.md §5.3, D87).
     await expect(city.locator('.sk__source')).toContainText(
-      'In the demo, keyword rules stand in for the LLM.',
+      'In the live demo at DTRUE 2026, a server sent each report and post to an LLM (Claude) to parse into a hazard event, with keyword rules as a fallback. The copy on this site has no server and uses keyword rules only.',
     );
 
     await report.uncheck();
