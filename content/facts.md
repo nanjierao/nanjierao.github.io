@@ -805,14 +805,15 @@ confirms it; delete it if he says it's wrong.
 
 ## 17. Where the background art comes from (D80, D81)
 
-Jimmy, Nov 29, 2026: the photos behind the Sea life and Memory pieces backgrounds are his own,
-taken at the Harn Museum of Art, University of Florida. The photos stay out of the repository; the
-site's art is drawn for it, and nothing in it is copied or traced from them. /credits names the
-works.
+Jimmy, Nov 29, 2026: the photos behind the Sea life and Memory pieces backgrounds are "real pics
+shot at Harn museum", the Harn Museum of Art, University of Florida. (Who took them is not said, and
+the site does not say.) The photos stay out of the repository; the site's art is drawn for it, and
+nothing in it is copied or traced from them. /credits credits both works: it names the first, and
+the chandelier stays unnamed until Jimmy confirms it.
 - Sea life: the exhibition "Oliver Jeffers: Life at Sea", in which visitors add paper sea
   creatures to an ocean (Jimmy: "the life at sea"). Harn page:
   https://harn.ufl.edu/exhibitions/oliver-jeffers-life-at-sea/ (found by web search, Nov 29, 2026).
 - Memory pieces: a chandelier of small hanging pieces (Jimmy: "memory bits chandelier"). Web search
   (Nov 29, 2026) suggests Mabel Poblet's "Diarios de viaje", made of mirrors and small photographs,
   in the Harn's exhibition "Layered Lives". **VERIFY**: the site names no artist or title for it
-  until Jimmy confirms which work he photographed.
+  until Jimmy confirms which work the photo shows.
