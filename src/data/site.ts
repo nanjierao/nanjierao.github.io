@@ -27,11 +27,12 @@ export const HEADSHOT_ALT =
   'Nanjie (Jimmy) Rao, smiling, in a dark suit jacket, leaning on a railing beside a tall window.';
 
 /**
- * Intro-strip line. facts.md §3 option 4 (dissertation-aligned), a placeholder until Jimmy picks
- * the headline (S1 prompt). TODO(jimmy): choose the headline in facts.md §3.
+ * The positioning line: facts.md §3 option 2 as a statement, Jimmy's choice (Nov 29, 2026; D82).
+ * It sits under the heading of the sketch scenes and is the home page's description; the intro
+ * strip has no line of its own.
  */
 export const POSITIONING =
-  'An AI tutor teaches from what reaches it about a student. I study where that information should come from — asking, teaching, or the records students already produce.';
+  'I study where an AI’s knowledge of a person should come from, and how anyone can check it.';
 
 /**
  * Research umbrella line: the default from facts.md §5 (Jimmy's Sept 2026 research statement),

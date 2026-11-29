@@ -20,7 +20,7 @@ import {
   isListedWorkingPaper,
 } from '../../src/lib/visibility.ts';
 import { isSelf } from '../../src/lib/format.ts';
-import { FLAGS, PERSON } from '../../src/data/site.ts';
+import { FLAGS, PERSON, POSITIONING } from '../../src/data/site.ts';
 import { STATUS } from '../../src/data/cv.ts';
 import { CLASS_STUDY_FORBIDDEN, VENUE_YEAR } from './class-study-patterns.ts';
 
@@ -85,6 +85,17 @@ describe('identity in the intro strip (facts.md §1, §2; D64)', () => {
     expect(degree).toBe(STATUS.defense.replace(/\.$/, ''));
     expect(status).toContain(`("${STATUS.degreeNote}")`);
     expect(STATUS.role).not.toContain('candidate');
+  });
+
+  it('takes the positioning line word for word from facts.md §3, as Jimmy chose it (D82)', () => {
+    const chosen = section(3)
+      .replace(/\s+/g, ' ')
+      .match(/Chosen \(Jimmy, Nov 29, 2026; D82\): option 2 as a statement, "([^"]+)"/);
+    expect(chosen?.[1]).toBe(POSITIONING.replace(/’/g, "'"));
+    // Option 2 itself, turned from a question about "you" into what Jimmy studies.
+    expect(section(3)).toContain(
+      '2. "Where should an AI\'s knowledge of you come from, and how would anyone check it?"',
+    );
   });
 
   it('drops the bracketed note after the month facts.md §2 names (D26, D65)', () => {

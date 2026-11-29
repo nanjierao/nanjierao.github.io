@@ -110,8 +110,9 @@ panel can be a stub).
   THIRD_PARTY.md (wordcloud2.js or matter-js floating words). Portal ↔ word linking (hover/focus a
   portal → its words glow and drift toward it; click a word → blurb + link), an HTML-list fallback,
   and a reduced-motion static state.
-- On a 390 × 844 phone, the first screen shows the name, the one line, CV / Publications / Email,
-  and the heading of the sketch scenes (D79).
+- On a 390 × 844 phone, the first screen shows the name, the role line, CV / Publications /
+  Email, and the heading of the sketch scenes (D79; the positioning line moved under that heading,
+  D82).
 - Each variant has its own token set (type scale, light/dark colors, spacing). Report WCAG
   contrast ratios. Measure homepage JS (gzipped) and Lighthouse mobile for each variant.
 PR: side-by-side screenshots (phone/desktop, light/dark), a metrics table, a short pros/cons note

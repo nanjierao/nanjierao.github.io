@@ -11,8 +11,9 @@ outside review; v1 and v2 the same day. Decisions and their status:
 Replace the 2019-era page at cise.ufl.edu/~nr0 with a site that *shows* what Jimmy does and keeps
 running with almost no upkeep. It lives at https://nanjierao.github.io, built by GitHub Actions
 from a public repository that Jimmy maintains with Claude Code cloud sessions. The homepage opens with
-a compact intro strip (name, photo, role, one line, CV, publications, email) for anyone who needs the facts in
-five seconds. Below it are the sketch scenes of his research (D79), then a living word cloud of
+a compact intro strip (name, photo, role, CV, publications, email) for anyone who needs the facts in
+five seconds. Below it are the sketch scenes of his research (D79), under the one line of what he
+studies (D82), then a living word cloud of
 his research background and three doors.
 **Hands** (left, most technical) starts telling a story with Jimmy's recorded hand motion, and the
 visitor's own hand can take over through the camera, all in the browser. **Ask** (middle) answers
@@ -37,7 +38,8 @@ analysis. The site adapts good open-source work instead of reinventing it.
 
 ## 2. Positioning
 
-Headline options: `content/facts.md` §3 (Jimmy picks; option 4 matches the final dissertation).
+Headline: `content/facts.md` §3 option 2 as a statement, chosen by Jimmy on Nov 29, 2026 (D82); it
+sits under the heading of the sketch scenes and is the home page's description.
 Research overview: one umbrella line (Jimmy picks; default from his research statement) over three
 contexts: **Personal · Embodied · Civic** (D27, D45). Proof points, each linked to evidence: ICALT
 2026 and ICIDS 2026 first-author full papers; the DTRUE 2026 framework and working prototype (with
@@ -70,10 +72,10 @@ teaching (COP 3530 discussion sections for ~150 students in total; co-taught gra
 
 ## 4. Homepage
 
-Top to bottom (D21, D79):
+Top to bottom (D21, D79, D82):
 - **Intro strip**: name with 饶楠杰 beside it as live text (D64; optional pronunciation button,
   D36), the headshot, one role line from facts.md §2 (role, lab and advisor, degree date; D64),
-  one-line positioning (facts.md §3),
+  no positioning line of its own (it heads the sketch scenes, D82),
   status line (facts.md §2, only once Jimmy approves one), and three actions: CV (PDF),
   Publications, Email. Small "Elsewhere" links: Google Scholar, GitHub (JimmyRaoUF), YouTube,
   Zhihu, and whichever of ORCID and LinkedIn facts.md §13 lists; on a wide screen these links
@@ -81,7 +83,9 @@ Top to bottom (D21, D79):
   with the heading of the sketch scenes below it; the scene buttons start one scroll lower
   (D64, D79).
 - **How AI learns about people and places** (D68, D79; right after the intro strip, before the
-  word cloud; the section's id is `scenes`). Nine sketch scenes:
+  word cloud; the section's id is `scenes`). Under its heading, the positioning line (facts.md
+  §3, D82): "I study where an AI’s knowledge of a person should come from, and how anyone can
+  check it." Then nine sketch scenes:
   a browser tracker (prototype), a dorm laptop and a dining-hall phone (synthetic student), a
   classroom puppet, a flooded street (simulated), and the four teacher scenes (D73, D75: a
   classroom tablet, the Kinect pilot, the Zoom study and a staff room), back on the home page
@@ -346,7 +350,7 @@ Before S1 (in the browser; steps in SESSION_PROMPTS "Setup in the browser")
 While S1 is open
 5. Make a public CV PDF (no phone number or home address; Study 1's name-only figure as 29%) and
    upload it to `inbox/`.
-6. Pick the headline (facts.md §3), the status line (§2), and whether to link LinkedIn and
+6. Pick the status line (§2) (the headline is chosen: facts.md §3, D82), and whether to link LinkedIn and
    ORCID (§13). (The DTRUE author list is verified, D72. The public email is set:
    raon@ufl.edu, §1, D70.)
 
@@ -363,7 +367,7 @@ Later
 
 ## 17. Open decisions for Jimmy
 
-Headline (facts.md §3) and bio; status line (§2); umbrella line (D45); working
+Bio (facts.md §3); status line (§2); umbrella line (D45); working
 papers and the 2019 Chinese paper (D28); reflections (D12, D34); design direction (S2); optional
 touches (D36); statement PDFs on /cv; whether and when to switch on live AI (S8); which paper
 PDFs to host, and his exception to facts.md §15 for published papers (D78); the backgrounds'
