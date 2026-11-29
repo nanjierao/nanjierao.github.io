@@ -308,7 +308,9 @@ items:
     a: >-
       He presented the Sense–Engage–Govern framework orally at DTRUE 2026 on UF's Jacksonville
       campus on November 20, 2026, where it received a Best Paper Mention. A version of the talk's
-      flood demo runs on this site.
+      flood demo runs on this site. In the live demo at DTRUE 2026, a server sent each report and
+      post to an LLM (Claude) to parse into a hazard event, with keyword rules as a fallback. The
+      copy on this site has no server and uses keyword rules only.
     sources: [/talks/dtrue-2026/, /demos/csudt/]
     audience: [general]
     status: ready

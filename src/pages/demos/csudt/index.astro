@@ -1,7 +1,8 @@
 ---
 // D46 planned this page, https://nanjierao.github.io/demos/csudt/, as the QR target for DTRUE 2026.
-// The talk slides' QR codes point to a demo outside this site instead (facts.md §6, D86).
-// TODO(jimmy): whose demo that is, and whether this page should be the one the talk points to.
+// The talk slides' QR codes open the talk's version instead, a build of the demo that Jatin Verma
+// runs on Cloudflare (Jimmy, Nov 29, 2026; facts.md §5.3, §6; D87). Its address stays out of the
+// repository. This page is the site's own copy: no server, keyword rules only.
 // Links the two self-contained demo files in public/demos/csudt/, which are not modified here.
 // S4 turns this into the full explainer.
 import BaseLayout from '../../../layouts/BaseLayout.astro';
@@ -20,8 +21,10 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
       A crowd-sourced urban digital twin for hurricane flooding in Jacksonville. The storm replay is
       simulated, modeled on Hurricane Irma (Sep 10–12, 2017), and all community content is
       synthetic. Official station locations are real but approximate, and the citizen client reads
-      your own phone’s sensors and location only if you allow it. In the design, an LLM parses the
-      reports and posts; in this demo, keyword rules do, even where its labels say “LLM”.
+      your own phone’s sensors and location only if you allow it. In the live demo at DTRUE 2026, a
+      server sent each report and post to an LLM (Claude) to parse into a hazard event, with keyword
+      rules as a fallback. The copy on this site has no server and uses keyword rules only. Where
+      its labels say “LLM”, keyword rules do the parsing.
     </p>
 
     <ul class="demo-links plain-list">

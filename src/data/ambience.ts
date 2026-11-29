@@ -77,8 +77,9 @@ export const THREADS: Thread[] = [
   { term: 'interest phases' },
   {
     term: 'social media posts',
-    // The word cloud's blurb compares posts with browsing history in IEEE ICALT 2026 only. In
-    // the flood twin an LLM reading posts is the design's, not the demo's (facts.md §5.3, D86).
+    // The word cloud's blurb compares posts with browsing history in IEEE ICALT 2026 only. For
+    // the flood twin the line says only that posts are one of its three channels (D86): the live
+    // demo parsed them with Claude, the copy on this site with keyword rules (facts.md §5.3, D87).
     line: 'An LLM reads posts for a student’s interests; in a flood twin, posts are one of three channels.',
   },
   { term: 'crowd-sourced sensing' },
@@ -176,8 +177,8 @@ const ASSOCIATION = swap(
 
 /**
  * The flood replay's data are simulated: the first sentence of the city scene's own note, as a
- * label. Its second, on the demo's keyword rules, is not about the replay: the rule confirms
- * whatever the channels' content (facts.md §5.3).
+ * label. The rest, on how the live demo and the copy on this site parse reports and posts, is
+ * not about the replay: the rule confirms whatever the channels' content (facts.md §5.3).
  */
 const SIMULATED = swap(
   sentences(city.note)[0]!,
