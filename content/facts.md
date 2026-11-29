@@ -813,12 +813,12 @@ confirms it; delete it if he says it's wrong.
 Jimmy, Nov 29, 2026: the photos behind the Sea life and Memory pieces backgrounds are "real pics
 shot at Harn museum", the Harn Museum of Art, University of Florida. (Who took them is not said, and
 the site does not say.) The photos stay out of the repository; the site's art is drawn for it, and
-nothing in it is copied or traced from them. /credits credits both works: it names the first, and
-the chandelier stays unnamed until Jimmy confirms it.
+nothing in it is copied or traced from them. /credits names both works.
 - Sea life: the exhibition "Oliver Jeffers: Life at Sea", in which visitors add paper sea
   creatures to an ocean (Jimmy: "the life at sea"). Harn page:
   https://harn.ufl.edu/exhibitions/oliver-jeffers-life-at-sea/ (found by web search, Nov 29, 2026).
-- Memory pieces: a chandelier of small hanging pieces (Jimmy: "memory bits chandelier"). Web search
-  (Nov 29, 2026) suggests Mabel Poblet's "Diarios de viaje", made of mirrors and small photographs,
-  in the Harn's exhibition "Layered Lives". **VERIFY**: the site names no artist or title for it
-  until Jimmy confirms which work the photo shows.
+- Memory pieces: Mabel Poblet's "Diarios de viaje" (Jimmy: "memory bits chandelier"; he confirmed
+  the work on Nov 29, 2026: "chandelier 就是 Mabel Poblet 的 Diarios de viaje"). A chandelier of
+  mirrors and small photographs, in the Harn's exhibition "Layered Lives" (web search, Nov 29,
+  2026: The Independent Florida Alligator, Sept 2026; the Harn's announcement,
+  https://harn.ufl.edu/news/harn-museum-of-art-announces-layered-lives-a-landmark-exhibition-of-contemporary-cuban-art-by-women/).
