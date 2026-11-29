@@ -1254,8 +1254,24 @@ test.describe('when the card or the findings are slow or fail to load (D80)', ()
     await expect(page.locator('dialog.amb-dlg[open]')).toHaveCount(0);
     await expect(find).not.toHaveAttribute('aria-busy');
     await expect(find).toBeFocused();
-    // Escape puts the note away; the next try, with the findings back, opens the card.
+    // A modifier alone keeps the note; the next key puts it away, so it never stays over the
+    // page (or over the Background choices on a phone) while the visitor moves on.
+    await page.keyboard.press('Shift');
+    await expect(note).toHaveText('The findings could not load. Please try again.');
+    await page.keyboard.press('Tab');
+    await expect(note).toHaveText('');
+    // So do Escape and a click; the next try, with the findings back, opens the card.
+    await find.focus();
+    await page.keyboard.press('Enter');
+    await expect(note).toHaveText('The findings could not load. Please try again.');
     await page.keyboard.press('Escape');
+    await expect(note).toHaveText('');
+    await find.click();
+    await expect(note).toHaveText('The findings could not load. Please try again.');
+    await page
+      .locator('footer p')
+      .filter({ hasText: 'Annotations' })
+      .click({ position: { x: 2, y: 2 } });
     await expect(note).toHaveText('');
     await page.unroute('**/ambience/findings.json');
     await find.click();
@@ -1292,6 +1308,116 @@ test.describe('when the card or the findings are slow or fail to load (D80)', ()
       );
       await page.unroute('**/ambience/findings.json');
     }
+  });
+
+  test('a click elsewhere drops a slow request; a touch that scrolls the page does not', async ({
+    page,
+    isMobile,
+  }) => {
+    await isolate(page);
+    let release = () => {};
+    let held = new Promise<void>((done) => (release = done));
+    await page.route('**/ambience/findings.json', async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto('/publications/');
+    const find = page.getByRole('button', { name: 'Show a finding' });
+    const dialog = page.locator('dialog.amb-dlg[open]');
+    // A click on text outside main, which moves no focus.
+    await find.click();
+    await expect(find).toHaveAttribute('aria-busy', 'true');
+    await page
+      .locator('footer p')
+      .filter({ hasText: 'Annotations' })
+      .click({ position: { x: 2, y: 2 } });
+    await expect(find).not.toHaveAttribute('aria-busy');
+    let arrived = page.waitForResponse('**/ambience/findings.json');
+    release();
+    await arrived;
+    await page.waitForTimeout(300);
+    await expect(dialog).toHaveCount(0);
+    if (!isMobile) return;
+    // On a phone, a swipe over the page while the card loads is a scroll, not a move away.
+    await page.unroute('**/ambience/findings.json');
+    held = new Promise<void>((done) => (release = done));
+    await page.route('**/ambience/findings.json', async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto('/publications/');
+    await find.tap();
+    await expect(find).toHaveAttribute('aria-busy', 'true');
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: 200, y: 600 }],
+    });
+    for (let y = 585; y >= 420; y -= 15)
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ x: 200, y }],
+      });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    await expect(find).toHaveAttribute('aria-busy', 'true');
+    arrived = page.waitForResponse('**/ambience/findings.json');
+    release();
+    await arrived;
+    await expect(dialog).toHaveCount(1);
+  });
+
+  test('a carrier that cannot open the card says so where the visitor is', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'Carriers live in the margins of wide screens.');
+    await isolate(page);
+    await choose(page, 'sea');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    // As after a deploy that renamed the card's code while the page was open.
+    await page.route(/\/_astro\/card[^/]*\.js$/, (route) => route.abort());
+    await page.goto('/publications/');
+    await artShown(page);
+    await expect(page.locator('.amb-m [data-work]')).toHaveCount(7);
+    await page.mouse.wheel(0, 1200);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(600);
+    await page.locator('.amb-m [data-work]').first().click({ force: true });
+    const note = page.locator('[data-amb-note]');
+    await expect(note).toHaveText('The findings could not load. Please try again.');
+    const box = (await note.boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(900);
+    await expect(page.locator('dialog.amb-dlg[open]')).toHaveCount(0);
+  });
+
+  test('margins whose findings failed ask again on a redraw 30 s later', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'Carriers live in the margins of wide screens.');
+    await isolate(page);
+    await page.clock.install();
+    await choose(page, 'sea');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    let calls = 0;
+    await page.route('**/ambience/findings.json', (route) => {
+      calls++;
+      return route.fulfill({ status: 404, body: '' });
+    });
+    await page.goto('/');
+    await artShown(page);
+    await expect(page.locator('.amb-m .amb-col')).toHaveCount(2);
+    await expect(page.locator('.amb-m [data-work]')).toHaveCount(0);
+    expect(calls).toBe(1);
+    await page.unroute('**/ambience/findings.json');
+    // An early redraw does not ask again.
+    await page.setViewportSize({ width: 1400, height: 900 });
+    await page.waitForTimeout(1000);
+    await expect(page.locator('.amb-m [data-work]')).toHaveCount(0);
+    await page.clock.fastForward(31_000);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(page.locator('.amb-m [data-work]')).toHaveCount(7);
   });
 
   test('margins drawn without their findings get their carriers once the card loads them', async ({

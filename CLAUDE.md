@@ -196,7 +196,7 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   the page draws), resting while the page scrolls, none under reduced motion; it loads after
   first paint, only for the two art backgrounds, and the findings and the card only when needed.
   The card's findings are built in `src/data/ambience.ts` from the pages' own data; each card's
-  work, threads, numbers and sentences are tested against facts.md; none from §15, the class
+  work and threads are pinned and its numbers and sentences tested against facts.md; none from §15, the class
   study or the IEEE VR 2020 quiz result. The rest of the end-to-end suite runs on Plain (playwright.config.ts).
 - Videos as click-to-load YouTube facades on youtube-nocookie.com, never autoplaying iframes.
 - Prefer a figure or a table to a paragraph of numbers (D59). Figures are build-time HTML/CSS
