@@ -28,6 +28,17 @@ export function watchUrl(id: string, startSeconds?: number): string {
   return `https://www.youtube.com/watch?v=${id}${start}`;
 }
 
+/**
+ * A length as YouTube shows it ("4:19", "1:02:05") as an ISO 8601 duration ("PT4M19S"), for the
+ * datetime attribute of a <time> element. Null for anything else.
+ */
+export function isoDuration(length: string): string | null {
+  const match = /^(?:(\d+):)?(\d{1,2}):([0-5]\d)$/.exec(length);
+  if (!match) return null;
+  const [, hours, minutes, seconds] = match;
+  return `PT${hours ? `${Number(hours)}H` : ''}${Number(minutes)}M${Number(seconds)}S`;
+}
+
 /** Thumbnail address used only by the build script to download and process the image. */
 export function thumbnailUrl(id: string): string {
   return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;

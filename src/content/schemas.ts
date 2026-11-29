@@ -16,6 +16,16 @@ const partialDate = z
 /** Where a fact came from, e.g. "5.1" for content/facts.md §5.1. */
 const factsRefs = z.array(z.string().regex(/^\d+(?:\.\d+)?$/)).min(1);
 
+/** A YouTube video id: 11 letters, digits, "_" or "-" (src/lib/youtube.ts checks the same). */
+export const youtubeId = z.string().regex(/^[A-Za-z0-9_-]{11}$/, {
+  error: 'A YouTube video id has 11 characters: letters, digits, _ and -',
+});
+
+/** A video's length as YouTube shows it, m:ss (D85). */
+export const videoLength = z
+  .string()
+  .regex(/^\d{1,2}:[0-5]\d$/, { error: 'Use m:ss, as YouTube shows the length' });
+
 export const CONTEXTS = ['personal', 'embodied', 'civic'] as const;
 export const CONTEXT_LABELS: Record<(typeof CONTEXTS)[number], string> = {
   personal: 'Personal',
@@ -81,6 +91,13 @@ export const publicationSchema = z
     /** facts.md VERIFY: hidden from the site until Jimmy confirms. */
     verify: z.boolean().default(false),
     url: z.url().optional(),
+    /**
+     * The paper's video on Jimmy's YouTube channel (facts.md §6 "Videos", D85), linked beside
+     * the paper with its length. The title is the video's own, exactly as uploaded.
+     */
+    video: z
+      .strictObject({ id: youtubeId, title: z.string().min(1), length: videoLength })
+      .optional(),
     themes: z.array(z.string()).default([]),
   })
   .refine((pub) => pub.type === 'in-preparation' || pub.year !== undefined, {
@@ -119,7 +136,8 @@ export const buildSchema = <T extends z.ZodType>(image: ImageValidator<T>) =>
     areas: z.array(z.enum(BUILD_AREAS)).default([]),
     video: z
       .object({
-        id: z.string().regex(/^[A-Za-z0-9_-]{11}$/),
+        id: youtubeId,
+        /** What the facade prints after "Play video:". */
         title: z.string(),
         start: z.number().int().positive().optional(),
         /** Whose channel the video is on, when it isn't Jimmy's. */

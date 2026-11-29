@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { HttpError } from '../../scripts/lib/fetch-retry.ts';
+import { isKeptOffVideo } from '../../scripts/lib/kept-off-videos.ts';
 import { isPublishableVideoTitle } from '../../scripts/lib/privacy-rules.ts';
 import {
   LAST_GOOD_FILE,
@@ -42,6 +43,7 @@ function deps(overrides: Partial<YouTubeDeps> = {}): YouTubeDeps {
     fetchBytes: async () => THUMBNAIL,
     cleanThumbnail: async (bytes) => bytes,
     isPublishableTitle: isPublishableVideoTitle,
+    isKeptOff: isKeptOffVideo,
     flags: { showTitle: true, showThumbnail: true },
     outDir,
     cacheDir,
@@ -210,6 +212,23 @@ describe('loadLatestVideo when the feed works', () => {
     expect(record.latest.title).toBe('');
   });
 
+  // The fixture ids stand in for the videos D85 keeps off (scripts/lib/kept-off-videos.ts).
+  it('skips a video the site keeps off (D85), as it skips a title the filter stops', async () => {
+    const keptOff = (id: string) => id === 'AAAAAAAAAA2';
+    const result = await loadLatestVideo(deps({ isKeptOff: keptOff }));
+    expect(result?.latest.id).toBe('AAAAAAAAAA3');
+    expect(log).toContain('YouTube: skipped 1 newer video(s) by the title filter');
+    expect(log).toContain('YouTube: skipped 1 newer video(s) kept off the site');
+    // Titles off: still never one kept off.
+    const untitled = await loadLatestVideo(
+      deps({
+        isKeptOff: (id) => id === 'AAAAAAAAAA1',
+        flags: { showTitle: false, showThumbnail: false },
+      }),
+    );
+    expect(untitled?.latest.id).toBe('AAAAAAAAAA2');
+  });
+
   it('writes nothing to the cache when there is no cache folder (fixture builds)', async () => {
     const result = await loadLatestVideo(deps({ cacheDir: null }));
     expect(result?.latest.id).toBe('AAAAAAAAAA2');
@@ -265,6 +284,17 @@ describe('loadLatestVideo when the feed fails', () => {
       },
     });
     expect(await loadLatestVideo(deps({ fetchText: failingFeed() }))).toBeNull();
+  });
+
+  it('hides the card when the earlier result is a video the site keeps off (D85)', async () => {
+    remembered({ savedAt: '2026-10-28T14:12:00Z' });
+    const result = await loadLatestVideo(
+      deps({ fetchText: failingFeed(), isKeptOff: (id) => id === 'BBBBBBBBBB1' }),
+    );
+    expect(result).toBeNull();
+    expect(log).toContain(
+      'YouTube: the earlier result is a video kept off the site; the card stays hidden',
+    );
   });
 
   it('shows the earlier result without a thumbnail when the thumbnail file is gone', async () => {

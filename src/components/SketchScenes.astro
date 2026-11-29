@@ -12,7 +12,8 @@
 // client runtime alone is larger than the page's JavaScript budget (D68).
 //
 // Words: src/data/sketch-scenes.ts (checked against facts.md by a unit test).
-// Drawings: src/data/sketch-drawings.ts.
+// Drawings: src/data/sketch-drawings.ts. Videos under a scene: src/data/clips.ts (D85).
+import { SCENE_VIDEOS } from '../data/clips.ts';
 import { CANVAS, DRAWINGS, type Shape } from '../data/sketch-drawings.ts';
 import { GLYPHS } from '../data/sketch-glyphs.ts';
 import {
@@ -28,6 +29,7 @@ import {
 } from '../data/sketch-scenes.ts';
 import { getPublicationsByIds } from '../lib/content.ts';
 import { authorParts, isSelf } from '../lib/format.ts';
+import { isoDuration, watchUrl } from '../lib/youtube.ts';
 
 interface Props {
   /** The scenes, in groups of buttons: all of the home page's unless given. */
@@ -135,6 +137,7 @@ function chosen(scene: Scene, shape: Shape): boolean {
     const { task } = scene;
     const drawing = DRAWINGS[scene.id];
     const paper = scene.paper ? papers.get(scene.paper) : undefined;
+    const videos = SCENE_VIDEOS[scene.id];
     return (
       <div
         class:list={['sk__scene', { 'is-active': scene.id === firstId }]}
@@ -495,6 +498,30 @@ function chosen(scene: Scene, shape: Shape): boolean {
         <p class="sk__source small muted">
           {scene.source} {scene.note}
         </p>
+        {videos && (
+          <p class="sk__videos small" data-scene-videos>
+            {videos.caption}
+            {/* No-break spaces keep each length with its caption and the dot after it, so
+                no line starts with a dot or a length. */}
+            {videos.videos.map((video, index) => (
+              <>
+                {index > 0 && (
+                  <>
+                    {'\u00A0'}
+                    <span class="sk__sep" aria-hidden="true">
+                      ·
+                    </span>
+                  </>
+                )}{' '}
+                <a href={watchUrl(video.id)}>{video.caption}</a>
+                {'\u00A0'}
+                <span class="sk__length">
+                  (<time datetime={isoDuration(video.length)}>{video.length}</time>)
+                </span>
+              </>
+            ))}
+          </p>
+        )}
         {paper && (
           <p class="sk__paper small">
             <span class="sk__paper-label">{CONTROLS.paper}</span>{' '}
@@ -1594,6 +1621,21 @@ function chosen(scene: Scene, shape: Shape): boolean {
   .sk__source {
     max-width: var(--measure);
     margin: 0;
+  }
+
+  /* Videos of the scene's system on YouTube (D85): plain links, each with its length. */
+  .sk__videos {
+    max-width: var(--measure);
+    margin: var(--space-2) 0 0;
+  }
+
+  .sk__sep,
+  .sk__length {
+    color: var(--color-text-muted);
+  }
+
+  .sk__length {
+    white-space: nowrap;
   }
 
   /* The paper the scene comes from, as the publication list cites it, with its link. */
