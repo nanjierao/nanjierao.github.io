@@ -371,5 +371,4 @@ Bio (facts.md §3); status line (§2); umbrella line (D45); working
 papers and the 2019 Chinese paper (D28); reflections (D12, D34); design direction (S2); optional
 touches (D36); statement PDFs on /cv; whether and when to switch on live AI (S8); which paper
 PDFs to host, and his exception to facts.md §15 for published papers (D78); the backgrounds'
-uniform random pick, their findings and threads, and the band's words (D80); the chandelier's
-artist and title on /credits (D81).
+uniform random pick, their findings and threads, and the band's words (D80).
