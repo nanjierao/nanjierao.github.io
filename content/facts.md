@@ -43,7 +43,12 @@ above this note:
 3. (outside review) "Open to Postdoctoral, Research Scientist, and Faculty opportunities."
 Whatever he picks: roles and fields only; no locations, dates, or employer names.
 
-## 3. Positioning — drafts for Jimmy to choose (DRAFT)
+## 3. Positioning (chosen, D82) and bios (DRAFT)
+
+Chosen (Jimmy, Nov 29, 2026; D82): option 2 as a statement, "I study where an AI's knowledge of a
+person should come from, and how anyone can check it." It sits under the heading of the home
+page's sketch scenes ("How AI learns about people and places", kept), and is the home page's
+description; the intro strip has no positioning line of its own. The bios below are still drafts.
 
 1. "I study what AI systems can know about a person — by asking, or by reading the records
    people already produce — how well grounded those inferences are, and what they cost in privacy."

@@ -1,5 +1,5 @@
-# Dependencies and build output
-node_modules/
+# Dependencies and build output (no trailing slash, so a symlinked node_modules is ignored too)
+node_modules
 dist/
 .astro/
 
