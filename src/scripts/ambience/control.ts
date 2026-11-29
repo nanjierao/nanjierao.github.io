@@ -1,7 +1,10 @@
-// The background control (D80), loaded on every page: the radio group, the "Background" button
-// that shows it on narrow screens, and "Show a finding". It is all a visitor on Plain pays for.
-// The art (art.ts) loads after first paint only for Sea life and Memory pieces; the card
-// (card.ts) and the findings load when a visitor asks for a finding. No library.
+// The background control (D80), loaded on every page after the page's own scripts: the radio
+// group, the "Background" button that shows it on narrow screens, and "Show a finding". It is
+// all a visitor on Plain pays for. The art (art.ts) loads after first paint only for Sea life
+// and Memory pieces; the findings load with it only where margins with carriers are drawn. The
+// card (card.ts) loads when a visitor asks for a finding, here or on a carrier (open.ts). No
+// library.
+import { loadCard, openFinding } from './open.ts';
 import type { Ambience } from './types.ts';
 
 const KINDS: readonly Ambience[] = ['plain', 'sea', 'pieces'];
@@ -74,19 +77,30 @@ function init(band: HTMLElement): void {
   });
 
   // The card and its findings load on the first request; hovering or focusing the button
-  // starts the download a moment early.
-  let card: Promise<typeof import('./card.ts')> | undefined;
-  const loadCard = () =>
-    (card ??= import('./card.ts').catch((error) => {
-      card = undefined;
-      throw error;
-    }));
+  // starts the card's download a moment early.
   find.addEventListener('pointerenter', () => void loadCard().catch(() => {}), { once: true });
   find.addEventListener('focus', () => void loadCard().catch(() => {}), { once: true });
-  find.addEventListener('click', () => {
-    loadCard()
-      .then((module) => module.showFinding())
-      .catch(() => {});
+  find.addEventListener('click', () => openFinding(find));
+
+  // A page shown again from history. Loaded again, the browser puts back the radio that was
+  // checked when the page was left, after this script ran: the radios follow the page's own
+  // background once more. Kept whole in memory, the page may show a background that the
+  // visitor has since changed on another page: it takes the stored choice.
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted && !root.classList.contains('amb-lock')) {
+      let saved: string | null = null;
+      try {
+        saved = localStorage.getItem('ambience');
+      } catch {
+        // Storage blocked: the page keeps its background.
+      }
+      if (isKind(saved) && saved !== kind) {
+        kind = saved;
+        root.dataset.ambience = kind;
+        applyArt(kind);
+      }
+    }
+    sync();
   });
 
   sync();

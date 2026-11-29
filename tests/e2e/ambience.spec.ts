@@ -8,12 +8,22 @@ import { expect, test, type Page } from '@playwright/test';
 
 type Kind = 'plain' | 'sea' | 'pieces';
 
-const ORIGIN = 'http://localhost:4321';
 const FRESH = { cookies: [], origins: [] };
-const stored = (kind: Kind) => ({
+/** A stored choice for the preview server's own origin (the config's baseURL). */
+const state = (baseURL: string | undefined, kind: Kind) => ({
   cookies: [],
-  origins: [{ origin: ORIGIN, localStorage: [{ name: 'ambience', value: kind }] }],
+  origins: [
+    { origin: new URL(baseURL!).origin, localStorage: [{ name: 'ambience', value: kind }] },
+  ],
 });
+/** The same, for test.use. */
+const stored =
+  (kind: Kind) =>
+  async (
+    { baseURL }: { baseURL: string | undefined },
+    use: (value: ReturnType<typeof state>) => Promise<void>,
+  ) =>
+    use(state(baseURL, kind));
 
 /** Keep every test offline: only the local preview server answers. */
 async function isolate(page: Page): Promise<void> {
@@ -44,6 +54,34 @@ async function artShown(page: Page): Promise<void> {
   await page.waitForFunction(() => document.querySelector('.amb-art.is-in') !== null);
   await page.waitForTimeout(900);
 }
+
+/** Opens finding `index` in the open card, as a thread's button would, and waits two frames. */
+const openFindingAt = (page: Page, index: number) =>
+  page.evaluate(async (i) => {
+    const go = document.createElement('button');
+    go.dataset.go = String(i);
+    document.querySelector('.amb-card')!.append(go);
+    go.click();
+    go.remove();
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  }, index);
+
+interface Payload {
+  works: Array<{ href: string }>;
+  findings: Array<{
+    w: number;
+    t: number[];
+    short: string;
+    text: string;
+    big?: string;
+    lead?: boolean;
+  }>;
+}
+
+const findings = (page: Page) =>
+  page.evaluate(
+    () => fetch('/ambience/findings.json').then((response) => response.json()) as Promise<Payload>,
+  );
 
 const running = (page: Page) =>
   page.evaluate(
@@ -180,6 +218,10 @@ test.describe('the pick, before first paint (D80)', () => {
       // Set once, while the head was parsed, and never changed after.
       expect(seen, `draw ${value}`).toEqual([{ value: kind, body: false }]);
       expect(await fresh.evaluate(() => sessionStorage.getItem('ambience'))).toBe(kind);
+      // The draw lasts for the visit only (/privacy): it is never a stored choice.
+      expect(await fresh.evaluate(() => localStorage.getItem('ambience')), `draw ${value}`).toBe(
+        null,
+      );
       await context.close();
     }
   });
@@ -195,8 +237,33 @@ test.describe('the pick, before first paint (D80)', () => {
         .then(() => expect(page.locator('html')).toHaveAttribute('data-ambience', first!));
   });
 
-  test('moves nothing: the page sits where it does on Plain and without scripts', async ({
+  test('a choice made after the draw wins on the next page, and only the choice is stored', async ({
+    page,
+  }) => {
+    await isolate(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    // Sea life drawn: the head script's first call to Math.random.
+    await page.addInitScript(() => {
+      const real = Math.random;
+      let first = true;
+      Math.random = () => (first ? ((first = false), 0.4) : real());
+    });
+    await page.goto('/privacy/');
+    await expect(page.locator('html')).toHaveAttribute('data-ambience', 'sea');
+    await page.locator('[data-amb-choice="plain"]').click();
+    await page.goto('/publications/');
+    await expect(page.locator('html')).toHaveAttribute('data-ambience', 'plain');
+    expect(
+      await page.evaluate(() => [
+        sessionStorage.getItem('ambience'),
+        localStorage.getItem('ambience'),
+      ]),
+    ).toEqual(['sea', 'plain']);
+  });
+
+  test('moves nothing: the page sits where it does on Plain, 0.5rem lower than without scripts', async ({
     browser,
+    baseURL,
   }) => {
     test.slow();
     const where: Record<string, number[]> = {};
@@ -206,7 +273,7 @@ test.describe('the pick, before first paint (D80)', () => {
     // which shifts the page on every background alike, does not blur the comparison.
     for (const kind of ['plain', 'sea', 'pieces'] as const) {
       const context = await browser.newContext({
-        storageState: stored(kind),
+        storageState: state(baseURL, kind),
         viewport: { width: 1280, height: 720 },
       });
       const page = await context.newPage();
@@ -264,8 +331,9 @@ test.describe('the pick, before first paint (D80)', () => {
     expect(where.pieces).toEqual(where.plain);
     expect(cls.sea!).toBeLessThanOrEqual(cls.plain! + 0.001);
     expect(cls.pieces!).toBeLessThanOrEqual(cls.plain! + 0.001);
-    // Without scripts the band is gone and main keeps its top padding: the heading sits as far
-    // under the header's rule. (Without scripts the header itself differs: no theme toggle.)
+    // Without scripts the band is gone and main keeps its 2rem top padding. With them, the band
+    // (2rem) and main's own 0.5rem under it put the heading 0.5rem lower, the same on every
+    // background. (Without scripts the header itself differs: no theme toggle.)
     const context = await browser.newContext({
       javaScriptEnabled: false,
       viewport: { width: 1280, height: 720 },
@@ -279,7 +347,7 @@ test.describe('the pick, before first paint (D80)', () => {
           document.querySelector('.site-header__bar')!.getBoundingClientRect().bottom,
       ),
     );
-    expect(without).toBe(gap);
+    expect(gap).toBe(without + 8);
     await context.close();
   });
 });
@@ -301,6 +369,41 @@ test.describe('a stored choice (D80)', () => {
     expect(await page.evaluate(() => localStorage.getItem('ambience'))).toBe('plain');
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-ambience', 'plain');
+  });
+});
+
+test.describe('blocked storage (D80)', () => {
+  test.use({ storageState: FRESH });
+
+  test('gives Plain on every page, with no errors', async ({ page }) => {
+    await isolate(page);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    // Requests to other hosts are cut off by isolate(): with no storage, the GitHub card asks
+    // the API each time. Only this site's own requests count.
+    page.on('console', (message) => {
+      if (message.type() === 'error' && !message.text().startsWith('Failed to load resource'))
+        errors.push(message.text());
+    });
+    page.on('requestfailed', (request) => {
+      if (new URL(request.url()).hostname === 'localhost') errors.push(request.url());
+    });
+    await page.addInitScript(() => {
+      for (const name of ['localStorage', 'sessionStorage'])
+        Object.defineProperty(window, name, {
+          configurable: true,
+          get() {
+            throw new DOMException('blocked', 'SecurityError');
+          },
+        });
+    });
+    for (const path of ['/', '/publications/']) {
+      await page.goto(path);
+      await expect(page.locator('html'), path).toHaveAttribute('data-ambience', 'plain');
+      await page.waitForTimeout(500);
+      await expect(page.locator('.amb-art'), path).toHaveCount(0);
+    }
+    expect(errors).toEqual([]);
   });
 });
 
@@ -336,6 +439,24 @@ test.describe('Save-Data, forced colors, print and no JavaScript (D80)', () => {
     await find.click();
     await expect(page.locator('dialog.amb-dlg')).toHaveAttribute('open', '');
     await expect(page.locator('.amb-card__text')).toBeFocused();
+    // The second thread's key and lane stay dashed: only line style and label tell the threads
+    // apart once colors are forced.
+    const two = (await findings(page)).findings.findIndex(
+      (f) => f.short === 'Interests confirmed, by source',
+    );
+    await openFindingAt(page, two);
+    const lines = await page.evaluate(() =>
+      [
+        ...document.querySelectorAll<HTMLElement>('.amb-k1 .amb-key'),
+        ...document.querySelectorAll<HTMLElement>('.amb-tl__cell.amb-k1.is-first'),
+      ].map((el) => {
+        const style = getComputedStyle(el, el.matches('.amb-key') ? null : '::before');
+        const side = el.matches('.amb-key') ? 'Top' : 'Left';
+        return [style[`border${side}Style`], style.backgroundColor];
+      }),
+    );
+    expect(lines.length).toBeGreaterThanOrEqual(3);
+    for (const line of lines) expect(line).toEqual(['dashed', 'rgba(0, 0, 0, 0)']);
     await page.keyboard.press('Escape');
     await expect(find).toBeFocused();
   });
@@ -431,6 +552,49 @@ test.describe('the control (D80)', () => {
     await expect(page.getByRole('radio', { name: 'Plain' })).toBeChecked();
   });
 
+  test('after Back, the checked choice is the page’s background, and another choice still works', async ({
+    page,
+  }) => {
+    await isolate(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/publications/');
+    await expect(page.getByRole('radio', { name: 'Sea life' })).toBeChecked();
+    await page.goto('/cv/');
+    await page.locator('[data-amb-choice="plain"]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-ambience', 'plain');
+    // The page is loaded again from history, and the browser puts back the radio checked then.
+    await page.goBack();
+    await expect(page.locator('html')).toHaveAttribute('data-ambience', 'plain');
+    await expect(page.getByRole('radio', { name: 'Plain' })).toBeChecked();
+    await expect(page.getByRole('radio', { name: 'Sea life' })).not.toBeChecked();
+    await page.locator('[data-amb-choice="sea"]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-ambience', 'sea');
+    await expect(page.locator('.amb-m .amb-col')).toHaveCount(2);
+  });
+
+  test('its script runs after the page’s own: the last one, after the footer', async ({ page }) => {
+    await isolate(page);
+    await page.goto('/');
+    const order = await page.evaluate(() => {
+      const scripts = [...document.querySelectorAll<HTMLScriptElement>('script[type="module"]')];
+      const last = scripts.at(-1)!;
+      return {
+        inBand: document.querySelectorAll('[data-amb-band] script').length,
+        afterFooter: Boolean(
+          document.querySelector('footer')!.compareDocumentPosition(last) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+        ),
+        src: last.src,
+        inMain: document.querySelectorAll('#main script[type="module"][src]').length,
+      };
+    });
+    expect(order.inMain).toBeGreaterThan(0);
+    expect(order.inBand).toBe(0);
+    expect(order.afterFooter).toBe(true);
+    // That last script is the band's control.
+    expect(await (await page.request.get(order.src)).text()).toContain('data-amb-band');
+  });
+
   test('sits behind a "Background" button on a narrow screen', async ({ page }) => {
     await isolate(page);
     await page.setViewportSize({ width: 390, height: 844 });
@@ -515,6 +679,16 @@ test.describe('the art stays in free space (D80)', () => {
           await page.waitForTimeout(400);
           await expect(page.locator('.amb-col'), `${label} ${path}`).toHaveCount(set.columns);
           expect(await overlaps(page), `${label} ${path}`).toEqual([]);
+          // Each column keeps 0.5rem from the window's edge.
+          const inset = await page.evaluate(() => {
+            const half = parseFloat(getComputedStyle(document.documentElement).fontSize) / 2;
+            const width = document.documentElement.clientWidth;
+            return [...document.querySelectorAll('.amb-col')].map((col) => {
+              const r = col.getBoundingClientRect();
+              return Math.round(Math.min(r.left, width - r.right) - half);
+            });
+          });
+          for (const room of inset) expect(room, `${label} ${path}`).toBeGreaterThanOrEqual(0);
           if (path !== '/research/experiments/' && set.font !== 24)
             expect(await blockedTargets(page), `${label} ${path}`).toEqual([]);
           expect(
@@ -587,8 +761,13 @@ test.describe('on a phone (D80)', () => {
     page,
   }) => {
     await isolate(page);
+    // 3rem free beside the buttons holds a motif: 52 px at 360 px, 67 at 375, 82 at 390; a
+    // 344 px phone has 36 px and a 320 px phone 12, and show the buttons alone.
     for (const [width, motif] of [
       [390, 1],
+      [375, 1],
+      [360, 1],
+      [344, 0],
       [320, 0],
     ] as const) {
       await page.setViewportSize({ width, height: 844 });
@@ -612,6 +791,89 @@ test.describe('on a phone (D80)', () => {
       }
     }
   });
+
+  test('the motif loads neither the card nor the findings: nothing in it opens one', async ({
+    page,
+  }) => {
+    await isolate(page);
+    const fetched: string[] = [];
+    page.on('request', (request) => {
+      if (/\/_astro\/card\.|findings\.json/.test(request.url())) fetched.push(request.url());
+    });
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const kind of ['sea', 'pieces'] as const) {
+      await choose(page, kind);
+      for (const path of ['/', '/publications/']) {
+        await page.goto(path);
+        await artShown(page);
+        await expect(page.locator('.amb-motif'), `${kind} ${path}`).toHaveCount(1);
+      }
+    }
+    expect(fetched).toEqual([]);
+    // "Show a finding" still loads both, on request.
+    await page.getByRole('button', { name: 'Show a finding' }).click();
+    await expect(page.locator('.amb-card__text')).toBeFocused();
+    expect(fetched.some((url) => /findings\.json/.test(url))).toBe(true);
+  });
+
+  test('a change of window height alone keeps the motif: the same node, at full opacity', async ({
+    page,
+  }) => {
+    await isolate(page);
+    for (const kind of ['sea', 'pieces'] as const) {
+      await choose(page, kind);
+      await page.setViewportSize({ width: 390, height: 780 });
+      await page.goto('/publications/');
+      await artShown(page);
+      await page.evaluate(() => {
+        (window as unknown as { motif: Element | null }).motif =
+          document.querySelector('.amb-motif');
+      });
+      // A phone's toolbar hiding and coming back.
+      for (const height of [844, 780]) {
+        await page.setViewportSize({ width: 390, height });
+        await page.waitForTimeout(120);
+        const now = await page.evaluate(() => {
+          const motif = document.querySelector('.amb-motif');
+          return {
+            same: motif === (window as unknown as { motif: Element | null }).motif,
+            opacity: motif ? getComputedStyle(motif).opacity : null,
+          };
+        });
+        expect(now, `${kind} at ${height}`).toEqual({ same: true, opacity: '1' });
+      }
+    }
+  });
+
+  test('the motif holds still under reduced motion, and once the band is out of view', async ({
+    page,
+  }) => {
+    await isolate(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const moving = () =>
+      page.evaluate(
+        () =>
+          document.getAnimations().filter((animation) => {
+            const target = (animation.effect as KeyframeEffect | null)?.target;
+            return animation.playState === 'running' && target?.closest('.amb-motif');
+          }).length,
+      );
+    await page.goto('/');
+    await artShown(page);
+    expect(await moving()).toBeGreaterThan(0);
+    // Scrolled away: the band leaves the window and its motif stops.
+    await page.evaluate(() => window.scrollTo(0, 3000));
+    await page.waitForTimeout(800);
+    expect(await moving()).toBe(0);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(800);
+    expect(await moving()).toBeGreaterThan(0);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await artShown(page);
+    await expect(page.locator('.amb-motif')).toHaveCount(1);
+    expect(await moving()).toBe(0);
+  });
 });
 
 test.describe('the finding card (D80)', () => {
@@ -630,7 +892,8 @@ test.describe('the finding card (D80)', () => {
     expect(await page.evaluate(() => document.querySelector('dialog:modal') !== null)).toBe(true);
     const text = page.locator('.amb-card__text');
     await expect(text).toBeFocused();
-    await expect(dialog).toHaveAccessibleName(/^A finding \d+ of \d+$/);
+    // No counter: "Another finding" picks at random, not in a sequence.
+    await expect(dialog).toHaveAccessibleName('A finding');
     const first = await text.textContent();
     // The finding's paper, linked to its citation.
     const href = await page.locator('.amb-card__src a').getAttribute('href');
@@ -664,21 +927,28 @@ test.describe('the finding card (D80)', () => {
     expect(veil).not.toBe('rgba(0, 0, 0, 0)');
     expect(alpha).toBeGreaterThan(0.3);
     expect(alpha).toBeLessThan(1);
-    // Look through the findings for one with a number.
-    for (let i = 0; i < 20 && !(await page.locator('.amb-big').count()); i++)
+    // Look through the findings for one with a number and a timeline.
+    const both = async () =>
+      (await page.locator('.amb-big').count()) > 0 && (await page.locator('.amb-tl').count()) > 0;
+    for (let i = 0; i < 60 && !(await both()); i++)
       await page.getByRole('button', { name: 'Another finding' }).click();
+    expect(await both()).toBe(true);
     const big = await page.locator('.amb-big').evaluate((el) => ({
       font: getComputedStyle(el).fontFamily,
       size: getComputedStyle(el).fontSize,
     }));
     expect(big.font).toMatch(/Source Serif/);
     expect(parseFloat(big.size)).toBeGreaterThanOrEqual(32);
-    // The timeline: one lane per thread, works as rows, labels of 12 px or more, no SVG text.
+    // The timeline: one lane per thread, headed by the thread's name, works as rows, labels of
+    // 12 px or more, no SVG text.
     const lanes = await page.locator('.amb-ths > li').count();
     expect(await page.locator('.amb-tl__lane-h').count()).toBe(lanes);
+    expect(await page.locator('.amb-tl__name').allTextContents()).toEqual(
+      await page.locator('.amb-th__name a').allTextContents(),
+    );
     expect(await page.locator('.amb-tl__work').count()).toBe(7);
     const sizes = await page
-      .locator('.amb-tl__work, .amb-tl__lane-h, .amb-go__w')
+      .locator('.amb-tl__work, .amb-tl__lane-h, .amb-tl__name, .amb-go__w')
       .evaluateAll((els) => els.map((el) => parseFloat(getComputedStyle(el).fontSize)));
     expect(Math.min(...sizes)).toBeGreaterThanOrEqual(12);
     expect(await page.locator('.amb-card text').count()).toBe(0);
@@ -691,6 +961,30 @@ test.describe('the finding card (D80)', () => {
       await expect(page.locator('.amb-card__text')).toBeFocused();
       await expect(page.locator('.amb-go', { hasText: name })).toHaveCount(0);
     }
+  });
+
+  test('a finding whose threads stay inside its paper links that paper’s page, not a timeline', async ({
+    page,
+  }) => {
+    await isolate(page);
+    await page.goto('/publications/');
+    await page.getByRole('button', { name: 'Show a finding' }).click();
+    const seen: string[] = [];
+    for (let i = 0; i < 80 && !(await page.locator('.amb-tl-none').count()); i++) {
+      seen.push((await page.locator('.amb-card').textContent())!);
+      await page.getByRole('button', { name: 'Another finding' }).click();
+    }
+    const none = page.locator('.amb-tl-none');
+    await expect(none).toHaveCount(1);
+    await expect(page.locator('.amb-tl')).toHaveCount(0);
+    await expect(page.locator('.amb-card__h3')).toHaveText(/^Its (?:two )?threads?$/i);
+    await expect(none).toHaveText(
+      /^No finding from another paper is on th(?:is thread|ese threads)\. The research page “[^“”]+” has more on this work\.$/,
+    );
+    expect(await none.locator('a').getAttribute('href')).toMatch(/^\/research\/[a-z-]+\/$/);
+    // No card promises more to come, or connects dots it does not have.
+    seen.push((await page.locator('.amb-card').textContent())!);
+    for (const text of seen) expect(text).not.toMatch(/\byet\b|\d+ of 17/);
   });
 
   test('scrolls inside itself at 200% text, with its buttons reachable', async ({ page }) => {
@@ -718,6 +1012,66 @@ test.describe('the finding card (D80)', () => {
     await expect(page.getByRole('button', { name: 'Close' })).toBeInViewport();
     await page.getByRole('button', { name: 'Close' }).click();
     await expect(page.locator('dialog.amb-dlg')).not.toHaveAttribute('open', '');
+  });
+
+  test('with larger text on a phone the timeline gives way to its list: no word split, no overlap', async ({
+    page,
+  }) => {
+    test.slow();
+    await isolate(page);
+    for (const width of [320, 360, 390, 412])
+      for (const font of [16, 20, 24, 32]) {
+        const label = `${width} px, ${font} px text`;
+        await page.setViewportSize({ width, height: 800 });
+        await defaultFontSize(page, font);
+        // /about/ fits a 320 px window at 200% text before the card opens (/publications/ does
+        // not: its timeline of papers widens the page).
+        await page.goto('/about/');
+        await page.getByRole('button', { name: 'Show a finding' }).click();
+        await expect(page.locator('.amb-card__text')).toBeFocused();
+        const { findings: all } = await findings(page);
+        let shown = 0;
+        for (const index of all.keys()) {
+          await openFindingAt(page, index);
+          const seen = await page.evaluate(() => {
+            const problems: string[] = [];
+            const card = document.querySelector<HTMLElement>('.amb-card')!;
+            if (card.scrollWidth > card.clientWidth + 1)
+              problems.push(`the card scrolls sideways by ${card.scrollWidth - card.clientWidth}`);
+            const timeline = document.querySelector<HTMLElement>('.amb-tl');
+            if (!timeline?.offsetWidth) return { problems, shown: false };
+            // A word on two lines: its letters' boxes on two rows (a hyphen may end a line).
+            for (const el of timeline.querySelectorAll('.amb-tl__work, .amb-tl__name')) {
+              const text = el.firstChild;
+              if (!(text instanceof Text)) continue;
+              for (const word of text.data.matchAll(/[^\s-]+-?/g)) {
+                const range = document.createRange();
+                range.setStart(text, word.index);
+                range.setEnd(text, word.index + word[0].length);
+                const rows = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
+                if (rows.size > 1) problems.push(`"${word[0]}" split`);
+              }
+            }
+            // Neighbouring lane names on the same row keep apart.
+            const names = [...timeline.querySelectorAll('.amb-tl__name')].map((el) => {
+              const range = document.createRange();
+              range.selectNodeContents(el);
+              return [...range.getClientRects()];
+            });
+            for (let k = 1; k < names.length; k++)
+              for (const a of names[k - 1]!)
+                for (const b of names[k]!)
+                  if (Math.abs(a.top - b.top) < 4 && b.left < a.right + 1)
+                    problems.push('lane names run together');
+            return { problems, shown: true };
+          });
+          if (seen.shown) shown++;
+          expect(seen.problems, `${label}, finding ${index}`).toEqual([]);
+        }
+        // At the default text size the timeline is drawn from 320 px up.
+        if (font === 16) expect(shown, label).toBeGreaterThan(0);
+        await page.keyboard.press('Escape');
+      }
   });
 
   test('on a wide screen a carrier opens its work’s finding, joined to its threads', async ({
@@ -748,6 +1102,219 @@ test.describe('the finding card (D80)', () => {
     expect(await page.evaluate(() => scrollY)).toBe(0);
     expect(await running(page)).toBeGreaterThan(0);
   });
+
+  test('each thread’s carriers share a margin and its curves; each card shows its finding and ring', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'Carriers live in the margins of wide screens.');
+    test.slow();
+    await isolate(page);
+    for (const kind of ['sea', 'pieces'] as const)
+      for (const width of [1440, 1920]) {
+        const label = `${kind} at ${width}`;
+        await choose(page, kind);
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto('/');
+        await artShown(page);
+        const payload = await findings(page);
+        const drawn = await page.locator('.amb-m [data-work]').evaluateAll((els) =>
+          els.map((el) => ({
+            work: Number((el as HTMLElement).dataset.work),
+            side: el.closest('.amb-left') ? 'left' : el.closest('.amb-right') ? 'right' : '',
+          })),
+        );
+        // Every work has its carrier, once; both margins hold some.
+        expect(drawn.map((c) => c.work).sort(), label).toEqual([...payload.works.keys()]);
+        expect(new Set(drawn.map((c) => c.side)), label).toEqual(new Set(['left', 'right']));
+        // The carriers of one thread sit in one margin, so its curves can join them all.
+        const threads = new Set(payload.findings.flatMap((f) => f.t));
+        for (const thread of threads) {
+          const sides = drawn
+            .filter((c) => payload.findings.some((f) => f.w === c.work && f.t.includes(thread)))
+            .map((c) => c.side);
+          expect(new Set(sides).size, `${label}, thread ${thread}`).toBe(1);
+        }
+        await page.getByRole('button', { name: 'Show a finding' }).click();
+        await expect(page.locator('.amb-card__text')).toBeFocused();
+        for (const [index, finding] of payload.findings.entries()) {
+          const where = `${label}, finding ${index}`;
+          // The drawn works on any of this finding's threads.
+          const spans = finding.t.some(
+            (thread) =>
+              drawn.filter((c) =>
+                payload.findings.some((other) => other.w === c.work && other.t.includes(thread)),
+              ).length >= 2,
+          );
+          await openFindingAt(page, index);
+          const seen = await page.evaluate((work) => {
+            const width = document.documentElement.clientWidth;
+            const inside = (selector: string) =>
+              [...document.querySelectorAll(selector)].every((el) => {
+                const r = el.getBoundingClientRect();
+                return r.left >= -0.5 && r.right <= width + 0.5 && r.top >= -0.5;
+              });
+            const ring = document.querySelector('.amb-ov__ring');
+            const own = document
+              .querySelector(`.amb-m [data-work="${work}"]`)!
+              .getBoundingClientRect();
+            return {
+              curves: document.querySelectorAll('.amb-ov__thread').length,
+              inside: inside('.amb-ov__ring, .amb-ov__leader, .amb-ov__thread'),
+              text: document
+                .querySelector('.amb-card__text')!
+                .textContent!.replace(/\s+/g, ' ')
+                .trim(),
+              hidden: document.querySelector('.amb-big')?.getAttribute('aria-hidden') ?? null,
+              ring: ring && ['cx', 'cy', 'r'].map((name) => Number(ring.getAttribute(name))),
+              own: [own.left, own.top, own.right, own.bottom],
+            };
+          }, finding.w);
+          if (spans) expect(seen.curves, where).toBeGreaterThan(0);
+          expect(seen.inside, where).toBe(true);
+          // The card reads the finding once: a number set apart is read before the sentence,
+          // and hidden from assistive technology, since the sentence says it again.
+          const apart = finding.big && !finding.lead;
+          expect(seen.text, where).toBe(`${apart ? finding.big : ''}${finding.text}`);
+          expect(seen.hidden, where).toBe(apart ? 'true' : null);
+          // The ring goes round this finding's own carrier.
+          expect(seen.ring, where).not.toBeNull();
+          const [cx, cy, r] = seen.ring!;
+          const [left, top, right, bottom] = seen.own;
+          expect(cx! >= left! - r! && cx! <= right! + r!, `${where}: ring x`).toBe(true);
+          expect(cy! >= top! - r! && cy! <= bottom! + r!, `${where}: ring y`).toBe(true);
+        }
+      }
+  });
+
+  test('the page under the open card does not scroll, or shift sideways', async ({
+    playwright,
+    launchOptions,
+    isMobile,
+    baseURL,
+  }) => {
+    test.skip(isMobile, 'Classic scrollbars belong to desktop windows.');
+    // A window with classic scrollbars, which take width from the page.
+    const browser = await playwright.chromium.launch({
+      ...launchOptions,
+      ignoreDefaultArgs: ['--hide-scrollbars'],
+    });
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      storageState: state(baseURL, 'sea'),
+    });
+    const page = await context.newPage();
+    await isolate(page);
+    await page.goto('/publications/');
+    await artShown(page);
+    expect(await page.evaluate(() => innerWidth - document.documentElement.clientWidth)).toBe(15);
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await page.waitForTimeout(500);
+    const where = () =>
+      page.evaluate(() => ({
+        y: Math.round(scrollY),
+        header: document.querySelector('header a')!.getBoundingClientRect().left,
+        main: document.querySelector('#main h1')!.getBoundingClientRect().left,
+      }));
+    const before = await where();
+    await page.locator('.amb-m [data-work]').first().click({ force: true });
+    await expect(page.locator('.amb-card__text')).toBeFocused();
+    expect(await where()).toEqual(before);
+    await page.mouse.move(40, 850);
+    await page.mouse.wheel(0, 600);
+    await page.waitForTimeout(400);
+    expect(await where()).toEqual(before);
+    await page.keyboard.press('Escape');
+    await page.mouse.wheel(0, 300);
+    await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBeGreaterThan(before.y);
+    await context.close();
+    await browser.close();
+  });
+});
+
+test.describe('when the card or the findings are slow or fail to load (D80)', () => {
+  test.use({ storageState: stored('plain') });
+
+  test('a failed load says so under the band, and the next try opens the card', async ({
+    page,
+  }) => {
+    await isolate(page);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.route('**/ambience/findings.json', (route) =>
+      route.fulfill({ status: 404, body: '' }),
+    );
+    await page.goto('/publications/');
+    const find = page.getByRole('button', { name: 'Show a finding' });
+    const note = page.locator('[data-amb-note]');
+    await expect(note).toHaveAttribute('role', 'status');
+    await find.click();
+    await expect(note).toHaveText('The findings could not load. Please try again.');
+    await expect(note).toBeVisible();
+    await expect(page.locator('dialog.amb-dlg[open]')).toHaveCount(0);
+    await expect(find).not.toHaveAttribute('aria-busy');
+    await expect(find).toBeFocused();
+    // Escape puts the note away; the next try, with the findings back, opens the card.
+    await page.keyboard.press('Escape');
+    await expect(note).toHaveText('');
+    await page.unroute('**/ambience/findings.json');
+    await find.click();
+    await expect(page.locator('.amb-card__text')).toBeFocused();
+    expect(errors).toEqual([]);
+  });
+
+  test('a slow load opens no card once the visitor has pressed Escape or moved on', async ({
+    page,
+  }) => {
+    await isolate(page);
+    for (const leave of ['Escape', 'Tab'] as const) {
+      let release = () => {};
+      const held = new Promise<void>((done) => (release = done));
+      await page.route('**/ambience/findings.json', async (route) => {
+        await held;
+        await route.continue();
+      });
+      await page.goto('/publications/');
+      const find = page.getByRole('button', { name: 'Show a finding' });
+      await find.focus();
+      await page.keyboard.press('Enter');
+      await expect(find, leave).toHaveAttribute('aria-busy', 'true');
+      await page.keyboard.press(leave);
+      await expect(find, leave).not.toHaveAttribute('aria-busy');
+      const focused = await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 60));
+      const arrived = page.waitForResponse('**/ambience/findings.json');
+      release();
+      await arrived;
+      await page.waitForTimeout(300);
+      await expect(page.locator('dialog.amb-dlg[open]'), leave).toHaveCount(0);
+      expect(await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 60))).toBe(
+        focused,
+      );
+      await page.unroute('**/ambience/findings.json');
+    }
+  });
+
+  test('margins drawn without their findings get their carriers once the card loads them', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'Carriers live in the margins of wide screens.');
+    await isolate(page);
+    await choose(page, 'sea');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.route('**/ambience/findings.json', (route) =>
+      route.fulfill({ status: 404, body: '' }),
+    );
+    await page.goto('/');
+    await artShown(page);
+    await expect(page.locator('.amb-m .amb-col')).toHaveCount(2);
+    await expect(page.locator('.amb-m [data-work]')).toHaveCount(0);
+    await page.unroute('**/ambience/findings.json');
+    await page.getByRole('button', { name: 'Show a finding' }).click();
+    await expect(page.locator('.amb-card__text')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.amb-m [data-work]')).toHaveCount(7);
+  });
 });
 
 test.describe('motion (D80)', () => {
@@ -768,7 +1335,7 @@ test.describe('motion (D80)', () => {
     }
   });
 
-  test('about 60 animations at most, transforms and opacity only, held when the tab hides', async ({
+  test('a few moving groups, transforms and opacity only, held when the tab hides', async ({
     page,
   }) => {
     await isolate(page);
@@ -780,7 +1347,8 @@ test.describe('motion (D80)', () => {
         await artShown(page);
         const count = await running(page);
         expect(count, `${kind} at ${width}`).toBeGreaterThan(0);
-        expect(count, `${kind} at ${width}`).toBeLessThanOrEqual(60);
+        // Each moving element is restyled on every frame the page draws: a few groups only.
+        expect(count, `${kind} at ${width}`).toBeLessThanOrEqual(6);
         const properties = await page.evaluate(() => [
           ...new Set(
             document
@@ -800,6 +1368,78 @@ test.describe('motion (D80)', () => {
       document.dispatchEvent(new Event('visibilitychange'));
     });
     expect(await running(page)).toBe(0);
+  });
+
+  test('rests while the visitor scrolls, keeping its pose, and moves on after', async ({
+    page,
+  }) => {
+    await isolate(page);
+    await choose(page, 'pieces');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/publications/');
+    await artShown(page);
+    const poses = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll('.amb-m .amb-a')].map((el) => {
+          const m = new DOMMatrix(getComputedStyle(el).transform);
+          return [m.a, m.b, m.e, m.f];
+        }),
+      );
+    const before = await poses();
+    await page.mouse.move(720, 450);
+    await page.mouse.wheel(0, 200);
+    await page.waitForTimeout(50);
+    expect(await running(page)).toBe(0);
+    const resting = await poses();
+    // No jump: each group is where it was, give or take the motion of a few frames.
+    resting.forEach((pose, i) =>
+      pose.forEach((value, j) => expect(Math.abs(value - before[i]![j]!)).toBeLessThan(0.5)),
+    );
+    await page.waitForTimeout(600);
+    expect(await running(page)).toBeGreaterThan(0);
+  });
+});
+
+test.describe('a redraw in the middle of a scroll (D80)', () => {
+  test.skip(({ isMobile }) => isMobile, 'Checked where the margins have art.');
+
+  test('keeps every group’s pose and point of motion when the window’s height changes', async ({
+    page,
+  }) => {
+    await isolate(page);
+    for (const kind of ['sea', 'pieces'] as const) {
+      await choose(page, kind);
+      await page.setViewportSize({ width: 1366, height: 1024 });
+      await page.goto('/publications/');
+      await artShown(page);
+      const held = () =>
+        page.evaluate(() => ({
+          rest: document.documentElement.classList.contains('amb-rest'),
+          poses: [...document.querySelectorAll<HTMLElement>('.amb-m .amb-a')].map((el) => [
+            el.style.transform,
+            el.style.getPropertyValue('--o'),
+          ]),
+          tops: [...document.querySelectorAll('.amb-m [data-work]')].map((el) =>
+            Math.round(el.getBoundingClientRect().top),
+          ),
+        }));
+      await page.mouse.move(683, 500);
+      await page.mouse.wheel(0, 200);
+      await page.waitForTimeout(50);
+      const before = await held();
+      expect(before.rest, kind).toBe(true);
+      for (const [pose] of before.poses) expect(pose, kind).not.toBe('');
+      // The window's height changes while the art rests: the margins are drawn again.
+      await page.setViewportSize({ width: 1366, height: 960 });
+      await page.mouse.wheel(0, 40);
+      await page.evaluate(
+        () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+      );
+      const after = await held();
+      expect(after.rest, kind).toBe(true);
+      expect(after.poses, kind).toEqual(before.poses);
+      if (kind === 'sea') expect(after.tops, kind).not.toEqual(before.tops);
+    }
   });
 });
 
@@ -833,6 +1473,61 @@ test.describe('accessibility with the art (D80)', () => {
           }
         }
       });
+});
+
+test.describe('outlines (D80)', () => {
+  for (const scheme of ['light', 'dark'] as const)
+    test(`carriers and the band's motif are outlined at 2:1 or more on the page (${scheme})`, async ({
+      page,
+    }) => {
+      await isolate(page);
+      await page.emulateMedia({ colorScheme: scheme });
+      for (const [kind, width, selector] of [
+        ['sea', 1440, '.amb-m [data-work] use:not(.amb-sh)'],
+        ['pieces', 1440, '.amb-m .amb-tc rect[stroke]'],
+        ['sea', 390, '.amb-motif use:not(.amb-sh)'],
+        ['pieces', 390, '.amb-motif .amb-ln'],
+      ] as const) {
+        await choose(page, kind);
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto('/');
+        await artShown(page);
+        const ratios = await page.locator(selector).evaluateAll((els) => {
+          const probe = document.createElement('i');
+          document.body.append(probe);
+          const rgb = (value: string) => {
+            probe.style.color = value;
+            const parts = getComputedStyle(probe)
+              .color.match(/[\d.]+/g)!
+              .map(Number);
+            return getComputedStyle(probe).color.startsWith('color(')
+              ? parts.slice(0, 3).map((x) => x * 255)
+              : parts.slice(0, 3);
+          };
+          const lum = (c: number[]) => {
+            const [r, g, b] = c.map((x) => {
+              const v = x / 255;
+              return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+            });
+            return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+          };
+          const bg = lum(rgb('var(--color-bg)'));
+          const out = els.map((el) => {
+            // A creature's outline is drawn in its symbol from --e; a strand or a frame has its own.
+            const stroke =
+              el.tagName === 'use'
+                ? getComputedStyle(el).getPropertyValue('--e')
+                : getComputedStyle(el).stroke;
+            const l = lum(rgb(stroke));
+            return (Math.max(l, bg) + 0.05) / (Math.min(l, bg) + 0.05);
+          });
+          probe.remove();
+          return out;
+        });
+        expect(ratios.length, `${kind} at ${width}`).toBeGreaterThan(0);
+        for (const ratio of ratios) expect(ratio, `${kind} at ${width}`).toBeGreaterThanOrEqual(2);
+      }
+    });
 });
 
 test('with the art, the home page stays under 50 KB of JavaScript, with no framework', async ({

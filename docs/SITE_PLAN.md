@@ -64,6 +64,7 @@ teaching (COP 3530 discussion sections for ~150 students in total; co-taught gra
 /demos/csudt           CS-UDT flood digital twin (existing demo files)
 /talks/dtrue-2026      Talk page + QR target
 /teaching · /cv (HTML + PDF) · /about · /privacy · /credits · /404
+/ambience/findings.json Built data, not a page: the backgrounds' findings (D80)
 /zh/...                Later (S10)
 ```
 
@@ -230,12 +231,14 @@ Full spec and copy: `content/life-portal.md`. Five acts:
 - Accessibility WCAG 2.2 AA; light/dark; reduced motion; every interactive has a keyboard path and
   a no-JS or no-camera fallback.
 - Backgrounds (D80): Plain, Sea life (paper cut-out sea creatures) and Memory pieces (a chandelier
-  of small tiles), one drawn at random for a first visit and changeable in the band under the
-  header ("Background: Plain · Sea life · Memory pieces", with "Show a finding" beside it). The
-  art lives only in measured free margins (a small motif in the band where there are none), and
-  each creature or framed tile stands for one paper: a click opens a card with one of 17 findings,
-  its paper, and the threads it shares with the others as a small timeline. Original SVG; the
-  photos that inspired it stay out of the repository.
+  of small tiles), one drawn at random for each visit (kept for the tab's session) unless the
+  visitor has chosen one, and changeable in the band under the header ("Background: Plain · Sea
+  life · Memory pieces", with "Show a finding" beside it). The art lives only in measured free
+  margins (a small motif in the band where there are none), and each creature or framed tile in
+  a margin stands for one paper: a click opens a card with one of 17 findings, its paper, and the
+  threads it shares with the others as a small timeline where a thread reaches another paper
+  (otherwise a line linking the paper's research page). Original SVG; the photos that inspired it
+  stay out of the repository.
 
 ## 9. Architecture
 
@@ -261,6 +264,9 @@ Visitor's browser ──(only if PUBLIC_API_URL is set)──▶ Cloudflare Work
   and family filters (D54).
 - Knowledge pack for live /ask: built with the site as `/ask/knowledge.json` (published page text
   + the Q&A library, ≤ 20k tokens); the Worker fetches and caches it.
+- Findings of the backgrounds (D80): built with the site as `/ambience/findings.json` from
+  `src/data/ambience.ts` (the works with their creature and color, the threads, 17 findings);
+  the art and the finding card fetch it from this host after first paint, only when needed.
 - MediaPipe WASM files from `node_modules/@mediapipe/tasks-vision/wasm` and the
   `hand_landmarker.task` model, self-hosted in `public/mediapipe/`.
 

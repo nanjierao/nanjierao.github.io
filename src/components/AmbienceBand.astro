@@ -1,11 +1,12 @@
 ---
-// Backgrounds (D80): the band under the header rule, in the 2rem that main's top padding had,
-// so it moves nothing. "Show a finding" opens a card with one finding from Jimmy's papers; the
-// picker is a radio group, "Background: Plain · Sea life · Memory pieces", inline from 40em and
-// behind a "Background" button below that. The head script (BaseHead) has already chosen the
-// background before first paint; the control script here only reacts to the visitor, and loads
-// the art (src/scripts/ambience/) after first paint for Sea life and Memory pieces. Without
-// JavaScript the band is not shown and the page is plain.
+// Backgrounds (D80): the band under the header rule, above main's own top padding. "Show a
+// finding" opens a card with one finding from Jimmy's papers; the picker is a radio group,
+// "Background: Plain · Sea life · Memory pieces", inline from 40em and behind a "Background"
+// button below that. The head script (BaseHead) has already chosen the background before first
+// paint; the control script (src/scripts/ambience/control.ts, run by BaseLayout at the end of
+// the body, after the page's own scripts) only reacts to the visitor, and loads the art after
+// first paint for Sea life and Memory pieces. Without JavaScript the band is not shown and the
+// page is plain.
 const CHOICES = [
   { value: 'plain', label: 'Plain' },
   { value: 'sea', label: 'Sea life' },
@@ -13,7 +14,7 @@ const CHOICES = [
 ] as const;
 ---
 
-<div class="container amb-band" data-amb-band>
+<div class="container amb-band" data-amb-band data-amb-content>
   <button type="button" class="amb-find" aria-haspopup="dialog" data-amb-find>
     <svg class="amb-find__icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
       <path d="M3.5 14.5 9 5.5l7.5 6"></path>
@@ -55,15 +56,13 @@ const CHOICES = [
       ))}
     </div>
   </div>
+  <p class="amb-note" role="status" data-amb-note></p>
 </div>
-
-<script>
-  import '../scripts/ambience/control.ts';
-</script>
 
 <style is:global>
   /* Shown only where scripts run (BaseHead adds .js before first paint), and never in print.
-     It is exactly as tall as the top padding of main it replaces, so the page does not move. */
+     It is 2rem tall, and main's top padding under it is 0.5rem (BaseLayout): set before first
+     paint and the same on every background, so the page does not move once drawn. */
   .amb-band {
     display: none;
   }
@@ -114,6 +113,52 @@ const CHOICES = [
 
   .amb-find__icon circle {
     fill: var(--color-bg);
+  }
+
+  /* Busy while the card or the findings load (open.ts): the dots fill in, a moment after the
+     click, and pulse where motion is welcome. */
+  .amb-find[aria-busy='true'] {
+    cursor: progress;
+  }
+
+  .amb-find[aria-busy='true'] .amb-find__icon circle {
+    fill: currentColor;
+    transition: fill 0s 0.15s;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .amb-find[aria-busy='true'] .amb-find__icon {
+      animation: amb-busy 0.8s ease-in-out 0.15s infinite alternate;
+    }
+  }
+
+  @keyframes amb-busy {
+    to {
+      opacity: 0.4;
+    }
+  }
+
+  /* When the findings could not load: a note under the band, over the page, until the visitor
+     does anything else. Empty, it takes no room and stays a live region. */
+  .amb-note {
+    position: absolute;
+    top: 100%;
+    right: var(--gutter);
+    z-index: 20;
+    max-width: calc(100% - 2 * var(--gutter));
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+    box-shadow: 0 12px 28px -14px color-mix(in srgb, var(--color-text) 45%, transparent);
+    color: var(--color-text);
+  }
+
+  .amb-note:empty {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
   }
 
   .amb-toggle__icon {
@@ -199,6 +244,7 @@ const CHOICES = [
   html[data-ambience='sea'] [data-amb-choice='sea'] .amb-choice__box::before,
   html[data-ambience='pieces'] [data-amb-choice='pieces'] .amb-choice__box::before {
     content: '';
+    flex: none;
     width: 0.55em;
     height: 0.3em;
     margin-bottom: 0.2em;
