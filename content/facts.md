@@ -77,7 +77,7 @@ Long bio (≈150 words, DRAFT):
 > flooding in Jacksonville. Before HCI he trained in electrical engineering, and he still builds
 > hardware: a sensor-tracked puppet storytelling system for classrooms, AR smart-glasses apps, and
 > the on-site build of a humanoid telepresence robot that reached the ANA Avatar XPRIZE
-> semifinals. At UF he leads data-structures discussion sections and has co-taught graduate HCI.
+> semifinals. At UF he leads data-structures discussion sections.
 
 ## 4. Education
 
@@ -800,15 +800,41 @@ Other videos from the old site (ask Jimmy what they are before using):
 
 ## 8. Teaching
 
-- Teaching Assistant, UF CISE, Aug 2018 – present
-  - COP 3530 Data Structures & Algorithms (Fall 2026): leads weekly discussion sections for about
-    150 students; office hours in person and on Zoom at the same time. (About 150 in total across
-    sections — don't write "a room of 150".)
-  - CIS 4360 Computer & Information Security (Spring 2026): grading cycles; built a Canvas API
-    gradebook workflow.
-  - Co-taught graduate CAP 5100 Human-Computer Interaction and CAP 5108 Research Methods:
-    lectures, office hours, rubric design, course-development feedback to faculty.
-  - Taught programming class sessions; one-on-one tutoring in office hours.
+At UF (Jimmy, Nov 29, 2026; D88). His message replaced the list that was here before: this file
+said "Teaching Assistant, UF CISE, Aug 2018 – present" until then. The lines on co-teaching the
+graduate CAP 5100 Human-Computer Interaction and CAP 5108 Research Methods and on a Canvas API
+gradebook workflow for CIS 4360 were dropped from the site at his request; the line on teaching
+programming class sessions and one-on-one tutoring in office hours is not in his new table
+either. His list confirms the TA work in CAP 5771, CIS 4362 and CIS 4930 that §16 held from an
+outside review.
+
+- Role, as the Teaching page's intro gives it: "Teaching Assistant, CISE, University of Florida,
+  Fall 2021 to Fall 2026. Eight courses over eleven semesters."
+- Courses, newest first, as he listed them. An empty Instructor cell is one he left blank ("-").
+
+| Term | Course | Instructor | Notes |
+|---|---|---|---|
+| Fall 2026 | COP 3530 Data Structures and Algorithms | | Led weekly discussion sections |
+| Fall 2026 | CIS 4360 Computer and Info Security | Dr. Resch | Sole TA from Sept; graded in-person section |
+| Summer 2026 | CIS 4362 Intro to Cryptology | Dr. Resch | Co-TA, in-person and online sections |
+| Spring 2026 | CIS 4360 Computer and Info Security | Dr. Rampazzi | Graded quizzes and midterm, designed partial credit, wrote the midterm review |
+| Fall 2025 | CIS 4930 Enterprise Software Engineering | Simonne | 20 hrs/week |
+| Summer 2025 | CIS 4362 Intro to Cryptology | Dr. Resch | 20 hrs/week |
+| Spring 2025 | CAP 5771 Intro to Data Science (graduate) | Dr. Grant | 20 hrs/week |
+| Spring 2024 | CIS 4930 Enterprise Software Engineering | Wright | 20 hrs/week |
+| Fall 2023 | CGS 3065 Legal and Social Issues | Dr. McNealy | Graded pitches and discussion posts |
+| Spring 2023 | CAP 4770 Intro to Data Science | Dr. Jiang | 10 hrs/week |
+| Spring 2023 | CIS 4930 Enterprise Software Engineering | | 10 hrs/week |
+| Fall 2022 | CGS 3065 Legal and Social Issues | | Online course; graded discussion posts |
+| Fall 2021 | CGS 3065 Legal and Social Issues | Dr. McNealy | 10 hrs/week |
+| Fall 2021 | CIS 4930 Intro to Machine Learning | Dr. Rangarajan | 10 hrs/week |
+
+- Below the table: "Across these courses: grading, office hours, discussion sections, exam
+  review."
+- Kept from the earlier list, no longer on /teaching (the home page's word cloud uses them):
+  COP 3530 (Fall 2026) had about 150 students in total across its discussion sections, with
+  office hours in person and on Zoom at the same time. (About 150 in total across sections;
+  don't write "a room of 150".)
 - English teacher (part-time), after-school program, during the B.S.: a class of six
   elementary-school students for a year and a half.
 - Tutor in English, mathematics, and science for elementary, middle, and high school students
@@ -823,6 +849,12 @@ Other videos from the old site (ask Jimmy what they are before using):
   coding, inter-rater reliability, mixed-methods design, and documentation.
 - Mentoring (Jimmy, Nov 25, 2026): "I mentor undergraduate, master's, and PhD students and review
   their research projects from study design to analysis."
+- Mentoring on /teaching (Jimmy, Nov 29, 2026; D88), his two lines under the heading
+  "Mentoring":
+  - "Mentor undergraduate, master's and PhD students on research projects, from study design to
+    analysis."
+  - "Spring 2022: graduate mentor, UF CURE undergraduate research course (EGN 4912,
+    "Understanding Learning on the Web")."
 - Reviewing (Jimmy, Nov 25, 2026): "I have reviewed papers for the journal Computers & Education
   and for the IDC, ICIDS, and TEI conferences."
 - Founder & team lead, Galaxy Studio (HUST, 2012–2016): student hardware/software studio;
@@ -909,7 +941,6 @@ Other videos from the old site (ask Jimmy what they are before using):
 
 From the Gemini Argon review (Oct 24, 2026). Move a line into the right section above once Jimmy
 confirms it; delete it if he says it's wrong.
-- TA work in CAP 5771, CIS 4362, and CIS 4930 (the CVs list COP 3530, CIS 4360, CAP 5100, CAP 5108).
 - Go (the programming language) as a working language (§12 lists C/C++, not Go).
 - A Wear OS (Galaxy Watch) app for passive sensing.
 - Journal targets ACM TOCHI or IJHCS for the dissertation synthesis (§5.1 says ACM CHI).

@@ -17,6 +17,7 @@ import {
   STATUS,
   TEACHING_ASSISTANT,
   TIMELINE,
+  teachingCourses,
 } from '../data/cv.ts';
 import { getPublications, getThemes } from '../lib/content.ts';
 import { CV_PDF_HREF, hasCvPdf } from '../lib/cv-pdf.ts';
@@ -117,13 +118,18 @@ const cvPdf = hasCvPdf();
       <strong>{TEACHING_ASSISTANT.role}</strong>, {TEACHING_ASSISTANT.where}{' '}
       <span class="muted">({TEACHING_ASSISTANT.when})</span>
     </p>
+    {/* The courses on /teaching, each once with its terms, newest first (facts.md §8, D88). */}
     <ul class="section-list">
-      {TEACHING_ASSISTANT.items.map((item) => (
+      {teachingCourses().map((course) => (
         <li>
-          {item.course}
-          {item.term && ` (${item.term})`}: {item.details}
+          {course.code} {course.title}: {course.terms.join(', ')}
         </li>
       ))}
+    </ul>
+    <p>
+      <strong>Before UF</strong>
+    </p>
+    <ul class="section-list">
       {EARLIER_TEACHING.map((item) => (
         <li>{item}</li>
       ))}

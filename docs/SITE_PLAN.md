@@ -45,7 +45,7 @@ contexts: **Personal · Embodied · Civic** (D27, D45). Proof points, each linke
 2026 and ICIDS 2026 first-author full papers; the DTRUE 2026 framework and working prototype (with
 Jatin Verma and Ava Prator; Best Paper Mention, D72); the grounded-vs-inferred check (505 of 1,130 units inferred);
 builds across software and hardware (NSF puppet system, AR glasses, XPRIZE semifinal robot);
-teaching (COP 3530 discussion sections for ~150 students in total; co-taught graduate HCI).
+teaching (teaching assistant for eight courses at UF, Fall 2021 to Fall 2026, D88).
 
 ## 3. Information architecture
 
@@ -215,7 +215,9 @@ Full spec and copy: `content/life-portal.md`. Five acts:
   2025, which have no paper, "Full-time dad", with small line drawings of everyday care that
   draw themselves, move for a few seconds and rest within 5 s (D83).
 - **Builds**: datasheet cards with an optional "Hardest bug & fix" (D29), plus "On GitHub".
-- **Teaching**.
+- **Teaching**: the intro line, then the UF courses Jimmy assisted in as a table (Term, Course,
+  Instructor, Notes; newest first) with one line below it, a Mentoring section, Before UF and
+  Teaching interests; facts.md §8 and §9. The page uses no em dash, its title included (D88).
 - **CV**: rendered from the same content, plus a downloadable PDF that Jimmy supplies (no phone, no
   home or street address). Statement PDFs later, only if he provides general versions.
 - **About**: short/long bio with copy buttons, headshot, talks.
