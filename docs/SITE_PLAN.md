@@ -60,7 +60,8 @@ teaching (teaching assistant for eight courses at UF, Fall 2021 to Fall 2026, D8
                        then "Ongoing" (D69): data-analysis-through-ai; and /research/experiments
                        (D74): the controlled experiments, one table row per study
 /publications          Filterable list, TL;DRs, links, BibTeX
-/builds, /builds/[slug] Datasheet cards + "On GitHub" (JimmyRaoUF's public repositories)
+/builds, /builds/[slug] Datasheet cards + "On GitHub" (JimmyRaoUF's public repositories); the
+                       puppet system lists its development clips on YouTube as links (D85)
 /blog, /blog/[slug]    Zhihu answers in Chinese, each with an English title and summary; RSS
 /notes                 Daily notes (D71): a date and three short notes a day, in Jimmy's words
 /demos/csudt           CS-UDT flood digital twin (existing demo files)
@@ -213,8 +214,12 @@ Full spec and copy: `content/life-portal.md`. Five acts:
   its DOI where facts.md has one, and a hosted copy (`/papers/<id>.pdf`) where the publisher and
   facts.md §15 allow it (D78; none is hosted yet). The timeline above the lists marks 2024 and
   2025, which have no paper, "Full-time dad", with small line drawings of everyday care that
-  draw themselves, move for a few seconds and rest within 5 s (D83).
-- **Builds**: datasheet cards with an optional "Hardest bug & fix" (D29), plus "On GitHub".
+  draw themselves, move for a few seconds and rest within 5 s (D83). ICIDS 2026 and DTRUE 2026
+  also link their video on Jimmy's YouTube channel, as "Video (m:ss)" (D85).
+- **Builds**: datasheet cards with an optional "Hardest bug & fix" (D29), plus "On GitHub". The
+  puppet system's page lists five "Development clips" as plain links with their lengths, and the
+  home page's Kinect scene two clips of an early in-person classroom prototype (D85,
+  `src/data/clips.ts`): no thumbnail, no player, no script.
 - **Teaching**: the intro line, then the UF courses Jimmy assisted in as a table (Term, Course,
   Instructor, Notes; newest first) with one line below it, a Mentoring section, Before UF and
   Teaching interests; facts.md §8 and §9. The page uses no em dash, its title included (D88).
@@ -270,7 +275,8 @@ Visitor's browser ──(only if PUBLIC_API_URL is set)──▶ Cloudflare Work
   git-ignored `src/generated/` with the read-only token; the Astro action builds with that data
   (D57). Pull requests run the checks and the build without deploying. The latest-video card
   shows the channel's thumbnail and the title of the newest video whose title passes the §15
-  and family filters (D54).
+  and family filters (D54), never one of the videos D85 keeps off
+  (`scripts/lib/kept-off-videos.ts`).
 - Knowledge pack for live /ask: built with the site as `/ask/knowledge.json` (published page text
   + the Q&A library, ≤ 20k tokens); the Worker fetches and caches it.
 - Findings of the backgrounds (D80): built with the site as `/ambience/findings.json` from

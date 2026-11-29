@@ -2630,7 +2630,8 @@ test.describe('the Experiments page (D74)', () => {
       ['hcomp-2020-explanation-types', '10.1609/hcomp.v8i1.7466'],
       ['icids-2019-emotional-priming', '10.1007/978-3-030-33894-7_42'],
     ] as const)
-      await expect(page.locator(`li[id="${id}"] a`)).toHaveAttribute(
+      // ICIDS 2026 also links its video (D85): the DOI is its link to doi.org.
+      await expect(page.locator(`li[id="${id}"] a[href^="https://doi.org/"]`)).toHaveAttribute(
         'href',
         `https://doi.org/${doi}`,
       );

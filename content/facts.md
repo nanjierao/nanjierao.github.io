@@ -316,6 +316,13 @@ they supersede the CVs and the research statement wherever they differ.
       (we finished the in-person version and pilot-tested it too, but COVID came and the
       experiment did not go on; I still think the Kinect scene belongs on the site, as a
       complement to PRIS's later Zoom scene).
+      On video (D85): the home page's Kinect scene links two clips on Jimmy's YouTube channel,
+      captioned "an early in-person classroom prototype" and nothing more: `VnpJglItobY`, 0:25,
+      a dictation panel and a keyword-extraction panel ("Dictation and keyword extraction"),
+      and `onOOgWkIIiA`, 1:56, a Kinect's voice-direction display ("Kinect voice direction").
+      What each shows: frames seen in a survey of the channel, Nov 29, 2026; lengths from the
+      channel's uploads list, read the same day. Source: the decision made in the session on
+      Nov 29, 2026, 16:55 ET, as Jimmy asked the sessions to decide.
     - On Zoom, later: the study the paper reports, with the comparison and results above.
       Simulated online classes on Zoom: each of the 8 participants (university students) taught
       as the teacher, and 4 researchers acted as the students. PRIS took the teacher's voice
@@ -720,6 +727,17 @@ talk (D86). None is hosted yet; each waits on his word:
   demo, a build that Jatin Verma runs on Cloudflare (§5.3), not this site's copy; this file does
   not record the address.
 
+Videos (D85). Two papers link their video on Jimmy's YouTube channel, beside the paper, with its
+length (the decision made in the session on Nov 29, 2026, 16:55 ET, as Jimmy asked the sessions
+to decide). Titles as uploaded and lengths from the channel's uploads list, publish dates from
+its RSS feed, all read on Nov 29, 2026:
+- [1] `RTCDxiQVwL8` "Hands as Narrators: what happens when a storyteller returns to their own recording? (ICIDS 2026)", 4:19. Published 2026-11-28.
+- [10] `XIZID45ag-c` "A Design Framework for Gamified, LLM-Assisted Crowd-Sourced Urban Digital Twins | DTRUE 2026", 0:50. Published 2026-11-20.
+
+[6]'s video `OX2zRUeDojg` and [12]'s `9AHrOjfYdMc` stay where they are, on their build pages
+(§7), and the publication lists do not link them. The 30-second IEEE VR 2020 teaser is not used:
+it shows another person (D31). Its id is not written here (§7 "Kept off the site").
+
 The publication timeline on /publications/ (Jimmy, Nov 29, 2026; D83): the years 2024 and 2025,
 which have no paper, are marked "Full-time dad", with small line drawings of everyday care (a
 stroller on a walk, a picture book under a lamp, building blocks) that show objects and an
@@ -809,17 +827,41 @@ Optional (on Google Scholar, omitted from recent CVs — ask Jimmy): 饶正寿, 
 | LLM interest-extraction pipeline | ICALT 2026 study | Qualtrics front end, JavaScript backend, OpenAI API, five-step extraction prompt, no cross-call retention; used by 77 participants | `TODO` diagram |
 | Gaze + interaction-log study platform | ICIDS 2026 study (`TODO` build year) | WebGazer.js gaze stream synchronized with time-stamped scrubbing and keystrokes; each inferred episode anchored to a logged event to offset webcam gaze noise; N = 24 | `TODO` |
 | Academic revision checklist (open source, github.com/JimmyRaoUF/academic-revision-checklist) | Oct 2026 (v1.0.0 published Oct 29, 2026) | A revision checklist for academic English, written for a first-time reader: 66 rules (54 with a sentence from the dissertation before and after the fix, 62 with a way to check for it), a 16-item quick list, the method "one case, one rule, the whole document" (fix the sentence where a reader stopped, write the fix as a rule that can be checked, then check the whole document for it), reading protocols, and a script that lists candidates for the mechanical checks (Python 3, no other packages; reads .tex, .md and .txt). The rules come from five weeks and more than 60 revision rounds of his English-language HCI dissertation; each began as one sentence where a reader stopped. In his own revision an abbreviation check flagged 13 places, of which 3 were real problems (the v1.0.0 script has no abbreviation check). "Reads like AI" there means the places where a first-time reader stops or reads twice; it is not a tool for getting past AI detectors. Use: as a checklist, as a Claude Code skill, or pasted into another AI assistant. Rules written in Chinese with English example sentences; SKILL.md in English. Text CC BY 4.0, scripts MIT. First posted in a Zhihu answer. Source: the repository README, v1.0.0 | `TODO` screenshots |
-| Unity puppet storytelling system (NSF) | 2018–21 | 3D-printed puppets animated in Unity in real time; position from a YOLO detector trained on 148 labeled images; rotation from BBC micro:bit and Aimxy IMUs over Bluetooth; Python bridge into Unity over UDP and shared memory; perception study with 23 MTurk workers; supported on site with elementary-school teachers | YouTube `OX2zRUeDojg`; old-site images `PuppetSystemcomp1.jpg`, `Enactment1.png`, `enactment.png`, `p2cap.jpg` |
+| Unity puppet storytelling system (NSF) | 2018–21 | 3D-printed puppets animated in Unity in real time; position from a YOLO detector trained on 148 labeled images; rotation from BBC micro:bit and Aimxy IMUs over Bluetooth; Python bridge into Unity over UDP and shared memory; perception study with 23 MTurk workers; supported on site with elementary-school teachers | YouTube `OX2zRUeDojg`, and the development clips below (D85); old-site images `PuppetSystemcomp1.jpg`, `Enactment1.png`, `enactment.png`, `p2cap.jpg` |
 | AR smart-glasses apps | IEEE VR 2020 | Two Android apps for Vuzix Blade: display on object detection (real-time color detection) vs. on spoken request; N = 25; 92.9% inter-rater agreement on task performance | YouTube `9AHrOjfYdMc`; `ObjectInter.jpg` |
 | CTE activity recognition for bench electronics | `TODO` | Breadboarding and soldering recorded with Tobii Pro Glasses 3 (first-person video + gaze) and a GoPro; GPT-4o vision stage (frame extraction, prompt design, activity summaries); compared GPT-4o vs. GPT-4 task identification and API cost; revived the project's React/TypeScript + Node/Flask + Docker Compose dashboard; built with two student researchers | `TODO` |
 | Humanoid telepresence robot — ANA Avatar XPRIZE | Sept 2021 | On-site leader of four-person Team Limitless; 300+ lb humanoid telepresence robot (NVIDIA Jetson) with motion-capture teleoperation; 37 teams from 15 countries; semifinalist; re-scoped the system overnight after the power converter failed | YouTube `u9nYUBc-_s0` (XPRIZE channel; start at 74 s) |
 | Humanoid robot behavior imitation (B.S. thesis) | 2016 | Kinect-based human action recognition driving a humanoid robot over Wi-Fi; Outstanding Thesis Award (top 1%) | `TODO` |
 | Wearable baby thermometer (Galaxy Studio) | 2012–16 | Designed and iterated; later commercialized and sold in the U.S. | `TODO` |
-| IoT Curiosity Detector for Connected Learning: the Tracker Toolbox | 2020–22 | Tracker Toolbox, a Chrome extension (2020 to 2022, unpublished): it logs clicks, scrolls, searches and WebGazer.js gaze, maps them to page content, and asks learners two self-report questions every 60 seconds. Don't mention a competition placement. (Jimmy, Nov 24, 2026.) | YouTube `zzlthBSD1ns` (`TODO(jimmy)`: confirm this video shows the Tracker Toolbox before the build page uses it) |
+| IoT Curiosity Detector for Connected Learning: the Tracker Toolbox | 2020–22 | Tracker Toolbox, a Chrome extension (2020 to 2022, unpublished): it logs clicks, scrolls, searches and WebGazer.js gaze, maps them to page content, and asks learners two self-report questions every 60 seconds. Don't mention a competition placement. (Jimmy, Nov 24, 2026.) | YouTube `zzlthBSD1ns`, captioned neutrally "2021 UF IoT Design Competition entry video" (D85, decided Nov 29, 2026: the site does not say it shows the Tracker Toolbox and ties it to no paper) |
 | Engagement dashboards — The Teaching Lab (internship) | 2022 | Two interactive dashboards of student-engagement data for program directors; centralized web grading system | `TODO` |
 
-Other videos from the old site (ask Jimmy what they are before using):
-`bxRCMLH5a6I` "Presentation for AI Viz", `ONgrs1e2UUo` "updatedcnc".
+Development clips (D85), listed on /builds/puppet-system/ as links with their lengths, oldest
+first, in the order they were uploaded: the first three between Nov 2018 and Nov 2019, the last
+two between Nov 2021 and Nov 2022, from the ages YouTube showed on Nov 29, 2026 (no exact date
+is known, and the site shows none). Each caption says what the video shows, from its title as
+uploaded and frames seen in a survey of the channel on Nov 29, 2026; lengths from the channel's
+uploads list, read the same day. Source: the decision made in the session on Nov 29, 2026,
+16:55 ET, as Jimmy asked the sessions to decide.
+- `FoXoNwqj9wM`, 1:09: "Tracking an ELX Lab logo marker with a YOLOv3 detector".
+- `_oHP-38q3WE`, 0:33: "A BBC micro:bit sending its rotation over Bluetooth into opentrack".
+- `EvBlIlv02aI`, 0:40 (a Short): "Tracking a puppet hung on a hanger in a Kinect's infrared image".
+- `IsHO9hOn53g`, 0:47: "The puppet system tracked in six degrees of freedom with six rigid bodies in OptiTrack's Motive".
+- `aefMSev-VF4`, 0:30 (a Short): "A teddy-bear puppet with markers, tracked in OptiTrack as it is twisted".
+
+Other videos from the old site: `bxRCMLH5a6I` "Presentation for AI Viz", `ONgrs1e2UUo`
+"updatedcnc". Both stay off the site (D85).
+
+Kept off the site (D85, the same decision; the channel link in §13 stays): 19 videos the
+decision names by id, the two old-site videos above and the IEEE VR 2020 teaser (§6 "Videos")
+among them, and with them the other puppet and tracking clips and all family and personal
+videos. In groups, the named ones are videos that show other people or names on screen, course
+videos, the puppet study's four stimulus videos, an unlisted video, and others named without a
+reason. Beyond the two above, this file writes none of their ids, since a list of them would
+point readers at what the decision keeps away: `scripts/lib/kept-off-videos.ts` keeps a
+fingerprint of each (the first 16 hex digits of the SHA-256 of its id). The home page's
+latest-video card (D50, D54) skips them, and `tests/unit/videos.test.ts` and
+`tests/e2e/videos.spec.ts` look for them in the repository and the built site.
 
 "Hardest bug & fix" (D29; optional field on each build page):
 - Humanoid telepresence robot (XPRIZE): the power converter failed the night before testing; he

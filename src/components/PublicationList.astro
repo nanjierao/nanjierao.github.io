@@ -1,6 +1,7 @@
 ---
 import { approvedTldr, type Publication } from '../lib/content.ts';
 import { authorParts, isSelf } from '../lib/format.ts';
+import { isoDuration, watchUrl } from '../lib/youtube.ts';
 
 interface Props {
   publications: Publication[];
@@ -37,10 +38,37 @@ const { publications, compact = false } = Astro.props;
             <span class="pub__award">{pub.award}</span>
           </>
         )}
-        {pub.url && (
+        {/* The links: "Paper", then the paper's video and its length (D85), also in the compact
+            list. A dot sets the two links apart for the eye; screen readers hear the links and
+            the length, without the dot. "Paper ·" and "Video (4:19)" each stay on one line, and
+            the line may break between them. */}
+        {(pub.url || pub.video) && (
           <>
             {' '}
-            <a href={pub.url}>Paper</a>
+            <span class="pub__links">
+              {pub.url && (
+                <span class="pub__paper">
+                  <a href={pub.url}>Paper</a>
+                  {pub.video && (
+                    <>
+                      {' '}
+                      <span class="pub__sep" aria-hidden="true">
+                        ·
+                      </span>
+                    </>
+                  )}
+                </span>
+              )}
+              {pub.url && pub.video && ' '}
+              {pub.video && (
+                <span class="pub__video">
+                  <a href={watchUrl(pub.video.id)}>Video</a>{' '}
+                  <span class="pub__length">
+                    (<time datetime={isoDuration(pub.video.length)}>{pub.video.length}</time>)
+                  </span>
+                </span>
+              )}
+            </span>
           </>
         )}
         {tldr && <p class="pub__tldr">TL;DR: {tldr}</p>}
@@ -92,5 +120,20 @@ const { publications, compact = false } = Astro.props;
   .pub__tldr {
     margin: var(--space-2) 0 0;
     font-size: var(--text-sm);
+  }
+
+  /* The dot never starts a line, and the length never sits alone on one. */
+  .pub__paper,
+  .pub__video {
+    white-space: nowrap;
+  }
+
+  .pub__sep,
+  .pub__length {
+    color: var(--color-text-muted);
+  }
+
+  .pub__length {
+    font-variant-numeric: tabular-nums;
   }
 </style>

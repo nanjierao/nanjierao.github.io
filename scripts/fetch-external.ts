@@ -29,6 +29,7 @@ import { FLAGS } from '../src/data/site.ts';
 import { isPublishableVideoTitle } from './lib/privacy-rules.ts';
 import { filterGitHub } from './lib/filter-external.ts';
 import { HttpError } from './lib/fetch-retry.ts';
+import { isKeptOffVideo } from './lib/kept-off-videos.ts';
 import { loadLatestVideo } from './lib/youtube-source.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -116,6 +117,7 @@ async function loadYouTube(): Promise<ExternalData['youtube']> {
       : async (url) => Buffer.from(await (await get(url, 'image/jpeg')).arrayBuffer()),
     cleanThumbnail: (bytes) => sharp(bytes).rotate().jpeg({ quality: 85 }).toBuffer(),
     isPublishableTitle: isPublishableVideoTitle,
+    isKeptOff: isKeptOffVideo,
     flags: {
       showTitle: FLAGS.showLatestVideoTitle,
       showThumbnail: FLAGS.showLatestVideoThumbnail,

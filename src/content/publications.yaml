@@ -5,6 +5,9 @@
 # (D73, D78). [12] waits on his choice between two IEEE records; [10] has no link yet.
 # TL;DRs (D28) stay hidden while `draft: true`; Jimmy approves each by setting it to false.
 # `verify: true` mirrors a VERIFY mark in facts.md: hidden from the site until Jimmy confirms.
+# `video`: the paper's video on Jimmy's YouTube channel, linked beside the paper with its length
+# (D85). Only [1] and [10] have one; id, title as uploaded and length as facts.md §6 "Videos"
+# gives them.
 
 # ── Refereed conference papers ─────────────────────────────────────────────
 - id: icids-2026-hands-as-narrators
@@ -29,6 +32,10 @@
   details: 'Springer LNCS vol. 17343, pp. 144–163'
   notes: ['Full paper']
   url: 'https://doi.org/10.1007/978-3-032-46125-4_11'
+  video:
+    id: RTCDxiQVwL8
+    title: 'Hands as Narrators: what happens when a storyteller returns to their own recording? (ICIDS 2026)'
+    length: '4:19'
   firstAuthor: true
   tldr:
     text: 'Writers who first acted out story ideas with their hands went back to those recordings for about a quarter of their writing time; the paper maps four strategies and five reasons for doing so.'
@@ -170,6 +177,10 @@
       'Proceedings: EPiC Series in Computing',
     ]
   award: 'Best Paper Mention'
+  video:
+    id: XIZID45ag-c
+    title: 'A Design Framework for Gamified, LLM-Assisted Crowd-Sourced Urban Digital Twins | DTRUE 2026'
+    length: '0:50'
   firstAuthor: true
   tldr:
     text: 'A design framework for crowd-sourced urban digital twins, and a flood prototype that confirms an event only when a sensor, a resident, and a social post agree.'
