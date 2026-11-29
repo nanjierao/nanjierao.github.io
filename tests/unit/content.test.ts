@@ -671,7 +671,7 @@ describe('the background art credit on /credits (facts.md §17, D81)', () => {
     );
     expect(chandelier).toMatch(/"Layered Lives"/);
     expect(art.replace(/\s+/g, ' ')).toContain(
-      'Mabel Poblet’s <cite>Diarios de viaje</cite>, a chandelier of mirrors and small photographs in the exhibition',
+      'Mabel Poblet’s <cite lang="es">Diarios de viaje</cite>, a chandelier of mirrors and small photographs in the exhibition',
     );
     expect(chandelier.replace(/\s+/g, ' ')).toContain(
       'A chandelier of mirrors and small photographs',
