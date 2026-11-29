@@ -591,6 +591,12 @@ Copies of the papers (D78). Jimmy sent PDFs of nine papers on Nov 28, 2026 for t
   publisher (`TODO(jimmy)` check), and the site links their DOI.
 - Still to come from Jimmy: [2], [6] and [10].
 
+The publication timeline on /publications/ (Jimmy, Nov 29, 2026; D83): the years 2024 and 2025,
+which have no paper, are marked "Full-time dad", with small line drawings of everyday care (a
+stroller on a walk, a picture book under a lamp, building blocks) that show objects and an
+adult's hands only. That label is the only text they carry; §15's exception for family members
+covers exactly this and nothing more.
+
 Refereed conference papers
 1. *Rao, N., Lanzino, A., Chenore, R., Adhikari, I., Brown, S. A., Quek, F., & Chu, S. L. (2026).
    Hands as Narrators: Characterizing Idea Reuptake from Hand Enactment in Story Writing. ICIDS
@@ -784,7 +790,10 @@ Other videos from the old site (ask Jimmy what they are before using):
 - Personal contact details beyond the one public email: phone number, home or street address
 - Grades (GPA)
 - Immigration or work-authorization matters
-- Family members, health, compensation
+- Family members, health, compensation. One exception (Jimmy, Nov 29, 2026; D83): the
+  publication timeline marks 2024 and 2025 "Full-time dad", with line drawings of everyday care
+  that show objects and an adult's hands only (§6). Nothing more: no name, birth date, age,
+  photo, face or other detail of a family member, anywhere.
 - Job-search activity (applications, interviews, offers) and references' contact details
 - Location or availability constraints
 - Study participant data, raw datasets, transcripts, participant quotations, reviewer comments,

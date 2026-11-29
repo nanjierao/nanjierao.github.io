@@ -4,9 +4,12 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
-import { WORD_GROUPS, wordSchema } from '../../src/content/schemas.ts';
+import { z } from 'astro/zod';
+import { WORD_GROUPS, publicationSchema, wordSchema } from '../../src/content/schemas.ts';
+import { CARE_SKETCHES } from '../../src/data/care-sketches.ts';
 import {
   GROUNDING,
+  PUB_TIMELINE_MARK,
   STUDY1_KNOWLEDGE,
   STUDY1_STATS,
   STUDY2_SOURCES,
@@ -16,6 +19,7 @@ import {
   type SplitRow,
 } from '../../src/data/figures.ts';
 import { TIMELINE } from '../../src/data/cv.ts';
+import { isListedPublication } from '../../src/lib/visibility.ts';
 
 const ROOT = join(import.meta.dirname, '..', '..');
 const FACTS = readFileSync(join(ROOT, 'content', 'facts.md'), 'utf8').replace(/\*\*/g, '');
@@ -95,6 +99,56 @@ describe('figure numbers (src/data/figures.ts)', () => {
     }
     for (const row of GROUNDING) {
       expect(row.segments.map((segment) => segment.kind).sort()).toEqual(['grounded', 'inferred']);
+    }
+  });
+});
+
+describe('publication timeline: the marked years (D83)', () => {
+  const section = (from: string, to: string) => FACTS.slice(FACTS.indexOf(from), FACTS.indexOf(to));
+  const label = `"${PUB_TIMELINE_MARK.label}"`;
+
+  it('carry the label and the years facts.md §6 gives, word for word', () => {
+    expect(PUB_TIMELINE_MARK.label).toBe('Full-time dad');
+    const paragraph = section('## 6.', '## 7.')
+      .split('\n\n')
+      .find((text) => text.includes(label));
+    expect(paragraph, `facts.md §6 has no paragraph with ${label}`).toBeDefined();
+    for (const year of PUB_TIMELINE_MARK.years) expect(paragraph).toContain(String(year));
+    // §15 keeps family members off the site, with this one exception.
+    expect(section('## 15.', '## 16.')).toContain(label);
+  });
+
+  it('name drawings for the marked years, and only for them', () => {
+    expect(Object.keys(PUB_TIMELINE_MARK.sketches).map(Number)).toEqual([
+      ...PUB_TIMELINE_MARK.years,
+    ]);
+    for (const ids of Object.values(PUB_TIMELINE_MARK.sketches)) {
+      expect(ids.length).toBeGreaterThan(0);
+      for (const id of ids) expect(CARE_SKETCHES[id], id).toBeDefined();
+    }
+  });
+
+  it('are years with no listed paper', () => {
+    const raw = parseYaml(
+      readFileSync(join(ROOT, 'src', 'content', 'publications.yaml'), 'utf8'),
+    ) as unknown;
+    const years = z
+      .array(publicationSchema)
+      .parse(raw)
+      .filter(isListedPublication)
+      .map((pub) => pub.year);
+    for (const year of PUB_TIMELINE_MARK.years) expect(years).not.toContain(year);
+  });
+
+  it('are drawn as path data, with no words in them', () => {
+    for (const { groups } of Object.values(CARE_SKETCHES)) {
+      for (const { shapes } of groups) {
+        for (const shape of shapes) {
+          // Path data only: commands and numbers, never words.
+          expect(shape.d).toMatch(/^[MLCZlmcz0-9 .,-]+$/);
+          expect(Boolean(shape.stroke) !== Boolean(shape.fill)).toBe(true);
+        }
+      }
     }
   });
 });
