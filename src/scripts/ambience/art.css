@@ -1,0 +1,242 @@
+/*
+ * The art of the backgrounds (D80), loaded with art.ts for Sea life and Memory pieces only.
+ *
+ * Colors: every art color is a site token mixed with the page color (--color-bg), and the same
+ * formulas hold in both themes because the tokens change with the theme. The fills and the
+ * thin lines stay inside a luminance bound so that body text, muted text and links would keep
+ * 4.5:1 even on the art's busiest pixel, although the art is placed where no text is: in the
+ * light theme none is darker than relative luminance 0.568, in the dark theme none is lighter
+ * than 0.0567. The one exception is --amb-edge, the outline of the carriers and of the band's
+ * motif, which is at least 2:1 against the page in both themes (2.2:1 light, 2.8:1 dark) so
+ * that they can be seen; it, too, is drawn only where no text is (docs/DECISIONS.md D80 gives
+ * the measured worst cases).
+ */
+:root {
+  --amb-line: color-mix(in srgb, var(--color-link) 26%, var(--color-bg));
+  --amb-edge: color-mix(in srgb, var(--color-link) 45%, var(--color-bg));
+  --amb-shade: color-mix(in srgb, var(--color-text) 9%, var(--color-bg));
+  --amb-paper: color-mix(in srgb, var(--color-paper) 70%, var(--color-bg));
+  --amb-blue: color-mix(in srgb, var(--color-sketch-screen) 85%, var(--color-bg));
+  --amb-rose: color-mix(in srgb, var(--color-sketch-rose) 55%, var(--color-bg));
+  --amb-warm: color-mix(in srgb, var(--color-sketch-warm) 55%, var(--color-bg));
+  --amb-green: color-mix(in srgb, var(--color-grounded) 16%, var(--color-bg));
+  --amb-violet: color-mix(in srgb, var(--color-series-b) 16%, var(--color-bg));
+  --amb-sand: color-mix(in srgb, var(--color-track) 90%, var(--color-bg));
+}
+
+/* Decoration: hidden from assistive technology, no tab stops, and the pointer passes through,
+   except over the carriers in the margins. */
+.amb-art {
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+  opacity: 0;
+  transition: opacity 0.8s ease-out;
+}
+
+.amb-art.is-in {
+  opacity: 1;
+}
+
+.amb-art svg {
+  display: block;
+  overflow: visible;
+}
+
+/* The margins: one layer fixed to the window, a column in each margin that is wide enough. */
+.amb-m {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+.amb-col {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+/* The motif in the band under the header, where no margin is wide enough: inside the band,
+   clear of its edges. art.ts reads its box from here. */
+.amb-motif {
+  position: absolute;
+  top: 2px;
+  bottom: 4px;
+}
+
+.amb-art i,
+.amb-art b {
+  position: absolute;
+  display: block;
+}
+
+/* A group that moves as one: everything inside it is still. */
+.amb-g {
+  position: absolute;
+  inset: 0;
+}
+
+/* Sea life: paper cut-outs with a paper shadow and an outline. In a margin they drift in two
+   groups; in the band each bobs in its place. */
+.amb-sea {
+  --d: var(--amb-line);
+  --e: var(--amb-edge);
+}
+
+.amb-dr {
+  animation: amb-drift var(--t, 12s) ease-in-out var(--o, 0s) infinite alternate;
+}
+
+.amb-bob {
+  animation: amb-bob var(--t, 10s) ease-in-out var(--o, 0s) infinite alternate;
+}
+
+.amb-c > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.amb-cr .amb-sh {
+  --b: var(--amb-shade);
+  --d: transparent;
+  --e: transparent;
+}
+
+.amb-surface {
+  fill: none;
+  stroke: var(--amb-line);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+}
+
+@keyframes amb-drift {
+  from {
+    transform: translate(0, 0);
+  }
+
+  to {
+    transform: translate(var(--x, 0), var(--y, -6px));
+  }
+}
+
+@keyframes amb-bob {
+  from {
+    transform: translate(0, 0) rotate(calc(var(--r, 2deg) * -1));
+  }
+
+  to {
+    transform: translate(var(--x, 0), var(--y, -6px)) rotate(var(--r, 2deg));
+  }
+}
+
+/* Memory pieces: a ring with strands of small tiles; in a margin the strands sway from the ring
+   in two groups, and one tile turns; in the band two tiles turn. */
+.amb-ring {
+  fill: none;
+  stroke: var(--amb-line);
+  stroke-width: 1.25;
+}
+
+.amb-ring .amb-back {
+  stroke-dasharray: 2 3;
+}
+
+.amb-motif .amb-ring,
+.amb-ln.amb-edge {
+  stroke: var(--amb-edge);
+}
+
+.amb-ln {
+  fill: none;
+  stroke: var(--amb-line);
+  stroke-width: 1;
+}
+
+.amb-sw {
+  animation: amb-sway var(--t, 14s) ease-in-out var(--o, 0s) infinite alternate;
+}
+
+.amb-tt {
+  width: var(--z);
+  height: var(--z);
+  margin: calc(var(--z) / -2) 0 0 calc(var(--z) / -2);
+  background: var(--c);
+  animation: amb-turn var(--t, 16s) ease-in-out var(--o, 0s) infinite alternate;
+}
+
+@keyframes amb-sway {
+  from {
+    transform: rotate(calc(var(--r, 0.4deg) * -1));
+  }
+
+  to {
+    transform: rotate(var(--r, 0.4deg));
+  }
+}
+
+@keyframes amb-turn {
+  from {
+    transform: rotateY(-60deg) rotate(var(--a, 0deg));
+  }
+
+  to {
+    transform: rotateY(240deg) rotate(var(--a, 0deg));
+  }
+}
+
+/* Carriers: a creature or a framed tile that stands for one work. In the margins a click on one
+   opens a finding from that work. */
+.amb-m [data-work] {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.amb-tc {
+  width: var(--z);
+  height: var(--z);
+  margin: calc(var(--z) / -2) 0 0 calc(var(--z) / -2);
+}
+
+.amb-tc > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.amb-hit {
+  transition: scale 0.25s ease-out;
+}
+
+.amb-m [data-work]:hover .amb-hit {
+  scale: 1.1;
+}
+
+/* Held still: a hidden tab, an open card, or the band's motif scrolled out of view. Only the
+   few moving groups (.amb-a) carry an animation. While the visitor scrolls, each group keeps
+   its pose (art.ts sets it) with no animation at all. */
+.amb-paused .amb-a,
+.amb-hold .amb-a,
+.amb-art.is-off .amb-a {
+  animation-play-state: paused !important;
+}
+
+.amb-rest .amb-a {
+  animation: none !important;
+}
+
+.amb-hold .amb-hit {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .amb-art,
+  .amb-art * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print, (forced-colors: active) {
+  .amb-art {
+    display: none !important;
+  }
+}
