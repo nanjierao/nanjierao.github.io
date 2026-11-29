@@ -309,8 +309,14 @@ describe('the findings of the backgrounds (D80)', () => {
         ],
       },
     };
-    expect(FINDINGS.map((f) => f.short).sort()).toEqual(Object.keys(cards).sort());
-    for (const f of FINDINGS) {
+    // What the browser receives, read back: the card is pinned, not only the source array.
+    const received = PAYLOAD.findings.map((f) => ({
+      ...f,
+      work: PAYLOAD.works[f.w]!.id,
+      threads: f.t.map((i) => PAYLOAD.threads[i]!.term),
+    }));
+    expect(received.map((f) => f.short).sort()).toEqual(Object.keys(cards).sort());
+    for (const f of received) {
       const card = cards[f.short]!;
       expect(f.work, f.short).toBe(card.work);
       expect(f.threads, f.short).toEqual(card.threads);

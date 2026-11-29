@@ -138,8 +138,8 @@ const CHOICES = [
     }
   }
 
-  /* When the findings could not load: a note under the band, over the page, until the visitor
-     does anything else. Empty, it takes no room and stays a live region. */
+  /* When the findings could not load: a note under the band, over the page, until the next key,
+     click or move of the focus. Empty, it takes no room and stays a live region. */
   .amb-note {
     position: absolute;
     top: 100%;
@@ -153,6 +153,13 @@ const CHOICES = [
     background: var(--color-bg);
     box-shadow: 0 12px 28px -14px color-mix(in srgb, var(--color-text) 45%, transparent);
     color: var(--color-text);
+  }
+
+  /* Opened from a carrier, which can be clicked however far the page is scrolled: the note goes
+     to the top of the window, where the visitor is. */
+  .amb-note--window {
+    position: fixed;
+    top: var(--space-4);
   }
 
   .amb-note:empty {

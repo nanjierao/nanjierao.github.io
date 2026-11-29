@@ -2,8 +2,10 @@
 // the margins. The card's code and the findings load the first time, side by side, and
 // "Show a finding" is marked busy meanwhile. The card opens only if the visitor is still
 // waiting for it: Escape, a move of the focus or a click elsewhere before it is ready drops it,
-// so it never takes the focus from where the visitor has gone. If either fails to load, a short
-// note under the band says so, and the next request tries again.
+// so it never takes the focus from where the visitor has gone (a touch that scrolls the page is
+// not a click, so it drops nothing). If either fails to load, a short note says so, under the
+// band or, for a carrier, at the top of the window, where the visitor is; the next key, click or
+// move of the focus puts it away, and the next request tries again.
 import { loadFindings } from './data.ts';
 
 type CardModule = typeof import('./card.ts');
@@ -21,8 +23,9 @@ export function loadCard(): Promise<CardModule> {
 }
 
 const note = () => document.querySelector<HTMLElement>('[data-amb-note]');
+const MODIFIERS = ['Shift', 'Control', 'Alt', 'Meta', 'AltGraph', 'CapsLock'];
 
-/** Clears the note, on the next request or once the visitor does anything else. */
+/** Clears the note: on the next request, key (not a modifier alone), click or move of the focus. */
 function clearNote(): void {
   const node = note();
   if (node) node.textContent = '';
@@ -34,7 +37,7 @@ export function openFinding(source: Element, options: { work?: number } = {}): v
   const find = document.querySelector<HTMLElement>('[data-amb-find]');
   let wanted = true;
   clearNote();
-  // The visitor has moved on: Escape, the focus elsewhere, or a press outside `source`.
+  // The visitor has moved on: Escape, the focus elsewhere, or a click outside `source`.
   const away = (event: Event) => {
     const elsewhere = !(event.target instanceof Node && source.contains(event.target));
     if (event instanceof KeyboardEvent ? event.key === 'Escape' : elsewhere) {
@@ -42,7 +45,7 @@ export function openFinding(source: Element, options: { work?: number } = {}): v
       end();
     }
   };
-  const events = ['keydown', 'focusin', 'pointerdown'] as const;
+  const events = ['keydown', 'focusin', 'click'] as const;
   const end = () => {
     for (const type of events) document.removeEventListener(type, away, true);
     if (token === latest) find?.removeAttribute('aria-busy');
@@ -56,15 +59,16 @@ export function openFinding(source: Element, options: { work?: number } = {}): v
     .catch(() => {
       const node = note();
       if (!wanted || token !== latest || !node) return;
+      // A carrier stays in view however far the page is scrolled; the band does not.
+      node.classList.toggle('amb-note--window', source !== find);
       node.textContent = 'The findings could not load. Please try again.';
+      const kinds = ['keydown', 'focusin', 'click'] as const;
       const dismiss = (event: Event) => {
-        if (event instanceof KeyboardEvent && event.key !== 'Escape') return;
+        if (event instanceof KeyboardEvent && MODIFIERS.includes(event.key)) return;
         clearNote();
-        for (const type of ['keydown', 'pointerdown'] as const)
-          document.removeEventListener(type, dismiss, true);
+        for (const type of kinds) document.removeEventListener(type, dismiss, true);
       };
-      for (const type of ['keydown', 'pointerdown'] as const)
-        document.addEventListener(type, dismiss, true);
+      for (const type of kinds) document.addEventListener(type, dismiss, true);
     })
     .finally(end);
 }

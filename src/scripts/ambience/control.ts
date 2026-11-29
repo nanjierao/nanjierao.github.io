@@ -95,6 +95,8 @@ function init(band: HTMLElement): void {
         // Storage blocked: the page keeps its background.
       }
       if (isKind(saved) && saved !== kind) {
+        // An open card points at the carriers of the background it was opened on.
+        document.querySelector<HTMLDialogElement>('dialog.amb-dlg[open]')?.close();
         kind = saved;
         root.dataset.ambience = kind;
         applyArt(kind);
