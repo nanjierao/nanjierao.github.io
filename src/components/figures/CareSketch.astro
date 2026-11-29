@@ -1,0 +1,346 @@
+---
+// A small line drawing for a marked year on the publication timeline (D83): its lines draw
+// themselves, the pale fills fade in, it plays its motion a few times (wheels turn, a page turns
+// over, a block topples) and rests on the finished drawing within 5 s, so it needs no pause
+// control (WCAG 2.2.2). CSS only, no JavaScript. Under reduced motion it is the finished drawing
+// from the start, the "poster" of D36. Its lines carry the hand-drawn wobble of the home page's
+// sketch scenes (SketchScenes.astro): the same filter, applied group by group, so a part that
+// moves carries its own wobble with it.
+//
+// The drawing is decoration (aria-hidden): the year's text, the label beside it, says what it
+// marks. Drawings: src/data/care-sketches.ts. Its parent sets its height with --care-h.
+import { CARE_SKETCHES, CARE_SKETCH_HEIGHT, type CareSketchId } from '../../data/care-sketches.ts';
+
+interface Props {
+  sketch: CareSketchId;
+  /** Seconds to wait before drawing, so that drawings side by side start one after another. */
+  start?: number;
+}
+
+const { sketch, start = 0 } = Astro.props;
+const { width, groups } = CARE_SKETCHES[sketch];
+/** The lines start one after another over this many seconds; each draws in 0.5 s (CSS below). */
+const DRAW_SPREAD = 1.3;
+const strokes = groups.flatMap((group) => group.shapes).filter((shape) => shape.stroke).length;
+let drawn = 0;
+const nextDelay = () => `${((drawn++ * DRAW_SPREAD) / strokes).toFixed(2)}s`;
+/** Each drawing appears once on the page (PUB_TIMELINE_MARK), so its name makes the id unique. */
+const rough = `care-rough-${sketch}`;
+---
+
+<svg
+  class="care"
+  viewBox={`0 0 ${width} ${CARE_SKETCH_HEIGHT}`}
+  aria-hidden="true"
+  focusable="false"
+  data-care-sketch={sketch}
+  style={`--start: ${start}s; --care-w: ${width}`}
+>
+  <defs>
+    {/* The home scenes' wobble. Its region is the whole canvas and a margin, in drawing units:
+        a region sized to each group's box would erase the road's dashes (a box with no height)
+        and clip the blocks' outlines. */}
+    <filter
+      id={rough}
+      filterUnits="userSpaceOnUse"
+      x="-10"
+      y="-10"
+      width={width + 20}
+      height={CARE_SKETCH_HEIGHT + 20}
+    >
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" />
+      <feDisplacementMap in="SourceGraphic" scale="2.2" />
+    </filter>
+  </defs>
+  {groups.map((group) => (
+    <g
+      class:list={['care__group', group.move && `care__${group.move}`]}
+      style={group.origin && `transform-origin: ${group.origin[0]}px ${group.origin[1]}px`}
+      filter={`url(#${rough})`}
+    >
+      {group.shapes.map((shape) =>
+        shape.stroke ? (
+          <path
+            class:list={['care__ink', { 'care__ink--thin': shape.stroke === 'thin' }]}
+            d={shape.d}
+            pathLength={group.move === 'road' ? undefined : '1'}
+            style={`--d: ${nextDelay()}`}
+          />
+        ) : (
+          <path class={`care__fill care__fill--${shape.fill}`} d={shape.d} />
+        ),
+      )}
+    </g>
+  ))}
+</svg>
+
+<style>
+  .care {
+    display: block;
+    flex: none;
+    height: var(--care-h, 3.5rem);
+    width: calc(var(--care-h, 3.5rem) * var(--care-w) / 84);
+    overflow: hidden;
+  }
+
+  .care__group {
+    transform-box: view-box;
+  }
+
+  .care__ink {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: var(--care-stroke, 2.6);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .care__ink--thin {
+    stroke-width: var(--care-stroke-thin, 1.7);
+  }
+
+  /* Dashes a quarter of a wheel's rim apart (2π × 10 / 4 drawing units). */
+  .care__road .care__ink {
+    stroke-dasharray: 3.6 12.11;
+  }
+
+  .care__fill--warm {
+    fill: var(--color-sketch-warm);
+  }
+
+  /* The lamp's light: its warm, half mixed into the page, so it reads as light, not a panel. */
+  .care__fill--light {
+    fill: color-mix(in srgb, var(--color-sketch-warm) 55%, var(--color-bg));
+  }
+
+  .care__fill--rose {
+    fill: var(--color-sketch-rose);
+  }
+
+  .care__fill--screen {
+    fill: var(--color-sketch-screen);
+  }
+
+  /* A page that turns over hides what it passes over. */
+  .care__fill--page {
+    fill: var(--color-bg);
+  }
+
+  /* The motion: under 5 s in all (WCAG 2.2.2), then the drawing rests. Lines draw with a dash
+     that grows along each path (pathLength="1"); the rest are transforms of a few groups. The
+     last motion ends 4.8 s after the first line starts: the blocks start 0.6 s after the stroller
+     (PubTimeline), and their topple runs 2.2 s from 2 s. On screen only: a printed page has the
+     finished drawing. */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .care__ink {
+      stroke-dasharray: 1 2;
+      animation: care-draw 0.5s ease-out calc(var(--start) + var(--d)) both;
+    }
+
+    .care__fill {
+      animation: care-fade 0.5s ease calc(var(--start) + 1.5s) both;
+    }
+
+    .care__wheel {
+      animation: care-wheel 1.2s linear calc(var(--start) + 2s) 2;
+    }
+
+    /* The road's dashes fade in, then slide one rim's length to the left per turn. */
+    .care__road .care__ink {
+      stroke-dasharray: 3.6 12.11;
+      animation:
+        care-fade 0.5s ease calc(var(--start) + var(--d)) both,
+        care-road 1.2s linear calc(var(--start) + 2s) 2;
+    }
+
+    .care__ride {
+      animation: care-ride 0.6s ease-in-out calc(var(--start) + 2s) 4;
+    }
+
+    .care__leaf {
+      animation: care-leaf 2.4s ease-in-out calc(var(--start) + 2s) 1;
+    }
+
+    .care__thumb {
+      animation: care-thumb 2.4s ease-in-out calc(var(--start) + 2s) 1;
+    }
+
+    .care__topple {
+      animation: care-topple 2.2s linear calc(var(--start) + 2s) 1;
+    }
+  }
+
+  @keyframes care-draw {
+    from {
+      stroke-dashoffset: 1.001;
+    }
+
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes care-fade {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes care-wheel {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  /* The road moves as far as the rim turns: one rim's length per turn. */
+  @keyframes care-road {
+    from {
+      stroke-dashoffset: 0;
+    }
+
+    to {
+      stroke-dashoffset: 62.83;
+    }
+  }
+
+  @keyframes care-ride {
+    50% {
+      transform: translateY(-0.9px);
+    }
+  }
+
+  @keyframes care-leaf {
+    0% {
+      transform: scaleX(1) skewY(0deg);
+      opacity: 1;
+    }
+
+    16% {
+      transform: scaleX(0.55) skewY(-10deg);
+    }
+
+    30% {
+      transform: scaleX(-0.15) skewY(-14deg);
+    }
+
+    44% {
+      transform: scaleX(-0.85) skewY(-6deg);
+    }
+
+    52% {
+      transform: scaleX(-1) skewY(0deg);
+      opacity: 1;
+    }
+
+    64% {
+      transform: scaleX(-1) skewY(0deg);
+      opacity: 0;
+    }
+
+    65% {
+      transform: scaleX(1) skewY(0deg);
+      opacity: 0;
+    }
+
+    85%,
+    100% {
+      transform: scaleX(1) skewY(0deg);
+      opacity: 1;
+    }
+  }
+
+  @keyframes care-thumb {
+    0%,
+    30%,
+    100% {
+      transform: translateY(0);
+    }
+
+    12% {
+      transform: translateY(-1.6px);
+    }
+  }
+
+  /* The top block rocks on its edge, further each time, and tips off the stack: it turns and
+     falls to the right and fades out in the air, well above the floor (turned a quarter turn,
+     the drawn block would show its underside, so it never lands). Then it fades in a little
+     above the stack and drops back onto it, inside the drawing all the while. */
+  @keyframes care-topple {
+    0% {
+      transform: translate(0, 0) rotate(0deg);
+      animation-timing-function: ease-out;
+    }
+
+    9% {
+      transform: translate(0, 0) rotate(6deg);
+      animation-timing-function: ease-in;
+    }
+
+    18% {
+      transform: translate(0, 0) rotate(0deg);
+      animation-timing-function: ease-out;
+    }
+
+    29% {
+      transform: translate(0, 0) rotate(11deg);
+      animation-timing-function: ease-in;
+    }
+
+    38% {
+      transform: translate(0, 0) rotate(0deg);
+      animation-timing-function: ease-out;
+    }
+
+    50% {
+      transform: translate(0, 0) rotate(26deg);
+      opacity: 1;
+      animation-timing-function: ease-in;
+    }
+
+    62% {
+      transform: translate(12px, 24px) rotate(60deg);
+      opacity: 0;
+    }
+
+    74% {
+      transform: translate(0, -14px) rotate(0deg);
+      opacity: 0;
+      animation-timing-function: ease-in;
+    }
+
+    90% {
+      transform: translate(0, 0) rotate(0deg);
+      opacity: 1;
+      animation-timing-function: ease-out;
+    }
+
+    95% {
+      transform: translate(0, -1.5px) rotate(0deg);
+      animation-timing-function: ease-in;
+    }
+
+    100% {
+      transform: translate(0, 0) rotate(0deg);
+      opacity: 1;
+    }
+  }
+
+  /* High-contrast mode: the system's colors, and no pale fills behind the lines. */
+  @media (forced-colors: active) {
+    .care__ink {
+      stroke: CanvasText;
+    }
+
+    .care__fill {
+      fill: none;
+    }
+
+    .care__fill--page {
+      fill: Canvas;
+    }
+  }
+</style>

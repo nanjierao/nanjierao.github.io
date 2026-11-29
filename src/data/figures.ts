@@ -2,6 +2,8 @@
 // noted on each block). `display` is the text the figure shows; tests/unit/figures.test.ts checks
 // that every display string appears in facts.md and that the parts add up.
 
+import type { CareSketchId } from './care-sketches.ts';
+
 export interface Datum {
   value: number;
   display: string;
@@ -150,3 +152,21 @@ export const SEG_DIMENSIONS = [
   'temporal regime',
   'access threshold',
 ] as const;
+
+/**
+ * facts.md §6 (Jimmy, Nov 29, 2026; D83): the publication timeline marks these years, which
+ * have no paper, with this label and small line drawings of everyday care (objects and an
+ * adult's hands only; src/data/care-sketches.ts). The label is the only text they add.
+ */
+export const PUB_TIMELINE_MARK = {
+  facts: '6',
+  label: 'Full-time dad',
+  years: [2024, 2025],
+  /** The drawings in each marked year, left to right. */
+  sketches: { 2024: ['stroller'], 2025: ['book', 'blocks'] },
+} as const satisfies {
+  facts: string;
+  label: string;
+  years: readonly number[];
+  sketches: Record<number, readonly CareSketchId[]>;
+};
