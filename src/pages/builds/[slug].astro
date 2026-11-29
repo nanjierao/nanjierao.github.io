@@ -4,7 +4,9 @@ import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import YouTubeFacade from '../../components/YouTubeFacade.astro';
+import { clipsFor } from '../../data/clips.ts';
 import { getBuilds, getThemes, type Build } from '../../lib/content.ts';
+import { isoDuration, watchUrl } from '../../lib/youtube.ts';
 
 export const getStaticPaths = (async () => {
   const builds = await getBuilds();
@@ -19,6 +21,8 @@ const { build } = Astro.props;
 const { title, when, summary, datasheet, video, images, hardestBug, links } = build.data;
 const { Content } = await render(build);
 const themes = (await getThemes()).filter((theme) => build.data.themes.includes(theme.id));
+/** Short clips on the YouTube channel (D85), listed as links after the video. */
+const clips = clipsFor(build.id);
 ---
 
 <BaseLayout title={title} description={summary}>
@@ -68,6 +72,25 @@ const themes = (await getThemes()).filter((theme) => build.data.themes.includes(
     </section>
   )}
 
+  {clips && (
+    <section aria-labelledby="clips-heading" data-clips>
+      <h2 id="clips-heading">{clips.heading}</h2>
+      <p class="muted">{clips.lede}</p>
+      <ul class="section-list clip-list">
+        {clips.clips.map((clip) => (
+          <li>
+            {/* A no-break space keeps the length with the caption's last word. */}
+            <a href={watchUrl(clip.id)}>{clip.caption}</a>
+            {'\u00A0'}
+            <span class="clip-list__length">
+              (<time datetime={isoDuration(clip.length)}>{clip.length}</time>)
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
   {hardestBug && (
     <section aria-labelledby="bug-heading">
       <h2 id="bug-heading">Hardest bug & fix</h2>
@@ -102,5 +125,16 @@ const themes = (await getThemes()).filter((theme) => build.data.themes.includes(
   .build-figure :global(img) {
     border-radius: var(--radius);
     border: 1px solid var(--color-rule);
+  }
+
+  /* Development clips (D85): one link per item, its length after it, never alone on a line. */
+  .clip-list li + li {
+    margin-top: var(--space-2);
+  }
+
+  .clip-list__length {
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 </style>

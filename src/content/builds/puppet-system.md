@@ -19,5 +19,6 @@ images:
     alt: 'Left: two hands hold 3D-printed puppets, a yellow block and a green figure, in front of a monitor showing a cartoon beach. Right: the same beach scene in Unity, titled “Act out your scene: beach”, with a wooden chest and a small cartoon character on the sand.'
 themes: [embodied-learning]
 facts: ['7', '5.4']
+# The "Development clips" after the video are listed from src/data/clips.ts (facts.md §7, D85).
 # TODO(jimmy): "Hardest bug & fix" (D29), if you want one.
 ---
