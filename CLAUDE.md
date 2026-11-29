@@ -209,7 +209,9 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
 
 - Only landscapes, objects, and Jimmy himself. No family members, no children, and no other
   people's faces unless Jimmy confirms their consent. One exception Jimmy allowed (D54): the
-  latest-video card shows his own YouTube thumbnail.
+  latest-video card shows his own YouTube thumbnail. Another (D83): the publication timeline
+  marks 2024 and 2025 "Full-time dad", with line drawings of objects and an adult's hands only;
+  nothing more about his family, anywhere.
 - Every photo or screenshot lives in `src/assets/` (or beside its blog post) and goes through
   Astro's image pipeline, which strips metadata. None go raw into `public/` (favicons, the QR SVG,
   and the demo files are the only images there). CI fails if any built image carries GPS or other

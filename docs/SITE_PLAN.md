@@ -211,7 +211,9 @@ Full spec and copy: `content/life-portal.md`. Five acts:
 - **Publications**: from facts.md §6, a TL;DR under first-author papers once approved (D28),
   filters that work without JS, BibTeX copy; Working papers only if approved. Each paper links
   its DOI where facts.md has one, and a hosted copy (`/papers/<id>.pdf`) where the publisher and
-  facts.md §15 allow it (D78; none is hosted yet).
+  facts.md §15 allow it (D78; none is hosted yet). The timeline above the lists marks 2024 and
+  2025, which have no paper, "Full-time dad", with small line drawings of everyday care that
+  draw themselves, move for a few seconds and rest within 5 s (D83).
 - **Builds**: datasheet cards with an optional "Hardest bug & fix" (D29), plus "On GitHub".
 - **Teaching**.
 - **CV**: rendered from the same content, plus a downloadable PDF that Jimmy supplies (no phone, no
