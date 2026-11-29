@@ -1,49 +1,94 @@
 ---
+// The Teaching page: facts.md §8 and §9, as Jimmy listed them on Nov 29, 2026 (D88). The page
+// uses no em dash, its title and description included; tests/e2e/site.spec.ts checks the
+// rendered page.
+//
+// Wide screens get a table. Below 40rem each row becomes a block of lines, as on the
+// Experiments page (D74), so the page never scrolls sideways; the ARIA roles keep it a table
+// for screen readers there, since some browsers (Safari) drop a table's semantics once its CSS
+// display changes. The roles are redundant for the linter, which is why its two rules about
+// them are off in this file.
+/* eslint-disable astro/jsx-a11y/no-redundant-roles, astro/jsx-a11y/no-interactive-element-to-noninteractive-role */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Stats from '../components/figures/Stats.astro';
-import { EARLIER_TEACHING, TEACHING_ASSISTANT, TEACHING_INTERESTS } from '../data/cv.ts';
+import {
+  EARLIER_TEACHING,
+  TEACHING_ASSISTANT,
+  TEACHING_INTERESTS,
+  TEACHING_MENTORING,
+} from '../data/cv.ts';
 
-// facts.md §8.
-const stats = [
-  { value: 'about 150', label: 'students across my COP 3530 discussion sections (Fall 2026)' },
-  { value: '2', label: 'graduate courses co-taught: HCI and Research Methods' },
-];
+const ta = TEACHING_ASSISTANT;
+const lede = `${ta.role}, ${ta.where}, ${ta.when}. ${ta.summary}`;
 ---
 
 <BaseLayout
   title="Teaching"
-  description="Teaching by Nanjie (Jimmy) Rao: data structures discussion sections and co-taught graduate HCI and research methods at the University of Florida, plus earlier teaching and tutoring."
+  noEmDash
+  description="Teaching by Nanjie (Jimmy) Rao: teaching assistant for eight courses in CISE at the University of Florida, Fall 2021 to Fall 2026, plus mentoring, earlier teaching and tutoring."
 >
   <h1>Teaching</h1>
-  <p class="lede">
-    {TEACHING_ASSISTANT.role}, {TEACHING_ASSISTANT.where}, {TEACHING_ASSISTANT.when}.
-  </p>
-
-  <Stats stats={stats} />
+  <p class="lede">{lede}</p>
 
   <section aria-labelledby="uf-heading">
     <h2 id="uf-heading">University of Florida</h2>
-    <div class="table-wrap teaching-table">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Course</th>
-            <th scope="col">Role</th>
+    <table class="ta" role="table" aria-labelledby="uf-heading">
+      <thead role="rowgroup">
+        <tr role="row">
+          <th role="columnheader" scope="col">
+            Term
+          </th>
+          <th role="columnheader" scope="col">
+            Course
+          </th>
+          <th role="columnheader" scope="col">
+            Instructor
+          </th>
+          <th role="columnheader" scope="col">
+            Notes
+          </th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        {ta.rows.map((row) => (
+          <tr role="row" class="ta__row">
+            <td role="cell" class="ta__term">
+              {row.term}
+            </td>
+            {/* The course is the row's header. */}
+            <th role="rowheader" scope="row" class="ta__course">
+              <span class="ta__code">{row.code}</span> {row.title}
+            </th>
+            {/* A cell Jimmy left blank stays an empty cell, so each cell keeps its column. */}
+            <td role="cell" class="ta__instructor">
+              {row.instructor && (
+                <>
+                  <span class="ta__label" aria-hidden="true">
+                    Instructor:
+                  </span>{' '}
+                  {row.instructor}
+                </>
+              )}
+            </td>
+            <td role="cell">
+              <span class="ta__label" aria-hidden="true">
+                Notes:
+              </span>{' '}
+              {row.notes}
+            </td>
           </tr>
-        </thead>
-        <tbody>
-          {TEACHING_ASSISTANT.items.map((item) => (
-            <tr>
-              <th scope="row">
-                {item.course}
-                {item.term && <span class="teaching-table__term">{item.term}</span>}
-              </th>
-              <td>{item.details}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+        ))}
+      </tbody>
+    </table>
+    <p class="ta-across">{ta.across}</p>
+  </section>
+
+  <section aria-labelledby="mentoring-heading">
+    <h2 id="mentoring-heading">Mentoring</h2>
+    <ul class="section-list">
+      {TEACHING_MENTORING.map((item) => (
+        <li>{item}</li>
+      ))}
+    </ul>
   </section>
 
   <section aria-labelledby="earlier-heading">
@@ -66,23 +111,102 @@ const stats = [
 </BaseLayout>
 
 <style>
-  .teaching-table {
+  .ta {
+    width: 100%;
     max-width: 56rem;
+    margin: var(--space-4) 0 var(--space-4);
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+    line-height: 1.45;
   }
 
-  .teaching-table th[scope='row'] {
-    width: 40%;
+  .ta th,
+  .ta td {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--color-rule);
+    text-align: left;
+    vertical-align: top;
   }
 
-  .teaching-table__term {
-    display: block;
-    font-weight: 400;
+  .ta th:first-child,
+  .ta td:first-child {
+    padding-left: 0;
+  }
+
+  .ta thead th {
+    border-bottom: 2px solid var(--color-text-muted);
+    font-weight: 650;
     color: var(--color-text-muted);
+  }
+
+  .ta__term,
+  .ta__code,
+  .ta__instructor {
+    white-space: nowrap;
+  }
+
+  .ta__course {
+    font-weight: 600;
+  }
+
+  /* The labels name each line where the table becomes a list of courses (below). */
+  .ta__label {
+    display: none;
+  }
+
+  .ta-across {
+    max-width: var(--measure);
   }
 
   .teaching-interests li {
     font-size: var(--text-base);
     padding: var(--space-1) var(--space-3);
     color: var(--color-text);
+  }
+
+  @media screen and (max-width: 40rem) {
+    .ta,
+    .ta tbody,
+    .ta tr,
+    .ta th,
+    .ta td {
+      display: block;
+      width: auto;
+    }
+
+    /* The column headers stay for screen readers; each line carries its own label instead. */
+    .ta thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .ta__row {
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--color-rule);
+    }
+
+    /* Without padding, a blank cell takes no space but stays in the table for screen readers. */
+    .ta .ta__row > * {
+      padding: 0;
+      border-bottom: 0;
+    }
+
+    .ta__term {
+      color: var(--color-text-muted);
+    }
+
+    .ta__course {
+      margin-bottom: var(--space-1);
+    }
+
+    .ta__label {
+      display: inline;
+      font-weight: 650;
+      color: var(--color-text-muted);
+    }
   }
 </style>

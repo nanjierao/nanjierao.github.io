@@ -263,11 +263,13 @@ items:
   - id: teaching
     q: "What has he taught?"
     a: >-
-      As a UF teaching assistant since 2018: he leads the weekly discussion sections of COP 3530
-      Data Structures & Algorithms for about 150 students (Fall 2026), worked on CIS 4360 Computer &
-      Information Security, and co-taught the graduate courses CAP 5100 Human-Computer Interaction
-      and CAP 5108 Research Methods. Earlier, he taught English in an after-school program and
-      tutored K-12 students.
+      As a teaching assistant in CISE at the University of Florida, Fall 2021 to Fall 2026, he
+      worked in eight courses over eleven semesters. They include COP 3530 Data Structures and
+      Algorithms, where he led weekly discussion sections; CIS 4360 Computer and Info Security;
+      CIS 4362 Intro to Cryptology; CIS 4930 Enterprise Software Engineering; CGS 3065 Legal and
+      Social Issues; and the graduate course CAP 5771 Intro to Data Science. His work across these
+      courses: grading, office hours, discussion sections and exam review. Earlier, he taught
+      English in an after-school program and tutored K-12 students.
     sources: [/teaching/]
     audience: [faculty, students]
     status: ready
