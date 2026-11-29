@@ -213,7 +213,8 @@ Full spec and copy: `content/life-portal.md`. Five acts:
 - **CV**: rendered from the same content, plus a downloadable PDF that Jimmy supplies (no phone, no
   home or street address). Statement PDFs later, only if he provides general versions.
 - **About**: short/long bio with copy buttons, headshot, talks.
-- **Privacy** and **Credits** (every dependency, plus "How this site was built", D35).
+- **Privacy** and **Credits** (every dependency, the works behind the background art (D81), plus
+  "How this site was built", D35).
 
 ## 8. Design
 
@@ -366,4 +367,5 @@ Headline (facts.md §3) and bio; status line (§2); umbrella line (D45); working
 papers and the 2019 Chinese paper (D28); reflections (D12, D34); design direction (S2); optional
 touches (D36); statement PDFs on /cv; whether and when to switch on live AI (S8); which paper
 PDFs to host, and his exception to facts.md §15 for published papers (D78); the backgrounds'
-uniform random pick, their findings and threads, and the band's words (D80).
+uniform random pick, their findings and threads, and the band's words (D80); the chandelier's
+artist and title on /credits (D81).

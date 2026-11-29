@@ -612,21 +612,46 @@ describe('blog posts (CLAUDE.md: alt text for every meaningful image; one h1)', 
 
 describe('the background art credit on /credits (facts.md §17, D81)', () => {
   const facts = readFileSync(join(ROOT, 'content', 'facts.md'), 'utf8');
-  const section = facts.slice(facts.indexOf('## 17. Where the background art comes from'));
+  const start = facts.indexOf('## 17. Where the background art comes from');
+  const end = facts.indexOf('\n## ', start + 1);
+  const section = facts.slice(start, end < 0 ? undefined : end);
+  /** One bullet of §17, up to the next bullet or section. */
+  const bullet = (lead: string) => {
+    const rest = section.slice(section.indexOf(lead));
+    const stop = rest.slice(1).search(/\n- |\n## /);
+    return stop < 0 ? rest : rest.slice(0, stop + 1);
+  };
   const page = readFileSync(join(ROOT, 'src', 'pages', 'credits.astro'), 'utf8');
+  const art = page.slice(page.indexOf('id="credits-art"'), page.indexOf('id="how-built"'));
+  const texts = (tag: string) =>
+    [...art.matchAll(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`, 'g'))].map((m) =>
+      m[1]!
+        .replace(/<[^>]+>/g, '')
+        .replace(/\s+/g, ' ')
+        .trim(),
+    );
 
-  it('names only what facts.md §17 gives as confirmed', () => {
-    expect(section).toMatch(/taken at the Harn Museum of Art, University of Florida/);
-    expect(section).toMatch(/"Oliver Jeffers: Life at Sea"/);
-    expect(page).toMatch(/Harn Museum of Art<\/a>\s+at\s+the\s+University of Florida/);
-    expect(page).toMatch(/<cite>Oliver Jeffers: Life at Sea<\/cite>/);
-    expect(page).toContain('https://harn.ufl.edu/exhibitions/oliver-jeffers-life-at-sea/');
+  it('names only the Harn and the one work facts.md §17 gives without VERIFY', () => {
+    expect(section).toMatch(
+      /"real pics\s+shot at Harn museum", the Harn Museum of Art, University of Florida/,
+    );
+    expect(bullet('- Sea life:')).toMatch(/"Oliver Jeffers: Life at Sea"/);
+    expect(bullet('- Sea life:')).not.toMatch(/VERIFY/);
+    // Every link and title in the section, and nothing more.
+    expect(texts('a')).toEqual(['Harn Museum of Art', 'Oliver Jeffers: Life at Sea']);
+    expect(texts('cite')).toEqual(['Oliver Jeffers: Life at Sea']);
+    expect(art).toContain('https://harn.ufl.edu/exhibitions/oliver-jeffers-life-at-sea/');
+    expect(art).toMatch(/Harn Museum of Art<\/a>\s+at\s+the\s+University of Florida/);
   });
 
   it('leaves the chandelier unnamed while its line is marked VERIFY', () => {
-    const chandelier = section.slice(section.indexOf('- Memory pieces:'));
-    expect(chandelier).toMatch(/\*\*VERIFY\*\*/);
-    for (const name of ['Poblet', 'Diarios de viaje', 'Layered Lives'])
-      expect(page, name).not.toContain(name);
+    expect(bullet('- Memory pieces:')).toMatch(/\*\*VERIFY\*\*/);
+    for (const name of ['Poblet', 'Diarios de viaje', 'Layered Lives', 'Travel Diaries'])
+      expect(art, name).not.toContain(name);
+  });
+
+  it('says only what Jimmy said about the photos: where, not who took them', () => {
+    expect(art).not.toMatch(/\bI (?:photographed|took)\b|\bmy photos?\b/);
+    expect(section).toMatch(/Who took them is not said/);
   });
 });
