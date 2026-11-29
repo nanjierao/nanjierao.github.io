@@ -41,7 +41,7 @@ const groups: Array<{ id: string; title: string; intro: string; credits: Credit[
 
 <BaseLayout
   title="Credits"
-  description="Open-source software and fonts used on this site, with licenses, and how the site was built."
+  description="Open-source software and fonts used on this site, with licenses, the works behind its background art, and how the site was built."
 >
   <h1>Credits</h1>
   <p class="lede">
@@ -68,6 +68,23 @@ const groups: Array<{ id: string; title: string; intro: string; credits: Credit[
       </ul>
     </section>
   ))}
+
+  <section aria-labelledby="credits-art">
+    <h2 id="credits-art">Background art</h2>
+    <div class="prose">
+      <p>
+        The Sea life and Memory pieces backgrounds are drawn for this site. Their idea comes from
+        two works I photographed at the <a href="https://harn.ufl.edu/">Harn Museum of Art</a> at
+        the University of Florida: the paper sea creatures that visitors add to the ocean of{' '}
+        <a href="https://harn.ufl.edu/exhibitions/oliver-jeffers-life-at-sea/">
+          <cite>Oliver Jeffers: Life at Sea</cite>
+        </a>
+        , and a chandelier of small hanging pieces. Nothing in the art is copied or traced from
+        them, and the photos are not on this site.
+      </p>
+      {/* TODO(jimmy): name the chandelier's artist and title once confirmed (facts.md §17). */}
+    </div>
+  </section>
 
   <section aria-labelledby="how-built">
     <h2 id="how-built">How this site was built</h2>

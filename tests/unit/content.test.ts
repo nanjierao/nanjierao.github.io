@@ -609,3 +609,24 @@ describe('blog posts (CLAUDE.md: alt text for every meaningful image; one h1)', 
     for (const { path, body } of bodies) expect(body, path).not.toMatch(/^#\s/m);
   });
 });
+
+describe('the background art credit on /credits (facts.md §17, D81)', () => {
+  const facts = readFileSync(join(ROOT, 'content', 'facts.md'), 'utf8');
+  const section = facts.slice(facts.indexOf('## 17. Where the background art comes from'));
+  const page = readFileSync(join(ROOT, 'src', 'pages', 'credits.astro'), 'utf8');
+
+  it('names only what facts.md §17 gives as confirmed', () => {
+    expect(section).toMatch(/taken at the Harn Museum of Art, University of Florida/);
+    expect(section).toMatch(/"Oliver Jeffers: Life at Sea"/);
+    expect(page).toMatch(/Harn Museum of Art<\/a>\s+at\s+the\s+University of Florida/);
+    expect(page).toMatch(/<cite>Oliver Jeffers: Life at Sea<\/cite>/);
+    expect(page).toContain('https://harn.ufl.edu/exhibitions/oliver-jeffers-life-at-sea/');
+  });
+
+  it('leaves the chandelier unnamed while its line is marked VERIFY', () => {
+    const chandelier = section.slice(section.indexOf('- Memory pieces:'));
+    expect(chandelier).toMatch(/\*\*VERIFY\*\*/);
+    for (const name of ['Poblet', 'Diarios de viaje', 'Layered Lives'])
+      expect(page, name).not.toContain(name);
+  });
+});
