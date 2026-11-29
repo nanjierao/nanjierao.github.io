@@ -14,6 +14,11 @@ interface Props {
   ogType?: 'website' | 'article' | 'profile';
   /** False on pages without an address of their own (the 404 page). */
   canonical?: boolean;
+  /**
+   * D88: the Teaching page uses no em dash, its title included, so its title and the feed's
+   * name in its head are joined with a middle dot. Every other page keeps the em dash.
+   */
+  noEmDash?: boolean;
 }
 
 const {
@@ -23,8 +28,10 @@ const {
   jsonLd,
   ogType = 'website',
   canonical: hasCanonical = true,
+  noEmDash = false,
 } = Astro.props;
-const fullTitle = title ? `${title} — ${PERSON.displayName}` : PERSON.displayName;
+const join = noEmDash ? ' · ' : ' — ';
+const fullTitle = title ? `${title}${join}${PERSON.displayName}` : PERSON.displayName;
 const canonical = canonicalUrl(Astro.url.pathname);
 ---
 
@@ -42,7 +49,7 @@ const canonical = canonicalUrl(Astro.url.pathname);
 <link
   rel="alternate"
   type="application/rss+xml"
-  title={`Blog — ${PERSON.displayName}`}
+  title={`Blog${join}${PERSON.displayName}`}
   href="/rss.xml"
 />
 

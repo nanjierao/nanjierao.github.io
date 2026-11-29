@@ -3389,3 +3389,208 @@ test.describe('homepage word cloud', () => {
     await context.close();
   });
 });
+
+test.describe('the Teaching page (D88)', () => {
+  /** Jimmy's rows of Nov 29, 2026 (facts.md §8): term, course, instructor ('' = blank), notes. */
+  const ROWS = [
+    ['Fall 2026', 'COP 3530 Data Structures and Algorithms', '', 'Led weekly discussion sections'],
+    [
+      'Fall 2026',
+      'CIS 4360 Computer and Info Security',
+      'Dr. Resch',
+      'Sole TA from Sept; graded in-person section',
+    ],
+    [
+      'Summer 2026',
+      'CIS 4362 Intro to Cryptology',
+      'Dr. Resch',
+      'Co-TA, in-person and online sections',
+    ],
+    [
+      'Spring 2026',
+      'CIS 4360 Computer and Info Security',
+      'Dr. Rampazzi',
+      'Graded quizzes and midterm, designed partial credit, wrote the midterm review',
+    ],
+    ['Fall 2025', 'CIS 4930 Enterprise Software Engineering', 'Simonne', '20 hrs/week'],
+    ['Summer 2025', 'CIS 4362 Intro to Cryptology', 'Dr. Resch', '20 hrs/week'],
+    ['Spring 2025', 'CAP 5771 Intro to Data Science (graduate)', 'Dr. Grant', '20 hrs/week'],
+    ['Spring 2024', 'CIS 4930 Enterprise Software Engineering', 'Wright', '20 hrs/week'],
+    [
+      'Fall 2023',
+      'CGS 3065 Legal and Social Issues',
+      'Dr. McNealy',
+      'Graded pitches and discussion posts',
+    ],
+    ['Spring 2023', 'CAP 4770 Intro to Data Science', 'Dr. Jiang', '10 hrs/week'],
+    ['Spring 2023', 'CIS 4930 Enterprise Software Engineering', '', '10 hrs/week'],
+    ['Fall 2022', 'CGS 3065 Legal and Social Issues', '', 'Online course; graded discussion posts'],
+    ['Fall 2021', 'CGS 3065 Legal and Social Issues', 'Dr. McNealy', '10 hrs/week'],
+    ['Fall 2021', 'CIS 4930 Intro to Machine Learning', 'Dr. Rangarajan', '10 hrs/week'],
+  ];
+
+  test('gives the intro, the table, the line below it and the sections in order', async ({
+    page,
+  }) => {
+    await isolate(page);
+    await page.goto('/teaching/');
+    await expect(page.locator('main .lede')).toHaveText(
+      'Teaching Assistant, CISE, University of Florida, Fall 2021 to Fall 2026. Eight courses over eleven semesters.',
+    );
+    await expect(page.locator('main h2')).toHaveText([
+      'University of Florida',
+      'Mentoring',
+      'Before UF',
+      'Teaching interests',
+    ]);
+    // The figures above the table are gone.
+    await expect(page.locator('main .stats')).toHaveCount(0);
+    const table = page.getByRole('table', { name: 'University of Florida' });
+    await expect(table.locator('thead th[scope="col"]')).toHaveText([
+      'Term',
+      'Course',
+      'Instructor',
+      'Notes',
+    ]);
+    await expect(table.locator('tbody tr')).toHaveCount(14);
+    // Each cell's text without the labels that only the narrow layout shows.
+    const cells = await table.locator('tbody tr').evaluateAll((rows) =>
+      rows.map((row) =>
+        [...row.children].map((cell) => {
+          const copy = cell.cloneNode(true) as Element;
+          for (const label of copy.querySelectorAll('.ta__label')) label.remove();
+          return (copy.textContent ?? '').replace(/\s+/g, ' ').trim();
+        }),
+      ),
+    );
+    expect(cells).toEqual(ROWS);
+    // Each row's course is its header; a blank instructor is an empty cell, not a dash.
+    await expect(table.locator('tbody th[scope="row"]')).toHaveCount(14);
+    expect(cells.flat()).not.toContain('-');
+    const uf = page.locator('section[aria-labelledby="uf-heading"]');
+    await expect(uf.locator('table + p')).toHaveText(
+      'Across these courses: grading, office hours, discussion sections, exam review.',
+    );
+    await expect(
+      page.locator('section[aria-labelledby="mentoring-heading"] li').allTextContents(),
+    ).resolves.toEqual([
+      'Mentor undergraduate, master’s and PhD students on research projects, from study design to analysis.',
+      'Spring 2022: graduate mentor, UF CURE undergraduate research course (EGN 4912, “Understanding Learning on the Web”).',
+    ]);
+    // Before UF and Teaching interests as they were.
+    await expect(page.locator('section[aria-labelledby="earlier-heading"] li')).toHaveText([
+      'English teacher (part-time) in an after-school program during my undergraduate studies: a class of six elementary-school students for a year and a half.',
+      'Tutor in English, mathematics, and science for elementary, middle, and high school students (2012–2016).',
+    ]);
+    await expect(page.locator('section[aria-labelledby="interests-heading"] li')).toHaveText([
+      'Programming and data structures',
+      'HCI and human-centered design',
+      'Research methods',
+      'Prototyping and physical computing (Arduino, 3D printing, Fusion 360)',
+      'AI literacy and checking what AI tools assert',
+    ]);
+    for (const dropped of ['Aug 2018', 'about 150', 'co-taught', 'CAP 5100', 'CAP 5108', 'Canvas'])
+      await expect(page.locator('main')).not.toContainText(dropped);
+  });
+
+  test('has no em dash anywhere, its title and description included', async ({ page }) => {
+    await isolate(page);
+    const response = await page.goto('/teaching/');
+    const html = (await response!.text()) + (await page.content());
+    expect(html).not.toContain('—');
+    expect(html).not.toContain('&mdash;');
+    expect(html).not.toContain('&#8212;');
+    expect(html.toLowerCase()).not.toContain('&#x2014;');
+    await expect(page).toHaveTitle('Teaching · Nanjie (Jimmy) Rao');
+    const description = await page.locator('meta[name="description"]').getAttribute('content');
+    expect(description).toBe(
+      'Teaching by Nanjie (Jimmy) Rao: teaching assistant for eight courses in CISE at the University of Florida, Fall 2021 to Fall 2026, plus mentoring, earlier teaching and tutoring.',
+    );
+    // Other pages keep their titles.
+    await page.goto('/cv/');
+    await expect(page).toHaveTitle('CV — Nanjie (Jimmy) Rao');
+  });
+
+  test('keeps the table a table on a desktop and turns each row into lines on a phone', async ({
+    page,
+  }) => {
+    await isolate(page);
+    for (const width of [320, 390, 640, 641, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/teaching/');
+      // The page never scrolls sideways, and neither does the table.
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        `${width}px`,
+      ).toBeLessThanOrEqual(width);
+      const table = page.getByRole('table', { name: 'University of Florida' });
+      expect(await table.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+      // Screen readers get a table at any width: 14 rows under four column headers, and four
+      // cells in every row, a blank one included, so each cell stays under its own header.
+      await expect(table.getByRole('columnheader')).toHaveCount(4);
+      await expect(table.getByRole('rowheader')).toHaveCount(14);
+      await expect(table.getByRole('row')).toHaveCount(15);
+      for (const [i, r] of (await table.locator('tbody tr').all()).entries()) {
+        await expect(r.getByRole('rowheader'), `${width}px, row ${i + 1}`).toHaveCount(1);
+        await expect(r.getByRole('cell'), `${width}px, row ${i + 1}`).toHaveCount(3);
+      }
+      const row = table.locator('tbody tr').nth(1);
+      const display = await row.evaluate((el) => getComputedStyle(el).display);
+      const label = row.locator('.ta__label').first();
+      if (width <= 640) {
+        // 40rem and narrower: each row is a block of lines, each line with its label; a cell
+        // Jimmy left blank takes no space.
+        expect(display, `${width}px`).toBe('block');
+        await expect(label).toBeVisible();
+        await expect(row).toContainText('Instructor: Dr. Resch');
+        // The column headers shrink to a point that only screen readers use.
+        expect((await table.locator('thead').boundingBox())!.width).toBeLessThanOrEqual(1);
+        const blanks = await table
+          .locator('tbody td.ta__instructor')
+          .evaluateAll((cells) =>
+            cells
+              .filter((cell) => cell.textContent?.trim() === '')
+              .map((cell) => cell.getBoundingClientRect().height),
+          );
+        expect(blanks, `${width}px`).toEqual([0, 0, 0]);
+      } else {
+        expect(display, `${width}px`).toBe('table-row');
+        await expect(label).toBeHidden();
+        await expect(table.locator('thead th').first()).toBeVisible();
+      }
+    }
+  });
+
+  test('is matched on the CV: the role line and each course once, with its terms', async ({
+    page,
+  }) => {
+    await isolate(page);
+    await page.goto('/cv/');
+    const teaching = page.locator('section[aria-labelledby="cv-teaching"]');
+    // The UF courses under the role line; the teaching before UF in a list of its own.
+    await expect(teaching.locator('ul').first().locator('li')).toHaveText([
+      'COP 3530 Data Structures and Algorithms: Fall 2026',
+      'CIS 4360 Computer and Info Security: Fall 2026, Spring 2026',
+      'CIS 4362 Intro to Cryptology: Summer 2026, Summer 2025',
+      'CIS 4930 Enterprise Software Engineering: Fall 2025, Spring 2024, Spring 2023',
+      'CAP 5771 Intro to Data Science (graduate): Spring 2025',
+      'CGS 3065 Legal and Social Issues: Fall 2023, Fall 2022, Fall 2021',
+      'CAP 4770 Intro to Data Science: Spring 2023',
+      'CIS 4930 Intro to Machine Learning: Fall 2021',
+    ]);
+    await expect(teaching.locator(':scope > p')).toHaveText([
+      'Teaching Assistant, CISE, University of Florida (Fall 2021 to Fall 2026)',
+      'Before UF',
+    ]);
+    await expect(teaching.locator('p:has-text("Before UF") + ul li')).toHaveText([
+      'English teacher (part-time) in an after-school program during my undergraduate studies: a class of six elementary-school students for a year and a half.',
+      'Tutor in English, mathematics, and science for elementary, middle, and high school students (2012–2016).',
+    ]);
+    await expect(teaching).not.toContainText('Aug 2018');
+    for (const dropped of ['Aug 2018 – present', 'co-taught', 'CAP 5100', 'CAP 5108', 'Canvas'])
+      await expect(page.locator('main')).not.toContainText(dropped);
+    await expect(page.locator('.cvtl__label', { hasText: 'Teaching assistant' })).toHaveText(
+      'Teaching assistant, UF CISE 2021–2026',
+    );
+  });
+});
