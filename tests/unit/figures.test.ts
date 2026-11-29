@@ -60,8 +60,15 @@ describe('figure numbers (src/data/figures.ts)', () => {
       }
     }
     expectInFacts(`${CSUDT_REPLAY.hours} ${CSUDT_REPLAY.firstConfirmation.display}`, 'replay');
-    expect(FACTS).toContain(`at the storm's peak, ${CSUDT_REPLAY.peak.confirmedCells} confirmed`);
-    expect(FACTS).toContain(`and ${CSUDT_REPLAY.peak.openQuests} open quests`);
+    // The replay with the conditions the DTRUE 2026 abstract gives (facts.md §5.3, D86).
+    const replay = CSUDT_REPLAY.byHour;
+    const line = FACTS.replace(/\s+/g, ' ');
+    expect(line).toContain(
+      `with simulated phone barometers in ${CSUDT_REPLAY.neighborhoods} neighborhoods: first three-channel confirmation ${CSUDT_REPLAY.firstConfirmation.display} hours into a ${CSUDT_REPLAY.hours}-hour replay`,
+    );
+    expect(line).toContain(
+      `by hour ${replay.hour}, ${replay.confirmedCells} confirmed cells and ${replay.openQuests} open quests; official stations alone, as in a zero-install deployment, gave ${replay.stationsAlone}.`,
+    );
     for (const dimension of SEG_DIMENSIONS) expect(FACTS).toContain(dimension);
   });
 

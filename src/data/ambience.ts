@@ -77,8 +77,9 @@ export const THREADS: Thread[] = [
   { term: 'interest phases' },
   {
     term: 'social media posts',
-    // The word cloud's blurb compares posts with browsing history in IEEE ICALT 2026 only.
-    line: 'An LLM reads posts: for a student’s interests, and for flooding in a city.',
+    // The word cloud's blurb compares posts with browsing history in IEEE ICALT 2026 only. In
+    // the flood twin an LLM reading posts is the design's, not the demo's (facts.md §5.3, D86).
+    line: 'An LLM reads posts for a student’s interests; in a flood twin, posts are one of three channels.',
   },
   { term: 'crowd-sourced sensing' },
   { term: 'teacher support tools' },
@@ -173,8 +174,16 @@ const ASSOCIATION = swap(
   'The asking study',
 );
 
-/** The flood replay's data are simulated: the city scene's own note, as a label. */
-const SIMULATED = swap(city.note, 'Everything in this scene is simulated: t', 'Simulated: t');
+/**
+ * The flood replay's data are simulated: the first sentence of the city scene's own note, as a
+ * label. Its second, on the demo's keyword rules, is not about the replay: the rule confirms
+ * whatever the channels' content (facts.md §5.3).
+ */
+const SIMULATED = swap(
+  sentences(city.note)[0]!,
+  'Everything in this scene is simulated: t',
+  'Simulated: t',
+);
 
 /** The same label without what the replay is modeled on, for a card whose text names it. */
 const SIMULATED_DATA = swap(
@@ -315,17 +324,20 @@ export const FINDINGS: Finding[] = [
   {
     work: 'dtrue-2026-csudt-framework',
     threads: ['crowd-sourced sensing', 'social media posts'],
-    short: 'When three channels agreed',
+    short: 'When three channels coincided',
     ...leadResult('city', 0),
-    // The text says the replay is modeled on Hurricane Irma; the note does not say it again.
-    note: `${SIMULATED_DATA} ${SUMMARY_LABELS.data}: ${city.summary.data.charAt(0).toLowerCase()}${city.summary.data.slice(1)}.`,
+    // The text says the replay is modeled on Hurricane Irma; the note does not say it again. The
+    // card is shown alone, so it carries the abstract's sentence on what a confirmation means: the
+    // replay's first confirmed cell is not a flood (facts.md §5.3, D86).
+    note: `${SIMULATED_DATA} ${SUMMARY_LABELS.data}: ${city.summary.data.charAt(0).toLowerCase()}${city.summary.data.slice(1)}. ${result('city', 2).text}`,
   },
   {
+    // The counts by hour 19, with the abstract's sentence on what they mean (D86).
     work: 'dtrue-2026-csudt-framework',
     threads: ['crowd-sourced sensing'],
-    short: 'At the storm’s peak',
+    short: 'By hour 19 of the replay',
     text: result('city', 1).text,
-    note: SIMULATED,
+    note: `${SIMULATED} ${result('city', 2).text}`,
   },
 ];
 
