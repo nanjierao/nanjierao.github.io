@@ -48,6 +48,8 @@ export interface YouTubeDeps {
   cleanThumbnail: (bytes: Buffer) => Promise<Buffer>;
   /** facts.md §15 rules plus the strict family rule (D54). */
   isPublishableTitle: (title: string) => boolean;
+  /** The videos the decision of Nov 29, 2026 keeps off the site (D85, kept-off-videos.ts). */
+  isKeptOff: (id: string) => boolean;
   flags: { showTitle: boolean; showThumbnail: boolean };
   /** src/generated/: where the build reads the thumbnail from. */
   outDir: string;
@@ -95,10 +97,14 @@ export function parseLastGood(
   };
 }
 
-/** Newest video whose title may be shown (D54), or the newest video while titles are off. */
+/**
+ * Newest video whose title may be shown (D54), or the newest video while titles are off; never
+ * one the site keeps off (D85).
+ */
 function choose(videos: VideoItem[], deps: YouTubeDeps): VideoItem | null {
-  if (!deps.flags.showTitle) return videos[0] ?? null;
-  return videos.find((video) => deps.isPublishableTitle(video.title)) ?? null;
+  const listed = videos.filter((video) => !deps.isKeptOff(video.id));
+  if (!deps.flags.showTitle) return listed[0] ?? null;
+  return listed.find((video) => deps.isPublishableTitle(video.title)) ?? null;
 }
 
 /**
@@ -213,6 +219,10 @@ async function fromLastGood(deps: YouTubeDeps): Promise<ExternalData['youtube']>
     return null;
   }
   const { latest } = record;
+  if (deps.isKeptOff(latest.id)) {
+    deps.log('YouTube: the earlier result is a video kept off the site; the card stays hidden');
+    return null;
+  }
   if (deps.flags.showTitle && (!latest.title || !deps.isPublishableTitle(latest.title))) {
     deps.log("YouTube: the earlier result's title doesn't pass the filters; the card stays hidden");
     return null;
@@ -270,8 +280,11 @@ export async function loadLatestVideo(deps: YouTubeDeps): Promise<ExternalData['
   }
   try {
     const latest = choose(videos, deps);
-    const skipped = latest ? videos.indexOf(latest) : videos.length;
-    if (skipped > 0) deps.log(`YouTube: skipped ${skipped} newer video(s) by the title filter`);
+    const newer = latest ? videos.slice(0, videos.indexOf(latest)) : videos;
+    const keptOff = newer.filter((video) => deps.isKeptOff(video.id)).length;
+    const filtered = newer.length - keptOff;
+    if (filtered > 0) deps.log(`YouTube: skipped ${filtered} newer video(s) by the title filter`);
+    if (keptOff > 0) deps.log(`YouTube: skipped ${keptOff} newer video(s) kept off the site`);
     if (!latest) {
       // The feed worked, so this is the answer: forget any older result rather than fall back
       // to it during a later outage.
