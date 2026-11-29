@@ -58,6 +58,11 @@ const canonical = canonicalUrl(Astro.url.pathname);
 
 <!-- Before first paint: mark that scripts run (pieces that need them show their controls, and
      show their no-script form otherwise), and apply a saved theme so the page doesn't flash. -->
+{/* Then the background (D80): the visitor's own choice (localStorage), else one of the three at
+     random, kept for the visit (sessionStorage). Plain, with no picker, under forced colors and
+     Save-Data; plain when storage is blocked, so pages don't change from one to the next.
+     Without JavaScript none of this runs, and the page is plain. Kept short: every page carries
+     it. */}
 <script is:inline>
   document.documentElement.classList.add('js');
   try {
@@ -66,4 +71,27 @@ const canonical = canonicalUrl(Astro.url.pathname);
   } catch {
     // Storage blocked: follow the system preference.
   }
+  (function (root, kinds, pick) {
+    try {
+      if (matchMedia('(forced-colors:active)').matches || navigator.connection?.saveData) {
+        root.classList.add('amb-lock');
+      } else {
+        let stored = null;
+        try {
+          stored = localStorage.getItem('ambience');
+        } catch {
+          // No stored choice.
+        }
+        if (!kinds.includes(stored)) stored = sessionStorage.getItem('ambience');
+        if (!kinds.includes(stored)) {
+          stored = kinds[Math.floor(Math.random() * 3)];
+          sessionStorage.setItem('ambience', stored);
+        }
+        pick = stored;
+      }
+    } catch {
+      // sessionStorage blocked: plain.
+    }
+    root.dataset.ambience = pick;
+  })(document.documentElement, ['plain', 'sea', 'pieces'], 'plain');
 </script>
