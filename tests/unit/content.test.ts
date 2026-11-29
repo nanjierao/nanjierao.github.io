@@ -642,23 +642,40 @@ describe('the background art credit on /credits (facts.md §17, D81)', () => {
         .trim(),
     );
 
-  it('names only the Harn and the one work facts.md §17 gives without VERIFY', () => {
+  it('names only the Harn and the two works facts.md §17 gives without VERIFY', () => {
     expect(section).toMatch(
       /"real pics\s+shot at Harn museum", the Harn Museum of Art, University of Florida/,
     );
     expect(bullet('- Sea life:')).toMatch(/"Oliver Jeffers: Life at Sea"/);
     expect(bullet('- Sea life:')).not.toMatch(/VERIFY/);
     // Every link and title in the section, and nothing more.
-    expect(texts('a')).toEqual(['Harn Museum of Art', 'Oliver Jeffers: Life at Sea']);
-    expect(texts('cite')).toEqual(['Oliver Jeffers: Life at Sea']);
+    expect(texts('a')).toEqual([
+      'Harn Museum of Art',
+      'Oliver Jeffers: Life at Sea',
+      'Layered Lives',
+    ]);
+    expect(texts('cite')).toEqual([
+      'Oliver Jeffers: Life at Sea',
+      'Diarios de viaje',
+      'Layered Lives',
+    ]);
     expect(art).toContain('https://harn.ufl.edu/exhibitions/oliver-jeffers-life-at-sea/');
     expect(art).toMatch(/Harn Museum of Art<\/a>\s+at\s+the\s+University of Florida/);
   });
 
-  it('leaves the chandelier unnamed while its line is marked VERIFY', () => {
-    expect(bullet('- Memory pieces:')).toMatch(/\*\*VERIFY\*\*/);
-    for (const name of ['Poblet', 'Diarios de viaje', 'Layered Lives', 'Travel Diaries'])
-      expect(art, name).not.toContain(name);
+  it('names the chandelier as Jimmy confirmed it, with its artist and exhibition', () => {
+    const chandelier = bullet('- Memory pieces:');
+    expect(chandelier).not.toMatch(/VERIFY/);
+    expect(chandelier.replace(/\s+/g, ' ')).toContain(
+      'he confirmed the work on Nov 29, 2026: "chandelier 就是 Mabel Poblet 的 Diarios de viaje"',
+    );
+    expect(chandelier).toMatch(/"Layered Lives"/);
+    expect(art.replace(/\s+/g, ' ')).toContain(
+      'Mabel Poblet’s <cite>Diarios de viaje</cite>, a chandelier of mirrors and small photographs in the exhibition',
+    );
+    expect(chandelier.replace(/\s+/g, ' ')).toContain(
+      'A chandelier of mirrors and small photographs',
+    );
   });
 
   it('says only what Jimmy said about the photos: where, not who took them', () => {
