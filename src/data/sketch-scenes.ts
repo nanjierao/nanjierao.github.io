@@ -484,16 +484,16 @@ export const SCENES: Scene[] = [
       { line: 'A street during a hurricane flood.', draw: 0 },
       { line: 'A resident steps outside with a phone.', draw: 1 },
       {
-        line: 'An official sensor, citizen reports and social posts all point at cells of one map.',
+        line: 'Sensors, citizen reports and social posts all point at cells of one map.',
         draw: 2,
       },
       {
-        line: 'The official sensor shows an anomaly in this cell.',
+        line: 'A sensor shows an anomaly in this cell.',
         flyFrom: 'sensor',
         reveal: [0],
       },
       {
-        line: 'A social post reports flooding in the same cell. An LLM parses it into a hazard event.',
+        line: 'A social post reports flooding in the same cell. In the design, an LLM parses it into a hazard event.',
         flyFrom: 'post',
         reveal: [1],
       },
@@ -508,16 +508,24 @@ export const SCENES: Scene[] = [
       title: 'One cell of the city’s digital twin',
       empty: 'No channel has reported yet.',
       entries: [
-        { glyph: 'sensor', name: 'Official sensor', why: 'an anomaly in this cell' },
-        { glyph: 'post', name: 'Social post', why: 'a post from this cell, parsed by an LLM' },
-        { glyph: 'phone', name: 'Citizen report', why: 'a resident’s report, parsed by an LLM' },
+        { glyph: 'sensor', name: 'Sensor', why: 'an anomaly in this cell' },
+        {
+          glyph: 'post',
+          name: 'Social post',
+          why: 'a post from this cell, parsed into a hazard event',
+        },
+        {
+          glyph: 'phone',
+          name: 'Citizen report',
+          why: 'a resident’s report, parsed into a hazard event',
+        },
       ],
     },
     task: {
       kind: 'toggle',
       prompt: 'Switch a channel off and see what the cell loses.',
       channels: [
-        { part: 'sensor', label: 'Official sensor' },
+        { part: 'sensor', label: 'Sensor' },
         { part: 'social', label: 'Social post' },
         { part: 'citizen', label: 'Citizen report' },
       ],
@@ -538,22 +546,34 @@ export const SCENES: Scene[] = [
       ],
       off: 'switched off',
     },
+    // The replay's numbers with the conditions the DTRUE 2026 abstract gives them (facts.md §5.3,
+    // D86): the first confirmation and the four cells come with simulated phone barometers, and
+    // the abstract's last sentence on the replay says what the confirmations mean. The channels
+    // "coincided" (the abstract's word): its rule confirms whatever their content, and the
+    // replay's first confirmed cell is not a flood (facts.md §5.3).
     results: [
       {
         big: '10.8 hours',
-        text: 'into a 30-hour simulated replay modeled on Hurricane Irma, three channels first agreed in one cell.',
+        text: 'into a 30-hour simulated replay modeled on Hurricane Irma, three channels first coincided in one cell (with simulated phone barometers).',
       },
-      { text: 'At the storm’s peak the replay had four confirmed cells and three open quests.' },
+      {
+        text: 'By hour 19, simulated phone barometers in 14 neighborhoods gave four confirmed cells and three open quests; official stations alone, as in a zero-install deployment, gave one.',
+      },
+      {
+        text: 'With a citywide simulated pressure drop, confirmations mark where reports and posts coincided: mechanism behavior, not detection performance.',
+      },
     ],
     locked: 'Switch a channel off or on to see the replay’s numbers.',
+    // TODO(jimmy): the talk slides mark "Confirmed events update the twin" planned (facts.md §5.3).
+    // May "It builds" and the panel's title "One cell of the city’s digital twin" stay?
     summary: {
-      data: 'An official sensor, citizen reports and social posts',
+      data: 'Sensors, citizen reports and social posts',
       builds: 'A cell of the city’s digital twin, confirmed when three channels agree',
       checkedBy: 'Nearby residents, through a one-tap verification quest',
     },
     source:
       'CS-UDT flood prototype for Jacksonville (DTRUE 2026, with Jatin Verma and Ava Prator).',
-    note: 'Everything in this scene is simulated: the replay is modeled on a past hurricane, and the reports and posts are synthetic.',
+    note: 'Everything in this scene is simulated: the replay is modeled on a past hurricane, and the reports and posts are synthetic. In the demo, keyword rules stand in for the LLM.',
     paper: 'dtrue-2026-csudt-framework',
   },
   {
