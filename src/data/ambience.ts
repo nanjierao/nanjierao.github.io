@@ -5,8 +5,9 @@
 // Every sentence is taken from the data modules the site's pages already show, whose own tests
 // hold them to content/facts.md: the home section's studies (learners-teachers.ts), the figures
 // (figures.ts), the sketch scenes (sketch-scenes.ts) and the Experiments page (experiments.ts).
-// The few sentences written here put those modules' numbers into words, or use a number that
-// tests/unit/ambience.test.ts finds in facts.md. Thread names are terms of the home page's word
+// The few sentences and notes written here put those modules' numbers into words, or use a
+// number that tests/unit/ambience.test.ts finds in facts.md; that test also holds what each of
+// them says, and in which order, to facts.md's own sentence. Thread names are terms of the word
 // cloud (content/wordcloud.yaml), with its blurbs where they fit. Left out on purpose: the
 // IEEE VR 2020 study, whose quiz result waits on Jimmy (experiments.ts), and the class study
 // (facts.md §5.9, CLAUDE.md rule 12). No participant quotation: the one quotation is the
@@ -19,18 +20,47 @@ import { SCENES, SUMMARY_LABELS, type Result, type SceneId } from './sketch-scen
 /** The dissertation has no entry in publications.yaml; it is cited as the Experiments page does. */
 export const DISSERTATION = 'dissertation';
 
-/** The works, oldest first; within 2026 in the order of the home page's scenes. */
-export const WORKS = [
-  'icalt-2021-visual-efficiency',
-  'hcii-2022-information-retrieval',
-  'icalt-2023-context-for-contextualizing',
-  'icalt-2026-interest-extraction',
-  DISSERTATION,
-  'icids-2026-hands-as-narrators',
-  'dtrue-2026-csudt-framework',
+/** The sea creatures of Sea life (src/scripts/ambience/art.ts draws them), one per work. */
+export const CREATURES = [
+  'starfish',
+  'crab',
+  'jellyfish',
+  'fish',
+  'turtle',
+  'octopus',
+  'whale',
 ] as const;
 
-export type WorkId = (typeof WORKS)[number];
+export type Creature = (typeof CREATURES)[number];
+
+/** The art's colors: art.css defines each as `--amb-<name>`, a site token mixed with the page. */
+export const ART_COLORS = ['paper', 'blue', 'rose', 'warm', 'green', 'violet', 'sand'] as const;
+
+export type ArtColor = (typeof ART_COLORS)[number];
+
+export interface Work {
+  id: string;
+  /** What stands for it in Sea life; no two works share one. */
+  creature: Creature;
+  /** The color of its creature, and of its framed tile in Memory pieces. */
+  color: ArtColor;
+}
+
+/**
+ * The works, oldest first; within 2026 in the order of the home page's scenes. Which creature
+ * and color stand for which work is set here, not by a work's place in the list (D80).
+ */
+export const WORKS = [
+  { id: 'icalt-2021-visual-efficiency', creature: 'starfish', color: 'warm' },
+  { id: 'hcii-2022-information-retrieval', creature: 'crab', color: 'rose' },
+  { id: 'icalt-2023-context-for-contextualizing', creature: 'jellyfish', color: 'violet' },
+  { id: 'icalt-2026-interest-extraction', creature: 'fish', color: 'blue' },
+  { id: DISSERTATION, creature: 'turtle', color: 'green' },
+  { id: 'icids-2026-hands-as-narrators', creature: 'octopus', color: 'paper' },
+  { id: 'dtrue-2026-csudt-framework', creature: 'whale', color: 'sand' },
+] as const satisfies readonly Work[];
+
+export type WorkId = (typeof WORKS)[number]['id'];
 
 export interface Thread {
   /** A term of the word cloud. */
@@ -99,6 +129,12 @@ const sentence = (text: string) => (/[.!?”)]$/.test(text) ? text : `${text}.`)
 /** A share written "(44.7%)" in figures.ts, without its brackets. */
 const share = (text: string | undefined) => (text ?? '').replace(/[()]/g, '');
 
+/** `text` with `from` replaced by `to`; throws when the source no longer has `from`. */
+function swap(text: string, from: string, to: string): string {
+  if (!text.includes(from)) throw new Error(`"${from}" is no longer in "${text}"`);
+  return text.replace(from, to);
+}
+
 /** A scene's result whose number starts the sentence ("38.2%" + "of each student’s …"). */
 function leadResult(id: SceneId, index: number): Pick<Finding, 'big' | 'lead' | 'text'> {
   const { big, text } = result(id, index);
@@ -116,16 +152,39 @@ const addedBySources = STUDY2_STATS[2]!;
 const city = scene('city');
 
 const caveat = GROUNDING_NOTE[1]!;
+/**
+ * The home section's sentence on the records study, without an "also" that has nothing before it
+ * on the card.
+ */
+const extractorCheck = swap(GROUNDING_NOTE[0]!, 'I also checked', 'I checked');
 const inferred = (row: typeof tutorUnits) =>
   row!.segments.find((part) => part.kind === 'inferred')!;
 const grounded = (row: typeof tutorUnits) =>
   row!.segments.find((part) => part.kind === 'grounded')!;
 const domain = (row: typeof replyKnowledge) => row!.segments.find((part) => part.kind === 'focus')!;
 
-/** The dissertation's Study 1 reports an association (experiments.ts, the note on claims). */
-const ASSOCIATION = sentences(EXPERIMENT_NOTES[0]!.text[0]!).find((text) =>
-  text.includes('association'),
-)!;
+/**
+ * The dissertation's Study 1 reports an association (experiments.ts, the note on claims), named
+ * as the other findings name it: the asking study (learners-teachers.ts).
+ */
+const ASSOCIATION = swap(
+  sentences(EXPERIMENT_NOTES[0]!.text[0]!).find((text) => text.includes('association'))!,
+  'My dissertation’s Study 1',
+  'The asking study',
+);
+
+/** The flood replay's data are simulated: the city scene's own note, as a label. */
+const SIMULATED = swap(city.note, 'Everything in this scene is simulated: t', 'Simulated: t');
+
+/** The same label without what the replay is modeled on, for a card whose text names it. */
+const SIMULATED_DATA = swap(
+  SIMULATED,
+  'the replay is modeled on a past hurricane, and the reports',
+  'the reports',
+);
+
+/** "units from 14 participants" → "from 14 participants". */
+const laterWho = swap(laterKnowledge!.total.unit, 'units ', '');
 
 export const FINDINGS: Finding[] = [
   {
@@ -174,6 +233,20 @@ export const FINDINGS: Finding[] = [
     note: sentences(SOURCES_FIGURE.note)[0],
   },
   {
+    // facts.md §5.1 gives the 54% to Study 2 (IEEE ICALT 2026), in the sentence with the 38.2%:
+    // the two sources "added confirmed interests missing from the self-report form"; "54% of
+    // those missing interests were in the two situational phases". The words are the
+    // sentence /research/interest-identification/ shows under that study; "self-report missed"
+    // is framing facts.md retires.
+    work: 'icalt-2026-interest-extraction',
+    threads: ['interest phases'],
+    short: 'Situational interests the sources added',
+    big: '54%',
+    lead: true,
+    text: '54% of the interests missing from self-report were in the two situational phases.',
+    note: sentences(SOURCES_FIGURE.note)[0],
+  },
+  {
     work: DISSERTATION,
     threads: ['asking vs. reading records'],
     short: 'Asking, teaching, records',
@@ -194,7 +267,9 @@ export const FINDINGS: Finding[] = [
     short: 'Domain knowledge, added later',
     big: share(domain(laterKnowledge).share),
     text: `Knowledge of the interest’s domain was ${share(domain(replyKnowledge).share)} of the units in the reply to the tutor’s opening question, but ${share(domain(laterKnowledge).share)} of the units ${laterKnowledge!.label.toLowerCase()}.`,
-    note: `Counts: ${domain(laterKnowledge).display} of ${laterKnowledge!.total.display} ${laterKnowledge!.total.unit}, and ${domain(replyKnowledge).display} of ${replyKnowledge!.total.display} ${replyKnowledge!.total.unit}.`,
+    // In the order of the sentence, as facts.md §5.1 gives them: "(9 of 86)", then "(29 of 33,
+    // from 14 participants)".
+    note: `Counts: ${domain(replyKnowledge).display} of ${replyKnowledge!.total.display} ${replyKnowledge!.total.unit} in the reply; ${domain(laterKnowledge).display} of ${laterKnowledge!.total.display} added later, ${laterWho}.`,
   },
   {
     work: DISSERTATION,
@@ -216,20 +291,10 @@ export const FINDINGS: Finding[] = [
   },
   {
     work: DISSERTATION,
-    threads: ['interest phases'],
-    short: 'Situational interests the sources added',
-    big: '54%',
-    // facts.md §5.1, Study 2: the two sources "added confirmed interests missing from the
-    // self-report form"; "54% of those missing interests were in the two situational phases",
-    // which the same section calls "the early, situational phases".
-    text: 'Of the confirmed interests that browsing history and posts found and the self-report form missed, 54% were in the two early, situational phases.',
-  },
-  {
-    work: DISSERTATION,
     threads: ['grounded vs. inferred'],
     short: 'Inferred units in the explanations',
     big: share(inferred(extractorUnits).share),
-    text: GROUNDING_NOTE[0]!,
+    text: extractorCheck,
     note: caveat,
   },
   {
@@ -252,13 +317,15 @@ export const FINDINGS: Finding[] = [
     threads: ['crowd-sourced sensing', 'social media posts'],
     short: 'When three channels agreed',
     ...leadResult('city', 0),
-    note: `${SUMMARY_LABELS.data}: ${city.summary.data.charAt(0).toLowerCase()}${city.summary.data.slice(1)}.`,
+    // The text says the replay is modeled on Hurricane Irma; the note does not say it again.
+    note: `${SIMULATED_DATA} ${SUMMARY_LABELS.data}: ${city.summary.data.charAt(0).toLowerCase()}${city.summary.data.slice(1)}.`,
   },
   {
     work: 'dtrue-2026-csudt-framework',
     threads: ['crowd-sourced sensing'],
     short: 'At the storm’s peak',
     text: result('city', 1).text,
+    note: SIMULATED,
   },
 ];
 
@@ -271,6 +338,14 @@ export interface PublicationLike {
   venue: string;
   venueShort?: string | undefined;
   year?: number | undefined;
+  /** Its research pages (publications.yaml `themes`); the first is the work's page. */
+  themes?: readonly string[] | undefined;
+}
+
+/** A research page (src/content/themes): its id is its address under /research/. */
+export interface PageLike {
+  id: string;
+  title: string;
 }
 
 export interface WordLike {
@@ -281,7 +356,11 @@ export interface WordLike {
 
 /** What the browser receives (/ambience/findings.json): short keys, indexes for references. */
 export interface AmbiencePayload {
-  /** `label` is the timeline's: the venue's short name and the year. */
+  /**
+   * `label` is the timeline's: the venue's short name and the year. `href` is the citation (the
+   * work's entry on /publications/, the dissertation's research page); `page` is the research
+   * page with more on the work.
+   */
   works: Array<{
     id: string;
     label: string;
@@ -289,6 +368,9 @@ export interface AmbiencePayload {
     year: number;
     title: string;
     href: string;
+    page: { href: string; title: string };
+    creature: Creature;
+    color: ArtColor;
   }>;
   threads: Array<{ term: string; line: string; href: string }>;
   findings: Array<{
@@ -305,17 +387,23 @@ export interface AmbiencePayload {
 }
 
 /**
- * The payload, from the publications the site lists and the word cloud's words. A finding whose
- * work the site does not list (a VERIFY entry, for one) is left out.
+ * The payload, from the publications the site lists, the word cloud's words and the research
+ * pages. A finding whose work the site does not list (a VERIFY entry, for one) is left out.
  */
 export function ambiencePayload(
   publications: readonly PublicationLike[],
   words: readonly WordLike[],
+  pages: readonly PageLike[],
 ): AmbiencePayload {
+  const page = (id: string | undefined, fallback: { href: string; title: string }) => {
+    const found = pages.find((item) => item.id === id);
+    return found ? { href: `/research/${found.id}/`, title: found.title } : fallback;
+  };
   const works: AmbiencePayload['works'] = [];
   const index = new Map<string, number>();
-  for (const id of WORKS) {
+  for (const { id, creature, color } of WORKS) {
     if (id === DISSERTATION) {
+      const href = dissertation.links[0]!.href;
       index.set(id, works.length);
       works.push({
         id,
@@ -323,12 +411,19 @@ export function ambiencePayload(
         venue: dissertation.where,
         year: DISSERTATION_CITATION.year,
         title: DISSERTATION_CITATION.title,
-        href: dissertation.links[0]!.href,
+        href,
+        page: page(/^\/research\/([a-z-]+)\/$/.exec(href)?.[1], {
+          href,
+          title: DISSERTATION_CITATION.title,
+        }),
+        creature,
+        color,
       });
       continue;
     }
     const publication = publications.find((item) => item.id === id);
     if (!publication || !publication.year) continue;
+    const href = `/publications/#${id}`;
     index.set(id, works.length);
     works.push({
       id,
@@ -336,7 +431,10 @@ export function ambiencePayload(
       venue: publication.venue,
       year: publication.year,
       title: publication.title,
-      href: `/publications/#${id}`,
+      href,
+      page: page(publication.themes?.[0], { href, title: publication.title }),
+      creature,
+      color,
     });
   }
   const threads = THREADS.map((thread) => {

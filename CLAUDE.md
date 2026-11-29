@@ -94,7 +94,7 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
 - `npm run lint` · `npm run format` — ESLint and `prettier --check` · `prettier --write`
 - `npm run test` — Vitest, including content checks (every publication has year, venue, authors)
 - `npm run test:e2e` — Playwright smoke tests and axe accessibility checks against `dist/` (build
-  first). For the full set, build with
+  first; `E2E_PORT=<port>` serves it on another port than 4321). For the full set, build with
   `EXTERNAL_DATA=fixtures BLOG_FIXTURES=1 NOTES_FIXTURES=1 npm run build` (a synthetic blog post
   and synthetic daily notes; never for the real site). Agents: `astro preview` runs in the
   background unless `--ignore-lock` is passed (the Playwright config does this).
@@ -185,14 +185,19 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
 - Backgrounds (D80): Plain, Sea life and Memory pieces. The head script (BaseHead) picks one
   before first paint: the visitor's stored choice, else one at random for the visit; Plain under
   forced colors, Save-Data, print and blocked storage, and nothing of it without JavaScript. The
-  control is the band under the header's rule (`AmbienceBand.astro`), exactly as tall as the top
-  padding of main it replaces, so no page moves. Art goes only where the art module
-  (`src/scripts/ambience/art.ts`) measures free margin, never by window width alone; its colors
-  are tokens mixed with `--color-bg` inside the bounds in `art.css`; transforms and opacity only,
-  about 60 animations at most, none under reduced motion; it loads after first paint, only for
-  the two art backgrounds. The card's findings are built in `src/data/ambience.ts` from the
-  pages' own data, numbers tested against facts.md; none from §15, the class study or the
-  IEEE VR 2020 quiz result. The rest of the end-to-end suite runs on Plain (playwright.config.ts).
+  control is the band under the header's rule (`AmbienceBand.astro`; its script runs at the end
+  of the body, from BaseLayout), 2rem over 0.5rem of main's own padding: with scripts every page
+  sits 0.5rem lower than without, the same on every background and set before first paint, so no
+  page moves once drawn. Art goes only where the art module (`src/scripts/ambience/art.ts`)
+  measures free margin around the boxes marked `data-amb-content`, never by window width alone,
+  0.5rem from the window's edge; its colors are tokens mixed with `--color-bg`, the fills inside
+  the bounds in `art.css`, the outlines of carriers and the band's motif at 2:1 or more;
+  transforms and opacity only, on a few groups (each animated element is restyled on every frame
+  the page draws), resting while the page scrolls, none under reduced motion; it loads after
+  first paint, only for the two art backgrounds, and the findings and the card only when needed.
+  The card's findings are built in `src/data/ambience.ts` from the pages' own data; each card's
+  work, threads, numbers and sentences are tested against facts.md; none from §15, the class
+  study or the IEEE VR 2020 quiz result. The rest of the end-to-end suite runs on Plain (playwright.config.ts).
 - Videos as click-to-load YouTube facades on youtube-nocookie.com, never autoplaying iframes.
 - Prefer a figure or a table to a paragraph of numbers (D59). Figures are build-time HTML/CSS
   components in `src/components/figures/` (no JavaScript); research pages are MDX so figures

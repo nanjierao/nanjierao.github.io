@@ -3,8 +3,23 @@
  * carries none of it. Colors are the site's tokens, in both themes.
  */
 
-/* The dialog covers the window; the card sits in it, over a light veil of the page color. */
+/* While the card is open the page under the veil does not scroll. Where the window has a
+   classic scrollbar, its gutter stays, so nothing shifts sideways (card.ts marks that case). */
+html:has(.amb-dlg[open]) {
+  overflow: hidden;
+}
+
+html:has(.amb-dlg[open][data-gutter]) {
+  scrollbar-gutter: stable;
+}
+
+/* The dialog covers the window; the card sits in it, over a light veil of the page color.
+   --inset is the card's side padding. Both are rem-based, but on a narrow window with larger
+   text they stop growing with the text (5vw and 7.5vw are 1rem and 1.5rem at 320 px with 100%
+   text), so the words keep a line wide enough for them. */
 .amb-dlg {
+  --inset: min(var(--space-5), 7.5vw);
+
   position: fixed;
   inset: 0;
   width: 100%;
@@ -12,7 +27,7 @@
   max-width: none;
   max-height: none;
   margin: 0;
-  padding: var(--space-4);
+  padding: min(var(--space-4), 5vw);
   border: 0;
   background: transparent;
   color: var(--color-text);
@@ -42,23 +57,31 @@
   box-shadow: 0 18px 48px -22px color-mix(in srgb, var(--color-text) 55%, transparent);
   font-size: var(--text-base);
   line-height: 1.5;
+  overflow-wrap: break-word;
 }
 
 .amb-card p {
   margin: 0 0 var(--space-3);
 }
 
-/* The heading and Close stay in view while the card scrolls (large text, small windows). */
+/* The heading and Close stay in view while the card scrolls (large text, small windows). Where
+   even the heading's longest word and Close do not fit side by side (a 320 px phone with 200%
+   text), Close goes under it, still at the right, rather than past the card's edge. */
 .amb-card__top {
   position: sticky;
   top: 0;
   z-index: 2;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-5);
+  padding: var(--space-2) min(var(--space-3), 3.75vw) var(--space-2) var(--inset);
   background: var(--color-bg);
+}
+
+.amb-card__top .amb-card__h {
+  flex: 1 1 0%;
 }
 
 .amb-card__h,
@@ -70,19 +93,13 @@
   color: var(--color-text-muted);
 }
 
-.amb-card__n {
-  margin-left: 0.4em;
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  text-transform: none;
-}
-
 .amb-x {
   display: grid;
   flex: none;
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
+  margin-left: auto;
   border: 1px solid transparent;
   border-radius: var(--radius);
   background: none;
@@ -102,7 +119,7 @@
 }
 
 .amb-card__body {
-  padding: 0 var(--space-5) var(--space-5);
+  padding: 0 var(--inset) var(--space-5);
 }
 
 /* The number, large and in the serif, heading the finding. */
@@ -206,28 +223,62 @@
 }
 
 /* The timeline: the papers in time order as rows, one lane per thread, a dot per finding.
-   Findings of one paper sit side by side in their row, so the lanes never cross. */
+   Findings of one paper sit side by side in their row, so the lanes never cross. The papers'
+   column keeps room for "Dissertation" before the lanes widen for their names. */
 .amb-tl {
   display: grid;
-  grid-template-columns: minmax(0, max-content) repeat(var(--lanes), minmax(2rem, max-content));
+  grid-template-columns:
+    minmax(min(6.5em, 30%), max-content)
+    repeat(var(--lanes), minmax(1.75rem, 5.5rem));
   justify-content: start;
-  column-gap: var(--space-5);
+  column-gap: var(--space-3);
   margin: 0 0 var(--space-4);
   font-size: 0.8125rem;
   line-height: 1.25;
 }
 
+/* A lane's head: a short stroke in its line's style and the thread's name, as in the list
+   below. A long name wraps inside its lane rather than widening the timeline. */
 .amb-tl__lane-h {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
   padding-bottom: 0.35rem;
   font-size: 0.75rem;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--color-text-muted);
 }
 
-/* A lane's head: a short stroke in its line's style, as in the list below. */
 .amb-tl__lane-h .amb-key {
   width: 1.25rem;
   margin-top: 0.4rem;
+}
+
+.amb-tl__name {
+  overflow-wrap: break-word;
+}
+
+/* Where the threads' column is narrow for its text (a phone with larger text), the timeline's
+   labels would split mid-word and run into each other: it is left out there. It is hidden from
+   assistive technology anyway, and the list under it names every thread and finding. */
+.amb-card__threads {
+  container-type: inline-size;
+}
+
+@container (max-width: 11.25em) {
+  .amb-tl {
+    display: none;
+  }
+}
+
+/* In place of the timeline, when the finding's threads stay inside its own paper. */
+.amb-card .amb-tl-none {
+  margin-bottom: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
 }
 
 .amb-tl__work {
@@ -344,6 +395,7 @@
   color: var(--color-link);
   font: inherit;
   text-align: left;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 
@@ -351,10 +403,12 @@
   border-color: var(--color-link);
 }
 
+/* A paper's label moves to the next line whole; only on a line too short for it (a 320 px phone
+   with 200% text) does it break, so the card never scrolls sideways. */
 .amb-go__w {
+  display: inline-block;
   color: var(--color-text-muted);
   font-size: 0.75rem;
-  white-space: nowrap;
 }
 
 .amb-card :is(button, a):focus-visible {
@@ -386,6 +440,9 @@
 }
 
 .amb-ov__carrier {
+  --d: var(--amb-line);
+  --e: var(--amb-edge);
+
   pointer-events: auto;
   cursor: pointer;
 }
@@ -416,8 +473,12 @@
   .amb-key,
   .amb-tl__cell::before {
     forced-color-adjust: none;
-    background: CanvasText;
     border-color: CanvasText;
+  }
+
+  /* Only the dots are filled: the keys and the lanes are their border, solid or dashed. */
+  .amb-dot {
+    background: CanvasText;
   }
 
   .amb-dot.is-current {

@@ -128,8 +128,17 @@ describe('copy of the home page section and its sketch scenes', () => {
         icalt!.found,
         /Posts’ explanations carried more grounded information .*\(2\.14 units compared with 1\.58\)/,
       ],
-      [/Hands as Narrators \(ICIDS 2026.{0,200}?N = 24/, icids!.who, /^24 participants/],
-      [/took about a quarter of writing time/, icids!.found, /about a quarter of writing time/],
+      // The ICIDS 2026 card's sentences, whole: their number words escape the number check.
+      [
+        /Hands as Narrators \(ICIDS 2026.{0,200}?two-part study, N = 24/,
+        icids!.who,
+        /^24 participants in a two-part study\.$/,
+      ],
+      [
+        /returning to recorded hand enactments took about a quarter of writing time; four strategies, five behaviorally inferred reasons/,
+        icids!.found,
+        /^Returning to recorded hand enactments took about a quarter of writing time\. The paper describes four strategies and five behaviorally inferred reasons\.$/,
+      ],
       [
         /IEEE VR 2020\): Latin-square within-subjects study, N = 25/,
         ieeevr!.who,
