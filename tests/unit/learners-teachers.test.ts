@@ -282,15 +282,21 @@ describe('sketch scenes (D68)', () => {
         /^38\.2% of each student’s validated interests, on average: confirmed interests the two sources added that were missing from the self-report form/,
       ],
       [/32 retained after data-quality screening/, scene('dorm').source, /32 participants after/],
+      // The replay with the conditions the DTRUE 2026 abstract gives (facts.md §5.3, D86).
       [
-        /first three-channel confirmation 10\.8 hours into a 30-hour replay/,
+        /with simulated phone barometers in 14 neighborhoods: first three-channel confirmation 10\.8 hours into a 30-hour replay/,
         results('city'),
-        /^10\.8 hours into a 30-hour simulated replay modeled on Hurricane Irma, three channels first agreed in one cell/,
+        /^10\.8 hours into a 30-hour simulated replay modeled on Hurricane Irma, three channels first coincided in one cell \(with simulated phone barometers\)\./,
       ],
       [
-        /at the storm's peak, four confirmed cells and three open quests/,
+        /simulated phone barometers in 14 neighborhoods gave four confirmed cells and three open quests by hour 19; official stations alone, as in a zero-install deployment, gave one\./,
         results('city'),
-        /At the storm’s peak the replay had four confirmed cells and three open quests/,
+        /By hour 19, simulated phone barometers in 14 neighborhoods gave four confirmed cells and three open quests; official stations alone, as in a zero-install deployment, gave one\./,
+      ],
+      [
+        /With a citywide simulated pressure drop, confirmations mark where reports and posts coincided: mechanism behavior, not detection performance\./,
+        results('city'),
+        /With a citywide simulated pressure drop, confirmations mark where reports and posts coincided: mechanism behavior, not detection performance\.$/,
       ],
       [
         /perception study with 23 MTurk workers/,
@@ -325,6 +331,22 @@ describe('sketch scenes (D68)', () => {
     // The author list waits on Jimmy's check of the extended abstract (facts.md §5.3, VERIFY).
     // The authors as facts.md §5.3 gives them since Nov 25, 2026 (D46).
     expect(words('city')).toContain('with Jatin Verma and Ava Prator');
+    // The LLM step is the design's, and the demo substitutes keyword rules for it; the rule
+    // takes any sensor's anomaly, not only an official one (facts.md §5.3, D86).
+    const civicLine = civic.replace(/\s+/g, ' ');
+    expect(civicLine).toContain('in the design, an LLM parses citizen reports and social posts');
+    expect(civicLine).toContain('the demo substitutes keyword rules for the LLM');
+    expect(civicLine).toContain(
+      '"An event is confirmed only when a sensor anomaly, a citizen report, and a social post co-occur',
+    );
+    // Every sentence of the scene that names the LLM says it is the design's or the demo's.
+    const llm = [...words('city').matchAll(/[^.]*\bLLM\b[^.]*\./g)].map((m) => m[0].trim());
+    expect(llm).toEqual([
+      'In the design, an LLM parses it into a hazard event.',
+      'In the demo, keyword rules stand in for the LLM.',
+    ]);
+    expect(scene('city').note).toMatch(/ In the demo, keyword rules stand in for the LLM\.$/);
+    expect(words('city')).not.toMatch(/official sensor|storm’s peak|at the peak/i);
   });
 
   it('describes the puppet system and the tracker as facts.md §7 does', () => {

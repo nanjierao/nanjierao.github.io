@@ -135,12 +135,18 @@ export const GROUNDING: SplitRow[] = [
   },
 ];
 
-/** facts.md §5.3: the simulated replay. */
+/**
+ * facts.md §5.3: the simulated replay, with the conditions the DTRUE 2026 abstract gives (D86).
+ * The first confirmation and the counts come from the run with simulated phone barometers; with
+ * official stations alone, as in a zero-install deployment, the replay gave one confirmed cell.
+ */
 export const CSUDT_REPLAY = {
   facts: '5.3',
   hours: 30,
+  /** Neighborhoods with simulated phone barometers. */
+  neighborhoods: 14,
   firstConfirmation: { value: 10.8, display: '10.8' },
-  peak: { confirmedCells: 'four', openQuests: 'three' },
+  byHour: { hour: 19, confirmedCells: 'four', openQuests: 'three', stationsAlone: 'one' },
 } as const;
 
 /** facts.md §5.3: the six dimensions of Sense–Engage–Govern. */

@@ -191,27 +191,73 @@ they supersede the CVs and the research statement wherever they differ.
   twin coupling, incentive substrate, verification locus, temporal regime, access threshold),
   plus a privacy boundary. Grounded in value-sensitive design, contextual integrity,
   self-determination theory.
-- CS-UDT prototype for Jacksonville hurricane flooding: zero-install browser client; LLM
-  pipeline parsing citizen reports and social posts into hazard events; three-channel
-  convergence rule (official sensor anomaly + citizen report + social post in the same map cell);
-  when two agree, nearby residents get a one-tap verification quest.
-- Simulated replay modeled on Hurricane Irma (Sep 10–12, 2017): first three-channel
-  confirmation **10.8 hours** into a 30-hour replay; at the storm's peak, four confirmed cells
-  and three open quests. Everything in the demo is labeled SIMULATED.
+- CS-UDT prototype for Jacksonville hurricane flooding: zero-install browser client; in the
+  design, an LLM parses citizen reports and social posts into hazard events, and the demo
+  substitutes keyword rules for the LLM, so the LLM step is designed, not built (the slides mark
+  it "planned", below); three-channel convergence rule (sensor anomaly + citizen report + social
+  post in the same map cell); when only two are present, nearby residents get a one-tap
+  verification quest (the demo's quests are fixed: set in advance). Until Nov 29, 2026 this line
+  listed an "LLM pipeline" as part of the prototype, called the sensor anomaly "official" and
+  said "when two agree" (D86).
+- Simulated replay modeled on Hurricane Irma (Sep 10–12, 2017), with simulated phone barometers
+  in 14 neighborhoods: first three-channel confirmation **10.8 hours** into a 30-hour replay; by
+  hour 19, four confirmed cells and three open quests; official stations alone, as in a
+  zero-install deployment, gave one. The abstract qualifies these counts (its words below): the
+  simulated pressure drop is citywide, so the confirmations are mechanism behavior, not detection
+  performance. Until Nov 29, 2026 this line said "at the storm's peak, four confirmed cells and
+  three open quests", without these conditions (D86). The abstract does not print the 10.8 hours,
+  which this file has had since Oct 2026; the talk slides' chart agrees with it (p. 22: read off
+  the chart, the phone-barometer run's first confirmed cell comes at about 10.8 hours, and the
+  line for official stations alone rises later; the chart prints no number). The dashboard's own
+  rule, run on its own synthetic data (`public/demos/csudt/csudt_dashboard.html`), gives the
+  same counts by hour 19, with the first confirmed cell at 10.75 hours; that cell is a
+  store-shortage report and a post asking for supplies, with the citywide pressure drop, not a
+  flood (D86). Everything in the demo is labeled SIMULATED.
+- The extended abstract's own words (the copy Jimmy sent on Nov 29, 2026, p. 1; quoted for D86,
+  Jimmy reviews; [11] and [12] in them are the abstract's own reference numbers, not §6's):
+  - The LLM step: "a large language model (LLM) step that parses citizen reports and social
+    posts into structured hazard events (the demo substitutes keyword rules for the LLM)".
+  - The rule: "An event is confirmed only when a sensor anomaly, a citizen report, and a social
+    post co-occur in the same ~2.8 km grid cell within ±4 h of one of them, whatever their
+    content."
+  - The quest: "When only two are present, the design sends nearby residents a one-tap quest
+    naming the missing evidence", which allows "can't check" ("demo quests are fixed").
+  - Effort, from keystroke-level modeling: "Keystroke-level modeling [12] estimates ~15 s per
+    photo report (location set once) and ~3 s per quest answer."
+  - The replay: "In a synthetic 30-hour replay set during Hurricane Irma's St. Johns River
+    flooding [11], simulated phone barometers in 14 neighborhoods gave four confirmed cells and
+    three open quests by hour 19; official stations alone, as in a zero-install deployment, gave
+    one. With a citywide simulated pressure drop, confirmations mark where reports and posts
+    coincided: mechanism behavior, not detection performance."
+- The talk slides (the copy Jimmy sent on Nov 29, 2026) mark the LLM parser, with "the demo
+  substitutes keyword rules", and "Confirmed events update the twin" as "planned" (pp. 17 and
+  31); the zero-install client, the convergence rule and the fixed one-tap quests "built"; the
+  keystroke-level estimates "tested (model)" and the replay "tested (simulation)" (p. 31).
+  `TODO(jimmy)`: with the twin update planned, may the home page's city scene keep "It builds: A
+  cell of the city's digital twin, confirmed when three channels agree" and its panel's title
+  "One cell of the city's digital twin", and /demos/csudt/ "The twin's map view"? Or should they
+  say that the map shows the confirmed events?
 - Extended abstract, oral presentation at DTRUE 2026 (UF Jacksonville campus; the conference ran
   **Nov 19–20, 2026**, and Jimmy presented on **Nov 20, 2026**, the date the site shows; Jimmy,
   Nov 25, 2026). Proceedings: EPiC Series in Computing (Jimmy, Nov 25, 2026; the EasyChair call
-  for papers says the same; this file said "EPiC Series in Technology" before). No link or DOI
-  yet.
+  for papers says the same; this file said "EPiC Series in Technology" before; on Nov 29, 2026
+  web search reported the call under both names, and whether this abstract is in the volume is
+  open: §6). No link or DOI yet.
 - Live demo files: `public/demos/csudt/csudt_dashboard.html` (planner view) and
-  `csudt_mobile.html` (citizen client). Background: `source/csudt/README.md`.
+  `csudt_mobile.html` (citizen client). Background: `source/csudt/README.md`. Their labels call
+  the keyword parse "LLM" (the client's "Note (the LLM structures this)"; the dashboard's
+  "Social signals (LLM-parsed)" and its "LLM:" chips). `TODO(jimmy)`: say whether to relabel
+  them; they are not changed without your word.
 
 ### 5.4 Embodied and creative learning
 - Hands as Narrators (ICIDS 2026, full paper): remote web platform logging every video-scrub
   and keystroke with a WebGazer.js gaze stream; two-part study, **N = 24**; returning to recorded
   hand enactments took about a quarter of writing time; four strategies, five behaviorally
   inferred reasons; design implications for authoring tools.
-- Flexible low-cost digital puppet system (NSF *To Enact, To Tell, To Write*; HCII 2021).
+- Flexible low-cost digital puppet system (NSF *To Enact, To Tell, To Write*; HCII 2021). The
+  grant, as the HCII 2021 authors' copy Jimmy sent on Nov 29, 2026 prints it (p. 1): "National
+  Science Foundation Grant #1736225 To Enact, To Tell, To Write: A Bridge to Expressive Writing
+  through Digital Enactment".
 - Interactive emotional priming and storytelling (ICIDS 2019).
 - Self-avatars and story-relevant avatars in children's creative storytelling (ACM CHI 2020,
   co-author).
@@ -335,10 +381,16 @@ says so.
   drawing shows a storyteller at a classroom table with a camera, and the scene says the IMU is
   on the puppet.
 - Scene 4, flooded street (§5.3; labeled simulated; names the coauthors since the author list
-  was verified on Nov 25, 2026): official sensor anomaly, citizen report and social post in the same map
-  cell; when two agree, a one-tap verification quest; when three agree, confirmed; 10.8 hours
-  into a 30-hour replay; four confirmed cells and three open quests at the peak. Design: the
-  visitor can switch channels off, and with one channel left the scene says neither rule applies.
+  was verified on Nov 25, 2026): sensor anomaly, citizen report and social post in the same map
+  cell; when two agree, a one-tap verification quest; when three agree, confirmed; in the
+  design an LLM parses reports and posts, and the scene's note says that keyword rules stand in
+  for it in the demo; 10.8 hours into a 30-hour replay, three channels first coincided in one
+  cell, with simulated phone barometers; by hour 19, four confirmed cells and three open quests,
+  and one with official stations alone; the abstract's sentence on mechanism behavior, not
+  detection performance (§5.3). Until Nov 29, 2026 the scene called the sensor "official", had
+  an LLM parse the post, said the three channels first "agreed" and gave the counts "at the
+  storm's peak" (D86). Design: the visitor can switch channels off, and with one channel left
+  the scene says neither rule applies.
 
 - Teacher scenes (D73, D75, D76), on the home page in a group of their own, listed on
   /research/teacher-support/; one per teacher-facing paper (§5.5), and for PRIS two, its
@@ -589,7 +641,55 @@ Copies of the papers (D78). Jimmy sent PDFs of nine papers on Nov 28, 2026 for t
   the author's own page; its permissions page is reported to keep the published version to its
   library), so [7] waits on the form Jimmy signed. Both papers are reported free to read at the
   publisher (`TODO(jimmy)` check), and the site links their DOI.
-- Still to come from Jimmy: [2], [6] and [10].
+
+Jimmy sent the last three on Nov 29, 2026, [2], [6] and [10], with the slides of his DTRUE 2026
+talk (D86). None is hosted yet; each waits on his word:
+- Versions: [2] is the authors' final manuscript in IEEE's layout, not IEEE's PDF; [6] is the
+  authors' copy, not Springer's ("Disclaimer: This is authors' copy." on p. 1 and every even
+  page); [10] is his own manuscript of the extended abstract, not an EPiC copy; the slides are
+  the talk's deck, on the conference's template. None carries a publisher's notice.
+- People in figures (D31): none in [2] (a chart), [10] (a diagram) or the slides (pictograms).
+  In [6]: children in Fig. 1 (from another paper, faces blurred) and Fig. 8 (the child of [8],
+  face covered); an adult in a VR headset (Fig. 4) and hands (Figs. 3 and 5), from other papers;
+  hands, arms and legs whose owner the paper does not name in Figs. 7, 10, 11 and 12 (Fig. 11
+  is the photo D53 asks about), in what look like rooms of a home in Figs. 7 and 10.
+- Quotations: none, in the three papers or the slides.
+- Other people's details and work: [2] and [6] print their coauthors' university email
+  addresses, and [6] their ORCID iDs. [6] thanks two people who are not authors by name, takes
+  Figs. 1–5 from five other papers (credited only in their captions) and Figs. 8 and 9 from [8]
+  (Fig. 9 without a credit), and shows cartoon art whose source it does not give. [10] names
+  others only in its references. The slides carry the conference's artwork on every page (its
+  wordmark and six organizer and partner logos) and pictograms whose source they do not give.
+- Hidden records: in [6], one photo carried camera and location data, five an author's name and
+  creation times, and one capture times and a thumbnail; `npm run strip-pdf` blanks them all and
+  reports nothing it cannot handle. [2], [10] and the slides carry no photo metadata. [10]'s
+  document information names Jimmy alone, as its byline does. Every page of the slides embeds
+  the organizers' whole poster (its program, the venue's street address, placeholder boxes) and
+  their header art, almost all of it hidden by clipping, which strip-pdf does not remove.
+- Hosting waits on: for [2], his word that it is the text IEEE published, and IEEE's notice and
+  the DOI on p. 1; for [6], Springer's notice and the DOI on p. 1, his exception to §15 for
+  Figs. 1 and 8, the people in its figures, and the figures from other papers; for both, his OK
+  for the coauthors' addresses; for [10], the final author list and the proceedings question;
+  for the slides, the points below.
+- `TODO(jimmy)` [2]: the paper's own Table I (p. 3) prints precision 70.0% vs. 56.0%, while the
+  site shows the dissertation's 69.8% vs. 56.3% (§5.1) next to the paper's citation (the records
+  scenes, the home page's study card, the news item, the word cloud and the Experiments page,
+  among others): which should the site show beside the paper? And his DTRUE abstract cites [2]
+  as pp. 59–63 (its reference [15], p. 3).
+- `TODO(jimmy)` [6]: the Springer volume as web search reported it (Nov 29, 2026, from dblp):
+  LNCS 12770, *Virtual, Augmented and Mixed Reality* (VAMR 2021, within HCII 2021), pp. 676–694.
+  The copy is the authors' copy recompiled on Nov 24, 2026: confirm that its text is the
+  accepted one.
+- `TODO(jimmy)` [10]: the file names only Jimmy (the byline, the Figure 1 caption's "by the
+  author", the document information), while the certificate and §5.3 give three authors: send
+  the final version. Also open: whether this abstract itself appears in the EPiC volume (the
+  call, as search reported it, has full papers submitted after the conference); search results
+  named the series both "EPiC Series in Computing" and "EPiC Series in Technology"; §5.3 keeps
+  "Computing", his word.
+- `TODO(jimmy)` slides: "Dr." before his name on pp. 1 and 28 (the site does not use it before
+  the degree is granted, D65); the conference's artwork, with the whole poster hidden by
+  clipping; an outside demo address on pp. 19 and 28 and in two QR codes, not this site's demo;
+  his coauthors' agreement; alt texts that are file names.
 
 The publication timeline on /publications/ (Jimmy, Nov 29, 2026; D83): the years 2024 and 2025,
 which have no paper, are marked "Full-time dad", with small line drawings of everyday care (a
@@ -777,7 +877,9 @@ Other videos from the old site (ask Jimmy what they are before using):
   (channel ID UCsaBHMWGQFx1Mltl3nFQc3g; English short videos that test common parenting advice
   against real home life)
 - Zhihu: https://www.zhihu.com/people/daozhu (his Chinese writing; blog posts link back here)
-- LinkedIn: `TODO(jimmy)` · ORCID: `TODO(jimmy)` (create one if none)
+- LinkedIn: `TODO(jimmy)` · ORCID: 0000-0002-6038-8807, as the HCII 2021 authors' copy Jimmy sent
+  on Nov 29, 2026 prints it after his name (p. 1; its check digit is valid). `TODO(jimmy)`:
+  confirm it is yours before the site links it.
 - Old site: https://www.cise.ufl.edu/~nr0/ (since Oct 30, 2026 a 301 redirect to this site; see
   `migration/cise/HOWTO.md`)
 

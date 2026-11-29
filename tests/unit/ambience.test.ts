@@ -284,27 +284,36 @@ describe('the findings of the backgrounds (D80)', () => {
           /Hands as Narrators \(ICIDS 2026, full paper\): .{0,200}two-part study, N = 24; returning to recorded hand enactments took about a quarter of writing time; four strategies, five behaviorally inferred reasons/,
         ],
       },
-      'When three channels agreed': {
+      // The replay with the conditions the DTRUE 2026 abstract gives (facts.md §5.3, D86): the
+      // first confirmation came with simulated phone barometers, and the counts by hour 19 come
+      // with what official stations alone gave. Each card is shown alone, so each carries the
+      // abstract's sentence on what the confirmations mean: the first confirmed cell is not a
+      // flood. The channels "coincided", the abstract's word; its rule takes no account of content.
+      'When three channels coincided': {
         work: CITY,
         threads: ['crowd-sourced sensing', 'social media posts'],
         big: '10.8 hours',
         lead: true,
-        text: /^10\.8 hours into a 30-hour simulated replay modeled on Hurricane Irma, three channels first agreed in one cell\.$/,
-        // The text names the hurricane; the note does not say again what the replay is modeled on.
-        note: /^Simulated: the reports and posts are synthetic\. Data from: an official sensor, citizen reports and social posts\.$/,
+        text: /^10\.8 hours into a 30-hour simulated replay modeled on Hurricane Irma, three channels first coincided in one cell \(with simulated phone barometers\)\.$/,
+        // The text names the hurricane; the note does not say again what the replay is modeled
+        // on, nor the demo's keyword rules, which the rule's confirmations do not depend on.
+        note: /^Simulated: the reports and posts are synthetic\. Data from: sensors, citizen reports and social posts\. With a citywide simulated pressure drop, confirmations mark where reports and posts coincided: mechanism behavior, not detection performance\.$/,
         facts: [
-          /Simulated replay modeled on Hurricane Irma \(Sep 10–12, 2017\): first three-channel confirmation 10\.8 hours into a 30-hour replay/,
+          /Simulated replay modeled on Hurricane Irma \(Sep 10–12, 2017\), with simulated phone barometers in 14 neighborhoods: first three-channel confirmation 10\.8 hours into a 30-hour replay/,
+          /the phone-barometer run's first confirmed cell comes at about 10\.8 hours/,
           /Everything in the demo is labeled SIMULATED/,
-          /official sensor anomaly \+ citizen report \+ social post/,
+          /convergence rule \(sensor anomaly \+ citizen report \+ social post in the same map cell\)/,
+          /With a citywide simulated pressure drop, confirmations mark where reports and posts coincided: mechanism behavior, not detection performance\."/,
+          /that cell is a store-shortage report and a post asking for supplies, with the citywide pressure drop, not a flood/,
         ],
       },
-      'At the storm’s peak': {
+      'By hour 19 of the replay': {
         work: CITY,
         threads: ['crowd-sourced sensing'],
-        text: /^At the storm’s peak the replay had four confirmed cells and three open quests\.$/,
-        note: /^Simulated: the replay is modeled on a past hurricane, and the reports and posts are synthetic\.$/,
+        text: /^By hour 19, simulated phone barometers in 14 neighborhoods gave four confirmed cells and three open quests; official stations alone, as in a zero-install deployment, gave one\.$/,
+        note: /^Simulated: the replay is modeled on a past hurricane, and the reports and posts are synthetic\. With a citywide simulated pressure drop, confirmations mark where reports and posts coincided: mechanism behavior, not detection performance\.$/,
         facts: [
-          /Simulated replay modeled on Hurricane Irma .{0,200}at the storm's peak, four confirmed cells and three open quests/,
+          /simulated phone barometers in 14 neighborhoods gave four confirmed cells and three open quests by hour 19; official stations alone, as in a zero-install deployment, gave one\. With a citywide simulated pressure drop, confirmations mark where reports and posts coincided: mechanism behavior, not detection performance\./,
           /Everything in the demo is labeled SIMULATED/,
         ],
       },
@@ -327,16 +336,21 @@ describe('the findings of the backgrounds (D80)', () => {
       else expect(f.note, f.short).toBeUndefined();
       for (const source of card.facts) expect(FACTS_LINE, f.short).toMatch(source);
     }
-    // The one thread line written here, with the facts.md sentences it joins.
-    expect(THREADS.find((t) => t.term === 'social media posts')!.line).toMatch(
-      /^An LLM reads posts: for a student’s interests, and for flooding in a city\.$/,
+    // The one thread line written here, with the facts.md sentences it joins. In the flood twin
+    // an LLM reading posts is the design's; the demo uses keyword rules (D86), so the line says
+    // only that posts are one of its three channels.
+    const postsLine = THREADS.find((t) => t.term === 'social media posts')!.line!;
+    expect(postsLine).toMatch(
+      /^An LLM reads posts for a student’s interests; in a flood twin, posts are one of three channels\.$/,
     );
     expect(FACTS_LINE).toMatch(
       /An LLM extracted interests, with explanations, from each student's samples of browsing history and social-media posts/,
     );
     expect(FACTS_LINE).toMatch(
-      /LLM pipeline parsing citizen reports and social posts into hazard events/,
+      /three-channel convergence rule \(sensor anomaly \+ citizen report \+ social post in the same map cell\)/,
     );
+    expect(FACTS_LINE).toMatch(/the demo substitutes keyword rules for the LLM/);
+    expect(postsLine).not.toMatch(/flood(?:ing)? [^;]*LLM|LLM[^;]*flood/i);
   });
 
   it('say on every card from the flood replay that its data are simulated', () => {
@@ -445,7 +459,7 @@ describe('the findings of the backgrounds (D80)', () => {
     expect(inside).toEqual([
       'Domain knowledge, added later',
       'Returning to hand enactments',
-      'At the storm’s peak',
+      'By hour 19 of the replay',
     ]);
     // The word cloud's blurb is used wherever no line of its own is written.
     for (const [i, thread] of THREADS.entries())

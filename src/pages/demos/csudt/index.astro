@@ -1,5 +1,7 @@
 ---
-// QR target for DTRUE 2026 (D46): https://nanjierao.github.io/demos/csudt/
+// D46 planned this page, https://nanjierao.github.io/demos/csudt/, as the QR target for DTRUE 2026.
+// The talk slides' QR codes point to a demo outside this site instead (facts.md §6, D86).
+// TODO(jimmy): whose demo that is, and whether this page should be the one the talk points to.
 // Links the two self-contained demo files in public/demos/csudt/, which are not modified here.
 // S4 turns this into the full explainer.
 import BaseLayout from '../../../layouts/BaseLayout.astro';
@@ -18,7 +20,8 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
       A crowd-sourced urban digital twin for hurricane flooding in Jacksonville. The storm replay is
       simulated, modeled on Hurricane Irma (Sep 10–12, 2017), and all community content is
       synthetic. Official station locations are real but approximate, and the citizen client reads
-      your own phone’s sensors and location only if you allow it.
+      your own phone’s sensors and location only if you allow it. In the design, an LLM parses the
+      reports and posts; in this demo, keyword rules do, even where its labels say “LLM”.
     </p>
 
     <ul class="demo-links plain-list">

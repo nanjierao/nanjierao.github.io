@@ -438,7 +438,7 @@ export const DRAWINGS: Record<SceneId, Drawing> = {
           { d: 'M436 250 L452 248 L454 270 L438 272 Z', stroke: 'ink' },
         ],
       },
-      // An official sensor, citizen reports and social posts all point at cells of one map.
+      // Sensors, citizen reports and social posts all point at cells of one map.
       // Channels: 'sensor' (radio waves and link), 'citizen' (the phone's link), 'social' (the
       // post card and its link). The cell: 'cell' is the solid fill and 'cell-tick' the tick
       // drawn on it when all three channels agree; 'cell-hatch' is the hatching shown in their
