@@ -331,21 +331,28 @@ describe('sketch scenes (D68)', () => {
     // The author list waits on Jimmy's check of the extended abstract (facts.md §5.3, VERIFY).
     // The authors as facts.md §5.3 gives them since Nov 25, 2026 (D46).
     expect(words('city')).toContain('with Jatin Verma and Ava Prator');
-    // The LLM step is the design's, and the demo substitutes keyword rules for it; the rule
-    // takes any sensor's anomaly, not only an official one (facts.md §5.3, D86).
+    // The LLM step as Jimmy confirmed it on Nov 29, 2026 (facts.md §5.3, D87): the live demo at
+    // DTRUE 2026 parsed with Claude on a server, and the copy on this site uses keyword rules
+    // only. The rule takes any sensor's anomaly, not only an official one (D86).
+    const liveDemo =
+      'In the live demo at DTRUE 2026, a server sent each report and post to an LLM (Claude) to parse into a hazard event, with keyword rules as a fallback. The copy on this site has no server and uses keyword rules only.';
     const civicLine = civic.replace(/\s+/g, ' ');
-    expect(civicLine).toContain('in the design, an LLM parses citizen reports and social posts');
-    expect(civicLine).toContain('the demo substitutes keyword rules for the LLM');
+    expect(civicLine).toContain(
+      'an LLM step that parses citizen reports and social posts into hazard events',
+    );
+    expect(civicLine).toContain(`The site says it in these words: "${liveDemo}"`);
     expect(civicLine).toContain(
       '"An event is confirmed only when a sensor anomaly, a citizen report, and a social post co-occur',
     );
-    // Every sentence of the scene that names the LLM says it is the design's or the demo's.
+    // Every sentence of the scene that names the LLM: the step, and the first of the note's two
+    // sentences on the live demo and the copy on this site.
     const llm = [...words('city').matchAll(/[^.]*\bLLM\b[^.]*\./g)].map((m) => m[0].trim());
     expect(llm).toEqual([
-      'In the design, an LLM parses it into a hazard event.',
-      'In the demo, keyword rules stand in for the LLM.',
+      'An LLM parses it into a hazard event.',
+      'In the live demo at DTRUE 2026, a server sent each report and post to an LLM (Claude) to parse into a hazard event, with keyword rules as a fallback.',
     ]);
-    expect(scene('city').note).toMatch(/ In the demo, keyword rules stand in for the LLM\.$/);
+    expect(scene('city').note.endsWith(` ${liveDemo}`)).toBe(true);
+    expect(words('city')).not.toMatch(/In the design|keyword rules stand in/);
     expect(words('city')).not.toMatch(/official sensor|storm’s peak|at the peak/i);
   });
 

@@ -296,7 +296,8 @@ describe('the findings of the backgrounds (D80)', () => {
         lead: true,
         text: /^10\.8 hours into a 30-hour simulated replay modeled on Hurricane Irma, three channels first coincided in one cell \(with simulated phone barometers\)\.$/,
         // The text names the hurricane; the note does not say again what the replay is modeled
-        // on, nor the demo's keyword rules, which the rule's confirmations do not depend on.
+        // on, nor how the live demo and the copy on this site parse posts (D87), which the rule's
+        // confirmations do not depend on.
         note: /^Simulated: the reports and posts are synthetic\. Data from: sensors, citizen reports and social posts\. With a citywide simulated pressure drop, confirmations mark where reports and posts coincided: mechanism behavior, not detection performance\.$/,
         facts: [
           /Simulated replay modeled on Hurricane Irma \(Sep 10–12, 2017\), with simulated phone barometers in 14 neighborhoods: first three-channel confirmation 10\.8 hours into a 30-hour replay/,
@@ -336,9 +337,9 @@ describe('the findings of the backgrounds (D80)', () => {
       else expect(f.note, f.short).toBeUndefined();
       for (const source of card.facts) expect(FACTS_LINE, f.short).toMatch(source);
     }
-    // The one thread line written here, with the facts.md sentences it joins. In the flood twin
-    // an LLM reading posts is the design's; the demo uses keyword rules (D86), so the line says
-    // only that posts are one of its three channels.
+    // The one thread line written here, with the facts.md sentences it joins. For the flood twin
+    // the line says only that posts are one of its three channels (D86): the live demo parsed
+    // them with Claude, the copy on this site with keyword rules (facts.md §5.3, D87).
     const postsLine = THREADS.find((t) => t.term === 'social media posts')!.line!;
     expect(postsLine).toMatch(
       /^An LLM reads posts for a student’s interests; in a flood twin, posts are one of three channels\.$/,
@@ -349,7 +350,9 @@ describe('the findings of the backgrounds (D80)', () => {
     expect(FACTS_LINE).toMatch(
       /three-channel convergence rule \(sensor anomaly \+ citizen report \+ social post in the same map cell\)/,
     );
-    expect(FACTS_LINE).toMatch(/the demo substitutes keyword rules for the LLM/);
+    expect(FACTS_LINE).toContain(
+      'In the live demo at DTRUE 2026, a server sent each report and post to an LLM (Claude) to parse into a hazard event, with keyword rules as a fallback. The copy on this site has no server and uses keyword rules only.',
+    );
     expect(postsLine).not.toMatch(/flood(?:ing)? [^;]*LLM|LLM[^;]*flood/i);
   });
 

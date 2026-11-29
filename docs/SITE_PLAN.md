@@ -32,7 +32,7 @@ analysis. The site adapts good open-source work instead of reinventing it.
 | Faculty search committees | Agenda, first-author work, venues, teaching | Intro strip → CV, Publications · Research · Ask |
 | Industry (UX research, AI/ML product, XR, ed-tech) | What he builds, with what, evaluated how | Intro strip → CV · Builds · Hands · Ask |
 | Collaborators, students | Topics, papers, ideas | Research · Ask · Blog · easter-egg ideas |
-| DTRUE 2026 audience (Nov 19–20) | The flood demo on their phone | QR → /demos/csudt/ |
+| DTRUE 2026 audience (Nov 19–20) | The flood demo on their phone | The talk's QR codes → the talk's version, run by Jatin Verma on Cloudflare (D87); this site's copy: /demos/csudt/ |
 | Curious visitors | Something delightful and true | Hands · Life & You |
 | Chinese-speaking readers | His writing in Chinese | Blog now; /zh pages later |
 
@@ -64,7 +64,7 @@ teaching (teaching assistant for eight courses at UF, Fall 2021 to Fall 2026, D8
 /blog, /blog/[slug]    Zhihu answers in Chinese, each with an English title and summary; RSS
 /notes                 Daily notes (D71): a date and three short notes a day, in Jimmy's words
 /demos/csudt           CS-UDT flood digital twin (existing demo files)
-/talks/dtrue-2026      Talk page + QR target
+/talks/dtrue-2026      Talk page (the talk's QR codes open the talk's version of the demo, D87)
 /teaching · /cv (HTML + PDF) · /about · /privacy · /credits · /404
 /ambience/findings.json Built data, not a page: the backgrounds' findings (D80)
 /zh/...                Later (S10)

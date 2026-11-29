@@ -493,7 +493,7 @@ export const SCENES: Scene[] = [
         reveal: [0],
       },
       {
-        line: 'A social post reports flooding in the same cell. In the design, an LLM parses it into a hazard event.',
+        line: 'A social post reports flooding in the same cell. An LLM parses it into a hazard event.',
         flyFrom: 'post',
         reveal: [1],
       },
@@ -573,7 +573,9 @@ export const SCENES: Scene[] = [
     },
     source:
       'CS-UDT flood prototype for Jacksonville (DTRUE 2026, with Jatin Verma and Ava Prator).',
-    note: 'Everything in this scene is simulated: the replay is modeled on a past hurricane, and the reports and posts are synthetic. In the demo, keyword rules stand in for the LLM.',
+    // The LLM step as Jimmy confirmed it on Nov 29, 2026 (facts.md §5.3, D87): the live demo parsed
+    // with Claude on a server; the copy on this site uses keyword rules only.
+    note: 'Everything in this scene is simulated: the replay is modeled on a past hurricane, and the reports and posts are synthetic. In the live demo at DTRUE 2026, a server sent each report and post to an LLM (Claude) to parse into a hazard event, with keyword rules as a fallback. The copy on this site has no server and uses keyword rules only.',
     paper: 'dtrue-2026-csudt-framework',
   },
   {
