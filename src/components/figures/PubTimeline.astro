@@ -1,8 +1,12 @@
 ---
 // Publications by year: one chip per paper, filled for first-author work, outlined otherwise.
 // Columns of chips on wide screens (a histogram), rows on a phone. Every chip links to its
-// entry in the list below. Years with no paper stay on the axis, so gaps aren't hidden.
+// entry in the list below. Years with no paper stay on the axis, so gaps aren't hidden; the
+// ones PUB_TIMELINE_MARK names (D83) carry its label and small line drawings instead.
+import { CARE_SKETCHES, CARE_SKETCH_HEIGHT, type CareSketchId } from '../../data/care-sketches.ts';
+import { PUB_TIMELINE_MARK } from '../../data/figures.ts';
 import type { Publication } from '../../lib/content.ts';
+import CareSketch from './CareSketch.astro';
 
 interface Props {
   publications: Publication[];
@@ -13,17 +17,35 @@ const dated = publications.filter((pub) => pub.year !== undefined);
 const years = dated.map((pub) => pub.year!);
 const first = Math.min(...years);
 const last = Math.max(...years);
+const marks: Partial<Record<number, readonly CareSketchId[]>> = PUB_TIMELINE_MARK.sketches;
 const columns = Array.from({ length: last - first + 1 }, (_, i) => {
   const year = first + i;
-  return { year, pubs: dated.filter((pub) => pub.year === year) };
+  const pubs = dated.filter((pub) => pub.year === year);
+  // A year is marked only while it has no paper: a paper, once listed, takes its place.
+  return { year, pubs, sketches: pubs.length === 0 ? marks[year] : undefined };
 });
 const tallest = Math.max(...columns.map((column) => column.pubs.length));
+/** On wide screens the drawings of a marked year sit side by side across its column: the year
+ *  with the most drawing width sets one height for all, so they share a scale. */
+const widest = Math.max(
+  1,
+  ...columns.map(({ sketches = [] }) =>
+    sketches.reduce((sum, id) => sum + CARE_SKETCHES[id].width / CARE_SKETCH_HEIGHT, 0),
+  ),
+);
+const mostDrawings = Math.max(1, ...columns.map(({ sketches = [] }) => sketches.length));
+/** Drawings start one after another, left to right. */
+let drawing = 0;
+const nextStart = () => 0.3 * drawing++;
 ---
 
-<div class="pubtl" style={`--tallest: ${tallest}`}>
+<div
+  class="pubtl"
+  style={`--tallest: ${tallest}; --care-fit: ${widest.toFixed(3)}; --care-gaps: ${mostDrawings - 1}`}
+>
   <ol class="pubtl__years">
-    {columns.map(({ year, pubs }) => (
-      <li class="pubtl__year">
+    {columns.map(({ year, pubs, sketches }) => (
+      <li class:list={['pubtl__year', { 'pubtl__year--marked': sketches }]}>
         <span class="pubtl__label">{year}</span>
         {pubs.length > 0 ? (
           <ul class="pubtl__pubs">
@@ -41,6 +63,15 @@ const tallest = Math.max(...columns.map((column) => column.pubs.length));
               </li>
             ))}
           </ul>
+        ) : sketches ? (
+          <span class="pubtl__mark">
+            <span class="pubtl__mark-label">{PUB_TIMELINE_MARK.label}</span>
+            <span class="pubtl__sketches">
+              {sketches.map((sketch) => (
+                <CareSketch sketch={sketch} start={nextStart()} />
+              ))}
+            </span>
+          </span>
         ) : (
           <span class="visually-hidden">no papers</span>
         )}
@@ -93,6 +124,39 @@ const tallest = Math.max(...columns.map((column) => column.pubs.length));
     margin: 0;
   }
 
+  /* A marked year (D83): its label, then its drawings, as tall as a chip (line, padding and
+     border of .pubtl__chip). The drawings reach into the row's padding, the same way above and
+     below, so the row keeps the height of a year with no paper (2rem, its rule and padding
+     included) and nothing under it moves. */
+  .pubtl__year--marked {
+    container-type: inline-size;
+  }
+
+  .pubtl__mark {
+    --care-h: calc(var(--text-sm) * 1.3 + 0.4rem + 4px);
+    --care-stroke: 3.4;
+    --care-stroke-thin: 2.3;
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+  }
+
+  .pubtl__mark-label {
+    font-size: var(--text-sm);
+    font-style: italic;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--color-text-muted);
+  }
+
+  .pubtl__sketches {
+    display: flex;
+    gap: var(--space-1);
+    margin-block: calc((2rem - var(--space-2) - 1px - var(--care-h)) / 2);
+  }
+
   /* Wide screens: a column per year, chips stacked from the axis up. */
   @media (min-width: 40rem) {
     .pubtl__years {
@@ -129,6 +193,60 @@ const tallest = Math.max(...columns.map((column) => column.pubs.length));
     .pubtl__chip {
       display: block;
       text-align: center;
+    }
+
+    /* The label over the drawings, which stand at the foot of the column like its chips. The
+       year with the most drawing width fills its column but for a margin on each side, at most
+       3.75rem tall, and sets the height of all of them. */
+    .pubtl__mark {
+      --care-h: 2.5rem;
+      --care-stroke: 2.6;
+      --care-stroke-thin: 1.7;
+
+      grid-row: 1;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      gap: var(--space-1);
+      text-align: center;
+    }
+
+    .pubtl__sketches {
+      justify-content: center;
+      margin-block: 0;
+    }
+
+    @supports (width: 1cqi) {
+      .pubtl__mark {
+        --care-h: min(
+          3.75rem,
+          (100cqi - var(--care-gaps) * var(--space-1) - 2 * var(--space-2)) / var(--care-fit)
+        );
+      }
+    }
+  }
+
+  /* A column narrower than a long chip ("INTERACT"): that chip then reaches into the next
+     column from the left, low down, so a marked year stands at the top of its column, in a
+     smaller label, with its drawings at the column's right, a margin short of its edge. */
+  @container (max-width: 6rem) {
+    .pubtl__mark {
+      align-self: start;
+    }
+
+    .pubtl__mark-label {
+      font-size: 0.75rem;
+    }
+
+    .pubtl__sketches {
+      align-self: flex-end;
+      margin-inline-end: var(--space-2);
+    }
+  }
+
+  /* Narrower still, the long chip would reach the drawings too: the label stands alone. */
+  @container (max-width: 4.25rem) {
+    .pubtl__sketches {
+      display: none;
     }
   }
 

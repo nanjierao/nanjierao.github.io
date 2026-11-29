@@ -2730,6 +2730,248 @@ test.describe('the Experiments page (D74)', () => {
   });
 });
 
+test.describe('the publication timeline marks 2024 and 2025 "Full-time dad" (D83)', () => {
+  const entry = (page: Page, year: string) =>
+    page.locator('.pubtl__year', { has: page.locator('.pubtl__label', { hasText: year }) });
+  /** The timeline's animations: when each started, and when it ends, counted from its start
+   *  (its delay plus every iteration). */
+  const animations = (page: Page) =>
+    page.evaluate(() =>
+      document
+        .querySelector('.pubtl')!
+        .getAnimations({ subtree: true })
+        .map((animation) => ({
+          state: animation.playState,
+          start: animation.startTime,
+          end: Number(animation.effect!.getComputedTiming().endTime),
+        })),
+    );
+
+  test('shows the label in both years, as text, with drawings that are decoration', async ({
+    page,
+  }) => {
+    await isolate(page);
+    await page.goto('/publications/');
+    for (const year of ['2024', '2025']) {
+      const label = entry(page, year).locator('.pubtl__mark-label');
+      await expect(label).toHaveText('Full-time dad');
+      await expect(label).toBeVisible();
+      // The label is all the year says: no other words, no "no papers", no links.
+      expect((await entry(page, year).innerText()).replace(/\s+/g, ' ').trim()).toBe(
+        `${year} Full-time dad`,
+      );
+      await expect(entry(page, year).locator('a, img, button')).toHaveCount(0);
+    }
+    await expect(entry(page, '2024').locator('svg')).toHaveCount(1);
+    await expect(entry(page, '2025').locator('svg')).toHaveCount(2);
+    const drawings = page.locator('.pubtl svg');
+    await expect(drawings).toHaveCount(3);
+    for (const svg of await drawings.all()) {
+      await expect(svg).toHaveAttribute('aria-hidden', 'true');
+      await expect(svg).toHaveAttribute('focusable', 'false');
+      await expect(svg).toBeVisible();
+      await expect(svg.locator('text, title, desc, image, foreignObject')).toHaveCount(0);
+    }
+    // What a screen reader gets from the two years: the year and the label, nothing drawn.
+    const tree = await page.locator('.pubtl__years').ariaSnapshot();
+    expect(tree).toContain('- listitem: 2024 Full-time dad');
+    expect(tree).toContain('- listitem: 2025 Full-time dad');
+    expect(tree).not.toMatch(/\bimg\b/);
+    // The rest of the timeline is as it was: twelve chips, the key, and the span of years.
+    await expect(page.locator('.pubtl a.pubtl__chip')).toHaveCount(12);
+    await expect(page.locator('.pubtl__key')).toHaveText(
+      /^Filled\s*first author\s*Outlined\s*co-author$/,
+    );
+    await expect(page.locator('.stats__item', { hasText: 'years' })).toHaveText(/2019–2026/);
+  });
+
+  test('leave every chip and the key where they were, with room around the drawings and no sideways scrolling', async ({
+    page,
+  }) => {
+    await isolate(page);
+    for (const width of [320, 390, 700, 736, 768, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/publications/');
+      const layout = await page.evaluate(() => {
+        const figure = document.querySelector('.pubtl')!;
+        const box = (el: Element) => el.getBoundingClientRect();
+        /** Where each chip and the key sit inside the figure, and the figure's own size. */
+        const places = () => {
+          const f = box(figure);
+          return [...figure.querySelectorAll('.pubtl__chip, .pubtl__key'), figure].map((el) => {
+            const r = box(el);
+            return [r.left - f.left, r.top - f.top, r.width, r.height];
+          });
+        };
+        const chips = [...figure.querySelectorAll('a.pubtl__chip')].map(box);
+        const overlaps = (a: DOMRect, b: DOMRect) =>
+          a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        const drawings = [...figure.querySelectorAll('svg')]
+          .filter((svg) => box(svg).width > 0)
+          .map((svg) => {
+            const year = svg.closest('.pubtl__year')!;
+            const [d, y] = [box(svg), box(year)];
+            return {
+              overChip: chips.some((chip) => overlaps(d, chip)),
+              // Room to the year's edges, and to the rules above and below its row on a phone.
+              left: d.left - y.left,
+              right: y.right - d.right,
+              above: d.top - box(year.previousElementSibling!).bottom,
+              below: y.bottom - parseFloat(getComputedStyle(year).borderBottomWidth) - d.bottom,
+            };
+          });
+        const withMarks = places();
+        // The same timeline as a year with no paper shows it: label, drawings and all gone.
+        const marks = [...figure.querySelectorAll<HTMLElement>('.pubtl__mark')];
+        for (const mark of marks) mark.style.display = 'none';
+        const withoutMarks = places();
+        for (const mark of marks) mark.style.display = '';
+        return {
+          scrollWidth: document.documentElement.scrollWidth,
+          wide: matchMedia('(min-width: 40rem)').matches,
+          withMarks,
+          withoutMarks,
+          drawings,
+        };
+      });
+      expect(layout.scrollWidth, `${width}px`).toBeLessThanOrEqual(width);
+      // The marks take no room of their own: every chip, the key and the figure's size are what
+      // they would be with no mark at all.
+      layout.withMarks.forEach((place, i) =>
+        place.forEach((value, j) =>
+          expect(value, `${width}px, box ${i}`).toBeCloseTo(layout.withoutMarks[i]![j]!, 1),
+        ),
+      );
+      // Columns narrower than 4.25rem (here at 700px) show the label alone.
+      expect(layout.drawings.length, `${width}px`).toBe(width === 700 ? 0 : 3);
+      for (const drawing of layout.drawings) {
+        expect(drawing.overChip, `${width}px: a drawing over a chip`).toBe(false);
+        if (layout.wide) {
+          // A margin (8px) inside the year's column on each side, clear of the next column.
+          expect(drawing.left, `${width}px`).toBeGreaterThanOrEqual(7.5);
+          expect(drawing.right, `${width}px`).toBeGreaterThanOrEqual(7.5);
+        } else {
+          // Clear of the rules above and below its row, which keeps an empty year's height.
+          expect(drawing.above, `${width}px`).toBeGreaterThanOrEqual(4);
+          expect(drawing.below, `${width}px`).toBeGreaterThanOrEqual(4);
+        }
+      }
+    }
+  });
+
+  test('draw themselves, move a few times and rest within 5 seconds', async ({ page }) => {
+    await isolate(page);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/publications/');
+    const started = await animations(page);
+    expect(started.length).toBeGreaterThan(0);
+    // They all start together, so each one's end, counted from that start, is how long the
+    // drawings move: under 5 s, which WCAG 2.2.2 asks of motion that has no pause control.
+    expect(new Set(started.map(({ start }) => start)).size).toBe(1);
+    for (const { end } of started) {
+      expect(Number.isFinite(end)).toBe(true);
+      expect(end).toBeLessThanOrEqual(5000);
+    }
+    await expect
+      .poll(async () => (await animations(page)).filter((a) => a.state === 'running').length, {
+        timeout: 10_000,
+      })
+      .toBe(0);
+    // At rest, the drawing is the finished one: every line whole, the top block back on top.
+    const rest = await page.evaluate(() => ({
+      lines: [...document.querySelectorAll('.pubtl svg path[pathLength]')].map(
+        (path) => getComputedStyle(path).strokeDashoffset,
+      ),
+      moved: [...document.querySelectorAll('.pubtl svg g')].map(
+        (group) => getComputedStyle(group).transform,
+      ),
+    }));
+    expect(new Set(rest.lines)).toEqual(new Set(['0px']));
+    for (const transform of rest.moved)
+      expect(['none', 'matrix(1, 0, 0, 1, 0, 0)']).toContain(transform);
+  });
+
+  test('let the falling block fade out in the air, never through the floor or past an edge', async ({
+    page,
+  }) => {
+    await isolate(page);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/publications/');
+    const fall = await page.evaluate(() => {
+      const block = document.querySelector<SVGGElement>('.care__topple')!;
+      const svg = block.ownerSVGElement!;
+      const { width, height } = svg.viewBox.baseVal;
+      /** The points a path's data names: its corners and control points, which bound it. */
+      const points = (path: Element) => {
+        const n = path
+          .getAttribute('d')!
+          .match(/-?\d*\.?\d+/g)!
+          .map(Number);
+        return Array.from({ length: n.length / 2 }, (_, i) => new DOMPoint(n[2 * i], n[2 * i + 1]));
+      };
+      const corners = [...block.querySelectorAll('path')].flatMap(points);
+      const floor = Math.min(...points(svg.querySelector('g path')!).map((p) => p.y));
+      const all = document.querySelector('.pubtl')!.getAnimations({ subtree: true });
+      const topple = block
+        .getAnimations()
+        .find((animation) => (animation as CSSAnimation).animationName === 'care-topple')!;
+      const { delay, endTime } = topple.effect!.getComputedTiming();
+      // Step through the topple 10 ms at a time, every animation held at the same moment.
+      const frames: Array<Record<'t' | 'opacity' | 'left' | 'right' | 'top' | 'bottom', number>> =
+        [];
+      for (let t = Number(delay); t <= Number(endTime); t += 10) {
+        for (const animation of all) {
+          animation.pause();
+          animation.currentTime = t;
+        }
+        const style = getComputedStyle(block);
+        const [x, y] = style.transformOrigin.split(' ').map(parseFloat);
+        const turned = new DOMMatrix(style.transform === 'none' ? undefined : style.transform);
+        const matrix = new DOMMatrix().translate(x, y).multiply(turned).translate(-x, -y);
+        const moved = corners.map((p) => matrix.transformPoint(p));
+        frames.push({
+          t,
+          opacity: Number(style.opacity),
+          left: Math.min(...moved.map((p) => p.x)),
+          right: Math.max(...moved.map((p) => p.x)),
+          top: Math.min(...moved.map((p) => p.y)),
+          bottom: Math.max(...moved.map((p) => p.y)),
+        });
+      }
+      return { width, height, floor, frames };
+    });
+    const { width, height, floor, frames } = fall;
+    expect(frames.length).toBeGreaterThan(100);
+    // It falls well clear of the stack, and is gone for a moment before it comes back.
+    expect(Math.max(...frames.map((frame) => frame.bottom))).toBeGreaterThan(55);
+    expect(Math.min(...frames.map((frame) => frame.opacity))).toBe(0);
+    // While it shows, it is above the floor and inside the drawing; it never leaves the bottom.
+    const shown = frames.filter((frame) => frame.opacity > 0.1);
+    expect(
+      shown
+        .filter(
+          ({ left, right, top, bottom }) => bottom > floor || top < 0 || left < 0 || right > width,
+        )
+        .map(({ t }) => t),
+    ).toEqual([]);
+    expect(frames.filter(({ bottom }) => bottom > height).map(({ t }) => t)).toEqual([]);
+  });
+
+  test('stand still, finished, under reduced motion', async ({ page }) => {
+    await isolate(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/publications/');
+    expect(await animations(page)).toEqual([]);
+    const dashes = await page.evaluate(() =>
+      [...document.querySelectorAll('.pubtl svg path[pathLength]')].map(
+        (path) => getComputedStyle(path).strokeDasharray,
+      ),
+    );
+    expect(dashes.length).toBeGreaterThan(0);
+    expect(new Set(dashes)).toEqual(new Set(['none']));
+  });
+});
+
 test.describe('the ongoing class study (D69)', () => {
   const PATH = '/research/data-analysis-through-ai/';
   const TITLE =
