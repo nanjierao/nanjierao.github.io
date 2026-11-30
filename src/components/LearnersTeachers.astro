@@ -134,6 +134,7 @@ const breadthPapers = await getPublicationsByIds(BREADTH_PUBLICATIONS);
     padding: var(--space-4);
     border: 1px solid var(--color-rule);
     border-radius: var(--radius);
+    container-type: inline-size;
   }
 
   .study__title {
@@ -164,6 +165,17 @@ const breadthPapers = await getPublicationsByIds(BREADTH_PUBLICATIONS);
 
   .study__facts dd {
     margin: 0;
+    /* A long word breaks rather than leave the card. */
+    overflow-wrap: break-word;
+  }
+
+  /* A card narrow for its text (enlarged text on a phone) puts each label over its text, so the
+     text keeps the card's width. At the default text size a card is 14.9em wide or more from a
+     320 px phone up, so this applies only below about 270 px (D91). */
+  @container (max-width: 12em) {
+    .study__facts {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   .study__links {

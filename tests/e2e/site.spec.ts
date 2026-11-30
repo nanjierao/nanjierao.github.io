@@ -2209,17 +2209,16 @@ test.describe('sketch scenes on the home page (D68)', () => {
       });
       expect(place.belowTiles, `${width}px`).toBe(true);
       expect(place.besideHeading, `${width}px`).toBe(width >= 992);
-      // The tiles fit the window at every width; the page as a whole from 320 px, the narrowest
-      // it is made for (below that the word cloud is wider, as it was before D79).
+      // The tiles and the page as a whole fit the window at every width, even below 320 px, the
+      // narrowest the page is made for (the word cloud's phrases wrap when they must).
       expect(
         await page.locator(`${SK} .sk__tabs`).evaluate((el) => el.getBoundingClientRect().right),
         `${width}px`,
       ).toBeLessThanOrEqual(width);
-      if (width >= 320)
-        expect(
-          await page.evaluate(() => document.documentElement.scrollWidth),
-          `${width}px`,
-        ).toBeLessThanOrEqual(width);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        `${width}px`,
+      ).toBeLessThanOrEqual(width);
     }
     // A larger default text size, as a visitor sets it in the browser: the breakpoints are in
     // rem, so a 390 px phone at 20 px is 19.5rem wide and takes the five rows, and no word breaks.
@@ -3934,8 +3933,98 @@ test.describe('homepage word cloud', () => {
       const box = (await link.boundingBox())!;
       expect(box.height).toBeGreaterThanOrEqual(24);
       expect(box.x + box.width).toBeLessThanOrEqual(390);
+      // Every phrase fits a 390 px column, so none wraps inside (D91).
+      const tops = await link.evaluate((el) => {
+        const text = document.createRange();
+        text.selectNodeContents(el);
+        return [...text.getClientRects()]
+          .filter((rect) => rect.width > 0)
+          .map((rect) => Math.round(rect.top));
+      });
+      expect(new Set(tops).size, (await link.textContent()) ?? '').toBe(1);
     }
   });
+
+  // Text at twice its size (WCAG 1.4.4) and the text-spacing overrides (WCAG 1.4.12) on the
+  // narrowest phone the page is made for: a phrase wider than the column wraps inside it (D91),
+  // and the page never scrolls sideways.
+  const TEXT_SETTINGS = [
+    ['default text', ''],
+    ['text at 200%', 'html { font-size: 200% !important; }'],
+    [
+      'WCAG text spacing',
+      '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; ' +
+        'word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }',
+    ],
+  ] as const;
+  for (const javaScriptEnabled of [true, false]) {
+    test(`fits a 320 px phone with enlarged or spaced text, ${javaScriptEnabled ? 'with' : 'without'} JavaScript`, async ({
+      browser,
+    }) => {
+      for (const [setting, css] of TEXT_SETTINGS) {
+        const context = await browser.newContext({
+          javaScriptEnabled,
+          reducedMotion: 'reduce',
+          viewport: { width: 320, height: 900 },
+        });
+        const page = await context.newPage();
+        await isolate(page);
+        await page.goto('/');
+        // A style element, not addStyleTag, which waits for a load event that needs scripts.
+        await page.evaluate((rules) => {
+          const style = document.createElement('style');
+          style.textContent = rules;
+          document.head.append(style);
+        }, css);
+        await page.evaluate(() => document.fonts.ready);
+        await expect(page.locator('[data-wordcloud]')).not.toHaveClass(/is-cloud/);
+        const links = await page.locator('.wc__word a').evaluateAll((els) =>
+          els.map((link) => {
+            const box = link.getBoundingClientRect();
+            return { text: link.textContent ?? '', left: box.left, right: box.right };
+          }),
+        );
+        expect(links).toHaveLength(words.length);
+        for (const link of links) {
+          expect(link.left, `${setting}: ${link.text}`).toBeGreaterThanOrEqual(0);
+          expect(link.right, `${setting}: ${link.text}`).toBeLessThanOrEqual(320);
+        }
+        // The studies' facts keep room to read: with enlarged text each label goes over its text.
+        const facts = await page
+          .locator('.study__facts dd')
+          .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width));
+        expect(facts.length).toBeGreaterThan(0);
+        expect(Math.min(...facts), `${setting}: narrowest fact`).toBeGreaterThanOrEqual(150);
+        // The page as a whole; the message names any text past the edge that no box clips.
+        const { scrollWidth, spills } = await page.evaluate(() => {
+          const edge = document.documentElement.clientWidth + 0.5;
+          const clipped = (el: Element | null) => {
+            for (let box = el; box && box !== document.body; box = box.parentElement)
+              if (
+                getComputedStyle(box).overflowX !== 'visible' &&
+                box.getBoundingClientRect().right <= edge
+              )
+                return true;
+            return false;
+          };
+          const found: string[] = [];
+          const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            const text = node.textContent?.trim();
+            if (!text) continue;
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            const right = Math.max(0, ...[...range.getClientRects()].map((rect) => rect.right));
+            if (right > edge && !clipped(node.parentElement))
+              found.push(`"${text.slice(0, 30)}" in .${node.parentElement?.className}`);
+          }
+          return { scrollWidth: document.documentElement.scrollWidth, spills: found };
+        });
+        expect(scrollWidth, `${setting}: ${spills.join('; ')}`).toBeLessThanOrEqual(320);
+        await context.close();
+      }
+    });
+  }
 
   test('shows the blurb on focus and gives it to screen readers', async ({ page }) => {
     await isolate(page);
