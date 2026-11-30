@@ -416,7 +416,9 @@ describe('the findings of the backgrounds (D80)', () => {
     for (const work of PAYLOAD.works) {
       expect(CREATURES, work.id).toContain(work.creature);
       expect(ART_COLORS, work.id).toContain(work.color);
-      expect(css, work.color).toMatch(new RegExp(`--amb-${work.color}:\\s*color-mix\\(`));
+      // An explicit color (D84): the carriers sit on the art, not on the page (D80's pale mixes
+      // with the page color are gone).
+      expect(css, work.color).toMatch(new RegExp(`--amb-${work.color}:\\s*#[0-9a-f]{6};`));
     }
     expect(new Set(WORKS.map((w) => w.creature)).size).toBe(WORKS.length);
     // Today's mapping, which Jimmy confirms (D80).
@@ -517,4 +519,45 @@ describe('the findings of the backgrounds (D80)', () => {
     );
     for (const finding of payload.findings) expect(finding.w).toBeLessThan(payload.works.length);
   });
+});
+
+describe('the art tokens of the backgrounds (D84)', () => {
+  const DIR = join(ROOT, 'src', 'scripts', 'ambience');
+  /** The custom properties each block of a stylesheet sets: the light one, then the dark ones. */
+  const blocks = (file: string) =>
+    [...readFileSync(join(DIR, file), 'utf8').matchAll(/\{([^{}]*--amb-[^{}]*)\}/g)].map((match) =>
+      Object.fromEntries(
+        [...match[1]!.matchAll(/(--amb-[\w-]+):\s*([^;]+);/g)].map((m) => [
+          m[1],
+          m[2]!.replace(/\s+/g, ' ').trim(),
+        ]),
+      ),
+    );
+
+  for (const [art, file, look] of [
+    ['sea', 'sea.css', 'sea-look.ts'],
+    ['pieces', 'pieces.css', 'pieces-look.ts'],
+  ] as const)
+    it(`give ${art} a color for every token its painter reads, in both themes alike`, () => {
+      const [light, dark, darkByToggle] = blocks(file);
+      // The dark theme is set twice, as tokens.css does: following the system, and by the toggle.
+      expect(dark).toEqual(darkByToggle);
+      expect(Object.keys(dark!).sort()).toEqual(
+        Object.keys(light!)
+          .filter((name) => name !== '--amb-pieces-haze')
+          .sort(),
+      );
+      const source = readFileSync(join(DIR, look), 'utf8');
+      const names = [
+        .../export const tokens = \[([^\]]*)\]/.exec(source)![1]!.matchAll(/'(\w+)'/g),
+      ].map((m) => m[1]);
+      expect(names.length).toBeGreaterThan(5);
+      for (const name of names) {
+        const value = light![`--amb-${art}-${name}`];
+        expect(value, name).toBeDefined();
+        // Lists of colors (#rrggbb or #rgb), or the page's own tokens.
+        for (const color of value!.split(' '))
+          expect(color, name).toMatch(/^(#[0-9a-f]{3}|#[0-9a-f]{6}|var\(--color-[\w-]+\))$/);
+      }
+    });
 });

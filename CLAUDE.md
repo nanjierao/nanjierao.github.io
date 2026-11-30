@@ -183,7 +183,7 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   Accessibility 100, Best Practices ≥ 95, SEO 100; ≤ 50 KB gzipped JS; LCP < 2.0 s; CLS < 0.05.
   Demo pages may exceed the JS budget but must lazy-load it. The home page carries all nine
   sketch scenes and may go over the LCP budget (D76: Jimmy accepted a slower home page).
-- Backgrounds (D80): Plain, Sea life and Memory pieces. The head script (BaseHead) picks one
+- Backgrounds (D80, D84): Plain, Sea life and Memory pieces. The head script (BaseHead) picks one
   before first paint: the visitor's stored choice, else one at random for the visit; Plain under
   forced colors, Save-Data, print and blocked storage, and nothing of it without JavaScript. The
   control is the band under the header's rule (`AmbienceBand.astro`; its script runs at the end
@@ -191,11 +191,22 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   sits 0.5rem lower than without, the same on every background and set before first paint, so no
   page moves once drawn. Art goes only where the art module (`src/scripts/ambience/art.ts`)
   measures free margin around the boxes marked `data-amb-content`, never by window width alone,
-  0.5rem from the window's edge; its colors are tokens mixed with `--color-bg`, the fills inside
-  the bounds in `art.css`, the outlines of carriers and the band's motif at 2:1 or more;
-  transforms and opacity only, on a few groups (each animated element is restyled on every frame
-  the page draws), resting while the page scrolls, none under reduced motion; it loads after
-  first paint, only for the two art backgrounds, and the findings and the card only when needed.
+  1.5rem from the content and 0.5rem from the window's edge (D84): Sea life is a painted ocean
+  wall over the margin's whole free width with a crowd of paper cut-outs (`sea.ts`), Memory
+  pieces a cascade of mirror and photo tiles from a ring, up to 15rem wide (`pieces.ts`), each
+  painted as still images in a worker (`sea-worker.ts`, `pieces-worker.ts`; on the page's thread,
+  yielding between steps, where none can), with each background's tokens, styles and carriers in
+  its look (`sea-look.ts`, `pieces-look.ts`). The columns run from 0.5rem under the window's top
+  to 0.5rem above its foot; a change of size is painted once it settles, and what a page painted
+  is kept for the visit (IndexedDB, as /privacy says) so the next page shows it at once. The art
+  has its own tokens per theme (`art.css`, `sea.css`, `pieces.css`), not held pale, since no
+  text or control is ever on it; each carrier stands out from the art around it at 3:1 or more
+  as drawn (a pin's rim against its paper, a frame's edge against its mat) and is at least 24 px
+  square to hit. Transforms and opacity only, on a few elements (4 for Sea life, 6 for Memory
+  pieces: each animated element is restyled on every frame the page draws), resting while the
+  page scrolls, none under reduced motion; a change of theme takes the old picture away at once.
+  It loads after first paint, only for the two art backgrounds and only that background's look,
+  and the findings and the card only when needed.
   The card's findings are built in `src/data/ambience.ts` from the pages' own data; each card's
   work and threads are pinned and its numbers and sentences tested against facts.md; none from §15, the class
   study or the IEEE VR 2020 quiz result. The rest of the end-to-end suite runs on Plain (playwright.config.ts).
