@@ -244,15 +244,18 @@ Full spec and copy: `content/life-portal.md`. Five acts:
   for Chinese text.
 - Accessibility WCAG 2.2 AA; light/dark; reduced motion; every interactive has a keyboard path and
   a no-JS or no-camera fallback.
-- Backgrounds (D80): Plain, Sea life (paper cut-out sea creatures) and Memory pieces (a chandelier
-  of small tiles), one drawn at random for each visit (kept for the tab's session) unless the
-  visitor has chosen one, and changeable in the band under the header ("Background: Plain · Sea
-  life · Memory pieces", with "Show a finding" beside it). The art lives only in measured free
-  margins (a small motif in the band where there are none), and each creature or framed tile in
-  a margin stands for one paper: a click opens a card with one of 17 findings, its paper, and the
-  threads it shares with the others as a small timeline where a thread reaches another paper
-  (otherwise a line linking the paper's research page). Original SVG; the photos that inspired it
-  stay out of the repository.
+- Backgrounds (D80, D84): Plain, Sea life (a painted ocean wall crowded with paper cut-out sea
+  creatures that visitors seem to have colored) and Memory pieces (a tall cascade of small mirrors
+  and photographs hanging from a ring), one drawn at random for each visit (kept for the tab's
+  session) unless the visitor has chosen one, and changeable in the band under the header
+  ("Background: Plain · Sea life · Memory pieces", with "Show a finding" beside it). The art
+  lives only in measured free margins (a small motif in the band where there are none), and one
+  larger cut-out or framed photograph per paper stands for it: a click opens a card with one of
+  17 findings, its paper, and the threads it shares with the others as a small timeline where a
+  thread reaches another paper (otherwise a line linking the paper's research page). Painted for
+  the site in the browser, in a worker where it can be, and kept for the visit so the next page
+  shows it at once (D84); nothing traced, and the photos that inspired it stay out of the
+  repository.
 
 ## 9. Architecture
 
@@ -381,4 +384,5 @@ Bio (facts.md §3); status line (§2); umbrella line (D45); working
 papers and the 2019 Chinese paper (D28); reflections (D12, D34); design direction (S2); optional
 touches (D36); statement PDFs on /cv; whether and when to switch on live AI (S8); which paper
 PDFs to host, and his exception to facts.md §15 for published papers (D78); the backgrounds'
-uniform random pick, their findings and threads, and the band's words (D80).
+uniform random pick, their findings and threads, and the band's words (D80); the closer art,
+its wider columns and Sea life's size (D84).

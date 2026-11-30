@@ -1,0 +1,151 @@
+/*
+ * Memory pieces (D80, D84), loaded with pieces-look.ts: its art tokens and the styles of what is
+ * over the painted cascade. pieces.ts paints with the tokens' colors, read as lists:
+ * --amb-pieces-mirror is five mirrors from light to dark (a warm silver, as mirrors that catch a
+ * beige ceiling), -gold the mirrors that catch the floor low down, -photo the small photographs
+ * (sky, blue, navy, teal, pink, coral, red, yellow, violet), -ring the ring's face, edge and
+ * inner rim, -deep what the back of the cascade fades into (the page) and its shaded inside,
+ * -light the lamps' warm light, -haze the haze behind the cascade on a light page. --amb-mat
+ * and --amb-frame are the framed photographs' mat and edge.
+ */
+:root {
+  --amb-pieces-mirror: #f4f1ea #ddd7cc #bfb8ac #a39a8e #7f776c;
+  --amb-pieces-gold: #dcb071 #aa7d40;
+  --amb-pieces-photo: #9dc1e8 #3d73c2 #1d3a78 #36908c #eda3aa #e07864 #c13a35 #ebc35a #8f7cc6;
+  --amb-pieces-ring: #fff #9a958c #dcd8d0;
+  --amb-pieces-deep: var(--color-bg) #8a8378;
+  --amb-pieces-light: #fff4dc;
+  --amb-pieces-haze: #ecebe8;
+  --amb-mat: #fffdf8;
+  --amb-frame: #3d3a34;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --amb-pieces-mirror: #f2efe8 #d6d0c5 #b3ab9f #8d857a #625b52;
+    --amb-pieces-gold: #e0b46e #b0843f;
+    --amb-pieces-photo: #8bb2e0 #3f72c0 #2a4a8a #359088 #de97a0 #d6705b #bb3d36 #dcb34f #8873c4;
+    --amb-pieces-ring: #eeede8 #6c6a65 #b2aea6;
+    --amb-pieces-deep: var(--color-bg) #2b2722;
+    --amb-pieces-light: #fff1d2;
+    --amb-mat: #f1ede4;
+    --amb-frame: #0e0e0d;
+  }
+}
+
+:root[data-theme='dark'] {
+  --amb-pieces-mirror: #f2efe8 #d6d0c5 #b3ab9f #8d857a #625b52;
+  --amb-pieces-gold: #e0b46e #b0843f;
+  --amb-pieces-photo: #8bb2e0 #3f72c0 #2a4a8a #359088 #de97a0 #d6705b #bb3d36 #dcb34f #8873c4;
+  --amb-pieces-ring: #eeede8 #6c6a65 #b2aea6;
+  --amb-pieces-deep: var(--color-bg) #2b2722;
+  --amb-pieces-light: #fff1d2;
+  --amb-mat: #f1ede4;
+  --amb-frame: #0e0e0d;
+}
+
+/* A framed photograph hangs a little askew from its thread. */
+.amb-tc .amb-hit {
+  rotate: var(--r, 0deg);
+  transform-origin: 50% 20%;
+}
+
+/* A glint: a four-pointed star of light with a smaller cross between its arms, in a warm halo.
+   Each flares at three places in turn, moving only while it is unseen. */
+.amb-gl {
+  background:
+    radial-gradient(closest-side, #fff 0 14%, rgb(255 238 200 / 0.6) 36%, transparent) center / 78%
+      78% no-repeat,
+    linear-gradient(90deg, transparent, #fff 50%, transparent) center / 100% 1.5px no-repeat,
+    linear-gradient(transparent, #fff 50%, transparent) center / 1.5px 100% no-repeat;
+  opacity: 0;
+  animation: amb-glint var(--t, 12s) ease-in-out var(--o, 0s) infinite;
+}
+
+.amb-gl::after {
+  position: absolute;
+  inset: 30%;
+  rotate: 45deg;
+  background:
+    linear-gradient(90deg, transparent, #fff 50%, transparent) center / 100% 1px no-repeat,
+    linear-gradient(transparent, #fff 50%, transparent) center / 1px 100% no-repeat;
+  content: '';
+}
+
+@keyframes amb-glint {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.3);
+  }
+
+  4% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1) rotate(30deg);
+  }
+
+  9%,
+  30% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.3) rotate(45deg);
+  }
+
+  31% {
+    opacity: 0;
+    transform: translate(var(--x2), var(--y2)) scale(0.3);
+  }
+
+  35% {
+    opacity: 1;
+    transform: translate(var(--x2), var(--y2)) scale(1) rotate(30deg);
+  }
+
+  40%,
+  63% {
+    opacity: 0;
+    transform: translate(var(--x2), var(--y2)) scale(0.3) rotate(45deg);
+  }
+
+  64% {
+    opacity: 0;
+    transform: translate(var(--x3), var(--y3)) scale(0.3);
+  }
+
+  68% {
+    opacity: 1;
+    transform: translate(var(--x3), var(--y3)) scale(1) rotate(30deg);
+  }
+
+  73%,
+  99% {
+    opacity: 0;
+    transform: translate(var(--x3), var(--y3)) scale(0.3) rotate(45deg);
+  }
+}
+
+/* A tile that turns on its thread: a mirror on one face, a photograph on the other. */
+.amb-tt {
+  transform-style: preserve-3d;
+  animation: amb-turn var(--t, 14s) linear var(--o, 0s) infinite;
+}
+
+.amb-tt i {
+  inset: 0;
+  backface-visibility: hidden;
+  background: linear-gradient(135deg, #fff 10%, var(--f0) 45%, var(--f1));
+}
+
+.amb-tt i + i {
+  transform: rotateY(180deg);
+  background: var(--f2);
+}
+
+@keyframes amb-turn {
+  from {
+    transform: perspective(60px) rotateY(0deg);
+  }
+
+  to {
+    transform: perspective(60px) rotateY(360deg);
+  }
+}

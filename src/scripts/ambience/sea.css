@@ -1,0 +1,134 @@
+/*
+ * Sea life (D80, D84), loaded with sea-look.ts: its art tokens and the styles of what moves over
+ * the painted wall. sea.ts paints with the tokens' colors, read as lists: --amb-sea-sky is the
+ * sky from the top to the horizon, -top the violet light from above, -haze the far hills, -band
+ * the band of waves from back to front, -crest the light on its crests, -swell the swell under
+ * it, -sea the water down to the teal floor, -lit the light on the paper from the top to the
+ * floor (the paper and its colors are multiplied by it), -shade the cut-outs' shadows, -edge the
+ * shadow at the window's side and on the floor, -ink the printed lines, -pin the carriers' pins
+ * (the link color, with a dark rim), and -halo the warm light around a carrier.
+ */
+:root {
+  --amb-sea-sky: #a3acdf #aeaed3 #cab8c4;
+  --amb-sea-top: #a283f2;
+  --amb-sea-haze: #64738f;
+  --amb-sea-band: #2f3d6e #1f2a54 #141c3c;
+  --amb-sea-crest: #8b9bd0;
+  --amb-sea-swell: #22346a;
+  --amb-sea-sea: #1a3566 #18315c #1a4867 #1f6273;
+  --amb-sea-lit: #fbe0e9 #f1d5e7 #e1d3ef;
+  --amb-sea-shade: #080a24;
+  --amb-sea-edge: #0a0c28;
+  --amb-sea-ink: #4b4170;
+  --amb-sea-pin: var(--color-link) #0f1d36;
+  --amb-sea-halo: #fff1c2;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --amb-sea-sky: #3f4a8c #4a5793 #5a6597;
+    --amb-sea-top: #7a5ae0;
+    --amb-sea-haze: #39445f;
+    --amb-sea-band: #1f2b55 #151d40 #0d1329;
+    --amb-sea-crest: #5a6aa4;
+    --amb-sea-swell: #172a52;
+    --amb-sea-sea: #13305c #112c52 #10384d #134a56;
+    --amb-sea-lit: #cfb6cd #bfadc9 #a49fc4;
+    --amb-sea-shade: #000310;
+    --amb-sea-edge: #00020e;
+    --amb-sea-ink: #2a1f3c;
+    --amb-sea-pin: var(--color-link) #0e1830;
+    --amb-sea-halo: #ffe6a0;
+  }
+}
+
+:root[data-theme='dark'] {
+  --amb-sea-sky: #3f4a8c #4a5793 #5a6597;
+  --amb-sea-top: #7a5ae0;
+  --amb-sea-haze: #39445f;
+  --amb-sea-band: #1f2b55 #151d40 #0d1329;
+  --amb-sea-crest: #5a6aa4;
+  --amb-sea-swell: #172a52;
+  --amb-sea-sea: #13305c #112c52 #10384d #134a56;
+  --amb-sea-lit: #cfb6cd #bfadc9 #a49fc4;
+  --amb-sea-shade: #000310;
+  --amb-sea-edge: #00020e;
+  --amb-sea-ink: #2a1f3c;
+  --amb-sea-pin: var(--color-link) #0e1830;
+  --amb-sea-halo: #ffe6a0;
+}
+
+/* The wall's corners are round; until it is painted again for a new size, it is cut from the
+   window's side. In the band it is a small window of the sea. */
+.amb-sea > .amb-wall {
+  border-radius: 0.75rem;
+}
+
+.amb-left.amb-sea > .amb-wall {
+  object-position: 0 0;
+}
+
+.amb-right.amb-sea > .amb-wall {
+  object-position: 100% 0;
+}
+
+.amb-motif.amb-sea > .amb-wall {
+  border-radius: 7px;
+}
+
+/* The carriers drift in two groups per margin; in the band each cut-out bobs in its place. */
+.amb-g {
+  position: absolute;
+  inset: 0;
+}
+
+.amb-dr {
+  animation: amb-drift var(--t, 8s) ease-in-out var(--o, 0s) infinite alternate;
+}
+
+.amb-bob {
+  animation: amb-bob var(--t, 6s) ease-in-out var(--o, 0s) infinite alternate;
+}
+
+@keyframes amb-drift {
+  from {
+    transform: translate(0, 0);
+  }
+
+  to {
+    transform: translate(var(--x, 1px), -4px);
+  }
+}
+
+@keyframes amb-bob {
+  from {
+    transform: translate(0, 0) rotate(-3deg);
+  }
+
+  to {
+    transform: translate(0, -2px) rotate(3deg);
+  }
+}
+
+/* A carrier: a warm light behind its cut-out, brighter under the pointer, and a glint. */
+.amb-halo {
+  inset: 0;
+  background: radial-gradient(
+    closest-side,
+    var(--amb-sea-halo),
+    color-mix(in srgb, var(--amb-sea-halo) 35%, transparent) 55%,
+    transparent
+  );
+  opacity: 0.6;
+  transition: opacity 0.25s;
+}
+
+.amb-m [data-work]:hover .amb-halo {
+  opacity: 1;
+}
+
+.amb-glint {
+  fill: #fff;
+  stroke: var(--amb-sea-halo);
+  stroke-width: 1.4;
+}

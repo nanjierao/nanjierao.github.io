@@ -33,7 +33,7 @@ export const CREATURES = [
 
 export type Creature = (typeof CREATURES)[number];
 
-/** The art's colors: art.css defines each as `--amb-<name>`, a site token mixed with the page. */
+/** The art's colors: art.css defines each as `--amb-<name>`, with the art's own values (D84). */
 export const ART_COLORS = ['paper', 'blue', 'rose', 'warm', 'green', 'violet', 'sand'] as const;
 
 export type ArtColor = (typeof ART_COLORS)[number];
