@@ -100,6 +100,8 @@ const { publications, compact = false } = Astro.props;
 
   .pub__title {
     font-style: italic;
+    /* A long word ("Contextualizing:") breaks when enlarged text makes it wider than a phone. */
+    overflow-wrap: break-word;
   }
 
   .pub__notes {
