@@ -269,11 +269,15 @@ function build(): HTMLDialogElement {
     document.querySelector<HTMLElement>('[data-amb-find]')?.focus({ preventScroll: true });
   });
   let frame = 0;
-  window.addEventListener('resize', () => {
+  // Drawn again when the window changes, and when the art has placed or moved its carriers
+  // (a painting that arrives after the card opened, after a change of size).
+  const redraw = () => {
     if (!node.open) return;
     cancelAnimationFrame(frame);
     frame = requestAnimationFrame(drawOverlay);
-  });
+  };
+  window.addEventListener('resize', redraw);
+  artHooks.changed = redraw;
   return node;
 }
 

@@ -1,5 +1,5 @@
-// The backgrounds (D80): Plain, Sea life and Memory pieces, the control in the band under the
-// header, the art in the free margins, and the finding card. The rest of the suite runs on
+// The backgrounds (D80, D84): Plain, Sea life and Memory pieces, the control in the band under
+// the header, the art in the free margins, and the finding card. The rest of the suite runs on
 // Plain (playwright.config.ts); these tests set the background they need.
 import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
@@ -132,7 +132,21 @@ async function overlaps(page: Page): Promise<string[]> {
     // The margins are fixed to the window while the text scrolls past them: no text may share
     // their columns at any height. The band's motif scrolls with the page.
     for (const el of document.querySelectorAll('.amb-m *, .amb-motif, .amb-motif *')) {
-      const r = el.getBoundingClientRect();
+      let r = el.getBoundingClientRect();
+      // A column cuts off what reaches out of it (overflow: hidden): that part is neither seen
+      // nor hit, as while a column has taken a new size and its new painting is on its way.
+      const col = el.parentElement?.closest('.amb-col');
+      if (col) {
+        const c = col.getBoundingClientRect();
+        const left = Math.max(r.left, c.left);
+        const top = Math.max(r.top, c.top);
+        r = new DOMRect(
+          left,
+          top,
+          Math.min(r.right, c.right) - left,
+          Math.min(r.bottom, c.bottom) - top,
+        );
+      }
       if (r.width < 0.5 || r.height < 0.5) continue;
       const fixed = Boolean(el.closest('.amb-m'));
       for (const t of text) {
@@ -414,7 +428,8 @@ test.describe('Save-Data, forced colors, print and no JavaScript (D80)', () => {
     await isolate(page);
     const art: string[] = [];
     page.on('request', (request) => {
-      if (/\/_astro\/art\.|findings\.json/.test(request.url())) art.push(request.url());
+      if (/\/_astro\/(art|sea|pieces)[.-]|findings\.json/.test(request.url()))
+        art.push(request.url());
     });
     await page.addInitScript(() =>
       Object.defineProperty(navigator, 'connection', { value: { saveData: true } }),
@@ -657,6 +672,7 @@ test.describe('the art stays in free space (D80)', () => {
     { width: 1280, font: 16, columns: 2 },
     { width: 1440, font: 16, columns: 2 },
     { width: 1920, font: 16, columns: 2 },
+    { width: 2560, font: 16, columns: 2 },
     { width: 1920, font: 20, columns: 2 },
     { width: 1920, font: 24, columns: 2 },
     { width: 1440, font: 20, columns: 0 },
@@ -1103,6 +1119,48 @@ test.describe('the finding card (D80)', () => {
     expect(await running(page)).toBeGreaterThan(0);
   });
 
+  test('the ring and the lifted carriers follow the carriers when the art is painted again', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'Carriers live in the margins of wide screens.');
+    await isolate(page);
+    await choose(page, 'sea');
+    await page.setViewportSize({ width: 1920, height: 1000 });
+    await page.goto('/');
+    await artShown(page);
+    const carrier = page.locator('.amb-right [data-work]').first();
+    const work = await carrier.getAttribute('data-work');
+    await carrier.click({ force: true });
+    await expect(page.locator('.amb-ov__ring')).toHaveCount(1);
+    const before = await page.locator('.amb-right .amb-wall').getAttribute('src');
+    // A narrower window: the margins are painted again (D84), and the carriers move inside
+    // them when the new painting arrives, after the card has drawn its overlay.
+    await page.setViewportSize({ width: 1700, height: 1000 });
+    await expect
+      .poll(() => page.locator('.amb-right .amb-wall').getAttribute('src'), { timeout: 8000 })
+      .not.toBe(before);
+    const off = () =>
+      page.evaluate((own) => {
+        const center = (r: DOMRect) => [r.left + r.width / 2, r.top + r.height / 2];
+        const real = (w: string | null) =>
+          document.querySelector(`.amb-m [data-work="${w}"]`)!.getBoundingClientRect();
+        const ring = document.querySelector('.amb-ov__ring')!;
+        const [x, y] = center(real(own));
+        let worst = Math.hypot(
+          Number(ring.getAttribute('cx')) - x!,
+          Number(ring.getAttribute('cy')) - y!,
+        );
+        for (const copy of document.querySelectorAll<SVGGElement>('.amb-ov__carrier')) {
+          const a = copy.getBoundingClientRect();
+          const b = real(copy.dataset.work ?? null);
+          worst = Math.max(worst, Math.abs(a.left - b.left), Math.abs(a.top - b.top));
+        }
+        return worst;
+      }, work);
+    await expect.poll(off, { timeout: 4000 }).toBeLessThanOrEqual(2);
+  });
+
   test('each thread’s carriers share a margin and its curves; each card shows its finding and ring', async ({
     page,
     isMobile,
@@ -1441,6 +1499,23 @@ test.describe('when the card or the findings are slow or fail to load (D80)', ()
     await page.keyboard.press('Escape');
     await expect(page.locator('.amb-m [data-work]')).toHaveCount(7);
   });
+
+  test('a background’s art that fails to load is asked for once, not on every frame', async ({
+    page,
+  }) => {
+    await isolate(page);
+    const asked: string[] = [];
+    await page.route(/\/_astro\/pieces-look\.[\w-]+\.js$/, (route) => {
+      asked.push(route.request().url());
+      return route.fulfill({ status: 404, body: '' });
+    });
+    await choose(page, 'pieces');
+    await page.goto('/');
+    await expect.poll(() => asked.length).toBeGreaterThan(0);
+    await page.waitForTimeout(3000);
+    expect(asked).toHaveLength(1);
+    await expect(page.locator('.amb-art')).toHaveCount(0);
+  });
 });
 
 test.describe('motion (D80)', () => {
@@ -1473,8 +1548,10 @@ test.describe('motion (D80)', () => {
         await artShown(page);
         const count = await running(page);
         expect(count, `${kind} at ${width}`).toBeGreaterThan(0);
-        // Each moving element is restyled on every frame the page draws: a few groups only.
-        expect(count, `${kind} at ${width}`).toBeLessThanOrEqual(6);
+        // Each moving element is restyled on every frame the page draws: a few only. Sea life's
+        // carriers drift in two groups per margin; Memory pieces has two glints and one turning
+        // tile per margin (D84).
+        expect(count, `${kind} at ${width}`).toBeLessThanOrEqual(kind === 'sea' ? 4 : 6);
         const properties = await page.evaluate(() => [
           ...new Set(
             document
@@ -1507,8 +1584,9 @@ test.describe('motion (D80)', () => {
     const poses = () =>
       page.evaluate(() =>
         [...document.querySelectorAll('.amb-m .amb-a')].map((el) => {
-          const m = new DOMMatrix(getComputedStyle(el).transform);
-          return [m.a, m.b, m.e, m.f];
+          const style = getComputedStyle(el);
+          const m = new DOMMatrix(style.transform);
+          return [m.a, m.b, m.e, m.f, Number(style.opacity)];
         }),
       );
     const before = await poses();
@@ -1517,10 +1595,12 @@ test.describe('motion (D80)', () => {
     await page.waitForTimeout(50);
     expect(await running(page)).toBe(0);
     const resting = await poses();
-    // No jump: each group is where it was, give or take the motion of a few frames.
-    resting.forEach((pose, i) =>
-      pose.forEach((value, j) => expect(Math.abs(value - before[i]![j]!)).toBeLessThan(0.5)),
-    );
+    // No jump: each element is where it was, give or take the motion of a few frames. A glint
+    // moves to its next place only while it is unseen (D84), so an unseen one may have moved.
+    resting.forEach((pose, i) => {
+      if (!pose[4] || !before[i]![4]) return;
+      pose.forEach((value, j) => expect(Math.abs(value - before[i]![j]!)).toBeLessThan(0.5));
+    });
     await page.waitForTimeout(600);
     expect(await running(page)).toBeGreaterThan(0);
   });
@@ -1555,16 +1635,21 @@ test.describe('a redraw in the middle of a scroll (D80)', () => {
       const before = await held();
       expect(before.rest, kind).toBe(true);
       for (const [pose] of before.poses) expect(pose, kind).not.toBe('');
-      // The window's height changes while the art rests: the margins are drawn again.
+      // The window's height changes while the art rests: the margins are painted again (in a
+      // worker, D84), and the page goes on scrolling until the new painting is in.
       await page.setViewportSize({ width: 1366, height: 960 });
-      await page.mouse.wheel(0, 40);
-      await page.evaluate(
-        () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
-      );
+      await expect
+        .poll(
+          async () => {
+            await page.mouse.wheel(0, 20);
+            return (await held()).tops;
+          },
+          { intervals: [100], timeout: 8000 },
+        )
+        .not.toEqual(before.tops);
       const after = await held();
       expect(after.rest, kind).toBe(true);
       expect(after.poses, kind).toEqual(before.poses);
-      if (kind === 'sea') expect(after.tops, kind).not.toEqual(before.tops);
     }
   });
 });
@@ -1601,87 +1686,377 @@ test.describe('accessibility with the art (D80)', () => {
       });
 });
 
-test.describe('outlines (D80)', () => {
+test.describe('carriers stand out on the art (D84)', () => {
+  test.skip(({ isMobile }) => isMobile, 'Carriers live in the margins of wide screens.');
+
+  // The carriers sit on the art, not on the page (D80's 2:1 outline against the page no longer
+  // applies): each must stand out from what is around it at 3:1 or more, read from what is
+  // drawn. A cut-out carrier's pin has a dark rim, measured in its own image against the paper
+  // around the pin; its warm light and its glint are extra cues, with no ratio claimed, but
+  // they must be there. A framed photograph has a dark edge on a white mat, one of which stands
+  // out from the page. Every carrier is at least 24 px square to hit.
   for (const scheme of ['light', 'dark'] as const)
-    test(`carriers and the band's motif are outlined at 2:1 or more on the page (${scheme})`, async ({
-      page,
-    }) => {
+    test(`by pin, or by mat and edge, at 3:1 or more (${scheme})`, async ({ page }) => {
       await isolate(page);
       await page.emulateMedia({ colorScheme: scheme });
-      for (const [kind, width, selector] of [
-        ['sea', 1440, '.amb-m [data-work] use:not(.amb-sh)'],
-        ['pieces', 1440, '.amb-m .amb-tc rect[stroke]'],
-        ['sea', 390, '.amb-motif use:not(.amb-sh)'],
-        ['pieces', 390, '.amb-motif .amb-ln'],
-      ] as const) {
-        await choose(page, kind);
-        await page.setViewportSize({ width, height: 900 });
-        await page.goto('/');
-        await artShown(page);
-        const ratios = await page.locator(selector).evaluateAll((els) => {
-          const probe = document.createElement('i');
-          document.body.append(probe);
-          const rgb = (value: string) => {
-            probe.style.color = value;
-            const parts = getComputedStyle(probe)
-              .color.match(/[\d.]+/g)!
-              .map(Number);
-            return getComputedStyle(probe).color.startsWith('color(')
-              ? parts.slice(0, 3).map((x) => x * 255)
-              : parts.slice(0, 3);
-          };
-          const lum = (c: number[]) => {
-            const [r, g, b] = c.map((x) => {
-              const v = x / 255;
-              return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-            });
-            return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
-          };
-          const bg = lum(rgb('var(--color-bg)'));
-          const out = els.map((el) => {
-            // A creature's outline is drawn in its symbol from --e; a strand or a frame has its own.
-            const stroke =
-              el.tagName === 'use'
-                ? getComputedStyle(el).getPropertyValue('--e')
-                : getComputedStyle(el).stroke;
-            const l = lum(rgb(stroke));
-            return (Math.max(l, bg) + 0.05) / (Math.min(l, bg) + 0.05);
-          });
-          probe.remove();
-          return out;
-        });
-        expect(ratios.length, `${kind} at ${width}`).toBeGreaterThan(0);
-        for (const ratio of ratios) expect(ratio, `${kind} at ${width}`).toBeGreaterThanOrEqual(2);
-      }
+      for (const kind of ['sea', 'pieces'] as const)
+        for (const width of [1280, 1440, 1920]) {
+          const label = `${kind} at ${width} (${scheme})`;
+          await choose(page, kind);
+          await page.setViewportSize({ width, height: 900 });
+          await page.goto('/');
+          await artShown(page);
+          const seen = await page.evaluate(async (art) => {
+            const probe = document.createElement('i');
+            document.body.append(probe);
+            const rgba = (value: string) => {
+              probe.style.color = 'transparent';
+              probe.style.color = value;
+              const color = getComputedStyle(probe).color;
+              const parts = color.match(/[\d.]+/g)!.map(Number);
+              return color.startsWith('color(')
+                ? [...parts.slice(0, 3).map((x) => x * 255), parts[3] ?? 1]
+                : [...parts.slice(0, 3), parts[3] ?? 1];
+            };
+            const lum = ([r, g, b]: number[]) => {
+              const f = (x: number) => {
+                const v = x / 255;
+                return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+              };
+              return 0.2126 * f(r!) + 0.7152 * f(g!) + 0.0722 * f(b!);
+            };
+            const ratio = (x: number, y: number) =>
+              (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+            const quantile = (list: number[], q: number) =>
+              [...list].sort((a, b) => a - b)[Math.floor(q * (list.length - 1))]!;
+            const page = lum(rgba(getComputedStyle(document.body).backgroundColor));
+            const out: Array<{ box: number[]; ratio: number; cues: boolean }> = [];
+            for (const el of document.querySelectorAll<HTMLElement>('.amb-m [data-work]')) {
+              const r = el.getBoundingClientRect();
+              const box = [r.width, r.height];
+              if (art === 'sea') {
+                // The pin, in the carrier's own image: the darkest tenth of its rim against the
+                // middle of the paper around it.
+                const [px, py, pr] = el.dataset.pin!.split(' ').map(Number);
+                const image = el.querySelector('image')!;
+                const img = new Image();
+                img.src = image.getAttribute('href')!;
+                await img.decode();
+                const k = img.naturalWidth / Number(image.getAttribute('width'));
+                const canvas = document.createElement('canvas');
+                canvas.width = img.naturalWidth;
+                canvas.height = img.naturalHeight;
+                const g = canvas.getContext('2d')!;
+                g.drawImage(img, 0, 0);
+                const d = g.getImageData(0, 0, canvas.width, canvas.height).data;
+                const rim: number[] = [];
+                const paper: number[] = [];
+                for (let j = 0; j < canvas.height; j++)
+                  for (let i = 0; i < canvas.width; i++) {
+                    const o = (j * canvas.width + i) * 4;
+                    if (d[o + 3]! < 250) continue;
+                    const at = Math.hypot((i + 0.5) / k - px!, (j + 0.5) / k - py!);
+                    const l = lum([d[o]!, d[o + 1]!, d[o + 2]!]);
+                    if (Math.abs(at - pr!) <= 0.75) rim.push(l);
+                    else if (at > 1.6 * pr! && at < 2.6 * pr!) paper.push(l);
+                  }
+                const halo = getComputedStyle(el.querySelector('.amb-halo')!);
+                const glint = el.querySelector<SVGPathElement>('.amb-glint')!;
+                const spark = glint.getBoundingClientRect();
+                out.push({
+                  box,
+                  ratio:
+                    rim.length && paper.length
+                      ? ratio(quantile(rim, 0.1), quantile(paper, 0.5))
+                      : 0,
+                  cues:
+                    Number(halo.opacity) >= 0.5 &&
+                    halo.backgroundImage !== 'none' &&
+                    getComputedStyle(glint).fill !== 'none' &&
+                    spark.width >= 12 &&
+                    spark.height >= 12,
+                });
+              } else {
+                // The mat and its edge as drawn, and the frame's shadow.
+                const mat = getComputedStyle(el.querySelector('rect[style*="--amb-mat"]')!);
+                const shadow = getComputedStyle(el.querySelector('rect')!);
+                const [face, edge] = [lum(rgba(mat.fill)), lum(rgba(mat.stroke))];
+                out.push({
+                  box,
+                  ratio: Math.min(
+                    ratio(face, edge),
+                    Math.max(ratio(face, page), ratio(edge, page)),
+                  ),
+                  cues: parseFloat(mat.strokeWidth) >= 1 && rgba(shadow.fill)[3]! > 0,
+                });
+              }
+            }
+            probe.remove();
+            return out;
+          }, kind);
+          expect(seen, label).toHaveLength(7);
+          for (const { box, ratio, cues } of seen) {
+            expect(box[0], label).toBeGreaterThanOrEqual(24);
+            expect(box[1], label).toBeGreaterThanOrEqual(24);
+            expect(ratio, label).toBeGreaterThanOrEqual(3);
+            expect(cues, label).toBe(true);
+          }
+        }
     });
 });
 
-test('with the art, the home page stays under 50 KB of JavaScript, with no framework', async ({
+test.describe('a change of theme (D84)', () => {
+  test.skip(({ isMobile }) => isMobile, 'Checked where the margins have art.');
+
+  test('takes the old picture away at once and paints the art in the new theme’s colors', async ({
+    page,
+  }) => {
+    await isolate(page);
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    // The art's mean luminance over the page, from its own image (a blob of this page, so it can
+    // be read).
+    const mean = () =>
+      page.evaluate(async () => {
+        const img = document.querySelector<HTMLImageElement>('.amb-col .amb-wall')!;
+        await img.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = 40;
+        canvas.height = 120;
+        const g = canvas.getContext('2d')!;
+        g.fillStyle = getComputedStyle(document.body).backgroundColor;
+        g.fillRect(0, 0, 40, 120);
+        g.drawImage(img, 0, 0, 40, 120);
+        const d = g.getImageData(0, 0, 40, 120).data;
+        let sum = 0;
+        for (let i = 0; i < d.length; i += 4)
+          sum += 0.2126 * d[i]! + 0.7152 * d[i + 1]! + 0.0722 * d[i + 2]!;
+        return sum / (d.length / 4);
+      });
+    for (const kind of ['sea', 'pieces'] as const) {
+      await choose(page, kind);
+      await page.addInitScript(() => localStorage.setItem('theme', 'light'));
+      await page.goto('/');
+      await artShown(page);
+      const light = await mean();
+      const before = await page.locator('.amb-col .amb-wall').first().getAttribute('src');
+      // Right after the click, before any new picture can be painted, the old one is on its
+      // way out (is-old: opacity 0 within 0.15 s), on both backgrounds.
+      const mid = await page.evaluate(async (old) => {
+        const layer = document.querySelector('.amb-m')!;
+        document.querySelector<HTMLButtonElement>('[data-theme-toggle]')!.click();
+        await Promise.resolve(); // the theme's observer has run; no new picture can be in yet
+        return {
+          old: layer.querySelector('.amb-wall')!.getAttribute('src') === old,
+          isOld: layer.classList.contains('is-old'),
+        };
+      }, before);
+      expect(mid.old, kind).toBe(true);
+      expect(mid.isOld, kind).toBe(true);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+      await expect
+        .poll(() => page.locator('.amb-col .amb-wall').first().getAttribute('src'))
+        .not.toBe(before);
+      await expect(page.locator('.amb-m')).not.toHaveClass(/is-old/);
+      await expect(page.locator('.amb-m')).toHaveCSS('opacity', '1');
+      expect(await mean(), kind).toBeLessThan(light);
+      await expect(page.locator('.amb-m [data-work]')).toHaveCount(7);
+    }
+  });
+});
+
+test.describe('painting again, and from page to page (D84)', () => {
+  test.skip(({ isMobile }) => isMobile, 'Checked where the margins have art.');
+
+  test('a window resized by dragging is painted again once it settles, not at every step', async ({
+    page,
+  }) => {
+    await isolate(page);
+    await choose(page, 'sea');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/publications/');
+    await artShown(page);
+    await page.evaluate(() => {
+      const w = window as unknown as { placed: number };
+      w.placed = 0;
+      new MutationObserver((records) => (w.placed += records.length)).observe(
+        document.querySelector('.amb-m')!,
+        { subtree: true, attributeFilter: ['src'] },
+      );
+    });
+    // About a frame apart, as a window's edge is dragged.
+    for (let width = 1455; width <= 1605; width += 15) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.waitForTimeout(16);
+    }
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { placed: number }).placed))
+      .toBeGreaterThan(0);
+    await page.waitForTimeout(1500);
+    // Two walls, each placed once (twice at most, should the drag pause for a moment).
+    expect(
+      await page.evaluate(() => (window as unknown as { placed: number }).placed),
+    ).toBeLessThanOrEqual(4);
+  });
+
+  test('the next page with the same margins shows the art kept from the last, with a short fade', async ({
+    page,
+  }) => {
+    await isolate(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    // On every page: the moment the margins are fully shown, from the start of its load.
+    await page.addInitScript(() => {
+      const w = window as unknown as { shownAt?: number };
+      const check = () => {
+        const layer = document.querySelector('.amb-m');
+        if (layer && getComputedStyle(layer).opacity === '1') w.shownAt = performance.now();
+        else requestAnimationFrame(check);
+      };
+      requestAnimationFrame(check);
+    });
+    for (const kind of ['sea', 'pieces'] as const) {
+      await choose(page, kind);
+      await page.goto('/publications/');
+      await artShown(page);
+      const workers: string[] = [];
+      const listen = (request: { url(): string }) => {
+        if (/-worker-[\w-]+\.js$/.test(request.url())) workers.push(request.url());
+      };
+      page.on('request', listen);
+      await page
+        .getByRole('navigation', { name: 'Main' })
+        .getByRole('link', { name: 'CV' })
+        .click();
+      await page.waitForURL('**/cv/');
+      const shownAt = await page
+        .waitForFunction(() => (window as unknown as { shownAt?: number }).shownAt)
+        .then((handle) => handle.jsonValue());
+      page.off('request', listen);
+      // Nothing was painted on this page: the pictures came from the visit's store.
+      expect(workers, kind).toEqual([]);
+      await expect(page.locator('.amb-m'), kind).toHaveClass(/is-quick/);
+      await expect(page.locator('.amb-m [data-work]'), kind).toHaveCount(7);
+      // About 0.3 s on a desktop; a slow machine is given more.
+      expect(shownAt, kind).toBeLessThan(1000);
+    }
+  });
+});
+
+test.describe('where the art cannot be painted in a worker (D84)', () => {
+  test.skip(({ isMobile }) => isMobile, 'Checked where the margins have art.');
+
+  for (const [why, prepare] of [
+    [
+      'without OffscreenCanvas',
+      (page: Page) =>
+        page.addInitScript(() => {
+          delete (window as unknown as { OffscreenCanvas?: unknown }).OffscreenCanvas;
+        }),
+    ],
+    [
+      'when the worker fails to load',
+      (page: Page) =>
+        page.route(/-worker-[\w-]+\.js$/, (route) => route.fulfill({ status: 404, body: '' })),
+    ],
+  ] as const)
+    test(`it is painted on the page’s own thread, ${why}`, async ({ page }) => {
+      await isolate(page);
+      await prepare(page);
+      const painters: string[] = [];
+      page.on('request', (request) => {
+        if (/\/_astro\/(sea|pieces)\.[\w-]+\.js$/.test(request.url())) painters.push(request.url());
+      });
+      await page.setViewportSize({ width: 1440, height: 900 });
+      for (const kind of ['sea', 'pieces'] as const) {
+        await choose(page, kind);
+        await page.goto('/');
+        await artShown(page);
+        await expect(page.locator('.amb-m .amb-col'), kind).toHaveCount(2);
+        await expect(page.locator('.amb-m [data-work]'), kind).toHaveCount(7);
+        expect(await overlaps(page), kind).toEqual([]);
+        // It yields between its steps: painted again for another width, no task of the page
+        // runs over 250 ms (at full processor speed; a slow one takes longer).
+        await page.goto('/publications/');
+        await artShown(page);
+        await page.evaluate(() => {
+          const w = window as unknown as { long: number[] };
+          w.long = [];
+          new PerformanceObserver((list) => {
+            for (const entry of list.getEntries()) w.long.push(entry.duration);
+          }).observe({ type: 'longtask' });
+        });
+        const before = await page.locator('.amb-col .amb-wall').first().getAttribute('src');
+        await page.setViewportSize({ width: 1560, height: 900 });
+        await expect
+          .poll(() => page.locator('.amb-col .amb-wall').first().getAttribute('src'), {
+            timeout: 10_000,
+          })
+          .not.toBe(before);
+        await page.waitForTimeout(300);
+        const long = await page.evaluate(() => (window as unknown as { long: number[] }).long);
+        expect(Math.max(0, ...long), kind).toBeLessThan(250);
+        await page.setViewportSize({ width: 1440, height: 900 });
+      }
+      // The painters themselves were loaded for this thread.
+      expect(painters.length).toBeGreaterThanOrEqual(2);
+    });
+});
+
+test('with the art, the home page stays under 50 KB of JavaScript, with no framework, and each background’s art is small', async ({
   page,
+  baseURL,
 }) => {
   await isolate(page);
-  await choose(page, 'pieces');
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
-  await artShown(page);
-  await page.getByRole('button', { name: 'Show a finding' }).click();
-  await expect(page.locator('.amb-card__text')).toBeFocused();
-  const files = await page.evaluate(() =>
-    performance
-      .getEntriesByType('resource')
-      .map((entry) => new URL(entry.name))
-      .filter((url) => url.host === location.host && url.pathname.endsWith('.js'))
-      .map((url) => url.pathname),
-  );
-  expect(files.some((file) => /\/_astro\/art\./.test(file))).toBe(true);
-  expect(files.some((file) => /\/_astro\/card\./.test(file))).toBe(true);
-  let total = 0;
-  for (const file of new Set(files))
-    total += gzipSync(readFileSync(new URL(`../../dist${file}`, import.meta.url))).length;
-  for (const body of await page
-    .locator('script:not([src]):not([type="application/ld+json"])')
-    .allTextContents())
-    total += gzipSync(body).length;
-  expect(total).toBeLessThan(50_000);
-  expect(files.join(' ')).not.toMatch(/client\.[\w-]+\.js/);
+  // Each background's art: the shared part, its look and its painter's worker (D84).
+  const LIMIT = { sea: 15_500, pieces: 12_000 };
+  for (const kind of ['sea', 'pieces'] as const) {
+    const files = new Set<string>();
+    const listen = (request: { url(): string }) => {
+      const url = new URL(request.url());
+      if (url.host === new URL(baseURL!).host && url.pathname.endsWith('.js'))
+        files.add(url.pathname);
+    };
+    page.on('request', listen);
+    await choose(page, kind);
+    await page.goto('/');
+    await artShown(page);
+    await page.getByRole('button', { name: 'Show a finding' }).click();
+    await expect(page.locator('.amb-card__text')).toBeFocused();
+    page.off('request', listen);
+    const size = (file: string) =>
+      gzipSync(readFileSync(new URL(`../../dist${file}`, import.meta.url))).length;
+    const list = [...files];
+    expect(
+      list.some((file) => /\/_astro\/art\./.test(file)),
+      kind,
+    ).toBe(true);
+    expect(
+      list.some((file) => /\/_astro\/card\./.test(file)),
+      kind,
+    ).toBe(true);
+    expect(
+      list.some((file) => new RegExp(`/_astro/${kind}-worker-`).test(file)),
+      kind,
+    ).toBe(true);
+    // Only this background's own look and worker.
+    const other = kind === 'sea' ? 'pieces' : 'sea';
+    expect(
+      list.filter((file) => new RegExp(`/_astro/${other}[-.]`).test(file)),
+      kind,
+    ).toEqual([]);
+    let total = list.reduce((sum, file) => sum + size(file), 0);
+    for (const body of await page
+      .locator('script:not([src]):not([type="application/ld+json"])')
+      .allTextContents())
+      total += gzipSync(body).length;
+    expect(total, kind).toBeLessThan(50_000);
+    const art = list
+      .filter((file) =>
+        /\/_astro\/(art\.|sea-look|pieces-look|sea-worker|pieces-worker)/.test(file),
+      )
+      .reduce((sum, file) => sum + size(file), 0);
+    expect(art, kind).toBeLessThan(LIMIT[kind]);
+    expect(list.join(' ')).not.toMatch(/client\.[\w-]+\.js/);
+  }
 });
