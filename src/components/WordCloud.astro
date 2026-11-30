@@ -316,10 +316,17 @@ const HINT = 'Point at or focus a word to read about it. Each word links to a pa
     list-style: none;
   }
 
+  /* Each phrase moves to the next line whole. Only a phrase wider than the column by itself
+     (a 320 px phone; enlarged text or wider spacing: WCAG 1.4.4, 1.4.10, 1.4.12) wraps inside,
+     in lines of even length, between its words first, so the page never scrolls sideways (D91). */
   .wc__word {
+    min-width: 0;
+    max-width: 100%;
     margin: 0;
     line-height: 1.15;
-    white-space: nowrap;
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
   }
 
   .wc__word[data-weight='1'] {
@@ -371,9 +378,13 @@ const HINT = 'Point at or focus a word to read about it. Each word links to a pa
     white-space: nowrap;
   }
 
+  /* One line each, as d3-cloud measured it (a word placed near the right would otherwise wrap
+     to the room left of it). */
   .wc.is-cloud .wc__word {
     position: absolute;
+    max-width: none;
     line-height: 1;
+    white-space: nowrap;
     animation: wc-in 0.4s ease-out both;
   }
 

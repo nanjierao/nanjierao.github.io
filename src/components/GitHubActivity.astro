@@ -37,6 +37,14 @@ const profile = `https://github.com/${GITHUB_USER}`;
   </p>
 </div>
 
+<style>
+  /* An address or repository name breaks where it must, so enlarged text never makes a phone
+     page scroll sideways (set on the box: the browser rebuilds the list's links). */
+  .gh-activity {
+    overflow-wrap: anywhere;
+  }
+</style>
+
 <script>
   import {
     EVENTS_URL,

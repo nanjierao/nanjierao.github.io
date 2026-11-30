@@ -918,7 +918,8 @@ function chosen(scene: Scene, shape: Shape): boolean {
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    white-space: nowrap;
+    /* The head wraps, so the badge moves under the heading whole; it wraps inside only when
+       enlarged text makes it wider than the column by itself. */
     color: var(--color-text-muted);
   }
 
@@ -1159,6 +1160,8 @@ function chosen(scene: Scene, shape: Shape): boolean {
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--color-text-muted);
+    /* "Contextualizing" breaks when enlarged text makes it wider than a phone. */
+    overflow-wrap: break-word;
   }
 
   .sk__prompt {
