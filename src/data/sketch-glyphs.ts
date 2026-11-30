@@ -25,4 +25,9 @@ export const GLYPHS: Record<Glyph, string> = {
     'M10 3 C 14 3, 17 6, 17 10 C 17 14, 14 17, 10 17 C 6 17, 3 14, 3 10 C 3 6, 6 3, 10 3 Z M10 6 L10 10 L13 12',
   runner:
     'M12 3 C 13 3, 14 4, 14 5 C 14 6, 13 7, 12 7 C 11 7, 10 6, 10 5 C 10 4, 11 3, 12 3 Z M11 8 L9 13 L5 15 M9 13 L12 15 L12 18 M10 9 L6 9 M11 9 L15 11',
+  // A play triangle and the two bars of a pause.
+  play: 'M3 4 L10 10 L3 16 Z M13.5 4 L13.5 16 M17.5 4 L17.5 16',
+  // A timeline, its cursor, and an arrow back along it.
+  drag: 'M2 14 L18 14 M11 11 C 12.7 11, 14 12.3, 14 14 C 14 15.7, 12.7 17, 11 17 C 9.3 17, 8 15.7, 8 14 C 8 12.3, 9.3 11, 11 11 Z M16 5 L5 5 M8 2 L5 5 L8 8',
+  keys: 'M2 5 L18 5 L18 15 L2 15 Z M5 8.5 L6 8.5 M9.5 8.5 L10.5 8.5 M14 8.5 L15 8.5 M6 12 L14 12',
 };

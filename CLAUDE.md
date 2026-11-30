@@ -164,8 +164,9 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
 - Homepage order (D21, D64, D79, D82): intro strip (name with 饶楠杰, headshot, role line from
   facts.md §2, CV / Publications / Email; no positioning line of its own) first, then the section
   "How AI learns about people and places" (D68, D79), its heading followed by the positioning
-  line (facts.md §3, D82): nine sketch scenes, the five on learners, hands and a
-  city and then the four teacher scenes (D73, D75, D76), each with one hands-on step and, when
+  line (facts.md §3, D82): ten sketch scenes, the six on learners, hands (the puppet and
+  Hands as Narrators, D89) and a city and then the four teacher scenes (D73, D75, D76), each
+  with one hands-on step and, when
   it comes from a paper, that paper's reference with, where facts.md §6 has one, its DOI link.
   Then the word cloud and portals, then the learner and teacher studies (D66, under their
   original title "Modeling learners and teachers"). /research/teacher-support/ lists
@@ -181,7 +182,7 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
 - Light and dark themes from the same tokens: respect `prefers-color-scheme` and offer a toggle.
 - Performance budgets on content pages (mobile Lighthouse): Performance ≥ 95,
   Accessibility 100, Best Practices ≥ 95, SEO 100; ≤ 50 KB gzipped JS; LCP < 2.0 s; CLS < 0.05.
-  Demo pages may exceed the JS budget but must lazy-load it. The home page carries all nine
+  Demo pages may exceed the JS budget but must lazy-load it. The home page carries all ten
   sketch scenes and may go over the LCP budget (D76: Jimmy accepted a slower home page).
 - Backgrounds (D80, D84): Plain, Sea life and Memory pieces. The head script (BaseHead) picks one
   before first paint: the visitor's stored choice, else one at random for the visit; Plain under

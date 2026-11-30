@@ -4,8 +4,8 @@
 // The words that go with each region are in sketch-scenes.ts.
 //
 // The dorm, dining-hall, puppet and street drawings come from Jimmy's sketch prototype
-// (Nov 24, 2026); the desk scene, the teacher scenes and the parts that the hands-on steps
-// change were drawn for the site in the same style.
+// (Nov 24, 2026); the desk scene, the teacher scenes, the Hands as Narrators scene (D89) and the
+// parts that the hands-on steps change were drawn for the site in the same style.
 import type { SceneId } from './sketch-scenes.ts';
 
 export interface Shape {
@@ -383,6 +383,209 @@ export const DRAWINGS: Record<SceneId, Drawing> = {
       },
     ],
     anchors: { camera: [272, 260], chip: [402, 181], puppet: [402, 174], avatar: [615, 114] },
+  },
+  // Hands as Narrators (D89), drawn for the site: nothing in it is traced from the paper's figures
+  // or from the video of the paper. Adult hands and objects only, and no person: the story the
+  // hands tell is two trees and a rabbit, made up for the drawing. A part named 'pick-<reason>'
+  // shows only while that reason is picked.
+  reuptake: {
+    regions: [
+      // Part one: a long table, and a webcam on a stand at its left end, facing right.
+      {
+        ms: 2600,
+        shapes: [
+          { d: 'M30 382 C 200 378, 600 386, 770 380', stroke: 'ink' },
+          {
+            d: 'M40 302 C 260 298, 540 303, 770 297 M60 302 L58 381 M750 298 L752 380',
+            stroke: 'ink',
+          },
+          {
+            d: 'M76 233 C 78 233, 79 234, 79 236 C 79 238, 78 239, 76 239 C 74 239, 73 238, 73 236 C 73 234, 74 233, 76 233 Z',
+            fill: 'rose',
+          },
+          {
+            d: 'M66 230 L112 228 L113 256 L67 258 Z M88 258 L88 301 M74 301 L102 300',
+            stroke: 'ink',
+          },
+          { d: 'M113 234 L124 232 L124 252 L113 252', stroke: 'ink' },
+          {
+            d: 'M76 233 C 78 233, 79 234, 79 236 C 79 238, 78 239, 76 239 C 74 239, 73 238, 73 236 C 73 234, 74 233, 76 233 Z M130 236 L150 225 M130 248 L150 260',
+            stroke: 'thin',
+          },
+        ],
+      },
+      // Two hands act out the story over the table: one spread like a tree, one shaped like a
+      // rabbit that hops; the cloud above them holds the story they tell.
+      {
+        ms: 3000,
+        shapes: [
+          {
+            d: 'M170 140 C 148 140, 144 112, 160 104 C 146 90, 158 62, 180 66 C 184 44, 214 36, 230 50 C 244 32, 278 34, 286 54 C 308 48, 330 66, 322 88 C 340 100, 334 132, 312 136 C 304 152, 276 152, 266 142 C 254 154, 222 154, 210 142 C 198 152, 174 152, 170 140 Z',
+            fill: 'warm',
+          },
+          {
+            d: 'M174 264 L171 244 C 166 240, 158 232, 153 224 C 150 219, 155 214, 160 218 C 165 223, 170 229, 174 232 C 172 220, 168 206, 168 198 C 168 192, 176 191, 177 197 C 178 205, 180 216, 182 226 C 182 214, 181 200, 182 191 C 183 185, 191 185, 191 191 C 191 200, 191 213, 191 225 C 193 214, 196 202, 198 196 C 200 190, 207 192, 206 198 C 205 206, 201 217, 199 228 C 202 220, 207 212, 210 207 C 213 202, 219 206, 216 211 C 213 218, 207 228, 204 238 C 204 248, 203 256, 203 264',
+            stroke: 'ink',
+          },
+          {
+            d: 'M170 264 C 182 268, 196 268, 207 263 M170 264 L166 300 M207 263 L211 299',
+            stroke: 'ink',
+          },
+          {
+            d: 'M262 247 C 259 236, 255 224, 254 216 C 253 210, 260 208, 262 213 C 264 222, 266 234, 268 244 M269 244 C 270 232, 272 220, 274 212 C 276 206, 283 208, 282 214 C 281 224, 279 236, 278 246',
+            stroke: 'ink',
+          },
+          {
+            d: 'M262 247 C 252 248, 246 258, 248 268 C 250 278, 262 284, 276 283 C 288 282, 296 276, 298 268 M278 246 C 281 242, 286 243, 287 247 C 291 245, 296 249, 298 254',
+            stroke: 'ink',
+          },
+          // The fist: the knuckles of the two folded fingers, and the thumb across them.
+          { d: 'M286 247.5 L285 255 M295.5 251 L293 258', stroke: 'thin' },
+          {
+            d: 'M296 262 C 286 260, 272 259, 262 260 C 256 260.5, 255 268, 261 268.5 C 272 269, 284 270, 294 272',
+            stroke: 'ink',
+          },
+          {
+            d: 'M298 254 C 310 256, 322 259, 334 262 M298 268 C 308 274, 320 278, 332 282 M334 262 C 328 268, 328 276, 332 282 M334 262 C 344 266, 352 272, 358 280 M332 282 C 340 288, 346 294, 350 299',
+            stroke: 'ink',
+          },
+          { d: 'M216 290 C 222 272, 234 266, 244 272', stroke: 'thin' },
+          {
+            d: 'M170 140 C 148 140, 144 112, 160 104 C 146 90, 158 62, 180 66 C 184 44, 214 36, 230 50 C 244 32, 278 34, 286 54 C 308 48, 330 66, 322 88 C 340 100, 334 132, 312 136 C 304 152, 276 152, 266 142 C 254 154, 222 154, 210 142 C 198 152, 174 152, 170 140 Z',
+            stroke: 'ink',
+          },
+          {
+            d: 'M244 160 C 248 160, 251 163, 251 167 C 251 171, 248 174, 244 174 C 240 174, 237 171, 237 167 C 237 163, 240 160, 244 160 Z M252 181 C 255 181, 257 183, 257 186 C 257 189, 255 191, 252 191 C 249 191, 247 189, 247 186 C 247 183, 249 181, 252 181 Z',
+            stroke: 'thin',
+          },
+          { d: 'M168 128 C 210 125, 260 131, 306 127', stroke: 'thin' },
+          {
+            d: 'M184 68 C 195 68, 202 77, 201 88 C 200 99, 192 104, 184 103 C 175 104, 167 97, 167 87 C 167 76, 174 68, 184 68 Z M184 103 L184 127 M222 72 L238 112 L206 112 Z M222 112 L222 127',
+            stroke: 'ink',
+          },
+          {
+            d: 'M258 98 C 262.5 98, 266 101.5, 266 106 C 266 110.5, 262.5 114, 258 114 C 253.5 114, 250 110.5, 250 106 C 250 101.5, 253.5 98, 258 98 Z M254 99 C 249 89, 248 81, 251 77 C 255 79, 258 89, 257 98 M260 98 C 260 88, 263 80, 267 78 C 269 82, 266 92, 263 99 M264 110 C 274 106, 288 110, 290 119 C 292 126, 284 129, 272 128 C 262 128, 256 124, 258 117',
+            stroke: 'ink',
+          },
+          {
+            d: 'M290 116 C 293 115, 295 117, 294 120 C 293 122, 290 122, 290 120 M255 105 L255.6 105.4',
+            stroke: 'thin',
+          },
+        ],
+      },
+      // A calendar: a day marked, and the same day a week later circled; an arrow to part two.
+      {
+        ms: 2000,
+        shapes: [
+          {
+            d: 'M400.6 75 C 402.5 75, 404 76.5, 404 78.5 C 404 80.5, 402.5 82, 400.6 82 C 398.7 82, 397.2 80.5, 397.2 78.5 C 397.2 76.5, 398.7 75, 400.6 75 Z',
+            fill: 'warm',
+          },
+          {
+            d: 'M372 52 L452 50 L454 138 L374 140 Z M392 44 L392 58 M432 43 L432 57',
+            stroke: 'ink',
+          },
+          {
+            d: 'M373 70 L453 68 M383 70 L384 139 M395 70 L395 139 M406 69 L407 139 M418 69 L418 139 M429 69 L430 139 M441 69 L441 138 M373 93 L453 91 M373 115 L453 114',
+            stroke: 'thin',
+          },
+          {
+            d: 'M400.6 75 C 402.5 75, 404 76.5, 404 78.5 C 404 80.5, 402.5 82, 400.6 82 C 398.7 82, 397.2 80.5, 397.2 78.5 C 397.2 76.5, 398.7 75, 400.6 75 Z',
+            stroke: 'thin',
+          },
+          {
+            d: 'M400.6 94 C 406 94, 410 98.5, 410 104 C 410 109.5, 406 114, 400.6 114 C 395.2 114, 391 109.5, 391 104 C 391 98.5, 395.2 94, 400.6 94 Z',
+            stroke: 'ink',
+          },
+          {
+            d: 'M346 200 C 382 170, 434 170, 466 196 M466 196 L462.8 187.6 M466 196 L457.1 194.6',
+            stroke: 'ink',
+          },
+        ],
+      },
+      // Part two: a screen with the writing pane on the left and the student's own video on the
+      // right (the same two hands, small), a ring where the writer looks, the video's timeline
+      // with its cursor, a webcam on top and a keyboard in front. The reasons for going back are
+      // parts 'pick-forgot' (the cursor dragged back, the video paused), 'pick-organize' (an
+      // arrow joining two places in the text), 'pick-confirm' (a tick after a paragraph),
+      // 'pick-quality' (a line struck out with a zigzag, and new words after it) and
+      // 'pick-distraction' (a look that leaves the text, wanders off the top of the screen and
+      // comes back to the video).
+      {
+        ms: 3200,
+        shapes: [
+          { d: 'M488 66 L764 63 L765 250 L489 253 Z', fill: 'screen' },
+          { d: 'M697 217 L750 216 L750 226 L697 227 Z', fill: 'warm', part: 'pick-forgot' },
+          {
+            d: 'M498 106 L574 105 L574 118 L498 119 Z M498 196 L560 195 L560 208 L498 209 Z',
+            fill: 'warm',
+            part: 'pick-organize',
+          },
+          { d: 'M496 77 L606 76 L606 118 L496 119 Z', fill: 'warm', part: 'pick-confirm' },
+          { d: 'M496 138 L606 137 L606 171 L496 172 Z', fill: 'warm', part: 'pick-quality' },
+          {
+            d: 'M478 58 L772 54 L774 258 L480 262 Z M620 262 L620 276 M634 262 L634 276 M600 277 L654 276',
+            stroke: 'ink',
+          },
+          {
+            d: 'M488 66 L764 63 L765 250 L489 253 Z M617 64 L618 251 M626 72 L756 70 L757 202 L627 204 Z',
+            stroke: 'thin',
+          },
+          {
+            d: 'M616 45 L636 44 L637 55 L617 56 Z M520 284 L700 282 L708 295 L512 297 Z',
+            stroke: 'ink',
+          },
+          {
+            d: 'M626.5 47.5 C 628 47.5, 629 48.5, 629 50 C 629 51.5, 628 52.5, 626.5 52.5 C 625 52.5, 624 51.5, 624 50 C 624 48.5, 625 47.5, 626.5 47.5 Z M522 289.5 L703 288',
+            stroke: 'thin',
+          },
+          {
+            d: 'M500 84 L600 83 M500 98 L604 97 M500 112 L570 111 M500 136 L602 135 M500 150 L596 149 M500 164 L548 163 M500 188 L598 187 M500 202 L556 201',
+            stroke: 'thin',
+          },
+          { d: 'M560 195 L560 207', stroke: 'ink' },
+          {
+            d: 'M653.5 177 L652 167 C 649.5 165, 645.5 161, 643 157 C 641.5 154.5, 644 152, 646.5 154 C 649 156.5, 651.5 159.5, 653.5 161 C 652.5 155, 650.5 148, 650.5 144 C 650.5 141, 654.5 140.5, 655 143.5 C 655.5 147.5, 656.5 153, 657.5 158 C 657.5 152, 657 145, 657.5 140.5 C 658 137.5, 662 137.5, 662 140.5 C 662 145, 662 151.5, 662 157.5 C 663 152, 664.5 146, 665.5 143 C 666.5 140, 670 141, 669.5 144 C 669 148, 667 153.5, 666 159 C 667.5 155, 670 151, 671.5 148.5 C 673 146, 676 148, 674.5 150.5 C 673 154, 670 159, 668.5 164 C 668.5 169, 668 173, 668 177 M651.5 177 C 657.5 179, 664.5 179, 670 176.5 M651.5 177 L649.5 195 M670 176.5 L672 194.5',
+            stroke: 'thin',
+          },
+          {
+            d: 'M697.5 168.5 C 696 163, 694 157, 693.5 153 C 693 150, 696.5 149, 697.5 151.5 C 698.5 156, 699.5 162, 700.5 167 M701 167 C 701.5 161, 702.5 155, 703.5 151 C 704.5 148, 708 149, 707.5 152 C 707 157, 706 163, 705.5 168 M697.5 168.5 C 692.5 169, 689.5 174, 690.5 179 C 691.5 184, 697.5 187, 704.5 186.5 C 710.5 186, 714.5 183, 715.5 179 M705.5 168 C 709.5 167.5, 713.5 169, 715.5 172 M715.5 172 C 721.5 173, 727.5 174.5, 733.5 176 M715.5 179 C 720.5 182, 726.5 184, 732.5 186 M733.5 176 C 730.5 179, 730.5 183, 732.5 186 M630 195 L754 193',
+            stroke: 'thin',
+          },
+          {
+            d: 'M711 145 C 726 145, 738 155, 738 168 C 738 181, 726 191, 711 191 C 696 191, 684 181, 684 168 C 684 155, 696 145, 711 145 Z',
+            stroke: 'ink',
+          },
+          {
+            d: 'M632 222 L691 221 M696 216 C 699 216, 701 218.5, 701 221.5 C 701 224.5, 699 227, 696 227 C 693 227, 691 224.5, 691 221.5 C 691 218.5, 693 216, 696 216 Z',
+            stroke: 'ink',
+          },
+          { d: 'M701 221 L752 220 M632 232 L641 237.5 L632 243 Z', stroke: 'thin' },
+          {
+            d: 'M748 217 C 745 209.5, 736 209.5, 733 217 M733 217 C 730 209.5, 721 209.5, 718 217 M718 217 C 715 210, 707 210, 703 216 M703 216 L707.9 213.6 M703 216 L703.4 210.5 M648 232 L648 243 M654 232 L654 243',
+            stroke: 'ink',
+            part: 'pick-forgot',
+          },
+          {
+            d: 'M562 204 C 606 206, 610 122, 578 113 M578 113 L582.9 118 M578 113 L584.8 111.3',
+            stroke: 'ink',
+            part: 'pick-organize',
+          },
+          { d: 'M578 111 L583 117 L594 104', stroke: 'ink', part: 'pick-confirm' },
+          {
+            d: 'M502 146 L513.5 153 L525 146 L536.5 153 L548 146 L559.5 153 L571 146 L582.5 153 L594 146 M556 164 C 560 159.5, 566 159.5, 570 164 C 574 168.5, 580 168.5, 584 164 C 588 159.5, 594 159.5, 598 164',
+            stroke: 'ink',
+            part: 'pick-quality',
+          },
+          {
+            d: 'M596 76 C 598 60, 600 44, 604 34 C 610 22, 630 22, 640 30 C 650 38, 664 24, 676 26 C 690 28, 696 40, 710 34 C 724 28, 732 22, 744 30 C 754 37, 750 52, 742 66 C 734 82, 722 110, 714 140 M714 140 L718.9 135 M714 140 L712.2 133.2',
+            stroke: 'ink',
+            part: 'pick-distraction',
+          },
+        ],
+      },
+    ],
+    anchors: { screen: [692, 140] },
   },
   city: {
     regions: [
