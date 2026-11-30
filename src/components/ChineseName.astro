@@ -14,7 +14,9 @@ import { PERSON } from '../data/site.ts';
     font-weight: 400;
     /* The global :lang(zh) leading is for Chinese running text; here the host line sets it. */
     line-height: inherit;
-    white-space: nowrap;
+    /* One unit, as nowrap was, but the heading's overflow-wrap can still break it when the
+       name alone is wider than its column (enlarged text on a phone). */
+    word-break: keep-all;
   }
 
   /* Beside the heading-size name it steps back; in running text it keeps the text's size and
