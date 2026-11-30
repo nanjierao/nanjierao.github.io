@@ -62,8 +62,12 @@ teaching (teaching assistant for eight courses at UF, Fall 2021 to Fall 2026, D8
 /publications          Filterable list, TL;DRs, links, BibTeX
 /builds, /builds/[slug] Datasheet cards + "On GitHub" (JimmyRaoUF's public repositories); the
                        puppet system lists its development clips on YouTube as links (D85)
-/blog, /blog/[slug]    Zhihu answers in Chinese, each with an English title and summary; RSS
-/notes                 Daily notes (D71): a date and three short notes a day, in Jimmy's words
+/blog, /blog/[slug]    Tab "Blog & notes" (D90): the newest five days of daily notes in full,
+                       each linking to its day on /notes, then Zhihu answers in Chinese, each
+                       with an English title and summary (while there are none, a line linking
+                       the Zhihu profile); RSS of the answers
+/notes                 Daily notes (D71): a date and three short notes a day, in Jimmy's words;
+                       the full archive, under the same tab (D90)
 /demos/csudt           CS-UDT flood digital twin (existing demo files)
 /talks/dtrue-2026      Talk page (the talk's QR codes open the talk's version of the demo, D87)
 /teaching · /cv (HTML + PDF) · /about · /privacy · /credits · /404
@@ -199,6 +203,9 @@ Full spec and copy: `content/life-portal.md`. Five acts:
   tags, and a link to the original on Zhihu. Index: English titles and summaries, so readers who
   don't read Chinese can still see what he thinks about. RSS feed. No comment system; discussion
   stays on Zhihu.
+- Since D90 the tab is "Blog & notes", and /blog/ opens with the newest five days of daily notes
+  (drawn as on /notes/, each day linking to `/notes/#<date>`, then "All daily notes"); the
+  answers follow under "Zhihu answers". /notes/ stays the archive at its address.
 
 ## 7. Classic pages
 
