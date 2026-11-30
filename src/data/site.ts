@@ -83,15 +83,23 @@ export const ELSEWHERE: readonly ElsewhereLink[] = [
   },
 ];
 
-export const NAV = [
+export interface NavItem {
+  href: string;
+  label: string;
+  /** Pages outside the tab's own address that belong to its section, marked current there. */
+  also?: readonly string[];
+}
+
+/** The tabs. D90: "Blog & notes" holds the blog and the daily notes, whose archive is /notes/. */
+export const NAV: readonly NavItem[] = [
   { href: '/research/', label: 'Research' },
   { href: '/publications/', label: 'Publications' },
   { href: '/builds/', label: 'Builds' },
   { href: '/teaching/', label: 'Teaching' },
   { href: '/cv/', label: 'CV' },
-  { href: '/blog/', label: 'Blog' },
+  { href: '/blog/', label: 'Blog & notes', also: ['/notes/'] },
   { href: '/about/', label: 'About' },
-] as const;
+];
 
 /** Switches for content that waits on Jimmy's approval. */
 export const FLAGS = {

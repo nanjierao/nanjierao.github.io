@@ -1,5 +1,5 @@
-// Daily notes (D71): plain helpers for the /notes/ page and the home page's card. No Astro
-// imports, so the unit tests and the collection config can use them.
+// Daily notes (D71): plain helpers for the /notes/ page, the newest notes on /blog/ (D90) and the
+// home page's card. No Astro imports, so the unit tests and the collection config can use them.
 
 /** A note's id is its date, YYYY-MM-DD, and must be a real calendar day. */
 export function isNoteDate(id: string): boolean {
@@ -23,11 +23,22 @@ const DAY = new Intl.DateTimeFormat('en-US', {
   day: 'numeric',
   timeZone: 'UTC',
 });
+const DAY_AND_YEAR = new Intl.DateTimeFormat('en-US', {
+  weekday: 'long',
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
 const MONTH = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
-/** "2026-11-25" → "Wednesday, November 25" (the month heading above it gives the year). */
-export function formatNoteDay(id: string): string {
-  return DAY.format(utc(id));
+/**
+ * "2026-11-25" → "Wednesday, November 25" (on /notes/, the month heading above it gives the
+ * year), or with `withYear` "Wednesday, November 25, 2026" (on /blog/, which has no month
+ * headings).
+ */
+export function formatNoteDay(id: string, withYear = false): string {
+  return (withYear ? DAY_AND_YEAR : DAY).format(utc(id));
 }
 
 /** "2026-11" → "November 2026". */
@@ -47,6 +58,17 @@ export function groupNotesByMonth<T extends { id: string }>(
     else groups.push({ month, notes: [note] });
   }
   return groups;
+}
+
+/** How many days of notes /blog/ shows in full (D90); /notes/ has all of them. */
+export const BLOG_NOTE_DAYS = 5;
+
+/** The newest `count` notes, newest first: the days /blog/ shows. */
+export function newestNotes<T extends { id: string }>(
+  notes: readonly T[],
+  count: number = BLOG_NOTE_DAYS,
+): T[] {
+  return [...notes].sort((a, b) => b.id.localeCompare(a.id)).slice(0, Math.max(0, count));
 }
 
 /** The folder the notes collection reads: the real notes, or the synthetic ones for the tests. */

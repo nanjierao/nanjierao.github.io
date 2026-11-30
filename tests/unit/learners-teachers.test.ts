@@ -1150,6 +1150,12 @@ describe('publications and links in the learners-and-teachers section', () => {
       '/blog/',
       '/about/',
     ]);
+    // D90: the blog's tab holds the daily notes too, and is current on /notes/.
+    expect(NAV.find((item) => item.href === '/blog/')).toEqual({
+      href: '/blog/',
+      label: 'Blog & notes',
+      also: ['/notes/'],
+    });
     expect(existsSync(join(ROOT, 'src', 'pages', 'learners-and-teachers.astro'))).toBe(false);
     const home = readFileSync(join(ROOT, 'src', 'pages', 'index.astro'), 'utf8');
     // D79: the intro strip, the scenes, the word cloud, then the studies and Research.

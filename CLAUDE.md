@@ -150,13 +150,14 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
     who or how many take part: not in a page, a test, a file name, a commit message or a pull
     request. Its study materials (emails, forms, the exempt determination) stay out of the
     repository. The page's words are Jimmy's; change them only with a new text from him.
-13. Daily notes (/notes/, D71) are Jimmy's words: add each day's note as he sends it, with the
-    `add-note` skill (`.claude/skills/add-note/`), and merge once the checks pass. Don't correct,
-    translate or add to them. facts.md does not hold them, and no other page takes facts from
-    them (the home page card only repeats the newest note). Rules 2 and 12 still apply: a line
-    that touches facts.md §15 or the class study is not written to the repository; ask Jimmy
-    instead. A note changes no layout, so its pull request quotes the note instead of attaching
-    screenshots; the end-to-end tests, run on the real build, check it.
+13. Daily notes (/notes/, D71; /blog/ shows the newest days too, D90) are Jimmy's words: add each
+    day's note as he sends it, with the `add-note` skill (`.claude/skills/add-note/`), and merge
+    once the checks pass. Don't correct, translate or add to them. facts.md does not hold them,
+    and no other page takes facts from them (the home page card and /blog/ only repeat the
+    newest notes). Rules 2 and 12 still apply: a line that touches facts.md §15 or the class
+    study is not written to the repository; ask Jimmy instead. A note changes no layout, so its
+    pull request quotes the note instead of attaching screenshots; the end-to-end tests, run on
+    the real build, check it.
 
 ## Design rules
 
@@ -176,6 +177,11 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   carries the annotation legend (D30), the public email address (D70) and a link to the Daily
   notes. In Recent, the cards after the three news items start with Daily notes, which links to
   /notes/ and shows the newest note, an item with a bold lead by its lead alone (D71).
+- The tab "Blog & notes" (D90) leads to /blog/: the newest five days of notes, drawn by the
+  component /notes/ uses (`NoteDay.astro`) with each day linking to `/notes/#<date>`, then the
+  Zhihu answers (one line linking the Zhihu profile while there are none). /notes/ stays the
+  full archive at its address, and the tab is current there too. Below 61rem the header puts the
+  tabs on a row of their own, under the name and the theme button.
 - Accessibility: WCAG 2.2 AA. Keyboard reachable, visible focus, semantic landmarks, skip link,
   alt text for every meaningful image, `prefers-reduced-motion` respected, color never the only
   carrier of meaning. The grounded/inferred convention always uses line style + label + color.

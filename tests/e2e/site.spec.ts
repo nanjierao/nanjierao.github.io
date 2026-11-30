@@ -1,12 +1,13 @@
 // End-to-end checks against the production build (`npm run build`, then `npm run test:e2e`).
 // Network access outside the site is blocked here, so tests also prove the pages work offline
 // and fall back quietly when GitHub or YouTube can't be reached.
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import sharp from 'sharp';
 import { parse as parseYaml } from 'yaml';
+import { BLOG_NOTE_DAYS } from '../../src/lib/notes.ts';
 
 const PAGES = [
   '/',
@@ -585,7 +586,7 @@ test.describe('daily notes (D71)', () => {
     await isolate(page);
     for (const width of [320, 390, 1024]) {
       await page.setViewportSize({ width, height: 800 });
-      for (const path of ['/notes/', '/']) {
+      for (const path of ['/notes/', '/blog/', '/']) {
         await page.goto(path);
         expect(
           await page.evaluate(() => document.documentElement.scrollWidth),
@@ -611,6 +612,268 @@ test.describe('blog', () => {
     );
     // The post image went through Astro's pipeline (no raw file from the post folder).
     await expect(page.locator('.post__body img')).toHaveAttribute('src', /^\/_astro\//);
+  });
+});
+
+test.describe('Blog & notes (D90)', () => {
+  const TAB = '.site-nav a[href="/blog/"]';
+  const NOTES = 'section[aria-labelledby="daily-notes"]';
+  const ANSWERS = 'section[aria-labelledby="zhihu-answers"]';
+  const FIXTURE_POST = '/blog/2026-10-01-fixture-post/';
+  /** Each day as a page shows it: its date, its address on /notes/, and its items' markup. */
+  const days = (articles: Element[]) =>
+    articles.map((article) => ({
+      id: article.id,
+      date: article.querySelector('h3 time')?.getAttribute('datetime') ?? '',
+      heading: article.querySelector('h3')?.textContent ?? '',
+      link: article.querySelector('h3 a')?.getAttribute('href') ?? null,
+      labelledBy: article.getAttribute('aria-labelledby'),
+      headingId: article.querySelector('h3')?.id ?? '',
+      items: [...article.querySelectorAll('ol > li')].map((li) => li.outerHTML),
+      text: [...article.querySelectorAll('ol > li')].map((li) => li.textContent ?? ''),
+    }));
+  const duplicateIds = (page: Page) =>
+    page.evaluate(() => {
+      const ids = [...document.querySelectorAll('[id]')].map((el) => el.id);
+      return ids.filter((id, i) => ids.indexOf(id) !== i);
+    });
+
+  test('the tab reads "Blog & notes" and is current on /blog/, its posts and /notes/', async ({
+    page,
+  }) => {
+    await isolate(page);
+    const tab = page.locator(TAB);
+    await page.goto('/blog/');
+    await expect(tab).toHaveText('Blog & notes');
+    await expect(tab).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('.site-nav a[aria-current]')).toHaveCount(1);
+    await page.goto('/notes/');
+    await expect(tab).toHaveAttribute('aria-current', 'true');
+    await expect(page.locator('.site-nav a[aria-current]')).toHaveCount(1);
+    await expect(page.locator('.site-nav a[aria-current="page"]')).toHaveCount(0);
+    if ((await page.goto(FIXTURE_POST))?.status() === 200) {
+      await expect(tab).toHaveAttribute('aria-current', 'true');
+      await expect(page.locator('.breadcrumb a[href="/blog/"]')).toHaveText('Blog & notes');
+    }
+    for (const path of ['/', '/about/', '/research/']) {
+      await page.goto(path);
+      expect(await tab.getAttribute('aria-current'), path).toBeNull();
+    }
+  });
+
+  test('the header keeps every tab whole and on screen, at every width', async ({ page }) => {
+    await isolate(page);
+    for (const width of [320, 360, 390, 430, 480, 560, 640, 641, 700, 768, 900, 976, 990, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/blog/');
+      const layout = await page.evaluate(() => {
+        const rect = (el: Element) => el.getBoundingClientRect();
+        const lines = (el: Element) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+        };
+        const links = [...document.querySelectorAll('.site-nav a')];
+        const others = [
+          document.querySelector('.site-header__name')!,
+          document.querySelector('[data-theme-toggle]')!,
+        ];
+        const boxes = [...links, ...others].map(rect);
+        const overlaps = boxes.some((a, i) =>
+          boxes.some(
+            (b, j) =>
+              i < j &&
+              a.left < b.right - 0.5 &&
+              b.left < a.right - 0.5 &&
+              a.top < b.bottom - 0.5 &&
+              b.top < a.bottom - 0.5,
+          ),
+        );
+        // The name and the theme button share the first row; the tabs never push either of them
+        // to a row below the tabs.
+        const firstTab = rect(links[0]!);
+        return {
+          scrollWidth: document.documentElement.scrollWidth,
+          belowTabs: others.filter((el) => rect(el).top >= firstTab.bottom).length,
+          split: links.filter((link) => lines(link) > 1).map((link) => link.textContent),
+          outside: links
+            .filter((link) => rect(link).left < 0 || rect(link).right > window.innerWidth)
+            .map((link) => link.textContent),
+          overlaps,
+        };
+      });
+      expect(layout.scrollWidth, `${width}px`).toBeLessThanOrEqual(width);
+      expect(layout.split, `${width}px`).toEqual([]);
+      expect(layout.outside, `${width}px`).toEqual([]);
+      expect(layout.overlaps, `${width}px`).toBe(false);
+      expect(layout.belowTabs, `${width}px`).toBe(0);
+    }
+  });
+
+  test('/blog/ shows the newest notes as /notes/ shows them, each linking to its day', async ({
+    page,
+  }) => {
+    await isolate(page);
+    await page.goto('/notes/');
+    const archive = await page.locator('article.note').evaluateAll(days);
+    await page.goto('/blog/');
+    await expect(page.locator('h1')).toHaveText('Blog & notes');
+    await expect(page).toHaveTitle(/^Blog & notes/);
+    // The lede says the page holds answers only once it lists one; until then, that they will
+    // come here.
+    const hasPosts = (await page.locator(`${ANSWERS} .post-item`).count()) > 0;
+    await expect(page.locator('main .lede')).toHaveText(
+      hasPosts
+        ? 'This page has my daily notes, on what I did each day and what I learned, and my answers on Zhihu. The answers are in Chinese; each has an English title and a short English summary, so you can see what it is about without reading Chinese. Discussion stays on Zhihu. RSS feed of the answers.'
+        : 'This page has my daily notes, on what I did each day and what I learned. My answers on Zhihu will come here too, in Chinese, each with an English title and a short English summary, so you can see what it is about without reading Chinese. Discussion stays on Zhihu. RSS feed of the answers.',
+    );
+    expect(await page.locator('meta[name="description"]').getAttribute('content')).toBe(
+      hasPosts
+        ? 'Nanjie (Jimmy) Rao’s daily notes on what he did and what he learned, and his answers on Zhihu, in Chinese, each with an English title and summary.'
+        : 'Nanjie (Jimmy) Rao’s daily notes on what he did and what he learned. His answers on Zhihu, in Chinese, each with an English title and summary, will come here too.',
+    );
+    await expect(
+      page.locator('main .lede a[href="https://www.zhihu.com/people/daozhu"]'),
+    ).toHaveText('Zhihu');
+    await expect(page.locator('main .lede a[href="/rss.xml"]')).toHaveText(
+      'RSS feed of the answers',
+    );
+    // The notes come first, then the answers.
+    await expect(page.locator('main h2')).toHaveText(['Daily notes', 'Zhihu answers']);
+    const section = page.locator(NOTES);
+    const shown = await section.locator('article.note').evaluateAll(days);
+    expect(shown.length).toBe(Math.min(BLOG_NOTE_DAYS, archive.length));
+    // The newest days, newest first, in the same words and the same markup as on /notes/: the
+    // same numbered items, bold and lang="zh-CN" runs.
+    const newest = archive.slice(0, shown.length);
+    expect(shown.map((day) => day.date)).toEqual(newest.map((day) => day.id));
+    expect(shown.map((day) => day.date)).toEqual(
+      shown
+        .map((day) => day.date)
+        .sort()
+        .reverse(),
+    );
+    expect(shown.map((day) => day.text)).toEqual(newest.map((day) => day.text));
+    expect(shown.map((day) => day.items)).toEqual(newest.map((day) => day.items));
+    for (const day of shown) {
+      // Each day links to its address on /notes/ and leaves that id to /notes/; with no month
+      // heading above it, its date names the year.
+      expect(day.id).toBe('');
+      expect(day.link).toBe(`/notes/#${day.date}`);
+      expect(day.labelledBy).toBe(day.headingId);
+      expect(day.heading).toBe(
+        new Date(`${day.date}T12:00:00Z`).toLocaleDateString('en-US', {
+          weekday: 'long',
+          month: 'long',
+          day: 'numeric',
+          year: 'numeric',
+          timeZone: 'UTC',
+        }),
+      );
+    }
+    expect(await page.locator('main').innerText()).not.toContain('**');
+    const all = section.getByRole('link', { name: 'All daily notes' });
+    await expect(all).toHaveAttribute('href', '/notes/');
+    expect(await duplicateIds(page)).toEqual([]);
+    if (shown.length === 0) {
+      await expect(section.locator('p').first()).toHaveText('No notes yet.');
+      return;
+    }
+    // A day's link lands on that day on /notes/.
+    await section.locator('article.note h3 a').first().click();
+    await expect(page).toHaveURL(new RegExp(`/notes/#${shown[0]!.date}$`));
+    await expect(page.locator(`article.note[id="${shown[0]!.date}"] h3`)).toBeInViewport();
+    await page.goto('/blog/');
+    await page.locator(NOTES).getByRole('link', { name: 'All daily notes' }).click();
+    await expect(page).toHaveURL(/\/notes\/$/);
+    await expect(page.locator('h1')).toHaveText('Daily notes');
+  });
+
+  test('lists the Zhihu answers, or links the Zhihu profile while there are none', async ({
+    page,
+  }) => {
+    await isolate(page);
+    const fixtureBuild = (await page.goto(FIXTURE_POST))?.status() === 200;
+    await page.goto('/blog/');
+    const section = page.locator(ANSWERS);
+    await expect(section.locator('h2')).toHaveText('Zhihu answers');
+    await expect(page.locator('main')).not.toContainText('No posts yet');
+    const posts = section.locator('.post-item');
+    // The posts the build should list: each folder's index.md (or .mdx) that is not a draft, from
+    // the folder this build read (tests/fixtures/blog with BLOG_FIXTURES=1).
+    const base = new URL(
+      fixtureBuild ? '../../tests/fixtures/blog/' : '../../src/content/blog/',
+      import.meta.url,
+    );
+    const published = readdirSync(base, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .flatMap((entry) =>
+        ['index.md', 'index.mdx']
+          .map((name) => new URL(`${entry.name}/${name}`, base))
+          .filter((file) => existsSync(file))
+          .map((file) => {
+            const front = /^---\r?\n([\s\S]*?)\r?\n---/.exec(readFileSync(file, 'utf8'))?.[1];
+            return parseYaml(front ?? '') as { title_en: string; draft?: boolean };
+          }),
+      )
+      .filter((post) => post.draft !== true);
+    await expect(posts).toHaveCount(published.length);
+    // Every published answer, by its English title, and the newest first.
+    expect((await posts.locator('h3 a').allTextContents()).sort()).toEqual(
+      published.map((post) => post.title_en).sort(),
+    );
+    const dates = await posts
+      .locator('time')
+      .evaluateAll((times) => times.map((time) => time.getAttribute('datetime') ?? ''));
+    expect(dates).toEqual([...dates].sort().reverse());
+    if (fixtureBuild) {
+      // BLOG_FIXTURES=1: the synthetic post, by its English title, date, Chinese title and summary.
+      await expect(posts).toHaveCount(1);
+      await expect(posts.locator('h3 a')).toHaveText(
+        'Test post: a sample used to check the layout',
+      );
+      await expect(posts.locator('h3 a')).toHaveAttribute('href', FIXTURE_POST);
+      await expect(posts.locator('time')).toHaveAttribute('datetime', '2026-10-01');
+      await expect(posts.locator('[lang="zh-CN"]')).toHaveCount(1);
+      await expect(section.locator('.zhihu-elsewhere')).toHaveCount(0);
+      return;
+    }
+    if (published.length > 0) {
+      // Real answers: they replace the line that sends the reader to the Zhihu profile.
+      await expect(section.locator('.zhihu-elsewhere')).toHaveCount(0);
+      return;
+    }
+    // No posts yet: one line that sends the reader to the Zhihu profile.
+    await expect(section.locator('p')).toHaveText([
+      'For now they are on my Zhihu profile, in Chinese.',
+    ]);
+    await expect(section.getByRole('link', { name: 'my Zhihu profile' })).toHaveAttribute(
+      'href',
+      'https://www.zhihu.com/people/daozhu',
+    );
+  });
+
+  test('/notes/ stays the archive, at the same addresses', async ({ page }) => {
+    await isolate(page);
+    await page.goto('/notes/');
+    await expect(page.locator('h1')).toHaveText('Daily notes');
+    await expect(page).toHaveTitle(/^Daily notes/);
+    const archive = await page.locator('article.note').evaluateAll(days);
+    for (const day of archive) {
+      // Each day's id is its date, its heading's id day-<date>, and the date has no link.
+      expect(day.id).toBe(day.date);
+      expect(day.headingId).toBe(`day-${day.date}`);
+      expect(day.labelledBy).toBe(`day-${day.date}`);
+      expect(day.link).toBeNull();
+    }
+    expect(await duplicateIds(page)).toEqual([]);
+    // The footer link and the home card still lead here.
+    await page.goto('/');
+    expect(await duplicateIds(page)).toEqual([]);
+    await expect(page.locator('footer a[href="/notes/"]')).toHaveText('Daily notes');
+    await expect(
+      page.locator('section[aria-labelledby="daily-notes"] h3 a[href="/notes/"]'),
+    ).toHaveCount(1);
   });
 });
 
@@ -893,7 +1156,7 @@ test.describe('learners and teachers on the home page (D66)', () => {
       'Builds',
       'Teaching',
       'CV',
-      'Blog',
+      'Blog & notes',
       'About',
     ]);
     const response = await page.goto('/learners-and-teachers/');

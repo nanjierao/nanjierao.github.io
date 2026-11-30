@@ -9,11 +9,13 @@ import { NOTE_CARD_MAX, NOTE_LINE_MAX, noteSchema } from '../../src/content/sche
 import { TEACHING_ASSISTANT, TEACHING_MENTORING } from '../../src/data/cv.ts';
 import { PERSON } from '../../src/data/site.ts';
 import {
+  BLOG_NOTE_DAYS,
   formatNoteDay,
   formatNoteMonth,
   groupNotesByMonth,
   hasLoneBoldMarker,
   isNoteDate,
+  newestNotes,
   noteLead,
   noteLine,
   noteText,
@@ -467,6 +469,38 @@ describe('daily notes: helpers', () => {
     expect(formatNoteDay('2026-11-25')).toBe('Wednesday, November 25');
     expect(formatNoteDay('2027-01-01')).toBe('Friday, January 1');
     expect(formatNoteMonth('2026-11')).toBe('November 2026');
+    // On /blog/ (D90), with no month heading above the day, the day names its year.
+    expect(formatNoteDay('2026-11-25', true)).toBe('Wednesday, November 25, 2026');
+    expect(formatNoteDay('2027-01-01', true)).toBe('Friday, January 1, 2027');
+  });
+
+  it('picks the newest days for /blog/, newest first (D90)', () => {
+    const ids = [
+      '2026-10-01',
+      '2026-11-25',
+      '2026-09-30',
+      '2026-11-02',
+      '2026-10-31',
+      '2026-11-24',
+    ];
+    const notes = ids.map((id) => ({ id }));
+    expect(BLOG_NOTE_DAYS).toBe(5);
+    expect(newestNotes(notes).map((note) => note.id)).toEqual([
+      '2026-11-25',
+      '2026-11-24',
+      '2026-11-02',
+      '2026-10-31',
+      '2026-10-01',
+    ]);
+    expect(newestNotes(notes, 2).map((note) => note.id)).toEqual(['2026-11-25', '2026-11-24']);
+    // Fewer notes than days: all of them; none: none. The list passed in is left as it was.
+    expect(newestNotes(notes.slice(0, 2)).map((note) => note.id)).toEqual([
+      '2026-11-25',
+      '2026-10-01',
+    ]);
+    expect(newestNotes([])).toEqual([]);
+    expect(newestNotes(notes, 0)).toEqual([]);
+    expect(notes.map((note) => note.id)).toEqual(ids);
   });
 
   it('groups by month, newest month and newest day first', () => {

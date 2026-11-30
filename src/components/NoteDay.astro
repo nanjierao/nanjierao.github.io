@@ -1,0 +1,77 @@
+---
+// One day of the daily notes (D71), as /notes/ shows it and /blog/ repeats it (D90): the date as a
+// heading, then Jimmy's items as a numbered list, his bold leads in bold and his Chinese marked
+// lang="zh-CN" (noteLine). Both pages use this component, so they cannot show a note differently.
+import type { Note } from '../lib/content.ts';
+import { formatNoteDay, noteLine } from '../lib/notes.ts';
+
+interface Props {
+  note: Pick<Note, 'id' | 'data'>;
+  /**
+   * On a page other than /notes/ (D90: /blog/): the date links to the day on /notes/ instead of
+   * being the day's id, which stays /notes/'s alone, and names the year, since no month heading
+   * is above it.
+   */
+  linked?: boolean;
+}
+
+const { note, linked = false } = Astro.props;
+const headingId = linked ? `recent-day-${note.id}` : `day-${note.id}`;
+---
+
+<article class="note" id={linked ? undefined : note.id} aria-labelledby={headingId}>
+  <h3 id={headingId} class="note__day">
+    {linked ? (
+      <a href={`/notes/#${note.id}`}>
+        <time datetime={note.id}>{formatNoteDay(note.id, true)}</time>
+      </a>
+    ) : (
+      <time datetime={note.id}>{formatNoteDay(note.id)}</time>
+    )}
+  </h3>
+  <ol class="note__lines">
+    {note.data.lines.map((line) => {
+      const { lang, parts } = noteLine(line);
+      return (
+        <li lang={lang}>
+          {parts.map((part) => {
+            const words = part.runs.map((run) =>
+              run.lang ? <span lang={run.lang}>{run.text}</span> : run.text,
+            );
+            return part.strong ? <strong>{words}</strong> : words;
+          })}
+        </li>
+      );
+    })}
+  </ol>
+</article>
+
+<style>
+  .note {
+    margin: 0 0 var(--space-5);
+    /* A link to /notes/#<date> lands with the day's heading clear of the window's top edge. */
+    scroll-margin-top: var(--space-5);
+  }
+
+  .note__day {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-lg);
+  }
+
+  .note__lines {
+    margin: 0;
+    padding-left: var(--space-5);
+    /* A long link or code name in a note wraps instead of making a phone page scroll sideways. */
+    overflow-wrap: anywhere;
+  }
+
+  /* Space between items, which can be a bold lead and a short paragraph. */
+  .note__lines li + li {
+    margin-top: var(--space-3);
+  }
+
+  /* A Chinese phrase inside an English line keeps the line's spacing. */
+  .note__lines span[lang] {
+    line-height: inherit;
+  }
+</style>
