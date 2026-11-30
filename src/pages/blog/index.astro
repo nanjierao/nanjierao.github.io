@@ -1,50 +1,90 @@
 ---
+// Blog & notes (D90): the newest daily notes in full, then the Zhihu answers. The notes' archive
+// stays at /notes/, so the home card, the footer link and each day's address keep working.
+import NoteDay from '../../components/NoteDay.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { ELSEWHERE } from '../../data/site.ts';
-import { getPosts } from '../../lib/content.ts';
+import { getNotes, getPosts } from '../../lib/content.ts';
 import { formatDay, isoDay } from '../../lib/format.ts';
+import { newestNotes } from '../../lib/notes.ts';
 
+const notes = newestNotes(await getNotes());
 const posts = await getPosts();
 const zhihu = ELSEWHERE.find((link) => link.id === 'zhihu')!;
+// Until the first answer is published, the lede and the description say the answers will come
+// here, so they never claim the page holds answers it does not show.
+const description =
+  posts.length > 0
+    ? 'Nanjie (Jimmy) Rao’s daily notes on what he did and what he learned, and his answers on Zhihu, in Chinese, each with an English title and summary.'
+    : 'Nanjie (Jimmy) Rao’s daily notes on what he did and what he learned. His answers on Zhihu, in Chinese, each with an English title and summary, will come here too.';
 ---
 
-<BaseLayout
-  title="Blog"
-  description="Nanjie (Jimmy) Rao’s answers on Zhihu, in Chinese, each with an English title and summary."
->
-  <h1>Blog</h1>
+<BaseLayout title="Blog & notes" description={description}>
+  <h1>Blog &amp; notes</h1>
   <p class="lede">
-    My answers on <a href={zhihu.href}>Zhihu</a>, in Chinese. Each post has an English title and a
-    short English summary, so you can see what it is about without reading Chinese. Discussion stays
-    on Zhihu. <a href="/rss.xml">RSS feed</a>.
+    {posts.length > 0 ? (
+      <>
+        This page has my daily notes, on what I did each day and what I learned, and my answers on{' '}
+        <a href={zhihu.href}>Zhihu</a>. The answers are in Chinese; each has an English title and a
+        short English summary, so you can see what it is about without reading Chinese.
+      </>
+    ) : (
+      <>
+        This page has my daily notes, on what I did each day and what I learned. My answers on{' '}
+        <a href={zhihu.href}>Zhihu</a> will come here too, in Chinese, each with an English title
+        and a short English summary, so you can see what it is about without reading Chinese.
+      </>
+    )}{' '}
+    Discussion stays on Zhihu. <a href="/rss.xml">RSS feed of the answers</a>.
   </p>
 
-  {posts.length === 0 ? (
-    <p>No posts yet.</p>
-  ) : (
-    <ol class="post-list plain-list">
-      {posts.map((post) => (
-        <li class="post-item">
-          <article>
-            <h2 class="post-item__title">
-              <a href={`/blog/${post.id}/`}>{post.data.title_en}</a>
-            </h2>
-            <p class="post-item__meta muted small">
-              <time datetime={isoDay(post.data.date)}>{formatDay(post.data.date)}</time>
-              {' · '}
-              <span lang="zh-CN">{post.data.title}</span>
-            </p>
-            <p>{post.data.summary_en}</p>
-          </article>
-        </li>
-      ))}
-    </ol>
-  )}
+  <section class="blog-part" aria-labelledby="daily-notes">
+    <h2 id="daily-notes">Daily notes</h2>
+    {notes.length === 0 ? (
+      <p>No notes yet.</p>
+    ) : (
+      notes.map((note) => <NoteDay note={note} linked />)
+    )}
+    <p class="blog-part__more">
+      <a href="/notes/">All daily notes</a>
+    </p>
+  </section>
+
+  <section class="blog-part" aria-labelledby="zhihu-answers">
+    <h2 id="zhihu-answers">Zhihu answers</h2>
+    {posts.length === 0 ? (
+      <p class="zhihu-elsewhere">
+        For now they are on <a href={zhihu.href}>my Zhihu profile</a>, in Chinese.
+      </p>
+    ) : (
+      <ol class="post-list plain-list">
+        {posts.map((post) => (
+          <li class="post-item">
+            <article>
+              <h3 class="post-item__title">
+                <a href={`/blog/${post.id}/`}>{post.data.title_en}</a>
+              </h3>
+              <p class="post-item__meta muted small">
+                <time datetime={isoDay(post.data.date)}>{formatDay(post.data.date)}</time>
+                {' · '}
+                <span lang="zh-CN">{post.data.title}</span>
+              </p>
+              <p>{post.data.summary_en}</p>
+            </article>
+          </li>
+        ))}
+      </ol>
+    )}
+  </section>
 </BaseLayout>
 
 <style>
-  .post-list {
+  .blog-part {
     max-width: var(--measure);
+  }
+
+  .blog-part__more {
+    margin: 0;
   }
 
   .post-item {
@@ -53,7 +93,7 @@ const zhihu = ELSEWHERE.find((link) => link.id === 'zhihu')!;
 
   .post-item__title {
     margin: 0 0 var(--space-1);
-    font-size: var(--text-xl);
+    font-size: var(--text-lg);
   }
 
   .post-item__meta {
