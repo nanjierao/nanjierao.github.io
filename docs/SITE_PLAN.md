@@ -86,23 +86,27 @@ Top to bottom (D21, D79, D82):
 - **How AI learns about people and places** (D68, D79; right after the intro strip, before the
   word cloud; the section's id is `scenes`). Under its heading, the positioning line (facts.md
   §3, D82): "I study where an AI’s knowledge of a person should come from, and how anyone can
-  check it." Then nine sketch scenes:
+  check it." Then ten sketch scenes:
   a browser tracker (prototype), a dorm laptop and a dining-hall phone (synthetic student), a
-  classroom puppet, a flooded street (simulated), and the four teacher scenes (D73, D75: a
-  classroom tablet, the Kinect pilot, the Zoom study and a staff room), back on the home page
-  since D76. Each is a line drawing with a caption per
+  classroom puppet, a story told with the hands to a webcam and written a week later beside its
+  recording (Hands as Narrators, ICIDS 2026; D89), a flooded street (simulated), and the four
+  teacher scenes (D73, D75: a classroom tablet, the Kinect pilot, the Zoom study and a staff
+  room), back on the home page since D76. Each is a line drawing with a caption per
   region, a panel showing what the system builds, one hands-on step, the result it leads to and,
   when it comes from a paper, the paper's reference with, where facts.md §6 has one, its DOI link
   (D73). The scene buttons are two-line tiles (a place, then a thing), one height and one width
   within each row, in four groups under their labels: learners, hands, city and teachers; four
-  rows on a phone, two on a tablet, one row of nine tiles of one size on a wide screen (D79). A "Pick a scene" cue ends the line above
+  rows on a phone (the two hands tiles and the city tile share one; below 22.5rem, five, the
+  city tile on a row of its own), two on a tablet and up to
+  the page's full width (learners and hands, then city and teachers), one row of ten tiles of
+  one size from 72rem (D79, D89). A "Pick a scene" cue ends the line above
   them, and Replay and Show all sit beside the open scene's heading on a wide screen. The first
   scene draws itself once half of its drawing is in the window, at load or when scrolled to
   (D79). Jimmy accepted
-  that the home page loads slower with all nine (D76: LCP 2.11–2.26 s, over the 2.0 s budget; its
-  JavaScript is unchanged).
+  that the home page loads slower with all of them (D76, with nine: LCP 2.11–2.26 s, over the
+  2.0 s budget; its JavaScript is unchanged; D89 adds a tenth, again with no new JavaScript).
   Words in `src/data/sketch-scenes.ts`, drawings in `src/data/sketch-drawings.ts`, behavior in
-  `src/scripts/sketch-scenes.ts` (under 4 KB gzipped, no library). Without JavaScript all nine
+  `src/scripts/sketch-scenes.ts` (under 4 KB gzipped, no library). Without JavaScript all ten
   show finished, with a link past them to the topics.
 - **Word cloud** (`content/wordcloud.yaml`): ~40 terms weighted by prominence and tagged by portal
   (hands / ask / life). Layout `d3-cloud`, gentle drift with `motion`. Hovering or focusing a

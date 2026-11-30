@@ -195,8 +195,10 @@ test.describe('videos under the Kinect scene of PRIS (D85)', () => {
       await videos.evaluate((el) => el.previousElementSibling?.classList.contains('sk__source')),
     ).toBe(true);
     await expect(scene.locator('.sk__paper')).toHaveCount(0);
-    // No other scene lists videos, and no page says "PRIT".
-    await expect(page.locator(`${SK} [data-scene-videos]`)).toHaveCount(1);
+    // One other scene lists a video: Hands as Narrators, its paper's own (D89). No page says
+    // "PRIT".
+    await expect(page.locator(`${SK} [data-scene-videos]`)).toHaveCount(2);
+    await expect(page.locator(`${SK} [data-scene="reuptake"] [data-scene-videos]`)).toHaveCount(1);
     expect(await page.locator('body').innerText()).not.toMatch(/\bPRIT/);
     expect(await page.content()).not.toMatch(/\bPRIT/);
   });
@@ -222,6 +224,47 @@ test.describe('videos under the Kinect scene of PRIS (D85)', () => {
       await page.locator(`${SK} [data-scene-button="pris"]`).click();
       const results = await new AxeBuilder({ page })
         .include(`${SK} [data-scene="pris"] [data-scene-videos]`)
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(results.violations.map((v) => `${v.id}: ${v.nodes.length} node(s)`)).toEqual([]);
+    }
+  });
+});
+
+test.describe('the paper video under the Hands as Narrators scene (D89)', () => {
+  const SK = '#scenes .sk';
+  const LINE = 'On video, a whiteboard summary of the paper: Hands as Narrators (4:19)';
+
+  test('links the paper’s own video after the source line, before the reference', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await isolate(page);
+    await page.goto('/');
+    await page.locator(`${SK} [data-scene-button="reuptake"]`).click();
+    const scene = page.locator(`${SK} [data-scene="reuptake"]`);
+    const videos = scene.locator('[data-scene-videos]');
+    await expect(videos).toBeVisible();
+    await expect(videos).toHaveText(LINE);
+    await expect(videos.getByRole('link')).toHaveText(['Hands as Narrators']);
+    await expect(videos.getByRole('link')).toHaveAttribute('href', watch('RTCDxiQVwL8'));
+    await expect(videos.locator('time')).toHaveAttribute('datetime', 'PT4M19S');
+    expect(
+      await videos.evaluate((el) => [
+        el.previousElementSibling?.classList.contains('sk__source'),
+        el.nextElementSibling?.classList.contains('sk__paper'),
+      ]),
+    ).toEqual([true, true]);
+  });
+
+  test('has no accessibility violations, light or dark', async ({ page }) => {
+    await isolate(page);
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      await page.goto('/');
+      await page.locator(`${SK} [data-scene-button="reuptake"]`).click();
+      const results = await new AxeBuilder({ page })
+        .include(`${SK} [data-scene="reuptake"] [data-scene-videos]`)
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
         .analyze();
       expect(results.violations.map((v) => `${v.id}: ${v.nodes.length} node(s)`)).toEqual([]);

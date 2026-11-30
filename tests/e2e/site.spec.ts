@@ -963,7 +963,7 @@ test.describe('learners and teachers on the home page (D66)', () => {
 
 test.describe('sketch scenes on the home page (D68)', () => {
   const SK = '#scenes .sk';
-  const SCENES = ['tracker', 'dorm', 'dining', 'puppet', 'city'];
+  const SCENES = ['tracker', 'dorm', 'dining', 'puppet', 'reuptake', 'city'];
   const scene = (page: Page, id: string) => page.locator(`${SK} [data-scene="${id}"]`);
   const tab = (page: Page, id: string) => page.locator(`${SK} [data-scene-button="${id}"]`);
   /** The one line of a set that the scene's state shows (the others stay in the page, unseen). */
@@ -1009,6 +1009,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
       'Dorm, laptop',
       'Dining hall, phone',
       'Classroom, puppet',
+      'Story, webcam',
       'Street, flood',
       'Classroom, tablet',
       'Classroom, Kinect pilot',
@@ -1019,7 +1020,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
     // scenes are here too (D76).
     for (const [group, count] of [
       ['Learners', 3],
-      ['Hands', 1],
+      ['Hands', 2],
       ['City', 1],
       ['Teachers', 4],
     ] as const)
@@ -1033,7 +1034,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
     await expect(page.locator(`${SK} .sk__cue`)).toHaveText(/^Pick a scene/);
     await expect(
       page.getByRole('group', { name: 'Pick a scene', exact: true }).getByRole('button'),
-    ).toHaveCount(9);
+    ).toHaveCount(10);
     await expect(page.locator(`${SK} .sk__bar a`)).toHaveCount(0);
     // The open scene's button is filled in; the others look like buttons waiting to be pressed.
     const fill = (id: string) =>
@@ -1270,6 +1271,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
       dorm: 'https://doi.org/10.1109/ICALT68022.2026.00023',
       dining: 'https://doi.org/10.1109/ICALT68022.2026.00023',
       puppet: 'https://doi.org/10.1007/978-3-030-77599-5_46',
+      reuptake: 'https://doi.org/10.1007/978-3-032-46125-4_11',
       // No link has been found for the DTRUE 2026 extended abstract yet.
       city: '',
     };
@@ -1488,7 +1490,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
       timeout: 20_000,
     });
     await page.locator(SK).evaluate((el) => ((el as HTMLElement).dataset.speed = '8'));
-    for (const id of ['dorm', 'dining', 'puppet', 'city']) {
+    for (const id of ['dorm', 'dining', 'puppet', 'reuptake', 'city']) {
       await tab(page, id).click();
       const active = scene(page, id);
       // Sampled on every frame of the drawing: the caption being drawn, the rows and the
@@ -1560,18 +1562,19 @@ test.describe('sketch scenes on the home page (D68)', () => {
     expect([state, checked]).toEqual(state === 'done' ? ['done', 4] : ['ready', 0]);
   });
 
-  test('without JavaScript, all nine scenes are there, these five finished, with sample answers', async ({
+  test('without JavaScript, all ten scenes are there, these six finished, with sample answers', async ({
     browser,
   }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto('/');
-    await expect(page.locator(`${SK} .sk__scene:visible`)).toHaveCount(9);
+    await expect(page.locator(`${SK} .sk__scene:visible`)).toHaveCount(10);
     await expect(page.locator(`${SK} .sk__heading`)).toHaveText([
       'Clicks, scrolls, searches and gaze in a browser',
       'Browsing history on a dorm laptop',
       'Social-media posts on a phone',
       'A puppet tracked by a camera and a motion sensor',
+      'A story told with the hands, and the return trip to its recording',
       'A flooded street, seen through three channels',
       /^A student’s experiences/,
       'A teacher’s words, heard by a Kinect and matched to students',
@@ -1581,7 +1584,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
     // The scene buttons could do nothing, so none is shown.
     await expect(page.locator(`${SK} [data-scene-button]:visible`)).toHaveCount(0);
     await expect(page.locator(`${SK} .sk__cue`)).toBeHidden();
-    // The nine scenes come before everything else on the page (D79), so a link leads past them.
+    // The ten scenes come before everything else on the page (D79), so a link leads past them.
     const skip = page.locator(`${SK} .sk__skip a`);
     await expect(skip).toBeVisible();
     await expect(skip).toHaveText('Skip the scenes');
@@ -1637,6 +1640,13 @@ test.describe('sketch scenes on the home page (D68)', () => {
     );
     await expect(shown(scene(page, 'city').locator('.sk__status'))).toHaveText(/^Confirmed\./);
     await expect(scene(page, 'city').locator('[data-part="cell-tick"]')).toBeVisible();
+    // The Hands as Narrators scene shows its sample reason, the most common one (D89).
+    await expect(shown(scene(page, 'reuptake').locator('.sk__status'))).toHaveText(
+      /^Forgot details: 249 of 397 episodes/,
+    );
+    await expect(scene(page, 'reuptake').locator('.sk__results')).toContainText(
+      'Roughly a quarter',
+    );
     // Switches that could not be used are not shown.
     await expect(scene(page, 'city').locator('.sk__switch:visible')).toHaveCount(0);
     await context.close();
@@ -1662,7 +1672,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
     await expect(ink).toHaveCSS('visibility', 'visible');
     await expect(entry).toHaveCSS('visibility', 'visible');
     await expect(page.locator(`${SK} .sk__skip a`)).toBeVisible();
-    await expect(page.locator(`${SK} .sk__scene:visible`)).toHaveCount(9);
+    await expect(page.locator(`${SK} .sk__scene:visible`)).toHaveCount(10);
     await expect(page.locator(`${SK} [data-scene-button]:visible`)).toHaveCount(0);
     await expect(page.locator(`${SK} .sk__ctl`)).toBeHidden();
     await expect(scene(page, 'dining').locator('.sk__after > .sk__results')).toBeVisible();
@@ -1824,16 +1834,37 @@ test.describe('sketch scenes on the home page (D68)', () => {
     expect(heading).toBeLessThan(page.viewportSize()!.height);
   });
 
-  test('the scene buttons are tiles of one height, one size per row: one row on a wide screen, two on a tablet, four on a phone', async ({
+  test('the scene buttons are tiles of one height, one size per row: one row on a wide screen, two on a tablet, four or five on a phone', async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await isolate(page);
+    /** Words of the tiles' two lines that the browser broke over two lines. */
+    const brokenWords = () =>
+      page.locator(`${SK} .sk__tabs`).evaluate((el) => {
+        const broken: string[] = [];
+        for (const line of el.querySelectorAll('.sk__tab-place, .sk__tab-thing'))
+          for (const node of line.childNodes) {
+            if (node.nodeType !== Node.TEXT_NODE) continue;
+            const text = node.textContent ?? '';
+            for (const match of text.matchAll(/\S+/g)) {
+              const range = document.createRange();
+              range.setStart(node, match.index);
+              range.setEnd(node, match.index + match[0].length);
+              const tops = [...range.getClientRects()]
+                .filter((rect) => rect.width > 0)
+                .map((rect) => Math.round(rect.top));
+              if (new Set(tops).size > 1) broken.push(match[0]);
+            }
+          }
+        return broken;
+      });
     const LABELS = [
       'Desk, browser',
       'Dorm, laptop',
       'Dining hall, phone',
       'Classroom, puppet',
+      'Story, webcam',
       'Street, flood',
       'Classroom, tablet',
       'Classroom, Kinect pilot',
@@ -1842,21 +1873,29 @@ test.describe('sketch scenes on the home page (D68)', () => {
     ];
     for (const [width, rows] of [
       [1280, 1],
-      // Both breakpoints at their edges: 67rem and 37.5rem.
-      [1072, 1],
-      [1071, 2],
+      // Both breakpoints at their edges: 72rem (67rem with nine tiles; D89) and 37.5rem.
+      [1152, 1],
+      [1151, 2],
+      [1072, 2],
       [768, 2],
       [600, 2],
       [599, 4],
+      // A phone: from 22.5rem the two hands tiles and the city tile share a row; below it, where
+      // a third of the row is too narrow for "Classroom", the hands tiles share one and the city
+      // tile has its own (D89).
       [390, 4],
-      [320, 4],
+      [360, 4],
+      [359, 5],
+      [320, 5],
+      [300, 5],
+      [256, 5],
       // A phone zoomed in: one tile per row (below 16rem).
-      [240, 9],
+      [240, 10],
     ] as const) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto('/');
       const tiles = page.locator(`${SK} [data-scene-button]`);
-      await expect(tiles).toHaveCount(9);
+      await expect(tiles).toHaveCount(10);
       // offsetTop, not the painted box: the open scene's tile is drawn 2 px lower.
       const boxes = await tiles.evaluateAll((els) =>
         els.map((el) => ({
@@ -1875,14 +1914,18 @@ test.describe('sketch scenes on the home page (D68)', () => {
         })),
       );
       expect(new Set(boxes.map((box) => box.top)).size, `${width}px: rows`).toBe(rows);
-      expect(new Set(boxes.map((box) => box.height)).size, `${width}px: one height`).toBe(1);
       expect(Math.min(...boxes.map((box) => box.height)), `${width}px`).toBeGreaterThanOrEqual(44);
       if (rows === 1)
         expect(new Set(boxes.map((box) => box.width)).size, `${width}px: one width`).toBe(1);
-      for (const box of boxes) {
-        expect(box.lines, `${width}px`).toEqual([1, 1]);
-        expect(box.spill, `${width}px`).toBeLessThanOrEqual(0);
+      for (const box of boxes) expect(box.spill, `${width}px`).toBeLessThanOrEqual(0);
+      // From 320 px, the narrowest the page is made for, every label keeps each part on one line
+      // and every tile has one height. Narrower, "Dining hall" may take two lines in its third
+      // of the row (as before D89), but no word is ever broken.
+      if (width >= 320) {
+        expect(new Set(boxes.map((box) => box.height)).size, `${width}px: one height`).toBe(1);
+        for (const box of boxes) expect(box.lines, `${width}px`).toEqual([1, 1]);
       }
+      expect(await brokenWords(), `${width}px: words broken`).toEqual([]);
       // Two lines to the eye, one name to a screen reader: the comma stays in it.
       for (const [index, label] of LABELS.entries())
         await expect(tiles.nth(index), `${width}px`).toHaveAccessibleName(label);
@@ -1914,6 +1957,23 @@ test.describe('sketch scenes on the home page (D68)', () => {
           await page.evaluate(() => document.documentElement.scrollWidth),
           `${width}px`,
         ).toBeLessThanOrEqual(width);
+    }
+    // A larger default text size, as a visitor sets it in the browser: the breakpoints are in
+    // rem, so a 390 px phone at 20 px is 19.5rem wide and takes the five rows, and no word breaks.
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Page.setFontSizes', { fontSizes: { standard: 20, fixed: 16 } });
+    for (const [width, rows] of [
+      [430, 5],
+      [390, 5],
+      [360, 5],
+    ] as const) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/');
+      const tops = await page
+        .locator(`${SK} [data-scene-button]`)
+        .evaluateAll((els) => els.map((el) => (el as HTMLElement).offsetTop));
+      expect(new Set(tops).size, `${width}px at 20 px: rows`).toBe(rows);
+      expect(await brokenWords(), `${width}px at 20 px: words broken`).toEqual([]);
     }
   });
 
@@ -1986,6 +2046,249 @@ test.describe('sketch scenes on the home page (D68)', () => {
     expect(total).toBeLessThan(50_000);
     // React's client runtime alone is larger than that (D68): the home page must not load it.
     expect(sources.join(' ')).not.toMatch(/client\.[\w-]+\.js/);
+  });
+});
+
+test.describe('the Hands as Narrators scene, beside the puppet (D89)', () => {
+  const SK = '#scenes .sk';
+  const ID = 'reuptake';
+  const scene = (page: Page) => page.locator(`${SK} [data-scene="${ID}"]`);
+  const tab = (page: Page) => page.locator(`${SK} [data-scene-button="${ID}"]`);
+  const shown = (scope: Locator) => scope.locator('.sk__when:visible');
+  const undrawn = (scope: Locator) =>
+    scope
+      .locator('.sk__ink')
+      .evaluateAll(
+        (paths) => paths.filter((p) => parseFloat(getComputedStyle(p).strokeDashoffset) > 0).length,
+      );
+  /** The reasons whose marks the drawing shows, by what the browser renders. */
+  const pictured = (scope: Locator) =>
+    scope.locator('svg [data-part^="pick-"]').evaluateAll((parts) => [
+      ...new Set(
+        parts
+          .filter((part) => {
+            const style = getComputedStyle(part);
+            return style.visibility !== 'hidden' && style.opacity !== '0';
+          })
+          .map((part) => part.getAttribute('data-part')),
+      ),
+    ]);
+  /** Every reason: its value, the radio's name and the outcome it shows. */
+  const options = (scope: Locator) =>
+    scope.locator('.sk__pick input').evaluateAll((inputs) =>
+      inputs.map((input) => ({
+        value: (input as HTMLInputElement).value,
+        name: input.nextElementSibling!.textContent!.trim(),
+        sample: input.hasAttribute('data-sample'),
+        outcome: input
+          .closest('[data-scene]')!
+          .querySelector(`.sk__status [data-when="${(input as HTMLInputElement).value}"]`)!
+          .textContent!.trim(),
+      })),
+    );
+
+  async function openStill(page: Page) {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await isolate(page);
+    await page.goto('/');
+    await page.locator(SK).scrollIntoViewIfNeeded();
+    await tab(page).click();
+    await expect(scene(page)).toHaveAttribute('data-state', 'ready');
+  }
+
+  test('tells the study in its steps, and each reason picked shows its count of the 397 episodes', async ({
+    page,
+  }) => {
+    await openStill(page);
+    const active = scene(page);
+    await expect(
+      page.getByRole('group', { name: 'Hands', exact: true }).getByRole('button'),
+    ).toHaveText(['Classroom, puppet', 'Story, webcam']);
+    await expect(active.locator('.sk__heading')).toHaveText(
+      'A story told with the hands, and the return trip to its recording',
+    );
+    await expect(active.locator('.sk__steps li')).toHaveText([
+      'Part one: a table in front of a webcam.',
+      'A student makes up a short story and acts it out with their hands while narrating. This is hand enactment.',
+      'They are told they will write the story a week later and can go back to the recording, so they need not memorize it.',
+      'Part two, about a week later: their own video on one side of the screen, a pane for writing on the other.',
+      'The platform logs every play, pause, drag and keystroke, and follows their gaze through the webcam.',
+      'Each look back at the video, tied to a logged action, is one return trip: an episode of idea reuptake.',
+      'Why does the writer go back?',
+    ]);
+    await expect(active.locator('.sk__name')).toHaveText([
+      'Play and pause',
+      'Drag',
+      'Keystrokes',
+      'Gaze',
+    ]);
+    // Nothing picked yet: no reason in the drawing, no outcome, results waiting.
+    await expect(active.locator('.sk__pick input:checked')).toHaveCount(0);
+    expect(await pictured(active)).toEqual([]);
+    await expect(shown(active.locator('.sk__status'))).toHaveCount(0);
+    await expect(active.locator('.sk__results')).toBeHidden();
+    await expect(active.locator('.sk__after .sk__locked')).toHaveText(
+      'Pick a reason to see what the study found.',
+    );
+    const all = await options(active);
+    expect(all.map((option) => option.name)).toEqual([
+      'Forgot details',
+      'Organize connections',
+      'Confirm completion',
+      'Improve quality',
+      'Distraction',
+    ]);
+    expect(all.filter((option) => option.sample).map((option) => option.value)).toEqual(['forgot']);
+    const counts: number[] = [];
+    for (const [index, option] of all.entries()) {
+      const radio = active.getByRole('radio', { name: option.name, exact: true });
+      if (index === 0) {
+        // With the keyboard: focus the reason and press Space.
+        await radio.focus();
+        await page.keyboard.press('Space');
+      } else await radio.check();
+      await expect(radio).toBeChecked();
+      await expect(active).toHaveAttribute('data-state', 'done');
+      expect(await pictured(active), option.value).toEqual([`pick-${option.value}`]);
+      await expect(shown(active.locator('.sk__status'))).toHaveText(option.outcome);
+      counts.push(Number(/: (\d+) of 397 episodes/.exec(option.outcome)![1]));
+      await expect(active.locator('.sk__results')).toBeVisible();
+      if (index === 0) {
+        const live = page.locator(`${SK} [data-live]`);
+        await expect(live).toContainText(option.outcome);
+        await expect(live).toContainText('Roughly a quarter');
+      }
+    }
+    expect(counts).toEqual([249, 55, 49, 37, 7]);
+    await expect(active.locator('.sk__big')).toHaveText([
+      'Roughly a quarter',
+      '13 of 24',
+      '3.4 drags',
+    ]);
+    await expect(active.locator('.sk__summary dd')).toHaveText([
+      'The student’s own recording of their hands, and a log of video actions, keystrokes and webcam gaze while they write',
+      'The researchers’ coding of the screen recordings: each return to the recording, with a reason inferred from behavior',
+      'A second coder (Cohen’s κ = .87), with each return anchored to a logged event to offset webcam gaze noise',
+    ]);
+    await expect(active.locator('.sk__source')).toContainText(
+      'The drawing is an illustration, not a picture of the study',
+    );
+    // Nothing in the scene names a child, or an animal but the rabbit of its made-up story.
+    expect(await active.innerText()).not.toMatch(
+      /\b(child|children|kid|kids|cat|dog|bird|fox|bear|deer|horse|mouse|duck|owl|wolf)s?\b/i,
+    );
+  });
+
+  test('"Show all" picks the sample and says so; Replay clears the pick', async ({ page }) => {
+    await openStill(page);
+    const active = scene(page);
+    await page.getByRole('button', { name: 'Show all' }).click();
+    await expect(active).toHaveAttribute('data-state', 'done');
+    await expect(active.getByRole('radio', { name: 'Forgot details', exact: true })).toBeChecked();
+    expect(await pictured(active)).toEqual(['pick-forgot']);
+    await expect(shown(active.locator('.sk__status'))).toHaveText(/^Forgot details: 249 of 397/);
+    await expect(active.locator('.sk__sample-note')).toBeVisible();
+    await page.getByRole('button', { name: 'Replay' }).click();
+    await expect(active).toHaveAttribute('data-state', 'ready');
+    await expect(active.locator('input:checked')).toHaveCount(0);
+    expect(await pictured(active)).toEqual([]);
+    await expect(active.locator('.sk__sample-note')).toBeHidden();
+  });
+
+  test('draws without the reasons, keeps the page still, then shows only the one picked', async ({
+    page,
+  }) => {
+    test.slow();
+    await isolate(page);
+    await page.goto('/');
+    await page.locator(SK).evaluate((el) => ((el as HTMLElement).dataset.speed = '100'));
+    // The page opens on its first scene, the tracker's: let it finish drawing first.
+    const tracker = page.locator(`${SK} [data-scene="tracker"]`);
+    await tracker.locator('svg[data-svg]').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await expect(tracker).toHaveAttribute('data-state', 'ready', { timeout: 20_000 });
+    await page.locator(SK).evaluate((el) => ((el as HTMLElement).dataset.speed = '4'));
+    await tab(page).click();
+    const active = scene(page);
+    await expect(active).toHaveAttribute('data-state', 'playing');
+    // Sampled on every frame: no reason's line is ever traced or shown, and the scene's
+    // height never changes.
+    const { seen, heights } = await active.evaluate(
+      (el) =>
+        new Promise<{ seen: string[]; heights: number[] }>((resolve) => {
+          const found = new Set<string>();
+          const sizes = new Set<number>();
+          const sample = () => {
+            sizes.add(Math.round(el.getBoundingClientRect().height * 10) / 10);
+            for (const part of el.querySelectorAll<SVGPathElement>('svg [data-part^="pick-"]')) {
+              const style = getComputedStyle(part);
+              const offset = parseFloat(part.style.strokeDashoffset);
+              const traced =
+                part.classList.contains('sk__ink') &&
+                !Number.isNaN(offset) &&
+                offset < part.getTotalLength() - 1;
+              if (traced || (style.visibility !== 'hidden' && style.opacity !== '0'))
+                found.add(part.getAttribute('data-part')!);
+            }
+            if ((el as HTMLElement).dataset.state === 'playing') requestAnimationFrame(sample);
+            else resolve({ seen: [...found], heights: [...sizes] });
+          };
+          sample();
+        }),
+    );
+    expect(seen).toEqual([]);
+    expect(heights).toHaveLength(1);
+    await expect(active).toHaveAttribute('data-state', 'ready');
+    expect(await undrawn(active)).toBe(0);
+    for (const option of await options(active)) {
+      await active.getByRole('radio', { name: option.name, exact: true }).check();
+      await expect
+        .poll(() => pictured(active), { message: option.value })
+        .toEqual([`pick-${option.value}`]);
+      expect(
+        Math.round((await active.evaluate((el) => el.getBoundingClientRect().height)) * 10) / 10,
+        option.value,
+      ).toBe(heights[0]);
+    }
+  });
+
+  test('shows the reason picked in line as well as color, also in forced colors', async ({
+    page,
+  }) => {
+    await openStill(page);
+    await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+    const active = scene(page);
+    for (const option of await options(active)) {
+      await active.getByRole('radio', { name: option.name, exact: true }).check();
+      const lines = active.locator(`svg .sk__ink[data-part="pick-${option.value}"]`);
+      expect(await lines.count(), option.value).toBeGreaterThan(0);
+      for (const line of await lines.all()) await expect(line).toBeVisible();
+    }
+  });
+
+  test('without JavaScript, it is there finished, with the sample reason, its paper and its video', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto('/');
+    const active = scene(page);
+    await expect(active).toBeVisible();
+    expect(await undrawn(active)).toBe(0);
+    await expect(active.getByRole('radio', { name: 'Forgot details', exact: true })).toBeChecked();
+    await expect(active.locator('input:enabled')).toHaveCount(0);
+    expect(await pictured(active)).toEqual(['pick-forgot']);
+    await expect(shown(active.locator('.sk__status'))).toHaveText(/^Forgot details: 249 of 397/);
+    await expect(active.locator('.sk__sample-note')).toBeVisible();
+    await expect(active.locator('.sk__after > .sk__results')).toBeVisible();
+    await expect(active.locator('.sk__paper')).toContainText('Hands as Narrators');
+    await expect(active.locator('.sk__paper a')).toHaveAttribute(
+      'href',
+      'https://doi.org/10.1007/978-3-032-46125-4_11',
+    );
+    await expect(active.locator('[data-scene-videos]')).toHaveText(
+      'On video, a whiteboard summary of the paper: Hands as Narrators (4:19)',
+    );
+    await context.close();
   });
 });
 
@@ -2447,8 +2750,8 @@ test.describe('teacher scenes, on the home page since D76 (D73)', () => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto(PATH);
-    // All nine scenes of the home page, the four teacher scenes among them (D76).
-    await expect(page.locator(`${SK} .sk__scene:visible`)).toHaveCount(9);
+    // All ten scenes of the home page, the four teacher scenes among them (D76).
+    await expect(page.locator(`${SK} .sk__scene:visible`)).toHaveCount(10);
     await expect(page.locator(`${SK} [data-scene-button]:visible`)).toHaveCount(0);
     for (const id of SCENES) {
       const active = scene(page, id);
@@ -2523,7 +2826,7 @@ test.describe('teacher scenes, on the home page since D76 (D73)', () => {
 
   test('loads under 50 KB of JavaScript, and no framework runtime', async ({ page }) => {
     await isolate(page);
-    // The home page, now with all nine scenes, and the teacher page, whose only script of its own
+    // The home page, now with all ten scenes, and the teacher page, whose only script of its own
     // forwards an old link to a scene (D76).
     for (const path of [PATH, TEACHER_PAGE]) {
       await page.goto(path);

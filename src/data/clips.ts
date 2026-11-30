@@ -1,8 +1,9 @@
 // Videos on Jimmy's YouTube channel that the site lists as plain links (D85): the development
-// clips on /builds/puppet-system/ and the two videos under the home page's Kinect scene of PRIS.
-// Each id, caption and length is in content/facts.md (§7 "Development clips (D85)" and §5.5),
-// and tests/unit/videos.test.ts holds this file to it. The captions say only what each video
-// shows. Links only: no thumbnail, no player and no script (D31). The papers' own videos are in
+// clips on /builds/puppet-system/, the two videos under the home page's Kinect scene of PRIS,
+// and, under the Hands as Narrators scene, that paper's own video (D89). Each id, caption and
+// length is in content/facts.md (§7 "Development clips (D85)", §5.5 and §6 "Videos (D85)"), and
+// tests/unit/videos.test.ts holds this file to it. The captions say only what each video shows.
+// Links only: no thumbnail, no player and no script (D31). The papers' own videos are in
 // src/content/publications.yaml.
 import type { SceneId } from './sketch-scenes.ts';
 
@@ -72,6 +73,12 @@ export interface SceneVideos {
 
 /** Videos listed under a sketch scene, after its source line. */
 export const SCENE_VIDEOS: Partial<Record<SceneId, SceneVideos>> = {
+  // The paper's own video, which the publication lists link too (facts.md §6 "Videos (D85)"),
+  // under the scene drawn from the same paper (D89).
+  reuptake: {
+    caption: 'On video, a whiteboard summary of the paper:',
+    videos: [{ id: 'RTCDxiQVwL8', caption: 'Hands as Narrators', length: '4:19' }],
+  },
   pris: {
     caption: 'On video, an early in-person classroom prototype:',
     videos: [

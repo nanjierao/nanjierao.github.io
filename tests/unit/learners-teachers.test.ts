@@ -191,7 +191,7 @@ describe('sketch scenes (D68)', () => {
     return FACTS.slice(start, end);
   };
 
-  it('has the title, the subtitle, the five home scenes Jimmy set, and the four teacher scenes', () => {
+  it('has the title, the subtitle, the six home scenes, and the four teacher scenes', () => {
     expect(page.TITLE).toBe('How AI learns about people and places');
     expect(sketch.SKETCH_SUBTITLE).toBe(
       'Each scene shows where the data comes from, what the system builds from it, and who checks it.',
@@ -201,17 +201,19 @@ describe('sketch scenes (D68)', () => {
       'dorm',
       'dining',
       'puppet',
+      'reuptake',
       'city',
       'views',
       'pris',
       'zoom',
       'context',
     ]);
-    // All nine scenes are on the home page, the teacher scenes in a group of their own (D76,
-    // Jimmy's decision of Nov 25, 2026, which accepts the home page's heavier load).
+    // All ten scenes are on the home page, the teacher scenes in a group of their own (D76,
+    // Jimmy's decision of Nov 25, 2026, which accepts the home page's heavier load). The hands
+    // are the puppet's and, since D89, a storyteller's own (Hands as Narrators).
     expect(sketch.SCENE_GROUPS).toEqual([
       { label: 'Learners', scenes: ['tracker', 'dorm', 'dining'] },
-      { label: 'Hands', scenes: ['puppet'] },
+      { label: 'Hands', scenes: ['puppet', 'reuptake'] },
       { label: 'City', scenes: ['city'] },
       { label: 'Teachers', scenes: ['views', 'pris', 'zoom', 'context'] },
     ]);
@@ -376,6 +378,7 @@ describe('sketch scenes (D68)', () => {
       'judge',
       'judge',
       'turn',
+      'choose',
       'toggle',
       'choose',
       'choose',
@@ -481,6 +484,263 @@ describe('sketch scenes (D68)', () => {
   });
 });
 
+describe('the Hands as Narrators scene (D89)', () => {
+  const scene = sketch.SCENES.find((item) => item.id === 'reuptake')!;
+  const words = strings(scene).join(' ');
+  /** facts.md §5.4, the paper's numbers and words, on one line without emphasis marks. */
+  const S5_4 = (() => {
+    const start = FACTS.indexOf('### 5.4 ');
+    return FACTS.slice(start, FACTS.indexOf('\n### 5.5 ', start))
+      .replace(/[*_]/g, '')
+      .replace(/\s+/g, ' ');
+  })();
+  const results = scene.results.map((result) => `${result.big ?? ''} ${result.text}`).join(' ');
+  const task = scene.task;
+  if (task.kind !== 'choose') throw new Error('the Hands as Narrators scene is a choose scene');
+  const outcome = (value: string) => task.options.find((option) => option.value === value)!.outcome;
+
+  it('sits in the Hands group after the puppet, with a place and a thing of its own', () => {
+    const hands = sketch.SCENE_GROUPS.find((group) => group.label === 'Hands')!;
+    expect(hands.scenes).toEqual(['puppet', 'reuptake']);
+    expect(scene.label).toBe('Story, webcam');
+    const labels = sketch.SCENES.map((item) => item.label);
+    expect(new Set(labels).size).toBe(labels.length);
+    expect(scene.paper).toBe('icids-2026-hands-as-narrators');
+    expect(scene.source).toMatch(/\(ICIDS 2026\)\.$/);
+    // The note says the drawing is made up, and keeps the paper's two cautions.
+    expect(scene.note).toMatch(/^The drawing is an illustration, not a picture of the study: /);
+    expect(scene.note).toContain('the hands and their story are made up for it');
+    expect(scene.note).toContain('The researchers inferred the reasons from what writers did');
+    expect(scene.note).toContain('the study did not measure story quality');
+    expect(S5_4).toContain('story quality was not measured');
+    expect(S5_4).toContain('That reliability is agreement between coders, not the participants');
+  });
+
+  it('takes every number from facts.md §5.4, the paper as Jimmy sent it', () => {
+    expect(S5_4).toContain("Source: the authors' copy Jimmy sent on Nov 28, 2026");
+    for (const text of strings(scene))
+      for (const number of numbersIn(text))
+        expect(inText(number, S5_4), `"${number}" in "${text}" is not in §5.4`).toBe(true);
+    // The paper's seconds per drag and of dragging per session do not agree with its other
+    // times; they wait on Jimmy (facts.md §5.4), so the scene gives the count of drags only.
+    expect(S5_4).toContain('`TODO(jimmy)`: which drag figures are right?');
+    expect(words).not.toMatch(/\b(6\.5|22\.1)\b/);
+  });
+
+  it('keeps each number with the meaning the paper gives it', () => {
+    const pinned: Array<[inFacts: RegExp, copy: string, inCopy: RegExp]> = [
+      [
+        /sustained reuptake took 210\.6 s per participant \(SD 14\.7\) of 838\.5 s of writing \(SD 389\.3\): "roughly a quarter of total writing time"/,
+        results,
+        /^Roughly a quarter of total writing time went to the return trip: /,
+      ],
+      [
+        /Sustained episodes last longer than one second.*on average 11\.9 sustained episodes per participant \(SD 1\.7\), 17\.7 s each \(SD 8\.4\)/,
+        results,
+        /on average 11\.9 returns per writer that lasted more than a second, about 17\.7 seconds each\./,
+      ],
+      [
+        /Recurrent, 13 of 24 \(watched the video through once, began writing, then returned to it as the need arose\); Concurrent, 7 of 24 \(let the video keep playing and wrote slightly behind it\); Holistic, 2 of 24 \(one complete pass before writing began\); Specific, 2 of 24 \(paused at particular moments before writing\)/,
+        results,
+        /13 of 24 writers watched the video through once, began writing, and went back as the need arose\. Of the rest, 7 wrote while it played, 2 watched it all before writing, and 2 paused only at particular moments\./,
+      ],
+      [
+        /reaching a desired point in the video took 3\.4 drags on average \(SD 1\.3\); per episode, two drags in 21\.8% of cases, three in 32\.7%, four in 35\.4% and five in 10\.1%, three or four together 68\.1%\. "Navigation, in other words, was not a quick preamble to reuptake but a substantial part of it\."/,
+        results,
+        /3\.4 drags on average to reach one moment of the linear video: navigation was not a quick preamble to the return trip but a substantial part of it\.$/,
+      ],
+      [
+        /forgot details 249 \(62\.7%\), by far the most common.*Participants also re-forgot ideas they had recovered earlier in the same session, once their attention shifted to wording, spelling and grammar\./,
+        outcome('forgot'),
+        /^Forgot details: 249 of 397 episodes \(62\.7%\), by far the most common\. Writers even re-forgot ideas they had recovered in the same session, once wording, spelling and grammar took their attention\.$/,
+      ],
+      [
+        /organize connections 55 \(28 sustained, 27 cursory: paused writing, found related elements, went on writing, in 24 of them at a different location\)/,
+        outcome('organize'),
+        /^Organize connections: 55 of 397 episodes\. The writer paused, found related elements in the video, and went on writing, at times in another place\.$/,
+      ],
+      [
+        /confirm completion 49 \(36 of them cursory: after a paragraph, a brief glance to verify what was already known\)/,
+        outcome('confirm'),
+        /^Confirm completion: 49 of 397 episodes, 36 of them a second or less: after a paragraph, a quick look to verify what was already known, then on\.$/,
+      ],
+      [
+        /improve quality 37 \(24 cursory, 13 sustained: stopped writing, watched the video, reworked the writing\)/,
+        outcome('quality'),
+        /^Improve quality: 37 of 397 episodes, 24 of them a second or less: the writer stopped, checked the video and reworked the wording\.$/,
+      ],
+      [
+        /distraction 7 \(all sustained: a stretch of neither watching nor writing, then the video again\)/,
+        outcome('distraction'),
+        /^Distraction: 7 of 397 episodes, all longer than a second: after a stretch of neither watching nor writing, the writer went back to the video to pick up the story\.$/,
+      ],
+      [
+        /Sustained episodes last longer than one second, cursory ones one second or less/,
+        `${outcome('confirm')} ${outcome('quality')}`,
+        /36 of them a second or less.*24 of them a second or less/,
+      ],
+      [
+        /A shift of gaze to the video, paired with a concurrent logged event \(a drag, pause, play or keystroke\), marks an episode of idea reuptake, so each episode is anchored to a recorded event rather than to webcam gaze, which is spatially noisy, alone\. .*the reason for each episode, inferred from the sequence of those codes, was double-coded by two coders \(Cohen's κ = \.87\)/,
+        scene.summary.checkedBy,
+        /^A second coder \(Cohen’s κ = \.87\), with each return anchored to a logged event to offset webcam gaze noise$/,
+      ],
+      // The researchers built the returns and their reasons, by hand, from the screen
+      // recordings; the platform only logged (the section is about what a system builds, so the
+      // scene says who did it).
+      [
+        /the researchers coded the episodes by hand, from repeated viewing of the screen recordings .*; the platform logged the events and the gaze, and did not find episodes or reasons\./,
+        scene.summary.builds,
+        /^The researchers’ coding of the screen recordings: each return to the recording, with a reason inferred from behavior$/,
+      ],
+      [
+        /They were told they would write the story a week later and could refer back to the recording, so they were not asked to memorize it\./,
+        scene.steps[2]!.line,
+        /^They are told they will write the story a week later and can go back to the recording, so they need not memorize it\.$/,
+      ],
+      [
+        /acting out story events with their hands while narrating, in front of a webcam/,
+        scene.steps[1]!.line,
+        /acts it out with their hands while narrating\. This is hand enactment\.$/,
+      ],
+      [
+        /a web platform played their own enactment video on one side of the screen and a free-text writing pane on the other, with play, pause and a draggable timeline scrubber; every transport action and keystroke was time-stamped and logged alongside a gaze stream that WebGazer\.js infers from the webcam/,
+        `${scene.steps[3]!.line} ${scene.steps[4]!.line}`,
+        /their own video on one side of the screen, a pane for writing on the other\. The platform logs every play, pause, drag and keystroke, and follows their gaze through the webcam\./,
+      ],
+      [
+        /a two-part online study via Zoom with 24 university participants/,
+        scene.source,
+        /a two-part online study with 24 university students/,
+      ],
+      [
+        /Funding \(Acknowledgments\): NSF grant 1736225, To Enact, To Tell, To Write/,
+        scene.source,
+        /funded by the NSF project To Enact, To Tell, To Write/,
+      ],
+    ];
+    for (const [inFacts, copy, inCopy] of pinned) {
+      expect(S5_4, String(inFacts)).toMatch(inFacts);
+      expect(copy).toMatch(inCopy);
+    }
+    // "Checked by" in the words of the study platform's row in facts.md §7 too.
+    expect(FACTS_LINE).toMatch(
+      /\| Gaze \+ interaction-log study platform \| ICIDS 2026 study .*each inferred episode anchored to a logged event to offset webcam gaze noise/,
+    );
+  });
+
+  it('offers the paper’s five reasons, with counts that add up to its 397 episodes', () => {
+    expect(task.options.map((option) => [option.value, option.label])).toEqual([
+      ['forgot', 'Forgot details'],
+      ['organize', 'Organize connections'],
+      ['confirm', 'Confirm completion'],
+      ['quality', 'Improve quality'],
+      ['distraction', 'Distraction'],
+    ]);
+    // The most common reason is the sample, shown without JavaScript and after "Show all".
+    expect(task.sample).toBe('forgot');
+    const counts = task.options.map((option) => {
+      const match = /^(.+?): (\d+) of 397 episodes\b/.exec(option.outcome);
+      expect(match, option.value).not.toBeNull();
+      expect(match![1], option.value).toBe(option.label);
+      return Number(match![2]);
+    });
+    expect(counts).toEqual([249, 55, 49, 37, 7]);
+    expect(counts.reduce((sum, n) => sum + n, 0)).toBe(397);
+    expect(S5_4).toMatch(/285 sustained and 112 cursory episodes in all, 397\b/);
+    // The panel lists what the platform logged, as §5.4 gives it.
+    expect(scene.panel.entries.map((entry) => entry.name)).toEqual([
+      'Play and pause',
+      'Drag',
+      'Keystrokes',
+      'Gaze',
+    ]);
+    expect(words).toContain('WebGazer.js');
+  });
+
+  it('draws adult hands and objects only: no child, and a story made up for the site', () => {
+    // The scene's own words name no person but "a student" and "the writer", and no animal but
+    // the rabbit of the made-up story.
+    const people =
+      /\b(child|children|kid|kids|girl|boy|baby|toddler|son|daughter|cat|dog|bird|fox|bear|deer|horse|mouse|duck|fish|owl|wolf|squirrel)s?\b/i;
+    expect(words).not.toMatch(people);
+    expect(scene.alt).toMatch(/two hands act out a story/);
+    expect(scene.alt).toContain('two trees and a rabbit');
+    // The drawing's own source block, comments included, says what it shows; it names no person
+    // and no other animal, and it records that nothing in it is traced.
+    const source = readFileSync(join(ROOT, 'src', 'data', 'sketch-drawings.ts'), 'utf8');
+    const start = source.indexOf('// Hands as Narrators (D89)');
+    const end = source.indexOf('\n  city: {', start);
+    expect(start).toBeGreaterThan(-1);
+    const block = source.slice(start, end);
+    expect(block).toContain('  reuptake: {');
+    expect(block).toMatch(/nothing in it is traced from the paper's figures/);
+    expect(block).toContain('Adult hands and objects only');
+    expect(block).toContain('two trees and a rabbit');
+    expect(block).not.toMatch(people);
+    // facts.md §5.8 records it: no child, and a story made up for the site.
+    const scenes = FACTS.slice(FACTS.indexOf('### 5.8 '), FACTS.indexOf('### 5.9 ')).replace(
+      /\s+/g,
+      ' ',
+    );
+    expect(scenes).toContain(
+      "The drawing shows no child, and its story (two trees and a rabbit) is made up for the site; it echoes nothing from the paper's figures, the video or its thumbnail.",
+    );
+    // Four regions, each opened by a comment that says what it draws, in story order: the
+    // table and the webcam, the hands and their story, a week later, the screen of part two.
+    expect(DRAWINGS.reuptake.regions).toHaveLength(4);
+    const opens = [
+      '// Part one: a long table, and a webcam',
+      '// Two hands act out the story over the table',
+      '// A calendar: a day marked, and the same day a week later',
+      '// Part two: a screen with the writing pane',
+    ].map((comment) => block.indexOf(comment));
+    expect(opens.every((index) => index > -1)).toBe(true);
+    expect([...opens].sort((a, b) => a - b)).toEqual(opens);
+  });
+
+  it('marks each reason on the screen, in line as well as color', () => {
+    const shapes = DRAWINGS.reuptake.regions.flatMap((region) => region.shapes);
+    for (const option of task.options) {
+      const part = `pick-${option.value}`;
+      const lines = shapes.filter((shape) => shape.part === part && shape.stroke);
+      expect(lines.length, part).toBeGreaterThan(0);
+      // On the screen of part two, or beside it: right of the calendar.
+      for (const shape of lines) {
+        const xs = (shape.d.match(/-?\d+(?:\.\d+)?/g) ?? [])
+          .map(Number)
+          .filter((_, index) => index % 2 === 0);
+        expect(Math.min(...xs), part).toBeGreaterThan(470);
+      }
+    }
+    /** The points of a path (its commands are M, L and C only, so the numbers come in pairs). */
+    const points = (d: string) => {
+      const numbers = (d.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+      return numbers.flatMap((x, index) => (index % 2 === 0 ? [[x, numbers[index + 1]!]] : []));
+    };
+    // Inside the margins the other drawings keep, so no mark sits at the card's edge.
+    for (const shape of shapes)
+      for (const [x, y] of points(shape.d)) {
+        expect(x, shape.part ?? shape.d.slice(0, 20)).toBeGreaterThanOrEqual(30);
+        expect(x, shape.part ?? shape.d.slice(0, 20)).toBeLessThanOrEqual(782);
+        expect(y, shape.part ?? shape.d.slice(0, 20)).toBeGreaterThanOrEqual(20);
+      }
+    const strokes = (part: string) =>
+      shapes.filter((shape) => shape.part === part && shape.stroke).flatMap((s) => points(s.d));
+    // The cursor dragged back hops along the timeline, clear of the video's frame above it.
+    const frame = shapes.find((shape) => shape.d.includes('M626 72 '))!;
+    const frameBottom = Math.max(
+      ...points(frame.d.slice(frame.d.indexOf('M626 72 '))).map(([, y]) => y),
+    );
+    expect(Math.min(...strokes('pick-forgot').map(([, y]) => y))).toBeGreaterThanOrEqual(
+      frameBottom + 5,
+    );
+    // The line struck out is crossed, above and below the text line it strikes (y 149 to 150).
+    const strike = strokes('pick-quality').filter(([x, y]) => x <= 596 && y < 156);
+    expect(Math.min(...strike.map(([, y]) => y))).toBeLessThan(147);
+    expect(Math.max(...strike.map(([, y]) => y))).toBeGreaterThan(152);
+  });
+});
+
 describe('the papers the scenes come from, and the teacher scenes (D73)', () => {
   const scene = (id: sketch.SceneId) => sketch.SCENES.find((item) => item.id === id)!;
   const words = (id: sketch.SceneId) => strings(scene(id)).join(' ');
@@ -505,6 +765,7 @@ describe('the papers the scenes come from, and the teacher scenes (D73)', () => 
       dorm: 'icalt-2026-interest-extraction',
       dining: 'icalt-2026-interest-extraction',
       puppet: 'hcii-2021-puppet-system',
+      reuptake: 'icids-2026-hands-as-narrators',
       city: 'dtrue-2026-csudt-framework',
       views: 'icalt-2021-visual-efficiency',
       // The Kinect scene is PRIS's in-person pilot, which the paper does not report (D75).
@@ -538,6 +799,7 @@ describe('the papers the scenes come from, and the teacher scenes (D73)', () => 
     for (const id of [
       'icalt-2026-interest-extraction',
       'hcii-2021-puppet-system',
+      'icids-2026-hands-as-narrators',
       'icalt-2021-visual-efficiency',
       'hcii-2022-information-retrieval',
       'icalt-2023-context-for-contextualizing',
