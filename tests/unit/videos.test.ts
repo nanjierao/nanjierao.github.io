@@ -1,8 +1,8 @@
 // Videos from Jimmy's YouTube channel on the site (D85): two papers' videos in publications.yaml,
-// the puppet system's development clips and the Kinect scene's two clips in src/data/clips.ts,
-// and the IoT build's facade. Each is held to content/facts.md (§5.5, §6 "Videos (D85)", §7),
-// and the videos kept off the site (scripts/lib/kept-off-videos.ts, by fingerprint) stay out of
-// the repository.
+// the puppet system's development clips, the Kinect scene's two clips and, under the Hands as
+// Narrators scene, that paper's own video (D89) in src/data/clips.ts, and the IoT build's
+// facade. Each is held to content/facts.md (§5.5, §6 "Videos (D85)", §7), and the videos kept
+// off the site (scripts/lib/kept-off-videos.ts, by fingerprint) stay out of the repository.
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -139,7 +139,7 @@ describe('development clips on /builds/puppet-system/ (facts.md §7)', () => {
 
 describe('the Kinect scene’s videos (facts.md §5.5)', () => {
   it('lists two clips under the PRIS pilot, as an early in-person classroom prototype', () => {
-    expect(Object.keys(SCENE_VIDEOS)).toEqual(['pris']);
+    expect(Object.keys(SCENE_VIDEOS)).toEqual(['reuptake', 'pris']);
     const { caption, videos } = SCENE_VIDEOS.pris!;
     expect(caption).toBe('On video, an early in-person classroom prototype:');
     expect(S5_5).toContain('captioned "an early in-person classroom prototype"');
@@ -152,6 +152,24 @@ describe('the Kinect scene’s videos (facts.md §5.5)', () => {
         new RegExp(`\`${video.id}\`, ${video.length},[^"]*\\("${video.caption}"\\)`),
       );
     expect(SCENES.some((scene) => scene.id === 'pris')).toBe(true);
+  });
+});
+
+describe('the Hands as Narrators scene’s video (facts.md §6 "Videos (D85)", D89)', () => {
+  it('lists the paper’s own video under the scene, as a whiteboard summary of the paper', () => {
+    const { caption, videos } = SCENE_VIDEOS.reuptake!;
+    expect(caption).toBe('On video, a whiteboard summary of the paper:');
+    const paper = withVideo.find((pub) => pub.id === 'icids-2026-hands-as-narrators')!;
+    expect(SCENES.find((scene) => scene.id === 'reuptake')!.paper).toBe(paper.id);
+    // The same video as the publication lists link, with the same length; its caption is the
+    // start of its title as uploaded.
+    expect(videos).toEqual([
+      { id: paper.video!.id, caption: 'Hands as Narrators', length: paper.video!.length },
+    ]);
+    expect(paper.video!.title.startsWith(`${videos[0]!.caption}:`)).toBe(true);
+    expect(S6_VIDEOS.replace(/\s+/g, ' ')).toContain(
+      `[1]'s video is also listed under the home page's Hands as Narrators scene (§5.8, D89), as "${caption} ${videos[0]!.caption} (${videos[0]!.length})".`,
+    );
   });
 });
 
@@ -180,9 +198,11 @@ describe('every video the site links', () => {
     build('iot-curiosity-detector').video!.id,
   ];
 
-  it('has a well-formed id, once, and a length in m:ss', () => {
-    expect(shown).toHaveLength(10);
-    expect(new Set(shown).size).toBe(shown.length);
+  it('has a well-formed id, once in each place, and a length in m:ss', () => {
+    expect(shown).toHaveLength(11);
+    // One video is in two places: the ICIDS 2026 paper's, in the publication lists and under
+    // the scene drawn from the paper (D89).
+    expect(shown.filter((id, index) => shown.indexOf(id) !== index)).toEqual(['RTCDxiQVwL8']);
     for (const id of shown) {
       expect(() => youtubeId.parse(id), id).not.toThrow();
       expect(isVideoId(id), id).toBe(true);
@@ -201,6 +221,7 @@ describe('every video the site links', () => {
       ...withVideo.map((pub) => pub.video!.title),
       ...clips.map((clip) => clip.caption),
       SCENE_VIDEOS.pris!.caption,
+      SCENE_VIDEOS.reuptake!.caption,
       ...sceneVideos.map((video) => video.caption),
       build('iot-curiosity-detector').video!.title,
     ];
