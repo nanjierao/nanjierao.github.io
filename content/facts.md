@@ -279,6 +279,72 @@ they supersede the CVs and the research statement wherever they differ.
   and keystroke with a WebGazer.js gaze stream; two-part study, **N = 24**; returning to recorded
   hand enactments took about a quarter of writing time; four strategies, five behaviorally
   inferred reasons; design implications for authoring tools.
+  The paper's own words and numbers, for the home page's Hands as Narrators scene (§5.8, D89).
+  Source: the authors' copy Jimmy sent on Nov 28, 2026 (§6 [1]), read on Nov 30, 2026; the
+  section or table of each is given. "Reuptake episode", "sustained" and "cursory" are the
+  paper's terms; the site says "return to the recording" and "longer than a second".
+  - The study (§3, §4, §4.1): a two-part online study via Zoom with **24** university
+    participants, its two sessions about a week apart. In part 1 each participant created a
+    short story and recorded it as a hand enactment, acting out story events with their hands
+    while narrating, in front of a webcam. They were told they would write the story a week
+    later and could refer back to the recording, so they were not asked to memorize it. In
+    part 2 a web platform played their own enactment video on one side of the screen and a
+    free-text writing pane on the other, with play, pause and a draggable timeline scrubber;
+    every transport action and keystroke was time-stamped and logged alongside a gaze stream
+    that WebGazer.js infers from the webcam.
+  - Idea reuptake (abstract, §1): the return trip, the process by which storytellers later
+    retrieve the externalized ideas and fold them back into a written text.
+  - Episodes (§3, §5): the researchers coded the episodes by hand, from repeated viewing of the
+    screen recordings (the gaze dot, dimmed during the study, made visible again in them); the
+    platform logged the events and the gaze, and did not find episodes or reasons. A shift of
+    gaze to the video, paired with a concurrent logged event (a drag, pause, play or keystroke),
+    marks an episode of idea reuptake, so each episode is anchored to a recorded event rather
+    than to webcam gaze, which is spatially noisy, alone. Sustained episodes last longer than
+    one second, cursory ones one second or less. A single coder applied the behavioral codes
+    (what each writer did with the video and the text); the reason for each episode, inferred
+    from the sequence of those codes, was double-coded by two coders (Cohen's κ = .87), the
+    remaining disagreements resolved by consensus. That reliability is agreement between coders,
+    not the participants' own accounts (§8). Tools that would detect episodes on their own (a
+    reminder when the gaze pattern indicates forgetting, a strategy-aware authoring tool) are
+    design implications and future work only: "the present study did not test such a system"
+    (§7.2, §8).
+  - How often (§6.1, Table 1): on average **11.9** sustained episodes per participant (SD 1.7),
+    **17.7** s each (SD 8.4), and 4.7 cursory ones (SD 1.9) of 0.8 s each; 285 sustained and 112
+    cursory episodes in all, **397**.
+  - Writing time (§6.4, Table 4): sustained reuptake took 210.6 s per participant (SD 14.7) of
+    838.5 s of writing (SD 389.3): "roughly a quarter of total writing time" (the abstract, §7.1)
+    or "more than a quarter" (§6.4). Writing time varied widely, so the quarter describes the
+    average session, not every participant (§6.4).
+  - Four strategies (§6.2, Table 2), told apart by when the writer returned to the video:
+    Recurrent, **13 of 24** (watched the video through once, began writing, then returned to it
+    as the need arose); Concurrent, 7 of 24 (let the video keep playing and wrote slightly
+    behind it); Holistic, 2 of 24 (one complete pass before writing began); Specific, 2 of 24
+    (paused at particular moments before writing).
+  - Five reasons (§6.3, Table 3), of the 397 episodes: forgot details **249** (62.7%), by far
+    the most common, met mainly by dragging the video cursor to the part needed; organize
+    connections 55 (28 sustained, 27 cursory: paused writing, found related elements, went on
+    writing, in 24 of them at a different location); confirm completion 49 (36 of them cursory:
+    after a paragraph, a brief glance to verify what was already known); improve quality 37 (24
+    cursory, 13 sustained: stopped writing, watched the video, reworked the writing);
+    distraction 7 (all sustained: a stretch of neither watching nor writing, then the video
+    again). Participants also re-forgot ideas they had recovered earlier in the same session,
+    once their attention shifted to wording, spelling and grammar.
+  - Navigation (§6.4, Table 4): reaching a desired point in the video took **3.4** drags on
+    average (SD 1.3); per episode, two drags in 21.8% of cases, three in 32.7%, four in 35.4%
+    and five in 10.1%, three or four together 68.1%. "Navigation, in other words, was not a
+    quick preamble to reuptake but a substantial part of it."
+    Not on the site: Table 4 also gives 6.5 s per drag (SD 2.7), which §6.4 calls "more than a
+    third of the time in a typical reuptake episode", and 22.1 s of dragging per participant
+    (SD 3.5). They do not agree with the rest: 3.4 drags of 6.5 s make 22.1 s, longer than a
+    sustained episode (17.7 s) and the time for one moment rather than a session; Table 3 counts
+    233 episodes with a drag in their sequence (178 + 55), about 9.7 per participant, 19 of them
+    one second or less. `TODO(jimmy)`: which drag figures are right? Until you say, the scene
+    shows the 3.4 drags only.
+  - Limits (§5, §7.2, §8): story quality was not measured, and returning to the recording may
+    be productive engagement rather than friction; with 24 participants the numbers are a
+    descriptive map, not population estimates.
+  - Funding (Acknowledgments): NSF grant 1736225, To Enact, To Tell, To Write: A Bridge to
+    Expressive Writing through Digital Enactment, the grant of the puppet system below.
 - Flexible low-cost digital puppet system (NSF *To Enact, To Tell, To Write*; HCII 2021). The
   grant, as the HCII 2021 authors' copy Jimmy sent on Nov 29, 2026 prints it (p. 1): "National
   Science Foundation Grant #1736225 To Enact, To Tell, To Write: A Bridge to Expressive Writing
@@ -381,18 +447,20 @@ scene.
   vs. speech-triggered"; read in that order it contradicts the speech-triggered result above.
   `TODO(jimmy)`: which app scored 52.9?
 
-### 5.8 Sketch scenes (D68, D73, D76, D79)
+### 5.8 Sketch scenes (D68, D73, D76, D79, D89)
 Source: Jimmy's design notes and sketch prototype of Nov 24, 2026 (not in this repository), for
 the first five scenes; for the four teacher scenes (D73, D75), his review and answers relayed on
-Nov 25, 2026, and the papers as §5.5 gives them. The
+Nov 25, 2026, and the papers as §5.5 gives them; for the Hands as Narrators scene (D89), his
+message of Nov 30, 2026 and the paper as §5.4 gives it. The
 scenes use the facts of the sections named below. What comes only from the design is marked
 "design". Interests, records, reports and posts shown in the scenes are made up, and each scene
 says so.
 
 - Title: "How AI learns about people and places". Subtitle: "Each scene shows where the data
-  comes from, what the system builds from it, and who checks it." All nine scenes are on the
-  home page: the five below, then the four teacher scenes (Jimmy's decision of Nov 25, 2026,
-  D76); /research/teacher-support/ lists the teacher scenes and links each to the home page.
+  comes from, what the system builds from it, and who checks it." All ten scenes are on the
+  home page: the six below (the Hands as Narrators scene since Nov 30, 2026, D89), then the four
+  teacher scenes (Jimmy's decision of Nov 25, 2026, D76); /research/teacher-support/ lists the
+  teacher scenes and links each to the home page.
 - Scene 0, Tracker Toolbox (§7; labeled a prototype; no numbers): it logs clicks, scrolls and
   searches, follows gaze with WebGazer.js, maps records to page content, and asks the learner
   once a minute. Design: the pop-up in the scene asks "Did you learn something in the last
@@ -412,6 +480,29 @@ says so.
   Bluetooth, animated in Unity in real time; perception study with 23 MTurk workers. Design: the
   drawing shows a storyteller at a classroom table with a camera, and the scene says the IMU is
   on the puppet.
+- Hands as Narrators scene, "Story, webcam" (§5.4, ICIDS 2026; D89), after the puppet in the
+  Hands group. Jimmy, Nov 30, 2026: "How AI learns about people and places - hands - my icids
+  2026 paper is not in a scene? But actually that was using hand to enact? I have attached files
+  you could potentially reuse for that". He attached the script and captions of his whiteboard
+  video of the paper and its thumbnail (none of them in this repository). The steps follow the
+  script's arc, in its words where they fit: part one, a short story acted out with the hands
+  while narrating, in front of a webcam (hand enactment), to be written a week later; part two,
+  about a week later, the story written beside the student's own video, with every play, pause,
+  drag and keystroke logged and gaze followed through the webcam; each look back at the video,
+  tied to a logged action, one return trip, an episode of idea reuptake. The visitor picks one
+  of the five reasons and sees its count of the 397 episodes; the results give roughly a
+  quarter of total writing time (11.9 returns per writer of about 17.7 s), the strategies (13 of
+  24 Recurrent; 7, 2 and 2) and 3.4 drags to reach one moment (not the seconds per drag: see
+  the `TODO(jimmy)` in §5.4). The summary says who did what: the platform logged, and the
+  researchers' coding of the screen recordings built the returns and their reasons; its
+  "Checked by" gives the second coder (κ = .87) and the anchoring to logged events. The note
+  says that the researchers inferred the reasons from behavior and that story quality was not
+  measured. Every number is the paper's, from §5.4. The paper's video is listed under the scene
+  (§6 "Videos (D85)"). Design: the table, the webcam, the two adult hands (one spread like a
+  tree, one shaped like a rabbit), the story they tell (two trees and a rabbit, in a cloud), the
+  calendar, the screen and the mark of each reason. The drawing shows no child, and its story
+  (two trees and a rabbit) is made up for the site; it echoes nothing from the paper's figures,
+  the video or its thumbnail.
 - Scene 4, flooded street (§5.3; labeled simulated; names the coauthors since the author list
   was verified on Nov 25, 2026): sensor anomaly, citizen report and social post in the same map
   cell; when two agree, a one-tap verification quest; when three agree, confirmed; an LLM
@@ -733,6 +824,11 @@ to decide). Titles as uploaded and lengths from the channel's uploads list, publ
 its RSS feed, all read on Nov 29, 2026:
 - [1] `RTCDxiQVwL8` "Hands as Narrators: what happens when a storyteller returns to their own recording? (ICIDS 2026)", 4:19. Published 2026-11-28.
 - [10] `XIZID45ag-c` "A Design Framework for Gamified, LLM-Assisted Crowd-Sourced Urban Digital Twins | DTRUE 2026", 0:50. Published 2026-11-20.
+
+[1]'s video is also listed under the home page's Hands as Narrators scene (§5.8, D89), as "On
+video, a whiteboard summary of the paper: Hands as Narrators (4:19)". It is a whiteboard
+animation: the script of the video, which Jimmy sent on Nov 30, 2026, calls it his whiteboard
+video of the paper.
 
 [6]'s video `OX2zRUeDojg` and [12]'s `9AHrOjfYdMc` stay where they are, on their build pages
 (§7), and the publication lists do not link them. The 30-second IEEE VR 2020 teaser is not used:

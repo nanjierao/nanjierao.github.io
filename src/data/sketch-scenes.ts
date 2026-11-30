@@ -1,13 +1,22 @@
-// Words and structure of the sketch scenes (D68, D73, D75, D76): all nine are on the home page,
-// five on learners, hands and a city, and four teacher scenes; /research/teacher-support/ lists
-// the teacher scenes and links each to its place there. Every statement comes from
+// Words and structure of the sketch scenes (D68, D73, D75, D76, D89): all ten are on the home
+// page, six on learners, hands and a city, and four teacher scenes; /research/teacher-support/
+// lists the teacher scenes and links each to its place there. Every statement comes from
 // content/facts.md (§5.1, §5.3, §5.4, §5.5, §7, §5.8); tests/unit/learners-teachers.test.ts reads
 // every string here and checks its numbers against that file. The line drawings are in
-// sketch-drawings.ts. Interests, records, reports, posts and students shown in the scenes are
-// made up, and each scene says so.
+// sketch-drawings.ts. Interests, records, reports, posts, students and stories shown in the
+// scenes are made up, and each scene says so.
 
 export type SceneId =
-  'tracker' | 'dorm' | 'dining' | 'puppet' | 'city' | 'views' | 'pris' | 'zoom' | 'context';
+  | 'tracker'
+  | 'dorm'
+  | 'dining'
+  | 'puppet'
+  | 'reuptake'
+  | 'city'
+  | 'views'
+  | 'pris'
+  | 'zoom'
+  | 'context';
 
 export const SKETCH_SUBTITLE =
   'Each scene shows where the data comes from, what the system builds from it, and who checks it.';
@@ -20,11 +29,12 @@ export interface SceneGroup {
 /**
  * The home page's scene buttons, grouped by what is being observed. The teacher scenes are one
  * per teacher-facing paper, and for PRIS two, its in-person pilot with a Kinect and then the
- * study on Zoom that the paper reports (D73, D75); they are on the home page since D76.
+ * study on Zoom that the paper reports (D73, D75); they are on the home page since D76. The
+ * hands are the puppet's and, since D89, a storyteller's own, for Hands as Narrators.
  */
 export const SCENE_GROUPS: SceneGroup[] = [
   { label: 'Learners', scenes: ['tracker', 'dorm', 'dining'] },
-  { label: 'Hands', scenes: ['puppet'] },
+  { label: 'Hands', scenes: ['puppet', 'reuptake'] },
   { label: 'City', scenes: ['city'] },
   { label: 'Teachers', scenes: ['views', 'pris', 'zoom', 'context'] },
 ];
@@ -56,7 +66,10 @@ export type Glyph =
   | 'pin'
   | 'card'
   | 'clock'
-  | 'runner';
+  | 'runner'
+  | 'play'
+  | 'drag'
+  | 'keys';
 
 export interface Entry {
   glyph: Glyph;
@@ -135,8 +148,8 @@ export interface Verdict {
 }
 
 /**
- * Teacher scenes: the visitor picks one option, and the drawing and the outcome follow it. The
- * drawing's shapes for an option carry the part `pick-<value>`.
+ * Teacher scenes and the Hands as Narrators scene: the visitor picks one option, and the drawing
+ * and the outcome follow it. The drawing's shapes for an option carry the part `pick-<value>`.
  */
 export interface ChooseTask {
   kind: 'choose';
@@ -473,6 +486,125 @@ export const SCENES: Scene[] = [
       'Puppet storytelling system, built for the NSF project To Enact, To Tell, To Write (HCII 2021).',
     note: 'The drawing is an illustration, not a picture of the system.',
     paper: 'hcii-2021-puppet-system',
+  },
+  {
+    // Hands as Narrators (ICIDS 2026; D89). Its steps follow the arc of Jimmy's whiteboard video of
+    // the paper, in its words where they fit; every number is the paper's (facts.md §5.4).
+    id: 'reuptake',
+    label: 'Story, webcam',
+    heading: 'A story told with the hands, and the return trip to its recording',
+    alt: 'Line drawing: on the left, two hands act out a story over a table in front of a webcam, one spread like a tree and one shaped like a rabbit, under a cloud that holds the story, two trees and a rabbit. A calendar marks a day and the same day a week later. On the right, a screen shows a writing pane beside a video of the same hands, with a ring where the writer looks and a timeline with a cursor; a mark on the screen shows the reason picked for going back to the video.',
+    steps: [
+      { line: 'Part one: a table in front of a webcam.', draw: 0 },
+      {
+        line: 'A student makes up a short story and acts it out with their hands while narrating. This is hand enactment.',
+        draw: 1,
+      },
+      {
+        line: 'They are told they will write the story a week later and can go back to the recording, so they need not memorize it.',
+        draw: 2,
+      },
+      {
+        line: 'Part two, about a week later: their own video on one side of the screen, a pane for writing on the other.',
+        draw: 3,
+      },
+      {
+        line: 'The platform logs every play, pause, drag and keystroke, and follows their gaze through the webcam.',
+        flyFrom: 'screen',
+        reveal: [0, 1, 2, 3],
+      },
+      {
+        line: 'Each look back at the video, tied to a logged action, is one return trip: an episode of idea reuptake.',
+      },
+      { line: 'Why does the writer go back?' },
+    ],
+    panel: {
+      title: 'What the platform logs',
+      empty: 'Nothing logged yet.',
+      entries: [
+        {
+          glyph: 'play',
+          name: 'Play and pause',
+          why: 'each play and pause of the student’s own video',
+        },
+        {
+          glyph: 'drag',
+          name: 'Drag',
+          why: 'the cursor dragged along the timeline to reach a moment',
+        },
+        { glyph: 'keys', name: 'Keystrokes', why: 'every key typed in the writing pane' },
+        {
+          glyph: 'gaze',
+          name: 'Gaze',
+          why: 'where on the screen they look, from the webcam, with WebGazer.js',
+        },
+      ],
+    },
+    task: {
+      kind: 'choose',
+      prompt: 'Pick a reason for going back, and see how often the study inferred it.',
+      question: 'Reason',
+      options: [
+        {
+          value: 'forgot',
+          label: 'Forgot details',
+          outcome:
+            'Forgot details: 249 of 397 episodes (62.7%), by far the most common. Writers even re-forgot ideas they had recovered in the same session, once wording, spelling and grammar took their attention.',
+        },
+        {
+          value: 'organize',
+          label: 'Organize connections',
+          outcome:
+            'Organize connections: 55 of 397 episodes. The writer paused, found related elements in the video, and went on writing, at times in another place.',
+        },
+        {
+          value: 'confirm',
+          label: 'Confirm completion',
+          outcome:
+            'Confirm completion: 49 of 397 episodes, 36 of them a second or less: after a paragraph, a quick look to verify what was already known, then on.',
+        },
+        {
+          value: 'quality',
+          label: 'Improve quality',
+          outcome:
+            'Improve quality: 37 of 397 episodes, 24 of them a second or less: the writer stopped, checked the video and reworked the wording.',
+        },
+        {
+          value: 'distraction',
+          label: 'Distraction',
+          outcome:
+            'Distraction: 7 of 397 episodes, all longer than a second: after a stretch of neither watching nor writing, the writer went back to the video to pick up the story.',
+        },
+      ],
+      sample: 'forgot',
+      sampleNote: 'A sample is shown.',
+    },
+    results: [
+      {
+        big: 'Roughly a quarter',
+        text: 'of total writing time went to the return trip: on average 11.9 returns per writer that lasted more than a second, about 17.7 seconds each.',
+      },
+      {
+        big: '13 of 24',
+        text: 'writers watched the video through once, began writing, and went back as the need arose. Of the rest, 7 wrote while it played, 2 watched it all before writing, and 2 paused only at particular moments.',
+      },
+      {
+        big: '3.4 drags',
+        text: 'on average to reach one moment of the linear video: navigation was not a quick preamble to the return trip but a substantial part of it.',
+      },
+    ],
+    locked: 'Pick a reason to see what the study found.',
+    summary: {
+      data: 'The student’s own recording of their hands, and a log of video actions, keystrokes and webcam gaze while they write',
+      builds:
+        'The researchers’ coding of the screen recordings: each return to the recording, with a reason inferred from behavior',
+      checkedBy:
+        'A second coder (Cohen’s κ = .87), with each return anchored to a logged event to offset webcam gaze noise',
+    },
+    source:
+      'Hands as Narrators: a two-part online study with 24 university students, funded by the NSF project To Enact, To Tell, To Write (ICIDS 2026).',
+    note: 'The drawing is an illustration, not a picture of the study: the hands and their story are made up for it. The researchers inferred the reasons from what writers did, not from what they said, and the study did not measure story quality.',
+    paper: 'icids-2026-hands-as-narrators',
   },
   {
     id: 'city',
