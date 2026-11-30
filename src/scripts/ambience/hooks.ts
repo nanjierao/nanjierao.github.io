@@ -8,8 +8,12 @@ export interface Carrier {
   element: HTMLElement;
 }
 
-/** What the art tells the card: its carriers, and how to hold still while the card is open. */
+/**
+ * What the art tells the card: its carriers, and how to hold still while the card is open; and
+ * what the card asks to hear: that the art has placed or moved its carriers (a new painting).
+ */
 export const artHooks: {
   carriers?: () => Carrier[];
   hold?: (on: boolean) => void;
+  changed?: () => void;
 } = {};

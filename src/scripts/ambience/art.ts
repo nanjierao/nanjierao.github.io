@@ -1,4 +1,4 @@
-// The art of the backgrounds (D80), loaded after first paint for Sea life and Memory pieces.
+// The art of the backgrounds (D80, D84), loaded after first paint for Sea life and Memory pieces.
 //
 // Where: only in free space. It measures, in the browser, how far the window's edges are from
 // the widest content (the boxes marked data-amb-content: the header, the band, main and the
@@ -10,158 +10,32 @@
 // enough; otherwise nothing is drawn. The layer is decorative: aria-hidden, no tab stops, and the
 // pointer passes through it except over the carriers in the margins.
 //
-// What: Sea life is a column of paper cut-outs under a water line, one creature per work, all at
-// one scale and at even steps down the margin. Memory pieces is a chandelier in each margin: a
-// thin ring at the top with strands of small tiles, longest in the middle; one larger framed
-// tile per work. Which creature and color stand for which work comes with the findings
+// What (D84): Sea life is a painted ocean wall filling each margin with a crowd of paper cut-outs
+// on it (sea.ts); Memory pieces is a tall cascade of small mirrors and photographs hanging from a
+// ring (pieces.ts). Both are painted as still images, in a worker where the browser can paint in
+// one, else on this thread step by step, after first paint and again when the margins, the theme
+// or the pixel density change (a change of size once it has settled). What a page painted is
+// kept for the visit, so that the next page with the same margins shows it at once. Over them:
+// one carrier per work (a larger cut-out, colored, pinned and lit, or a framed photograph among
+// the tiles) and, for Memory pieces, two glints and a turning tile per margin. Which creature and color stand for which work comes with the findings
 // (src/data/ambience.ts). Works that share a thread sit in the same margin, so that the card can
-// join them with curves; the margins are balanced as far as the threads allow. A click on a
-// creature or a framed tile loads the card, the first time, and opens a finding from that work.
-// The band's motif has no carriers and stands for no work: it draws without the findings.
+// join them with curves. A click on a carrier loads the card, the first time, and opens a finding
+// from that work. The band's motif has no carriers and stands for no work.
 //
-// Motion: transforms and opacity only, on a few groups per margin (each animated element is
-// restyled on every frame the page draws, so they are few), none under reduced motion, all held
-// still while the tab is hidden, the card is open, the art is out of view or the visitor
-// scrolls (it moves again a moment after the scrolling stops). Nothing follows the scroll, and
-// a toolbar that hides or shows while a phone or tablet scrolls changes nothing that is drawn.
+// Motion: transforms and opacity only, on a few elements per margin (each animated element is
+// restyled on every frame the page draws), none under reduced motion, all held still while the
+// tab is hidden, the card is open, the art is out of view or the visitor scrolls (it moves again
+// a moment after the scrolling stops). Nothing follows the scroll, and a toolbar that hides or
+// shows while a phone or tablet scrolls changes nothing that is drawn.
 import css from './art.css?inline';
 import { loadFindings, onFindings } from './data.ts';
 import { artHooks, type Carrier } from './hooks.ts';
+import { at, make, type Look } from './dom.ts';
+import type { Job, Painted } from './kit.ts';
 import { loadCard, openFinding } from './open.ts';
-import type { Ambience, AmbiencePayload, Creature } from './types.ts';
+import type { Ambience, AmbiencePayload } from './types.ts';
 
 const root = document.documentElement;
-
-/** The small tiles of Memory pieces and the band's creatures: decoration, standing for no work. */
-const TILE_COLORS = ['blue', 'rose', 'sand', 'warm', 'green', 'violet', 'paper'] as const;
-
-/** An outline of about 1.3 px at any size: --k is the inverse of the creature's scale. */
-const EDGE = 'style="stroke:var(--e);stroke-width:calc(1.3px * var(--k, 1));stroke-linejoin:round"';
-const body = (d: string, more = '') => `<path fill="var(--b)" ${EDGE} d="${d}"${more}/>`;
-/** Limbs drawn as strokes: the outline under them, then the limb in the body's color. */
-const limbs = (width: number, d: string) =>
-  `<path fill="none" stroke-linecap="round" style="stroke:var(--e);stroke-width:calc(${width}px + 2.6px * var(--k, 1))" d="${d}"/>` +
-  `<path fill="none" stroke="var(--b)" stroke-width="${width}" stroke-linecap="round" d="${d}"/>`;
-const lines = (width: number, d: string) =>
-  `<path fill="none" stroke="var(--d)" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" d="${d}"/>`;
-
-/**
- * Each creature's drawing, in units of one shared scale: [width, height, body]. The band's motif
- * takes the first of them, so the long, low ones come first.
- */
-const SHAPES: Record<Creature, [number, number, string]> = {
-  fish: [
-    60,
-    34,
-    body('M21 7C25 1 33 1 37 9Z') +
-      body('M3 17C9 6 27 2 40 11L55 3C52 12 52 22 55 31L40 23C27 32 9 28 3 17Z') +
-      lines(1.5, 'M19 9Q23 17 19 25M27 10Q30 17 27 25M44 11L48 17L44 23') +
-      lines(3.4, 'M12 15h.01'),
-  ],
-  whale: [
-    64,
-    30,
-    body(
-      'M2 18C2 10 12 6 26 6 38 6 46 10 52 15L60 9C61 13 60 17 58 19 60 21 61 25 60 28L52 22C46 26 38 28 26 28 12 28 2 25 2 18Z',
-    ) +
-      lines(1.4, 'M7 21.5Q20 25.5 36 23.5M24 21Q27 26 32 25.5') +
-      lines(2.6, 'M11 15h.01'),
-  ],
-  turtle: [
-    60,
-    58,
-    body(
-      'M30 2.5C33 2.5 35 5.5 35 9S33 15 30 15 25 12.5 25 9 27 2.5 30 2.5ZM17 23C10 17 4 16 1 20 5 24 11 27 17 29ZM43 23C50 17 56 16 59 20 55 24 49 27 43 29ZM19 41C14 45 12 50 13 54 17 52 21 48 23 45ZM41 41C46 45 48 50 47 54 43 52 39 48 37 45ZM28 47L30 53 32 47Z',
-    ) +
-      body('M30 14.5C39 14.5 44.5 22 44.5 31S39 47.5 30 47.5 15.5 40 15.5 31 21 14.5 30 14.5Z') +
-      lines(
-        1.4,
-        'M24 25L30 21 36 25V33L30 37 24 33ZM30 21V16M36 25L42.5 22M36 33L42.5 37M30 37V46M24 33L17.5 37M24 25L17.5 22',
-      ) +
-      lines(2.4, 'M28 7h.01M32 7h.01'),
-  ],
-  octopus: [
-    44,
-    52,
-    limbs(
-      3.4,
-      'M14 26C8 32 4 37 6 43 7 46 11 46 11 42M19 27C17 34 15 41 18 48M25 27C27 34 29 41 26 48M30 26C36 32 40 37 38 43 37 46 33 46 33 42',
-    ) +
-      body('M22 3C31 3 36 10 36 18 36 23 33 26 31 28H13C11 26 8 23 8 18 8 10 13 3 22 3Z') +
-      lines(1.4, 'M17 9.5Q22 7 27 9.5') +
-      lines(3, 'M17.5 17h.01M26.5 17h.01'),
-  ],
-  jellyfish: [
-    34,
-    54,
-    limbs(
-      1.8,
-      'M9 22C7 29 12 34 9 41 8 44 9 47 10 49M17 22C19 31 14 37 17 47M25 22C27 29 22 35 25 42',
-    ) +
-      body('M3 20C3 8 31 8 31 20 28 22.5 25.5 21 23 20 20 22.5 14 22.5 11 20 8.5 21 6 22.5 3 20Z') +
-      lines(1.4, 'M10.5 12Q9 16 10.5 19M17 10.5V19M23.5 12Q25 16 23.5 19'),
-  ],
-  crab: [
-    48,
-    36,
-    limbs(2.2, 'M11 14L15 19M37 14L33 19M12 25L5 28M12 28L7 33M36 25L43 28M36 28L41 33') +
-      body(
-        'M24 12C33 12 38 17 38 22S32 31 24 31 10 27 10 22 15 12 24 12ZM8 3C3 4 1 9 4 13 6 15 9 15 11 13L8 10 13 9C13 5 11 3 8 3ZM40 3C45 4 47 9 44 13 42 15 39 15 37 13L40 10 35 9C35 5 37 3 40 3Z',
-      ) +
-      lines(1.4, 'M17 21Q24 25 31 21') +
-      lines(2.6, 'M20.5 16h.01M27.5 16h.01'),
-  ],
-  starfish: [
-    40,
-    39,
-    body(
-      'M15.4 14.7Q20 -4 24.6 14.7Q43.8 13.3 27.4 23.4Q34.7 41.2 20 28.8Q5.3 41.2 12.6 23.4Q-3.8 13.3 15.4 14.7Z',
-      ' transform="translate(0 3)"',
-    ) + lines(2.4, 'M20 13h.01M30.5 20.6h.01M26.5 32.9h.01M13.5 32.9h.01M9.5 20.6h.01M20 24h.01'),
-  ],
-};
-
-const CREATURES = Object.keys(SHAPES) as Creature[];
-
-/** The symbols, once per layer; the card's overlay reuses them for the carriers it lifts. */
-function symbols(): string {
-  const defs = Object.entries(SHAPES)
-    .map(
-      ([id, [w, h, shape]]) => `<symbol id="amb-s-${id}" viewBox="0 0 ${w} ${h}">${shape}</symbol>`,
-    )
-    .join('');
-  return `<svg width="0" height="0" style="position:absolute"><defs>${defs}</defs></svg>`;
-}
-
-let kind: Ambience = 'plain';
-let data: AmbiencePayload | undefined;
-/** When the findings last failed to load: the margins wait a while before they try again. */
-let failedAt = 0;
-const RETRY = 30_000;
-let layer: HTMLElement | undefined;
-let motif: HTMLElement | undefined;
-/** The background whose art is on the page now: a redraw of it does not fade in again. */
-let shown: Ambience | undefined;
-let carriers: Carrier[] = [];
-let signature = '';
-let frame = 0;
-let seed = 1;
-
-/** A seeded random number, so the art is the same on every page and every rebuild. */
-function random(): number {
-  seed = (seed + 0x6d2b79f5) | 0;
-  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-}
-
-const between = (a: number, b: number) => a + random() * (b - a);
-const round = (n: number) => Math.round(n * 10) / 10;
-/** An animation's duration and a negative delay, so nothing moves in step. */
-const timing = (a: number, b: number) => {
-  const t = between(a, b);
-  return `--t:${round(t)}s;--o:-${round(between(0, t))}s;`;
-};
 
 // ---- Where the art may go ----
 
@@ -235,43 +109,40 @@ function steadyHeight(): number {
   return height || window.innerHeight;
 }
 
-interface Column {
-  side: 'left' | 'right';
-  x: number;
-  width: number;
-}
-
 interface Plan {
-  columns: Column[];
+  columns: Array<{ side: 'left' | 'right'; x: number; width: number }>;
   top: number;
   height: number;
   /** The band motif: its start and width inside the band, when no margin has art. */
-  motif?: { x: number; width: number; band: number };
+  motif?: { x: number; width: number };
 }
 
+/**
+ * The columns: where a margin holds at least 4rem besides a 1.5rem gap to the content and a
+ * 0.5rem inset from the window's edge. Sea life's wall takes the whole of it; Memory pieces'
+ * cascade up to 15rem, in its middle. Both run from 0.5rem under the window's top to 0.5rem
+ * above its foot: the layer is fixed to the window, so the walls sit the same at every scroll
+ * position (at the top of a page they stand beside the header).
+ */
 function plan(): Plan {
   const unit = rem();
   const gap = 1.5 * unit;
   const edge = 0.5 * unit;
-  const min = 4 * unit;
-  const max = 11 * unit;
+  const max = kind === 'sea' ? Infinity : 15 * unit;
   const width = root.clientWidth;
   const { left, right } = contentEdges();
-  const columns: Column[] = [];
+  const columns: Plan['columns'] = [];
   const free = { left: Math.max(0, left), right: Math.max(0, width - right) };
   for (const side of ['left', 'right'] as const) {
-    // The gap to the content and the inset from the window's edge come off the free width.
     const room = free[side] - gap - edge;
-    if (room < min) continue;
+    if (room < 4 * unit) continue;
     const w = Math.min(max, room);
     const x = side === 'left' ? edge + (room - w) / 2 : right + gap + (room - w) / 2;
-    columns.push({ side, x: Math.round(x), width: Math.round(w) });
+    columns.push({ side, x: Math.round(x), width: Math.floor(w) });
   }
+  if (columns.length)
+    return { columns, top: Math.round(edge), height: Math.round(steadyHeight() - 2 * edge) };
   const band = document.querySelector<HTMLElement>('[data-amb-band]');
-  if (columns.length) {
-    const top = band ? band.getBoundingClientRect().top + scrollY : 0;
-    return { columns, top: Math.round(top + 1.25 * unit), height: steadyHeight() };
-  }
   // No margin: the empty start of the band, left of its buttons. The window's height plays no
   // part in it, so a phone's toolbar coming and going changes nothing.
   const result: Plan = { columns, top: 0, height: 0 };
@@ -286,10 +157,15 @@ function plan(): Plan {
   const first = Math.min(...controls.map((c) => c.getBoundingClientRect().left - bandBox.left));
   const room = first - start - 0.75 * unit;
   // One line of controls only: a wrapped band has no empty start to speak of. 3rem holds one
-  // creature or a chandelier of five strands (a 360 px phone has 52 px, a 375 px phone 67 px).
+  // creature or a small chandelier (a 360 px phone has 52 px, a 375 px phone 67 px). Sea life's
+  // window of the sea grows to 16rem; Memory pieces' chandelier keeps a phone's proportions,
+  // about 3:1, up to 5.25rem.
   const oneLine = band.offsetHeight <= (parseFloat(style.minHeight) || 2 * unit) + 1;
   if (oneLine && room >= 3 * unit)
-    result.motif = { x: start, width: Math.min(16 * unit, room), band: band.offsetHeight };
+    result.motif = {
+      x: start,
+      width: Math.round(Math.min((kind === 'sea' ? 16 : 5.25) * unit, room)),
+    };
   return result;
 }
 
@@ -313,317 +189,196 @@ function sides(payload: AmbiencePayload): [number[], number[]] {
   return [out[0].sort((a, b) => a - b), out[1].sort((a, b) => a - b)];
 }
 
-// ---- Drawing ----
+// ---- Painting: in a worker where it can be, else here, step by step ----
 
-function creature(
-  species: Creature,
-  color: string,
-  scale: number,
-  x: number,
-  y: number,
-  flip: boolean,
-  attributes: string,
-  motion = '',
-): string {
-  const [sw, sh] = SHAPES[species];
-  const w = Math.round(sw * scale);
-  const h = Math.round(sh * scale);
-  const turn = flip ? ` transform="translate(${sw} 0) scale(-1 1)"` : '';
-  return (
-    `<i class="amb-c${motion ? ' amb-bob amb-a' : ''}"${attributes} style="left:${round(x)}px;top:${round(y)}px;width:${w}px;height:${h}px;${motion}">` +
-    `<svg class="amb-cr amb-hit" viewBox="-2 -2 ${sw + 6} ${sh + 7}" style="--b:var(--amb-${color});--k:${Math.round(100 / scale) / 100}"><g${turn}>` +
-    `<use class="amb-sh" href="#amb-s-${species}" x="1.5" y="2.5" width="${sw}" height="${sh}"/>` +
-    `<use href="#amb-s-${species}" width="${sw}" height="${sh}"/></g></svg></i>`
+type Art = 'sea' | 'pieces';
+
+/** Each background's own part of the art (sea-look.ts, pieces-look.ts), loaded when chosen. */
+const looks: Partial<Record<Art, Look>> = {};
+const loading: Partial<Record<Art, Promise<boolean>>> = {};
+/** When a look last failed to load: it is asked for again on the next choice, or a while later. */
+const lookFailedAt: Partial<Record<Art, number>> = {};
+
+/** Each look on its own, so that the one chosen is the only one fetched. */
+const LOOKS: Record<Art, () => Promise<Look>> = {
+  sea: () => import('./sea-look.ts'),
+  pieces: () => import('./pieces-look.ts'),
+};
+
+function load(art: Art): Promise<boolean> {
+  loading[art] ??= LOOKS[art]().then(
+    (look) => {
+      const style = document.createElement('style');
+      style.textContent = look.css;
+      document.head.append(style);
+      looks[art] = look;
+      return true;
+    },
+    () => {
+      delete loading[art];
+      lookFailedAt[art] = performance.now();
+      return false;
+    },
   );
+  return loading[art]!;
 }
 
-/** A drifting group: one animation moves everything in it a little, as one. */
-const drift = (x: number, y: number) =>
-  `<div class="amb-g amb-dr amb-a" style="${timing(9, 15)}--x:${round(x)}px;--y:${round(y)}px">`;
+let probe: CanvasRenderingContext2D | null | undefined;
+
+/** The art tokens a painter reads, each a list of colors as #rrggbb in the current theme. */
+function tones(art: Art, colors: string[]): Record<string, string[]> {
+  const style = getComputedStyle(root);
+  // However the stylesheet writes a color (#fff, a name), the painters get #rrggbb.
+  probe ??= document.createElement('canvas').getContext('2d');
+  const hex = (color: string) => {
+    if (!probe) return color;
+    probe.fillStyle = '#000';
+    probe.fillStyle = color;
+    return String(probe.fillStyle);
+  };
+  const list = (name: string) => style.getPropertyValue(name).trim().split(/\s+/).map(hex);
+  return Object.fromEntries([
+    ...looks[art]!.tokens.map((name) => [name, list(`--amb-${art}-${name}`)]),
+    ...colors.map((color) => [`w-${color}`, list(`--amb-${color}`)]),
+  ]);
+}
+
+const workers: Partial<Record<Art, Worker | null>> = {};
+let asked = 0;
 
 /**
- * Sea life in one margin: a still water line, then one creature per work at even steps. The
- * creatures on the column's two sides drift as two groups.
+ * Lets a painting on this thread yield to the page at its painter's pauses, once 8 ms of its
+ * script have run since the last yield. A message, not a timer, so that no clamp of nested
+ * timers slows it. The browser still draws each step's canvas work at the end of its task, so
+ * on a slow processor a step can take 100 ms or more.
  */
-function seaColumn(
-  column: Column,
-  works: AmbiencePayload['works'],
-  mine: number[],
-  top: number,
-  height: number,
-  index: number,
-): string {
-  const unit = rem();
-  const scale = Math.min(1.5, Math.max(0.7, (column.width * 0.62) / 64));
-  const start = top + 1.5 * unit;
-  const room = height - start - unit;
-  const step = 64 * scale * 0.9 + 2 * unit;
-  const count = Math.max(0, Math.min(mine.length, Math.floor(room / step)));
-  const pitch = count ? room / count : 0;
-  // The two margins are half a step apart, so the rhythm alternates across the page.
-  const phase = index ? 0.75 : 0.25;
-  let html = `<svg class="amb-water" width="${column.width}" height="12" style="position:absolute;left:0;top:${top - 6}px"><path class="amb-surface" d="${wave(column.width, 12)}"/></svg>`;
-  const groups = ['', ''];
-  for (let i = 0; i < count; i++) {
-    const work = mine[i]!;
-    const { creature: species, color } = works[work]!;
-    const [sw, sh] = SHAPES[species];
-    const w = sw * scale;
-    const h = sh * scale;
-    const leftSide = (i + index) % 2 === 0;
-    const x = leftSide ? (column.width - w) * 0.12 : (column.width - w) * 0.88;
-    const y = Math.min(start + room - h, start + (i + phase) * pitch - h / 2);
-    groups[leftSide ? 0 : 1] += creature(
-      species,
-      color,
-      scale,
-      x,
-      Math.max(start, y),
-      !leftSide,
-      ` data-work="${work}"`,
-    );
-  }
-  for (const group of groups)
-    if (group)
-      html += `${drift(between(-0.2, 0.2) * unit, -between(0.3, 0.5) * unit)}${group}</div>`;
-  return html;
-}
-
-/** A wave line that ends inside the given width. */
-function wave(width: number, height: number): string {
-  const mid = height / 2;
-  const count = Math.max(1, Math.floor((width - 2) / 28));
-  const step = (width - 2) / count;
-  let d = `M1 ${mid}`;
-  for (let i = 0; i < count; i++) d += ` q${step / 4} -3 ${step / 2} 0 t${step / 2} 0`;
-  return d;
-}
-
-/** A tile turned by an angle, drawn by its corners, so it needs no transform of its own. */
-function square(cx: number, cy: number, size: number, angle: number): string {
-  const a = (angle * Math.PI) / 180;
-  const c = (Math.cos(a) * size) / 2;
-  const s = (Math.sin(a) * size) / 2;
-  const corners = [
-    [-c + s, -s - c],
-    [c + s, s - c],
-    [c - s, s + c],
-    [-c - s, -s + c],
-  ].map(([x, y]) => `${round(cx + x!)} ${round(cy + y!)}`);
-  return `M${corners.join('L')}Z`;
-}
-
-interface Strand {
-  x: number;
-  y: number;
-  length: number;
-  carriers: Array<{ work: number; color: string; at: number; size: number }>;
-}
-
-/**
- * Strands of tiles as one drawing: their threads in one path and their tiles in one path per
- * color, with no transform or motion of their own; the carriers beside them, and, when asked,
- * one tile that turns: the first past a quarter of the middle strand.
- */
-function hang(
-  strands: Strand[],
-  tile: number,
-  stepSize: number,
-  size: { width: number; height: number },
-  turn: boolean,
-  line: string,
-): { drawing: string; moving: string } {
-  let threads = '';
-  const tiles = new Map<string, string>();
-  let moving = '';
-  const turner = turn ? strands[Math.floor(strands.length / 2)] : undefined;
-  let turned = false;
-  for (const s of strands) {
-    threads += `M${round(s.x)} ${round(s.y)}v${round(s.length)}`;
-    for (
-      let at = between(0.3, 1) * stepSize;
-      at < s.length - tile / 2;
-      at += stepSize * between(0.85, 1.2)
-    ) {
-      if (s.carriers.some((c) => Math.abs(c.at - at) < c.size * 0.8)) continue;
-      const z = round(tile * between(0.75, 1.15));
-      const color = TILE_COLORS[Math.floor(random() * TILE_COLORS.length)]!;
-      const angle = between(-35, 35);
-      if (s === turner && !turned && at > s.length * 0.25) {
-        turned = true;
-        moving += `<b class="amb-tt amb-a" style="left:${round(s.x)}px;top:${round(s.y + at)}px;--z:${z}px;--c:var(--amb-${color});--a:${round(angle)}deg;${timing(12, 22)}"></b>`;
-        continue;
-      }
-      tiles.set(color, (tiles.get(color) ?? '') + square(s.x, s.y + at, z, angle));
-    }
-    for (const c of s.carriers)
-      moving += `<b class="amb-tc" data-work="${c.work}" style="left:${round(s.x)}px;top:${round(s.y + c.at)}px;--z:${round(c.size)}px"><svg class="amb-hit" viewBox="0 0 20 20" style="--b:var(--amb-${c.color})"><path d="M10 -6V2" stroke="var(--amb-line)" stroke-width="1"/><rect x="2" y="2" width="16" height="16" fill="var(--amb-shade)" transform="translate(1 1.5)"/><rect x="2" y="2" width="16" height="16" fill="var(--b)" stroke="var(--amb-edge)" stroke-width="1.4"/><rect x="5" y="5" width="10" height="10" fill="none" stroke="var(--amb-edge)" stroke-width="0.9"/></svg></b>`;
-  }
-  const fills = [...tiles]
-    .map(([color, d]) => `<path fill="var(--amb-${color})" d="${d}"/>`)
-    .join('');
-  return {
-    drawing: `<svg class="amb-hang" width="${round(size.width)}" height="${round(size.height)}"><path class="${line}" d="${threads}"/>${fills}</svg>`,
-    moving,
+function slicer(): () => Promise<void> {
+  let last = performance.now();
+  const channel = new MessageChannel();
+  return async () => {
+    if (performance.now() - last < 8) return;
+    await new Promise((resolve) => {
+      channel.port1.onmessage = resolve;
+      channel.port2.postMessage(0);
+    });
+    last = performance.now();
   };
 }
 
-/** The ring the strands hang from: its back arc dashed. */
-function ring(width: number, cx: number, rx: number, ry: number, top: number): string {
-  return `<svg class="amb-ring" style="position:absolute;left:0;top:${round(top)}px;width:${round(width)}px;height:${round(ry * 2 + 4)}px"><path class="amb-back" d="M${round(cx - rx)} ${round(ry + 2)}A${round(rx)} ${round(ry)} 0 0 1 ${round(cx + rx)} ${round(ry + 2)}"/><path d="M${round(cx - rx)} ${round(ry + 2)}A${round(rx)} ${round(ry)} 0 0 0 ${round(cx + rx)} ${round(ry + 2)}"/></svg>`;
+async function painted(job: Job): Promise<Painted> {
+  const look = looks[job.kind]!;
+  if (workers[job.kind] === undefined)
+    try {
+      workers[job.kind] = typeof OffscreenCanvas === 'undefined' ? null : look.worker();
+    } catch {
+      workers[job.kind] = null;
+    }
+  const worker = workers[job.kind];
+  if (worker)
+    try {
+      return await new Promise<Painted>((resolve, reject) => {
+        const id = ++asked;
+        worker.onmessage = ({ data: reply }) => {
+          if (reply.id !== id) return;
+          if (reply.painted) resolve(reply.painted);
+          else reject(new Error(reply.error));
+        };
+        worker.onerror = () => reject(new Error('worker'));
+        worker.postMessage({ id, job });
+      });
+    } catch {
+      // A worker that fails is not asked again: this thread paints from now on.
+      worker.terminate();
+      workers[job.kind] = null;
+    }
+  // On this thread: at one device pixel to a pixel, yielding between its steps.
+  const { paint } = await look.painter();
+  return paint({ ...job, dpr: 1 }, slicer());
 }
 
-/**
- * Memory pieces in one margin: a ring at the top, strands tapering below it. The strands sway
- * from the ring in two groups, every other strand in each; one tile turns.
- */
-function piecesColumn(
-  column: Column,
-  works: AmbiencePayload['works'],
-  mine: number[],
-  top: number,
-  height: number,
-): string {
-  const unit = rem();
-  const cx = column.width / 2;
-  const rx = column.width * 0.44;
-  const ry = Math.max(4, column.width * 0.08);
-  const cy = top + ry;
-  const count = Math.max(5, Math.min(11, Math.round(column.width / (0.95 * unit))));
-  const longest = Math.min(height - cy - 2 * unit, column.width * 3.4, 36 * unit);
-  const tile = Math.max(5, Math.min(9, column.width / 18));
-  let html = ring(column.width, cx, rx, ry, cy - ry - 2);
-  if (longest < 4 * unit) return html;
-  const strands: Strand[] = Array.from({ length: count }, (_, j) => {
-    const angle = (Math.PI * (j + 0.5)) / count;
-    const taper = 0.28 + 0.72 * Math.pow(Math.sin(angle), 1.6);
-    return {
-      x: cx - rx * Math.cos(angle),
-      y: cy + ry * Math.sin(angle),
-      length: longest * taper * between(0.94, 1.04),
-      carriers: [],
-    };
-  });
-  // The framed tiles hang on the middle strands, spread across them, at heights that step by
-  // the golden ratio so that neighbours differ; with more works than strands, a strand takes
-  // more than one.
-  const lo = Math.floor(count * 0.2);
-  const usable = Math.ceil(count * 0.8) - lo;
-  const n = mine.length;
-  mine.forEach((work, k) => {
-    const j = lo + (n <= usable ? Math.floor(((k + 0.5) * usable) / n) : k % usable);
-    const s = strands[j]!;
-    const at = s.length * (0.3 + 0.5 * ((k * 0.618 + 0.1) % 1));
-    s.carriers.push({ work, color: works[work]!.color, at, size: Math.max(14, tile * 2.1) });
-  });
-  const size = { width: column.width, height: cy + longest * 1.05 + unit };
-  for (const g of [0, 1]) {
-    const { drawing, moving } = hang(
-      strands.filter((_, j) => j % 2 === g),
-      tile,
-      tile * 1.7,
-      size,
-      g === 0,
-      'amb-ln',
-    );
-    html += `<div class="amb-g amb-sw amb-a" style="transform-origin:${round(cx)}px ${round(cy)}px;${timing(12, 20)}--r:${round(between(0.3, 0.5))}deg">${drawing}${moving}</div>`;
+// ---- Kept for the visit: the next page with the same margins shows them at once ----
+
+/** A value in this tab's session storage, set when given; empty where storage fails. */
+function session(key: string, value?: string): string {
+  try {
+    if (value) sessionStorage.setItem(key, value);
+    return sessionStorage.getItem(key) ?? '';
+  } catch {
+    return '';
   }
-  return html;
 }
 
-/** The band's Sea life: a few creatures, as many as fit up to four, each bobbing in its place. */
-function seaMotif(width: number, height: number): string {
-  const scale = (height * 0.6) / 34;
-  const count = Math.max(
-    1,
-    Math.min(4, CREATURES.length, Math.floor(width / (64 * scale + 0.5 * rem()))),
-  );
-  const pitch = width / count;
-  return CREATURES.slice(0, count)
-    .map((species, i) => {
-      const [sw, sh] = SHAPES[species];
-      const x = pitch * (i + 0.5) - (sw * scale) / 2;
-      const y = (height - sh * scale) / 2;
-      const motion = `${timing(8, 12)}--x:${round(between(-4, 4))}px;--y:-2px;--r:${round(between(2, 4))}deg`;
-      return creature(
-        species,
-        TILE_COLORS[i % TILE_COLORS.length]!,
-        scale,
-        x,
-        y,
-        i % 2 === 1,
-        ' data-motif',
-        motion,
+const visit = session('amb-visit') || session('amb-visit', String(Math.random()).slice(2));
+/** The background whose art the last page of this visit showed. */
+const before = session('amb-shown');
+
+let store: Promise<IDBDatabase> | undefined;
+
+/** One request on the store of painted pictures (IndexedDB); undefined where it fails. */
+async function kept<T>(
+  write: boolean,
+  act: (s: IDBObjectStore) => IDBRequest,
+): Promise<T | undefined> {
+  store ??= new Promise((resolve, reject) => {
+    const open = indexedDB.open('amb-art', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('art');
+    open.onsuccess = () => resolve(open.result);
+    open.onerror = () => reject(open.error);
+  });
+  try {
+    const db = await store;
+    return await new Promise<T | undefined>((resolve) => {
+      const request = act(
+        db.transaction('art', write ? 'readwrite' : 'readonly').objectStore('art'),
       );
-    })
-    .join('');
-}
-
-/** The band's Memory pieces: a small ring and strands, still; two tiles turn. */
-function piecesMotif(width: number, height: number): string {
-  const unit = rem();
-  const count = Math.max(5, Math.min(15, Math.floor(width / (0.6 * unit))));
-  const rx = width / 2 - 2;
-  const ry = 3;
-  const cy = ry + 2;
-  const strands: Strand[] = Array.from({ length: count }, (_, j) => {
-    const angle = (Math.PI * (j + 0.5)) / count;
-    return {
-      x: width / 2 - rx * Math.cos(angle),
-      y: cy + ry * Math.sin(angle),
-      length: (height - cy - 3) * (0.35 + 0.65 * Math.pow(Math.sin(angle), 1.4)),
-      carriers: [],
-    };
-  });
-  let html = ring(width, width / 2, rx, ry, 0);
-  // Two tiles turn: one in each half of the chandelier.
-  const half = Math.ceil(count / 2);
-  for (const part of [strands.slice(0, half), strands.slice(half)]) {
-    const { drawing, moving } = hang(part, 4, 7, { width, height }, true, 'amb-ln amb-edge');
-    html += `<div class="amb-g">${drawing}${moving}</div>`;
+      request.onsuccess = () => resolve(request.result as T);
+      request.onerror = () => resolve(undefined);
+    });
+  } catch {
+    return undefined;
   }
-  return html;
 }
 
 /**
- * Brings what is drawn up to date with new markup and keeps the nodes that stay, so a redraw of
- * the same art neither flashes nor restarts its motion.
+ * A painting for a job: the one this visit already painted for the same job (one is kept per
+ * background and theme, so the store stays small), or a new one, which is kept. True when kept.
  */
-function morph(into: Element, html: string): void {
-  const template = document.createElement('template');
-  template.innerHTML = html;
-  sync(into, template.content);
+async function obtain(job: Job): Promise<[Painted, boolean]> {
+  const sig = JSON.stringify(job);
+  const slot = `${job.kind} ${job.dark}`;
+  type Kept = { sig: string; visit: string; painted: Painted };
+  const hit = visit ? await kept<Kept>(false, (s) => s.get(slot)) : undefined;
+  if (hit?.sig === sig && hit.visit === visit) return [hit.painted, true];
+  const fresh = await painted(job);
+  if (visit) void kept(true, (s) => s.put({ sig, visit, painted: fresh } satisfies Kept, slot));
+  return [fresh, false];
 }
 
-function sync(into: Node, from: Node): void {
-  const old = [...into.childNodes];
-  const next = [...from.childNodes];
-  next.forEach((node, i) => {
-    const have = old[i];
-    if (have instanceof Element && node instanceof Element && have.nodeName === node.nodeName) {
-      // A moving group keeps the pose and the point of its motion that hush() gave it, so that a
-      // redraw, even one in the middle of a scroll, never makes it jump.
-      const moving = have instanceof HTMLElement && have.classList.contains('amb-a') ? have : null;
-      const pose = moving?.style.transform ?? '';
-      const phase = moving?.style.getPropertyValue('--o') ?? '';
-      const period = moving?.style.getPropertyValue('--t');
-      for (const { name } of [...have.attributes])
-        if (!node.hasAttribute(name)) have.removeAttribute(name);
-      for (const { name, value } of [...node.attributes])
-        if (have.getAttribute(name) !== value) have.setAttribute(name, value);
-      if (moving) {
-        if (pose) moving.style.transform = pose;
-        if (phase && moving.style.getPropertyValue('--t') === period)
-          moving.style.setProperty('--o', phase);
-      }
-      sync(have, node);
-    } else if (have) into.replaceChild(node, have);
-    else into.appendChild(node);
-  });
-  for (const extra of old.slice(next.length)) extra.parentNode?.removeChild(extra);
-}
+// ---- Showing it ----
+
+let kind: Ambience = 'plain';
+let data: AmbiencePayload | undefined;
+/** When the findings last failed to load: the margins wait a while before they try again. */
+let failedAt = 0;
+const RETRY = 30_000;
+let layer: HTMLElement | undefined;
+let motif: HTMLElement | undefined;
+/** The background whose art is on the page now: a redraw of it does not fade in again. */
+let shown: Ambience | undefined;
+let carriers: Carrier[] = [];
+let signature = '';
+let frame = 0;
+let job = 0;
+let busy = false;
+let again = false;
+let urls: string[] = [];
+/** When the window last changed size: a new painting waits until it settles. */
+let resizedAt = 0;
+let settling = 0;
+const SETTLE = 250;
 
 function teardown(): void {
+  job++;
   layer?.remove();
   motif?.remove();
   layer = undefined;
@@ -631,19 +386,16 @@ function teardown(): void {
   shown = undefined;
   carriers = [];
   signature = '';
+  for (const url of urls) URL.revokeObjectURL(url);
+  urls = [];
 }
 
 const io = new IntersectionObserver((entries) => {
   for (const entry of entries) entry.target.classList.toggle('is-off', !entry.isIntersecting);
 });
 
-function injectStyle(): void {
-  if (document.getElementById('amb-art-style')) return;
-  const style = document.createElement('style');
-  style.id = 'amb-art-style';
-  style.textContent = css;
-  document.head.append(style);
-}
+const sheet = document.createElement('style');
+sheet.textContent = css;
 
 function draw(): void {
   if (
@@ -654,6 +406,22 @@ function draw(): void {
     teardown();
     return;
   }
+  const art = kind;
+  if (!looks[art]) {
+    // The art of another background goes; this one's comes once its look is in. A look that
+    // failed to load is asked for again on the next choice of a background, or a while later.
+    teardown();
+    const failed = lookFailedAt[art];
+    if (failed === undefined || performance.now() - failed > RETRY)
+      void load(art).then((ok) => ok && schedule());
+    return;
+  }
+  // One painting at a time; a change that comes meanwhile is drawn when it is done.
+  if (busy) {
+    again = true;
+    return;
+  }
+  if (!sheet.isConnected) document.head.append(sheet);
   const p = plan();
   // The carriers in the margins need the findings; the band's motif does not. After a failed
   // request the margins are drawn without carriers, and the next redraw after a while asks
@@ -667,79 +435,147 @@ function draw(): void {
     return;
   }
   const works = p.columns.length && data ? data.works : [];
-  const key = JSON.stringify([kind, p, works.length]);
-  if (key === signature) return;
+  const t = tones(art, [...new Set(works.map((w) => w.color))]);
+  const key = JSON.stringify([art, p, works.length, devicePixelRatio, t]);
+  if (key === signature) {
+    (layer ?? motif)?.classList.remove('is-old');
+    return;
+  }
   signature = key;
-  injectStyle();
-  const again = shown === kind;
-  if (p.columns.length) {
-    motif?.remove();
-    motif = undefined;
-    seed = kind === 'sea' ? 11 : 7;
-    // One margin takes all the works; two share them by their threads.
-    const split = data
-      ? p.columns.length === 2
-        ? sides(data)
-        : [works.map((_, i) => i)]
-      : [[], []];
-    const html =
-      symbols() +
-      p.columns
-        .map((column, index) => {
-          const mine = split[index] ?? [];
-          const inner =
-            kind === 'sea'
-              ? seaColumn(column, works, mine, p.top, p.height, index)
-              : piecesColumn(column, works, mine, p.top, p.height);
-          return `<div class="amb-col amb-${kind} amb-${column.side}" style="left:${column.x}px;width:${column.width}px">${inner}</div>`;
-        })
-        .join('');
-    if (!layer || !again) {
-      layer?.remove();
-      layer = document.createElement('div');
-      layer.className = 'amb-art amb-m';
-      layer.setAttribute('aria-hidden', 'true');
-      document.body.prepend(layer);
-    }
-    morph(layer, html);
-    carriers = [...layer.querySelectorAll<HTMLElement>('[data-work]')].map((element) => ({
-      work: Number(element.dataset.work),
-      side: element.closest('.amb-right') ? 'right' : 'left',
-      element,
-    }));
-  } else if (p.motif) {
-    layer?.remove();
+  const fresh = shown !== art;
+  // At once: a margin that no longer holds its column loses it, the others take their new place
+  // (their pictures are cut or stretched to it until the new ones are painted).
+  if (layer && (fresh || !p.columns.length)) {
+    layer.remove();
     layer = undefined;
     carriers = [];
-    const band = document.querySelector<HTMLElement>('[data-amb-band]')!;
-    if (!motif || !again) {
-      motif?.remove();
-      motif = document.createElement('div');
-      motif.className = `amb-art amb-motif amb-${kind}`;
-      motif.setAttribute('aria-hidden', 'true');
-      band.prepend(motif);
-      io.observe(motif);
-    }
-    motif.style.left = `${p.motif.x}px`;
-    motif.style.width = `${Math.round(p.motif.width)}px`;
-    // Its box inside the band, as art.css places it.
-    const height = motif.clientHeight;
-    seed = kind === 'sea' ? 5 : 3;
-    morph(
-      motif,
-      kind === 'sea'
-        ? symbols() + seaMotif(p.motif.width, height)
-        : piecesMotif(p.motif.width, height),
-    );
-  } else {
+  }
+  for (const col of layer?.querySelectorAll<HTMLElement>('.amb-col') ?? []) {
+    const column = p.columns.find((c) => col.classList.contains(`amb-${c.side}`));
+    if (column) at(col, column.x + column.width / 2, p.top + p.height / 2, column.width, p.height);
+    else col.remove();
+  }
+  if (motif && (fresh || p.columns.length || !p.motif)) {
+    motif.remove();
+    motif = undefined;
+  }
+  if (!p.columns.length && !p.motif) {
     teardown();
     return;
   }
-  const art = layer ?? motif;
-  // A newly chosen background fades in on the next frame; a redraw of the same one shows at once.
-  if (art && !again) requestAnimationFrame(() => art.classList.add('is-in'));
-  else art?.classList.add('is-in');
-  shown = kind;
+  if (p.motif) {
+    if (!motif) {
+      motif = document.createElement('div');
+      motif.className = `amb-art amb-motif amb-${art}`;
+      motif.setAttribute('aria-hidden', 'true');
+      document.querySelector('[data-amb-band]')!.prepend(motif);
+      io.observe(motif);
+    }
+    motif.style.left = `${p.motif.x}px`;
+    motif.style.width = `${p.motif.width}px`;
+  }
+  // While the window is being resized, the art keeps its pictures, cut or stretched to the new
+  // place, and is painted again once the size has held for a moment: each new painting costs
+  // the worker's time and a decoded picture. A change of the content alone (larger text, more
+  // spacing) is painted at once.
+  const since = performance.now() - resizedAt;
+  if (!fresh && since < SETTLE) {
+    signature = '';
+    clearTimeout(settling);
+    settling = window.setTimeout(schedule, SETTLE - since);
+    return;
+  }
+  // One margin takes all the works; two share them by their threads.
+  const split = data ? (p.columns.length === 2 ? sides(data) : [works.map((_, i) => i)]) : [];
+  const request: Job = {
+    kind: art,
+    dpr: devicePixelRatio || 1,
+    unit: rem(),
+    dark: getComputedStyle(root).colorScheme.includes('dark'),
+    tones: t,
+    columns: p.columns.map((column, i) => ({
+      side: column.side,
+      width: column.width,
+      height: p.height,
+      works: (split[i] ?? []).map((w) => ({
+        work: w,
+        creature: works[w]!.creature,
+        color: works[w]!.color,
+      })),
+    })),
+    motif: motif && p.motif ? { width: p.motif.width, height: motif.clientHeight } : undefined,
+  };
+  const mine = ++job;
+  busy = true;
+  void obtain(request)
+    .then(async ([result, wasKept]) => {
+      // Every image decoded before it is shown, so that nothing appears half drawn.
+      const links = new Map<Blob, string>();
+      await Promise.all(
+        [...result.columns, ...(result.motif ? [result.motif] : [])]
+          .flatMap((part) => [part.wall, ...part.sprites.map((s) => s.blob)])
+          .map((blob) => {
+            const image = new Image();
+            image.src = URL.createObjectURL(blob);
+            links.set(blob, image.src);
+            return image.decode().catch(() => {});
+          }),
+      );
+      const made = [...links.values()];
+      if (mine !== job || kind !== art) {
+        for (const link of made) URL.revokeObjectURL(link);
+        return;
+      }
+      const link = (blob: Blob) => links.get(blob)!;
+      const look = looks[art]!;
+      if (request.columns.length) {
+        if (!layer) {
+          layer = make('div', 'amb-art amb-m', document.body);
+          layer.setAttribute('aria-hidden', 'true');
+          document.body.prepend(layer);
+          listen(layer);
+        }
+        request.columns.forEach((column, i) => {
+          const into =
+            layer!.querySelector<HTMLElement>(`.amb-${column.side}`) ??
+            make('div', `amb-col amb-${art} amb-${column.side}`, layer!);
+          const where = p.columns[i]!;
+          at(into, where.x + where.width / 2, p.top + p.height / 2, where.width, p.height);
+          look.place(into, result.columns[i]!, link, true);
+        });
+        carriers = [...layer.querySelectorAll<HTMLElement>('[data-work]')].map((element) => ({
+          work: Number(element.dataset.work),
+          side: element.closest('.amb-right') ? 'right' : 'left',
+          element,
+        }));
+      } else if (motif && result.motif) look.place(motif, result.motif, link, false);
+      for (const old of urls) URL.revokeObjectURL(old);
+      urls = made;
+      const shownArt = layer ?? motif;
+      // Shown again after a change of theme, unless another change is already on its way.
+      if (!again) shownArt?.classList.remove('is-old');
+      // A newly chosen background fades in on the next frame; a redraw of it shows at once. On
+      // the next pages of a visit the art comes back with a short fade, at once when it is kept.
+      if (shownArt && fresh) {
+        if (wasKept || art === before) shownArt.classList.add('is-quick');
+        requestAnimationFrame(() => shownArt.classList.add('is-in'));
+      } else shownArt?.classList.add('is-in');
+      shown = art;
+      session('amb-shown', art);
+      // The open card points at the carriers again, now that they may have moved.
+      artHooks.changed?.();
+    })
+    .catch(() => {
+      // Nothing new is drawn; the next change of the margins tries again.
+      signature = '';
+    })
+    .finally(() => {
+      busy = false;
+      if (again) {
+        again = false;
+        schedule();
+      }
+    });
 }
 
 function schedule(): void {
@@ -758,15 +594,19 @@ onFindings((loaded) => {
 });
 
 // The card loads on the first click on a carrier; pointing at one starts the download early.
+// Listened for on the margins' layer only, so that the page's own pointer events (many while
+// content scrolls under a resting pointer) never reach this code.
 const carrierAt = (target: EventTarget | null) =>
-  target instanceof Element ? target.closest<HTMLElement>('.amb-m [data-work]') : null;
-document.addEventListener('pointerover', (event) => {
-  if (carrierAt(event.target)) void loadCard().catch(() => {});
-});
-document.addEventListener('click', (event) => {
-  const carrier = carrierAt(event.target);
-  if (carrier) openFinding(carrier, { work: Number(carrier.dataset.work) });
-});
+  target instanceof Element ? target.closest<HTMLElement>('[data-work]') : null;
+function listen(margins: HTMLElement): void {
+  margins.addEventListener('pointerover', (event) => {
+    if (carrierAt(event.target)) void loadCard().catch(() => {});
+  });
+  margins.addEventListener('click', (event) => {
+    const carrier = carrierAt(event.target);
+    if (carrier) openFinding(carrier, { work: Number(carrier.dataset.work) });
+  });
+}
 
 document.addEventListener('visibilitychange', () =>
   root.classList.toggle('amb-paused', document.hidden),
@@ -774,9 +614,9 @@ document.addEventListener('visibilitychange', () =>
 
 /**
  * While the visitor scrolls (or turns the wheel at the page's end), the art rests: a moving
- * group, even a paused one, is restyled on every frame the page draws, and scrolling draws many.
- * Each group keeps its pose with no animation at all, and goes on from the same point of its
- * motion a moment after the scrolling stops.
+ * element, even a paused one, is restyled on every frame the page draws, and scrolling draws
+ * many. Each keeps its pose and its opacity with no animation at all, and goes on from the same
+ * point of its motion a moment after the scrolling stops.
  */
 function hush(on: boolean): void {
   const art = layer ?? motif;
@@ -784,42 +624,66 @@ function hush(on: boolean): void {
     for (const el of art.querySelectorAll<HTMLElement>('.amb-a')) {
       if (!on) {
         el.style.removeProperty('transform');
+        el.style.removeProperty('opacity');
         continue;
       }
       const effect = el.getAnimations()[0]?.effect;
       if (!effect) continue;
       const delay = Number(effect.getTiming().delay ?? 0);
       const elapsed = Number(effect.getComputedTiming().localTime ?? 0);
-      el.style.transform = getComputedStyle(el).transform;
+      const style = getComputedStyle(el);
+      el.style.transform = style.transform;
+      el.style.opacity = style.opacity;
       el.style.setProperty('--o', `${Math.round(delay - elapsed)}ms`);
     }
   root.classList.toggle('amb-rest', on);
 }
 
+// One timer per rest, not one per event: scrolling fires many events, and each costs the page.
 let rest = 0;
-const settle = () => {
-  if (!layer && !motif) return;
-  if (!rest) hush(true);
-  clearTimeout(rest);
-  rest = window.setTimeout(() => {
+let last = 0;
+const wake = () => {
+  const left = last + 300 - performance.now();
+  if (left > 0) rest = window.setTimeout(wake, left);
+  else {
     rest = 0;
     hush(false);
-  }, 300);
+  }
+};
+const settle = () => {
+  if (!layer && !motif) return;
+  last = performance.now();
+  if (rest) return;
+  hush(true);
+  rest = window.setTimeout(wake, 300);
 };
 for (const type of ['scroll', 'wheel', 'touchmove'])
   window.addEventListener(type, settle, { passive: true });
 
 const resize = new ResizeObserver(() => schedule());
 for (const box of contentRoots()) resize.observe(box);
-window.addEventListener('resize', schedule);
+window.addEventListener('resize', () => {
+  resizedAt = performance.now();
+  schedule();
+});
 // New fonts can move text sideways without changing a box's size: measure everything again.
 void document.fonts?.ready.then(() => {
   measured = undefined;
   schedule();
 });
+// Another theme: the old picture goes at once, and the new one, painted in the theme's own
+// colors, fades in when it is ready.
+const retheme = () => {
+  (layer ?? motif)?.classList.add('is-old');
+  schedule();
+};
+new MutationObserver(retheme).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
 
 /** Called by the control: draws, redraws or removes the art for a background. */
 export function setAmbience(next: Ambience): void {
+  // Another choice asks again at once for a look that failed to load.
+  if (next !== kind) for (const art of Object.keys(lookFailedAt)) delete lookFailedAt[art as Art];
   kind = next;
   schedule();
 }

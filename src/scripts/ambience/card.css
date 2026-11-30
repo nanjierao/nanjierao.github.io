@@ -440,9 +440,6 @@ html:has(.amb-dlg[open][data-gutter]) {
 }
 
 .amb-ov__carrier {
-  --d: var(--amb-line);
-  --e: var(--amb-edge);
-
   pointer-events: auto;
   cursor: pointer;
 }
