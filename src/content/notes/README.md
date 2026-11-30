@@ -3,6 +3,8 @@
 One file per day, added with the `add-note` skill (`.claude/skills/add-note/`; D71). The page is
 `/notes/`. The footer links it on every page, and on the home page the first card in Recent shows
 the newest note (an item with a bold lead by its lead alone, with a link to the full note).
+`/blog/`, under the tab "Blog & notes", shows the newest five days in full, drawn by the same
+component as `/notes/` (`src/components/NoteDay.astro`; D90).
 
 ```
 src/content/notes/<YYYY-MM-DD>.yaml   the file name is the note's date

@@ -1,12 +1,17 @@
 ---
-import { NAV, PERSON } from '../data/site.ts';
+import { NAV, PERSON, type NavItem } from '../data/site.ts';
 import AmbienceBand from './AmbienceBand.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
 const path = Astro.url.pathname;
-// "page" marks the page itself; "true" marks the section a subpage belongs to.
-const current = (href: string) =>
-  path === href ? 'page' : path.startsWith(href) ? 'true' : undefined;
+// "page" marks the page itself; "true" marks the section a subpage belongs to, and the pages
+// a tab also holds (D90: /notes/ under "Blog & notes").
+const current = ({ href, also = [] }: NavItem) =>
+  path === href
+    ? 'page'
+    : [href, ...also].some((section) => path.startsWith(section))
+      ? 'true'
+      : undefined;
 ---
 
 <header class="site-header">
@@ -19,7 +24,7 @@ const current = (href: string) =>
         <ul class="site-nav">
           {NAV.map((item) => (
             <li>
-              <a href={item.href} aria-current={current(item.href)}>
+              <a href={item.href} aria-current={current(item)}>
                 {item.label}
               </a>
             </li>
@@ -81,6 +86,8 @@ const current = (href: string) =>
     color: var(--color-text);
     text-decoration: none;
     font-size: var(--text-sm);
+    /* A tab of two words ("Blog & notes") moves to the next row whole, never split over two. */
+    white-space: nowrap;
   }
 
   .site-nav a:hover {
@@ -94,7 +101,10 @@ const current = (href: string) =>
     font-weight: 600;
   }
 
-  @media (max-width: 40rem) {
+  /* The name, the tabs and the theme button need about 940 px for one row (with "Blog & notes",
+     D90); 61rem (976 px) leaves room for a scrollbar. Below it the tabs take a row of their own
+     under the name and the button, so the button never drops alone to a row below the tabs. */
+  @media (max-width: 61rem) {
     .site-header__inner {
       gap: 0 var(--space-3);
     }
