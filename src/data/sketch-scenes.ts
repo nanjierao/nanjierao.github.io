@@ -1,5 +1,5 @@
-// Words and structure of the sketch scenes (D68, D73, D75, D76, D89): all ten are on the home
-// page, six on learners, hands and a city, and four teacher scenes; /research/teacher-support/
+// Words and structure of the sketch scenes (D68, D73, D75, D76, D89, D94): all eleven are on the
+// home page, seven on learners, hands, a city and a home, and four teacher scenes; /research/teacher-support/
 // lists the teacher scenes and links each to its place there. Every statement comes from
 // content/facts.md (§5.1, §5.3, §5.4, §5.5, §7, §5.8); tests/unit/learners-teachers.test.ts reads
 // every string here and checks its numbers against that file. The line drawings are in
@@ -13,6 +13,7 @@ export type SceneId =
   | 'puppet'
   | 'reuptake'
   | 'city'
+  | 'home'
   | 'views'
   | 'pris'
   | 'zoom'
@@ -30,12 +31,14 @@ export interface SceneGroup {
  * The home page's scene buttons, grouped by what is being observed. The teacher scenes are one
  * per teacher-facing paper, and for PRIS two, its in-person pilot with a Kinect and then the
  * study on Zoom that the paper reports (D73, D75); they are on the home page since D76. The
- * hands are the puppet's and, since D89, a storyteller's own, for Hands as Narrators.
+ * hands are the puppet's and, since D89, a storyteller's own, for Hands as Narrators. Home, since
+ * D94, is LociVision's made-up garage shelf.
  */
 export const SCENE_GROUPS: SceneGroup[] = [
   { label: 'Learners', scenes: ['tracker', 'dorm', 'dining'] },
   { label: 'Hands', scenes: ['puppet', 'reuptake'] },
   { label: 'City', scenes: ['city'] },
+  { label: 'Home', scenes: ['home'] },
   { label: 'Teachers', scenes: ['views', 'pris', 'zoom', 'context'] },
 ];
 
@@ -46,7 +49,7 @@ export const TEACHER_SCENES: SceneId[] = SCENE_GROUPS.find(
 
 /** The teacher support page's words above that list. */
 export const TEACHER_SCENES_NOTE =
-  'The sketch scenes for this work are on the home page, beside the scenes for learners, hands and a city. Each link opens its scene there.';
+  'The sketch scenes for this work are on the home page, beside the scenes for learners, hands, a city and a home. Each link opens its scene there.';
 
 export type Glyph =
   | 'search'
@@ -69,7 +72,10 @@ export type Glyph =
   | 'runner'
   | 'play'
   | 'drag'
-  | 'keys';
+  | 'keys'
+  | 'cans'
+  | 'glove'
+  | 'cord';
 
 export interface Entry {
   glyph: Glyph;
@@ -162,7 +168,21 @@ export interface ChooseTask {
   sampleNote: string;
 }
 
-export type Task = AnswerTask | JudgeTask | TurnTask | ToggleTask | ChooseTask;
+/**
+ * Home scene (D94): two steps. The visitor confirms or discards each thing Claude proposes from a
+ * new photo, the panel's entries (as in a judge task): a confirmed proposal's dashed box turns
+ * solid, as the drawing's parts `draft-<i>` and `saved-<i>` follow entry i's mark. And they pick
+ * something to find, and the drawing and the outcome show where the record puts it (as in a
+ * choose task, with parts `pick-<value>`). The results come once both are done, in either order.
+ */
+export interface FindTask {
+  kind: 'find';
+  prompt: string;
+  find: Omit<ChooseTask, 'kind' | 'prompt'>;
+  review: Omit<JudgeTask, 'kind' | 'prompt'>;
+}
+
+export type Task = AnswerTask | JudgeTask | TurnTask | ToggleTask | ChooseTask | FindTask;
 
 export interface Scene {
   id: SceneId;
@@ -186,6 +206,8 @@ export interface Scene {
   note: string;
   /** The published paper the scene comes from (an id in src/content/publications.yaml). */
   paper?: string;
+  /** A build with a demo to try, where the scene has no paper (an id in src/content/builds). */
+  build?: string;
 }
 
 export const SUMMARY_LABELS = {
@@ -201,6 +223,8 @@ export const CONTROLS = {
   pick: 'Pick a scene',
   /** Before a scene's reference. */
   paper: 'Paper:',
+  /** Before a scene's build, where it has a demo instead of a paper (D94). */
+  build: 'Try it:',
   replay: 'Replay',
   showAll: 'Show all',
   yourTurn: 'Your turn',
@@ -709,6 +733,122 @@ export const SCENES: Scene[] = [
     // with Claude on a server; the copy on this site uses keyword rules only.
     note: 'Everything in this scene is simulated: the replay is modeled on a past hurricane, and the reports and posts are synthetic. In the live demo at DTRUE 2026, a server sent each report and post to an LLM (Claude) to parse into a hazard event, with keyword rules as a fallback. The copy on this site has no server and uses keyword rules only.',
     paper: 'dtrue-2026-csudt-framework',
+  },
+  {
+    // LociVision (D94): the home memory Jimmy built with Claude Code (facts.md §7), on a made-up
+    // garage shelf. Two steps, from Jimmy's message of Dec 1, 2026: review what Claude proposes
+    // from a new photo (nothing is saved until the owner confirms it), then find something the
+    // record has; the panel lists the proposals first, so the review comes first.
+    id: 'home',
+    label: 'Garage, shelf',
+    heading: 'Somewhere on this shelf: a memory of where things are',
+    badge: 'Made-up home',
+    alt: 'Line drawing: a garage shelf with three tiers. On top, a blue bin and a label maker; on the middle tier, an orange cardboard box and a drill case; on the bottom tier, three paint cans, a coiled cord and a crumpled rag. At the top left, a small floor plan with a pin on the shelf, and the pin’s photos in a stack. At the top right, a thought cloud holds a drill battery and a question mark. At the right, a phone shows a new photo of the bottom tier under a four-by-four grid, with a box around each thing proposed. A mark shows where the thing picked is.',
+    steps: [
+      { line: 'A garage shelf, with things in front of other things.', draw: 0 },
+      {
+        line: 'On the home’s floor plan, a pin marks the shelf. The pin keeps the shelf’s photos, dated, the newest on top.',
+        draw: 1,
+      },
+      {
+        line: 'The owner puts things away on the bottom tier and takes a photo. Claude reads it through a 4\u00A0×\u00A04 grid and proposes what is there, each in a dashed box.',
+        draw: 2,
+        flyFrom: 'photo',
+        reveal: [0, 1, 2],
+      },
+      { line: 'Nothing is saved until the owner confirms it.' },
+      {
+        line: 'Weeks later, the owner knows the drill battery is on this shelf somewhere, and cannot see it.',
+        draw: 3,
+      },
+      { line: 'Which proposals are right, and where is the battery?' },
+    ],
+    panel: {
+      title: 'What Claude proposes',
+      empty: 'Nothing proposed yet.',
+      entries: [
+        {
+          glyph: 'cans',
+          name: 'Paint cans',
+          why: 'three, on the bottom tier, cells A2 to B4',
+          sample: 'yes',
+        },
+        {
+          glyph: 'glove',
+          name: 'Work gloves',
+          why: 'a pair, on the bottom tier, cells C3 to D4',
+          sample: 'no',
+        },
+        {
+          glyph: 'cord',
+          name: 'Extension cord',
+          why: 'coiled, on the bottom tier, cells B3 to C4',
+          sample: 'yes',
+        },
+      ],
+    },
+    task: {
+      kind: 'find',
+      prompt:
+        'Confirm or discard each thing Claude proposes from the new photo. Then pick something to find.',
+      find: {
+        question: 'Looking for',
+        options: [
+          {
+            value: 'battery',
+            label: 'Drill battery',
+            outcome:
+              'Drill battery: on the middle tier, behind the orange box. An older photo of the shelf shows it there, and a newer one shows the box in front of it, so the record keeps it as buried, not gone.',
+          },
+          {
+            value: 'bulbs',
+            label: 'Spare light bulbs',
+            outcome:
+              'Spare light bulbs: in the blue bin on the top tier, where the shelf’s newest photo shows them.',
+          },
+          {
+            value: 'pump',
+            label: 'Bike pump',
+            outcome:
+              'Bike pump: missing. The record has it on the floor under the bottom tier, and a later search there did not find it; the record keeps that search too.',
+          },
+        ],
+        sample: 'battery',
+        sampleNote: 'Samples are shown where you gave no answer.',
+      },
+      review: {
+        yes: 'Confirm',
+        no: 'Discard',
+        tally: 'You saved {n} of {total} proposals.',
+        // The pick's note covers both steps; this one is not shown.
+        sampleNote: 'Samples are shown where you gave no answer.',
+      },
+    },
+    results: [
+      {
+        big: 'Saved only on confirm',
+        text: 'Each proposal stays a dashed draft until the owner confirms it. In this photo the “work gloves” are an old rag: discarding them keeps them out of the record.',
+      },
+      {
+        big: 'No study yet',
+        text: 'LociVision is built; its evaluation has not started, so this scene shows how it works, not how well.',
+      },
+      {
+        big: '10 photos an hour',
+        text: 'per IP address in the live version, where Claude reads the photos you send. The demo on this site runs in your browser and calls no model.',
+      },
+    ],
+    locked: 'Pick something to find and review the proposals to see more.',
+    summary: {
+      data: 'Phone photos of a spot, at a pin on the home’s floor plan, taken when something is put away',
+      builds:
+        'Claude’s proposals for each photo: the things in it, the grid cells each sits in, and what is in front of or on top of what',
+      checkedBy: 'The owner: a proposal is saved only once they confirm it',
+    },
+    source:
+      'LociVision, a home memory for where things are, built with Claude Code. The system is built; its evaluation has not started.',
+    note: 'The home, its shelf and its things are made up, and the drawing is an illustration.',
+    build: 'locivision',
   },
   {
     id: 'views',

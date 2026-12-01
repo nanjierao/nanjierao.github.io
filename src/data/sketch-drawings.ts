@@ -4,8 +4,9 @@
 // The words that go with each region are in sketch-scenes.ts.
 //
 // The dorm, dining-hall, puppet and street drawings come from Jimmy's sketch prototype
-// (Nov 24, 2026); the desk scene, the teacher scenes, the Hands as Narrators scene (D89) and the
-// parts that the hands-on steps change were drawn for the site in the same style.
+// (Nov 24, 2026); the desk scene, the teacher scenes, the Hands as Narrators scene (D89), the
+// LociVision garage shelf (D94) and the parts that the hands-on steps change were drawn for the
+// site in the same style.
 import type { SceneId } from './sketch-scenes.ts';
 
 export interface Shape {
@@ -691,6 +692,197 @@ export const DRAWINGS: Record<SceneId, Drawing> = {
   },
   // Teacher scenes (D73), drawn in the same style; on the home page since D76. A part named
   // 'pick-<option>' shows only while that option is picked.
+  home: {
+    regions: [
+      // A garage shelf: two posts, a top and three tiers over the floor. On top, a blue bin and a label
+      // maker; on the middle tier, an orange cardboard box and a drill case; on the bottom tier, three
+      // paint cans, a coiled cord and a crumpled rag.
+      {
+        ms: 3000,
+        shapes: [
+          { d: 'M226 404 C 330 401, 470 406, 584 402', stroke: 'ink' },
+          {
+            d: 'M262 70 L263 404 M548 68 L549 402 M256 70 L554 68 M262 152 L548 150 M262 256 L548 254 M262 360 L549 358',
+            stroke: 'ink',
+          },
+          { d: 'M282 105 L372 104 L372.6 151 L282.4 151.5 Z', fill: 'screen' },
+          { d: 'M282 105 L372 104 L372.6 151 L282.4 151.5 Z M290 116 L364 115', stroke: 'thin' },
+          { d: 'M410 129 L452 128 L452.6 151 L410.4 151.5 Z M416 137 L446 136', stroke: 'thin' },
+          { d: 'M294 183 L396 182 L396.6 255 L294.4 255.5 Z', fill: 'warm' },
+          {
+            d: 'M294 183 L396 182 L396.6 255 L294.4 255.5 Z M294 196 L396 195 M345 182 L345 196',
+            stroke: 'ink',
+          },
+          {
+            d: 'M424 213 L528 212 L528.6 255 L424.4 255.5 Z M462 212 C 464 202, 486 202, 488 212',
+            stroke: 'thin',
+          },
+          {
+            d: 'M282 320 L302 319 L302.6 359 L282.4 359.5 Z M282 326 L302 326 M306 320 L326 319 L326.6 359 L306.4 359.5 Z M306 326 L326 326 M330 320 L350 319 L350.6 359 L330.4 359.5 Z M330 326 L350 326',
+            stroke: 'thin',
+          },
+          {
+            d: 'M408 330 C 421.3 330, 432 336.3, 432 344 C 432 351.7, 421.3 358, 408 358 C 394.7 358, 384 351.7, 384 344 C 384 336.3, 394.7 330, 408 330 Z M408 338 C 414.6 338, 420 340.7, 420 344 C 420 347.3, 414.6 350, 408 350 C 401.4 350, 396 347.3, 396 344 C 396 340.7, 401.4 338, 408 338 Z',
+            stroke: 'thin',
+          },
+          {
+            d: 'M458 358 C 456 346, 466 340, 474 344 C 478 334, 494 334, 498 342 C 506 336, 520 342, 518 352 C 526 354, 526 359, 520 359 Z M470 352 C 478 348, 488 350, 494 346',
+            stroke: 'thin',
+          },
+        ],
+      },
+      // The home's floor plan, small, with a pin on the garage shelf, a dashed path from the pin to the
+      // shelf, and the pin's photos in a stack, newest on top.
+      {
+        ms: 2600,
+        shapes: [
+          { d: 'M30 36 L218 33 L220 166 L32 169 Z', stroke: 'ink' },
+          {
+            d: 'M118 34 L119 66 M119 86 L120 108 M31 108 L60 108 M82 108 L218 106 M164 107 L165 136 M165 152 L166 167',
+            stroke: 'ink',
+          },
+          { d: 'M40 44.6 L108 44 L108.4 52 L40.2 52.3 Z', stroke: 'thin' },
+          {
+            d: 'M74 92 C 70 85, 65 81, 65 75 C 65 69.5, 69 66, 74 66 C 79 66, 83 69.5, 83 75 C 83 81, 78 85, 74 92 Z',
+            fill: 'warm',
+          },
+          {
+            d: 'M74 92 C 70 85, 65 81, 65 75 C 65 69.5, 69 66, 74 66 C 79 66, 83 69.5, 83 75 C 83 81, 78 85, 74 92 Z',
+            stroke: 'ink',
+          },
+          {
+            d: 'M74 72 C 75.7 72, 77 73.3, 77 75 C 77 76.7, 75.7 78, 74 78 C 72.3 78, 71 76.7, 71 75 C 71 73.3, 72.3 72, 74 72 Z',
+            stroke: 'thin',
+          },
+          {
+            d: 'M92 74 L105.9 67.7 M117.1 63.7 L130.5 60 M141.2 58 L154.1 56.7 M164.3 56.5 L176.4 57.3 M186 58.8 L197.3 61.4 M206.2 64.3 L216.6 68.5 M224.8 72.6 L234.2 78.2 M241.4 83.3 L249.7 90.1',
+            stroke: 'thin',
+          },
+          { d: 'M38 262 L156 261 L182 240 L64 241 Z', fill: 'screen' },
+          { d: 'M38 262 L156 261 L182 240 L64 241 Z', stroke: 'ink' },
+          { d: 'M48 246 L166 245 L192 224 L74 225 Z', fill: 'screen' },
+          { d: 'M48 246 L166 245 L192 224 L74 225 Z', stroke: 'ink' },
+          { d: 'M58 230 L176 229 L202 208 L84 209 Z', fill: 'screen' },
+          { d: 'M58 230 L176 229 L202 208 L84 209 Z', stroke: 'ink' },
+          { d: 'M84 218 L152 217 M92 211 L140 210', stroke: 'thin' },
+          {
+            d: 'M74 100 L73.5 111 M73.9 119.9 L75.2 130.7 M76.9 139.4 L79.6 149.8 M82.2 158 L85.9 167.7 M89.1 175.3 L93.2 184 M96.6 190.7 L100.8 198.3',
+            stroke: 'thin',
+          },
+        ],
+      },
+      // A new photo of the bottom tier, on a phone, under a 4 × 4 grid, and a dashed path from the tier
+      // to it. In dashed boxes, the three things Claude proposes, in the panel's order: the paint
+      // cans ('draft-0'), the rag, which it takes for work gloves ('draft-1'), and the cord
+      // ('draft-2'). A proposal the visitor confirms turns solid, with a tick ('saved-0' ...); a
+      // discarded one goes.
+      {
+        ms: 3200,
+        shapes: [
+          { d: 'M606 206 L778 205 L779 346 L607 347 Z', fill: 'screen' },
+          { d: 'M594 196 L790 193 L792 356 L596 359 Z', stroke: 'ink' },
+          {
+            d: 'M606 206 L778 205 L779 346 L607 347 Z M600 273.4 C 601.4 273.4, 602.6 274.6, 602.6 276 C 602.6 277.4, 601.4 278.6, 600 278.6 C 598.6 278.6, 597.4 277.4, 597.4 276 C 597.4 274.6, 598.6 273.4, 600 273.4 Z',
+            stroke: 'thin',
+          },
+          { d: 'M607 330 L778 328', stroke: 'thin' },
+          {
+            d: 'M616 249 L631 248 L631.6 329 L616.4 329.5 Z M616 260 L631 260 M633 249 L648 248 L648.6 329 L633.4 329.5 Z M633 260 L648 260 M650 249 L665 248 L665.6 329 L650.4 329.5 Z M650 260 L665 260',
+            stroke: 'thin',
+          },
+          {
+            d: 'M697 295 C 708 295, 717 301.7, 717 310 C 717 318.3, 708 325, 697 325 C 686 325, 677 318.3, 677 310 C 677 301.7, 686 295, 697 295 Z M697 304 C 702 304, 706 306.7, 706 310 C 706 313.3, 702 316, 697 316 C 692 316, 688 313.3, 688 310 C 688 306.7, 692 304, 697 304 Z M712 300 C 716 292, 716 284, 712 278',
+            stroke: 'thin',
+          },
+          {
+            d: 'M728 329 C 725 316, 735 306, 744 312 C 748 298, 764 298, 767 308 C 774 306, 778 316, 772 322 C 776 325, 776 329, 770 329 Z M736 320 C 744 314, 752 318, 760 312',
+            stroke: 'thin',
+          },
+          {
+            d: 'M649 208 L649.5 344 M692 208 L692.5 344 M735 208 L735.5 344 M608 241 L776 240.5 M608 276 L776 275.5 M608 311 L776 310.5',
+            stroke: 'thin',
+          },
+          {
+            d: 'M552 336 L557.8 333.2 M562.5 330.4 L568.2 326.3 M572.8 322.5 L578.3 317.2 M582.7 312.4 L587.9 305.8',
+            stroke: 'ink',
+          },
+          {
+            d: 'M611 238 L617 238 M621.5 238 L627.5 238 M632 238 L638 238 M642.5 238 L648.5 238 M653 238 L659 238 M663.5 238 L669 238 M669 238 L669 244 M669 248.5 L669 254.5 M669 259 L669 265 M669 269.5 L669 275.5 M669 280 L669 286 M669 290.5 L669 296.5 M669 301 L669 307 M669 311.5 L669 317.5 M669 322 L669 328 M669 332.5 L669 334 M669 334 L663 334 M658.5 334 L652.5 334 M648 334 L642 334 M637.5 334 L631.5 334 M627 334 L621 334 M616.5 334 L611 334 M611 334 L611 328 M611 323.5 L611 317.5 M611 313 L611 307 M611 302.5 L611 296.5 M611 292 L611 286 M611 281.5 L611 275.5 M611 271 L611 265 M611 260.5 L611 254.5 M611 250 L611 244 M611 239.5 L611 238',
+            stroke: 'ink',
+            part: 'draft-0',
+          },
+          {
+            d: 'M723 276 L729 276 M733.5 276 L739.5 276 M744 276 L750 276 M754.5 276 L760.5 276 M765 276 L771 276 M775 276 L775 282 M775 286.5 L775 292.5 M775 297 L775 303 M775 307.5 L775 313.5 M775 318 L775 324 M775 328.5 L775 334 M775 334 L769 334 M764.5 334 L758.5 334 M754 334 L748 334 M743.5 334 L737.5 334 M733 334 L727 334 M723 334 L723 328 M723 323.5 L723 317.5 M723 313 L723 307 M723 302.5 L723 296.5 M723 292 L723 286 M723 281.5 L723 276',
+            stroke: 'ink',
+            part: 'draft-1',
+          },
+          {
+            d: 'M673 270 L679 270 M683.5 270 L689.5 270 M694 270 L700 270 M704.5 270 L710.5 270 M715 270 L721 270 M721 270 L721 276 M721 280.5 L721 286.5 M721 291 L721 297 M721 301.5 L721 307.5 M721 312 L721 318 M721 322.5 L721 328.5 M721 333 L721 334 M721 334 L715 334 M710.5 334 L704.5 334 M700 334 L694 334 M689.5 334 L683.5 334 M679 334 L673 334 M673 334 L673 328 M673 323.5 L673 317.5 M673 313 L673 307 M673 302.5 L673 296.5 M673 292 L673 286 M673 281.5 L673 275.5 M673 271 L673 270',
+            stroke: 'ink',
+            part: 'draft-2',
+          },
+          {
+            d: 'M611 238.5 L669 238 L669.3 334 L611.2 334.2 Z M657 245 L661 249 L667 241',
+            stroke: 'ink',
+            part: 'saved-0',
+          },
+          {
+            d: 'M723 276.5 L775 276 L775.3 334 L723.2 334.2 Z M763 283 L767 287 L773 279',
+            stroke: 'ink',
+            part: 'saved-1',
+          },
+          {
+            d: 'M673 270.5 L721 270 L721.3 334 L673.2 334.2 Z M709 277 L713 281 L719 273',
+            stroke: 'ink',
+            part: 'saved-2',
+          },
+        ],
+      },
+      // Weeks later, the owner's question: a cloud with the drill battery and a question mark in it,
+      // and two bubbles toward the shelf. Then the picks: a ring around the shelf's pin, and where
+      // the thing is: the drill battery seen through the orange box ('pick-battery'), the blue bin
+      // ringed ('pick-bulbs'), or, for the bike pump, its outline on the floor under the bottom
+      // tier with a cross beside it ('pick-pump').
+      {
+        ms: 2400,
+        shapes: [
+          {
+            d: 'M626 128 C 604 128, 600 100, 616 92 C 604 76, 618 54, 640 58 C 646 38, 676 32, 692 46 C 708 30, 742 34, 750 54 C 772 52, 788 72, 778 92 C 792 106, 782 132, 760 132 C 750 146, 722 146, 714 136 C 700 148, 668 148, 660 136 C 648 146, 628 144, 626 128 Z',
+            stroke: 'ink',
+          },
+          {
+            d: 'M640 77 L690 76 L690.6 108 L640.4 108.5 Z M690 86 L696 86 L696 98 L690 98 M652 84 L652 100 M660 92 L668 92 M664 88 L664 96 M674 92 L682 92',
+            stroke: 'ink',
+          },
+          {
+            d: 'M720 84 C 720 70, 746 68, 746 84 C 746 96, 733 96, 733 108 M733 118 L733 120',
+            stroke: 'ink',
+          },
+          {
+            d: 'M598 143 C 601.9 143, 605 146.1, 605 150 C 605 153.9, 601.9 157, 598 157 C 594.1 157, 591 153.9, 591 150 C 591 146.1, 594.1 143, 598 143 Z M576 161.5 C 578.5 161.5, 580.5 163.5, 580.5 166 C 580.5 168.5, 578.5 170.5, 576 170.5 C 573.5 170.5, 571.5 168.5, 571.5 166 C 571.5 163.5, 573.5 161.5, 576 161.5 Z',
+            stroke: 'thin',
+          },
+          { d: 'M356 225 L392 224 L392.6 252 L356.4 252.5 Z', fill: 'rose', part: 'pick-battery' },
+          {
+            d: 'M74 60 C 82.3 60, 89 66.7, 89 75 C 89 83.3, 82.3 90, 74 90 C 65.7 90, 59 83.3, 59 75 C 59 66.7, 65.7 60, 74 60 Z M356 224 L361 224 M364.5 224 L369.5 224 M373 224 L378 224 M381.5 224 L386.5 224 M390 224 L392 224 M392 224 L392 229 M392 232.5 L392 237.5 M392 241 L392 246 M392 249.5 L392 252 M392 252 L387 252 M383.5 252 L378.5 252 M375 252 L370 252 M366.5 252 L361.5 252 M358 252 L356 252 M356 252 L356 247 M356 243.5 L356 238.5 M356 235 L356 230 M356 226.5 L356 224 M392 233 L397 233 L397 243 L392 243',
+            stroke: 'ink',
+            part: 'pick-battery',
+          },
+          {
+            d: 'M74 60 C 82.3 60, 89 66.7, 89 75 C 89 83.3, 82.3 90, 74 90 C 65.7 90, 59 83.3, 59 75 C 59 66.7, 65.7 60, 74 60 Z M327 93 C 359 93, 385 108.2, 385 127 C 385 145.8, 359 161, 327 161 C 295 161, 269 145.8, 269 127 C 269 108.2, 295 93, 327 93 Z',
+            stroke: 'ink',
+            part: 'pick-bulbs',
+          },
+          {
+            d: 'M74 60 C 82.3 60, 89 66.7, 89 75 C 89 83.3, 82.3 90, 74 90 C 65.7 90, 59 83.3, 59 75 C 59 66.7, 65.7 60, 74 60 Z M300 372 L305 372 M308.5 372 L313.5 372 M316 372 L316 377 M316 380.5 L316 385.5 M316 389 L316 394 M316 397.5 L316 400 M316 400 L311 400 M307.5 400 L302.5 400 M300 400 L300 395 M300 391.5 L300 386.5 M300 383 L300 378 M300 374.5 L300 372 M308 372 L308 364 M298 364 L318 364 M330 372 L350 396 M350 372 L330 396',
+            stroke: 'ink',
+            part: 'pick-pump',
+          },
+        ],
+      },
+    ],
+    anchors: { photo: [692, 262] },
+  },
   views: {
     regions: [
       // A classroom in the middle of a lesson.

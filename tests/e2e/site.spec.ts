@@ -1227,7 +1227,7 @@ test.describe('learners and teachers on the home page (D66)', () => {
 
 test.describe('sketch scenes on the home page (D68)', () => {
   const SK = '#scenes .sk';
-  const SCENES = ['tracker', 'dorm', 'dining', 'puppet', 'reuptake', 'city'];
+  const SCENES = ['tracker', 'dorm', 'dining', 'puppet', 'reuptake', 'city', 'home'];
   const scene = (page: Page, id: string) => page.locator(`${SK} [data-scene="${id}"]`);
   const tab = (page: Page, id: string) => page.locator(`${SK} [data-scene-button="${id}"]`);
   /** The one line of a set that the scene's state shows (the others stay in the page, unseen). */
@@ -1275,6 +1275,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
       'Classroom, puppet',
       'Story, webcam',
       'Street, flood',
+      'Garage, shelf',
       'Classroom, tablet',
       'Classroom, Kinect pilot',
       'Zoom class, laptop',
@@ -1286,6 +1287,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
       ['Learners', 3],
       ['Hands', 2],
       ['City', 1],
+      ['Home', 1],
       ['Teachers', 4],
     ] as const)
       await expect(
@@ -1298,7 +1300,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
     await expect(page.locator(`${SK} .sk__cue`)).toHaveText(/^Pick a scene/);
     await expect(
       page.getByRole('group', { name: 'Pick a scene', exact: true }).getByRole('button'),
-    ).toHaveCount(10);
+    ).toHaveCount(11);
     await expect(page.locator(`${SK} .sk__bar a`)).toHaveCount(0);
     // The open scene's button is filled in; the others look like buttons waiting to be pressed.
     const fill = (id: string) =>
@@ -1826,13 +1828,13 @@ test.describe('sketch scenes on the home page (D68)', () => {
     expect([state, checked]).toEqual(state === 'done' ? ['done', 4] : ['ready', 0]);
   });
 
-  test('without JavaScript, all ten scenes are there, these six finished, with sample answers', async ({
+  test('without JavaScript, all eleven scenes are there, these seven finished, with sample answers', async ({
     browser,
   }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto('/');
-    await expect(page.locator(`${SK} .sk__scene:visible`)).toHaveCount(10);
+    await expect(page.locator(`${SK} .sk__scene:visible`)).toHaveCount(11);
     await expect(page.locator(`${SK} .sk__heading`)).toHaveText([
       'Clicks, scrolls, searches and gaze in a browser',
       'Browsing history on a dorm laptop',
@@ -1840,6 +1842,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
       'A puppet tracked by a camera and a motion sensor',
       'A story told with the hands, and the return trip to its recording',
       'A flooded street, seen through three channels',
+      'Somewhere on this shelf: a memory of where things are',
       /^A student’s experiences/,
       'A teacher’s words, heard by a Kinect and matched to students',
       'A teacher’s words on Zoom, heard by the laptop and matched to students',
@@ -1848,7 +1851,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
     // The scene buttons could do nothing, so none is shown.
     await expect(page.locator(`${SK} [data-scene-button]:visible`)).toHaveCount(0);
     await expect(page.locator(`${SK} .sk__cue`)).toBeHidden();
-    // The ten scenes come before everything else on the page (D79), so a link leads past them.
+    // The eleven scenes come before everything else on the page (D79), so a link leads past them.
     const skip = page.locator(`${SK} .sk__skip a`);
     await expect(skip).toBeVisible();
     await expect(skip).toHaveText('Skip the scenes');
@@ -1936,7 +1939,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
     await expect(ink).toHaveCSS('visibility', 'visible');
     await expect(entry).toHaveCSS('visibility', 'visible');
     await expect(page.locator(`${SK} .sk__skip a`)).toBeVisible();
-    await expect(page.locator(`${SK} .sk__scene:visible`)).toHaveCount(10);
+    await expect(page.locator(`${SK} .sk__scene:visible`)).toHaveCount(11);
     await expect(page.locator(`${SK} [data-scene-button]:visible`)).toHaveCount(0);
     await expect(page.locator(`${SK} .sk__ctl`)).toBeHidden();
     await expect(scene(page, 'dining').locator('.sk__after > .sk__results')).toBeVisible();
@@ -2098,7 +2101,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
     expect(heading).toBeLessThan(page.viewportSize()!.height);
   });
 
-  test('the scene buttons are tiles of one height, one size per row: one row on a wide screen, two on a tablet, four or five on a phone', async ({
+  test('the scene buttons are tiles of one height, one size per row: one row on a wide screen, two or three narrower, five on a phone', async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -2130,36 +2133,38 @@ test.describe('sketch scenes on the home page (D68)', () => {
       'Classroom, puppet',
       'Story, webcam',
       'Street, flood',
+      'Garage, shelf',
       'Classroom, tablet',
       'Classroom, Kinect pilot',
       'Zoom class, laptop',
       'Staff room, focus group',
     ];
     for (const [width, rows] of [
+      // Eleven tiles in one row from 72rem (D94; ten fitted from there too, D89), two full rows
+      // from 47rem, three from 30rem (three learner tiles, then four a row), and on a phone the
+      // learner tiles across, then two a row. Every breakpoint at its edges.
       [1280, 1],
-      // Both breakpoints at their edges: 72rem (67rem with nine tiles; D89) and 37.5rem.
       [1152, 1],
       [1151, 2],
       [1072, 2],
       [768, 2],
-      [600, 2],
-      [599, 4],
-      // A phone: from 22.5rem the two hands tiles and the city tile share a row; below it, where
-      // a third of the row is too narrow for "Classroom", the hands tiles share one and the city
-      // tile has its own (D89).
-      [390, 4],
-      [360, 4],
-      [359, 5],
+      [752, 2],
+      [751, 3],
+      [600, 3],
+      [480, 3],
+      [479, 5],
+      [390, 5],
+      [360, 5],
       [320, 5],
       [300, 5],
       [256, 5],
       // A phone zoomed in: one tile per row (below 16rem).
-      [240, 10],
+      [240, 11],
     ] as const) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto('/');
       const tiles = page.locator(`${SK} [data-scene-button]`);
-      await expect(tiles).toHaveCount(10);
+      await expect(tiles).toHaveCount(11);
       // offsetTop, not the painted box: the open scene's tile is drawn 2 px lower.
       const boxes = await tiles.evaluateAll((els) =>
         els.map((el) => ({
@@ -2222,7 +2227,8 @@ test.describe('sketch scenes on the home page (D68)', () => {
       ).toBeLessThanOrEqual(width);
     }
     // A larger default text size, as a visitor sets it in the browser: the breakpoints are in
-    // rem, so a 390 px phone at 20 px is 19.5rem wide and takes the five rows, and no word breaks.
+    // rem, so a 430 px phone at 20 px is 21.5rem wide and takes the phone's five rows, and no
+    // word breaks.
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Page.setFontSizes', { fontSizes: { standard: 20, fixed: 16 } });
     for (const [width, rows] of [
@@ -2555,6 +2561,138 @@ test.describe('the Hands as Narrators scene, beside the puppet (D89)', () => {
   });
 });
 
+test.describe('the LociVision scene, a made-up garage shelf (D94)', () => {
+  const SK = '#scenes .sk';
+  const ID = 'home';
+  const scene = (page: Page) => page.locator(`${SK} [data-scene="${ID}"]`);
+  const tab = (page: Page) => page.locator(`${SK} [data-scene-button="${ID}"]`);
+  /** The drawing's parts with a prefix that the browser shows, by what it renders. */
+  const visibleParts = (scope: Locator, prefix: string) =>
+    scope.locator(`svg [data-part^="${prefix}"]`).evaluateAll((parts) =>
+      [
+        ...new Set(
+          parts
+            .filter((part) => {
+              const style = getComputedStyle(part);
+              return style.visibility !== 'hidden' && style.opacity !== '0';
+            })
+            .map((part) => part.getAttribute('data-part')),
+        ),
+      ].sort(),
+    );
+  /** A proposal's row in the panel, by its name. */
+  const row = (scope: Locator, name: string) =>
+    scope
+      .locator('.sk__entry')
+      .filter({ has: scope.page().locator('.sk__name', { hasText: name }) });
+
+  async function openStill(page: Page) {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await isolate(page);
+    await page.goto('/');
+    await page.locator(SK).scrollIntoViewIfNeeded();
+    await tab(page).click();
+    await expect(scene(page)).toHaveAttribute('data-state', 'ready');
+  }
+
+  test('has a group of its own, and opens with every proposal dashed and nothing picked', async ({
+    page,
+  }) => {
+    await openStill(page);
+    const active = scene(page);
+    await expect(
+      page.getByRole('group', { name: 'Home', exact: true }).getByRole('button'),
+    ).toHaveText(['Garage, shelf']);
+    await expect(active.locator('.sk__heading')).toHaveText(
+      'Somewhere on this shelf: a memory of where things are',
+    );
+    await expect(active.locator('.sk__badge')).toHaveText('Made-up home');
+    await expect(active.locator('.sk__steps li')).toHaveText([
+      'A garage shelf, with things in front of other things.',
+      'On the home’s floor plan, a pin marks the shelf. The pin keeps the shelf’s photos, dated, the newest on top.',
+      'The owner puts things away on the bottom tier and takes a photo. Claude reads it through a 4 × 4 grid and proposes what is there, each in a dashed box.',
+      'Nothing is saved until the owner confirms it.',
+      'Weeks later, the owner knows the drill battery is on this shelf somewhere, and cannot see it.',
+      'Which proposals are right, and where is the battery?',
+    ]);
+    await expect(active.locator('.sk__name')).toHaveText([
+      'Paint cans',
+      'Work gloves',
+      'Extension cord',
+    ]);
+    expect(await visibleParts(active, 'draft-')).toEqual(['draft-0', 'draft-1', 'draft-2']);
+    expect(await visibleParts(active, 'saved-')).toEqual([]);
+    expect(await visibleParts(active, 'pick-')).toEqual([]);
+    await expect(active.locator('.sk__results')).toBeHidden();
+    await expect(active.locator('.sk__after .sk__locked')).toHaveText(
+      'Pick something to find and review the proposals to see more.',
+    );
+  });
+
+  test('a confirmed proposal turns solid, a discarded one goes, and the results wait for both steps', async ({
+    page,
+  }) => {
+    await openStill(page);
+    const active = scene(page);
+    await row(active, 'Paint cans').getByRole('radio', { name: 'Confirm' }).check();
+    expect(await visibleParts(active, 'saved-')).toEqual(['saved-0']);
+    expect(await visibleParts(active, 'draft-')).toEqual(['draft-1', 'draft-2']);
+    // The rag Claude took for work gloves: discarded, its box goes and nothing is saved.
+    await row(active, 'Work gloves').getByRole('radio', { name: 'Discard' }).check();
+    expect(await visibleParts(active, 'draft-')).toEqual(['draft-2']);
+    expect(await visibleParts(active, 'saved-')).toEqual(['saved-0']);
+    await row(active, 'Extension cord').getByRole('radio', { name: 'Confirm' }).check();
+    expect(await visibleParts(active, 'saved-')).toEqual(['saved-0', 'saved-2']);
+    expect(await visibleParts(active, 'draft-')).toEqual([]);
+    // Reviewed, but nothing picked yet: the results still wait.
+    await expect(active.locator('[data-tally]')).toHaveText('You saved 2 of 3 proposals.');
+    await expect(active.locator('.sk__results')).toBeHidden();
+    await active.getByRole('radio', { name: 'Spare light bulbs', exact: true }).check();
+    expect(await visibleParts(active, 'pick-')).toEqual(['pick-bulbs']);
+    await expect(active.locator('.sk__status .sk__when:visible')).toHaveText(
+      'Spare light bulbs: in the blue bin on the top tier, where the shelf’s newest photo shows them.',
+    );
+    await expect(active.locator('.sk__results')).toBeVisible();
+    await expect(active.locator('.sk__big')).toHaveText([
+      'Saved only on confirm',
+      'No study yet',
+      '10 photos an hour',
+    ]);
+    await active.getByRole('radio', { name: 'Drill battery', exact: true }).check();
+    expect(await visibleParts(active, 'pick-')).toEqual(['pick-battery']);
+    await active.getByRole('radio', { name: 'Bike pump', exact: true }).check();
+    expect(await visibleParts(active, 'pick-')).toEqual(['pick-pump']);
+    await expect(active.locator('.sk__status .sk__when:visible')).toContainText(
+      'Bike pump: missing.',
+    );
+  });
+
+  test('without JavaScript it is finished with the samples, and links the build to try', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto('/');
+    const active = scene(page);
+    // Confirm, discard, confirm; the drill battery found behind the orange box.
+    expect(await visibleParts(active, 'saved-')).toEqual(['saved-0', 'saved-2']);
+    expect(await visibleParts(active, 'draft-')).toEqual([]);
+    expect(await visibleParts(active, 'pick-')).toEqual(['pick-battery']);
+    await expect(active.locator('.sk__status .sk__when:visible')).toContainText(
+      'Drill battery: on the middle tier, behind the orange box.',
+    );
+    await expect(active.locator('.sk__results')).toBeVisible();
+    const tryIt = active.locator('[data-scene-build]');
+    await expect(tryIt).toHaveText(
+      'Try it: LociVision, with a demo of a made-up home that runs in your browser.',
+    );
+    await expect(tryIt.getByRole('link', { name: 'LociVision' })).toHaveAttribute(
+      'href',
+      '/builds/locivision/',
+    );
+    await context.close();
+  });
+});
 test.describe('teacher scenes, on the home page since D76 (D73)', () => {
   const PATH = '/';
   const TEACHER_PAGE = '/research/teacher-support/';
@@ -3013,8 +3151,8 @@ test.describe('teacher scenes, on the home page since D76 (D73)', () => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto(PATH);
-    // All ten scenes of the home page, the four teacher scenes among them (D76).
-    await expect(page.locator(`${SK} .sk__scene:visible`)).toHaveCount(10);
+    // All eleven scenes of the home page, the four teacher scenes among them (D76).
+    await expect(page.locator(`${SK} .sk__scene:visible`)).toHaveCount(11);
     await expect(page.locator(`${SK} [data-scene-button]:visible`)).toHaveCount(0);
     for (const id of SCENES) {
       const active = scene(page, id);
