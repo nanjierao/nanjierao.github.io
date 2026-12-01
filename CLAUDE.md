@@ -62,7 +62,7 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   (`build.inlineStylesheets: 'always'`, D73), so no page waits for a stylesheet.
 - Fonts self-hosted through `@fontsource` packages for Latin text; Chinese text uses the system
   CJK fonts (PingFang SC, Noto Sans CJK SC, Microsoft YaHei). No Google Fonts CDN, no trackers,
-  no cookies.
+  no cookies, except Google Translate's own (`googtrans`) once a visitor picks a language (D95).
 - Content: Astro content collections (`src/content/`), Markdown/MDX plus YAML. Blog posts live in
   `src/content/blog/<slug>/index.md` with their images beside them.
 - Hosting: GitHub Pages through the official Astro GitHub Action and `actions/deploy-pages`,
@@ -181,7 +181,15 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   component /notes/ uses (`NoteDay.astro`) with each day linking to `/notes/#<date>`, then the
   Zhihu answers (one line linking the Zhihu profile while there are none). /notes/ stays the
   full archive at its address, and the tab is current there too. Below 61rem the header puts the
-  tabs on a row of their own, under the name and the theme button.
+  tabs on a row of their own, under the name and the Translate and theme buttons; from 61rem to
+  69rem the two buttons show icons alone (D95).
+- Translate (D95): the header's menu (`TranslateMenu.astro`, `src/scripts/translate.ts`,
+  `src/data/translate.ts`) loads nothing from Google until a visitor picks a language; then
+  Google's page widget translates the page in place for the rest of the visit, and "Original
+  English" ends it. Without scripts, or when the widget fails, each language is a link to the page
+  on Google Translate's site. The name, author lists and venues carry `translate="no"` in the
+  HTML; the script marks the other kept words, statistics and code just before it loads the
+  widget. The end-to-end tests use a stand-in widget and never reach Google.
 - Accessibility: WCAG 2.2 AA. Keyboard reachable, visible focus, semantic landmarks, skip link,
   alt text for every meaningful image, `prefers-reduced-motion` respected, color never the only
   carrier of meaning. The grounded/inferred convention always uses line style + label + color.

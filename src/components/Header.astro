@@ -2,6 +2,7 @@
 import { NAV, PERSON, type NavItem } from '../data/site.ts';
 import AmbienceBand from './AmbienceBand.astro';
 import ThemeToggle from './ThemeToggle.astro';
+import TranslateMenu from './TranslateMenu.astro';
 
 const path = Astro.url.pathname;
 // "page" marks the page itself; "true" marks the section a subpage belongs to, and the pages
@@ -17,7 +18,12 @@ const current = ({ href, also = [] }: NavItem) =>
 <header class="site-header">
   <div class="site-header__bar">
     <div class="container site-header__inner" data-amb-content>
-      <a class="site-header__name" href="/" aria-current={path === '/' ? 'page' : undefined}>
+      <a
+        class="site-header__name"
+        href="/"
+        translate="no"
+        aria-current={path === '/' ? 'page' : undefined}
+      >
         {PERSON.displayName}
       </a>
       <nav aria-label="Main">
@@ -31,6 +37,7 @@ const current = ({ href, also = [] }: NavItem) =>
           ))}
         </ul>
       </nav>
+      <TranslateMenu />
       <ThemeToggle />
     </div>
   </div>
@@ -44,7 +51,9 @@ const current = ({ href, also = [] }: NavItem) =>
     border-bottom: 1px solid var(--color-rule);
   }
 
+  /* The Translate menu's panel (D95) hangs from this row. */
   .site-header__inner {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -101,9 +110,11 @@ const current = ({ href, also = [] }: NavItem) =>
     font-weight: 600;
   }
 
-  /* The name, the tabs and the theme button need about 940 px for one row (with "Blog & notes",
-     D90); 61rem (976 px) leaves room for a scrollbar. Below it the tabs take a row of their own
-     under the name and the button, so the button never drops alone to a row below the tabs. */
+  /* The name, the tabs and the two buttons (Translate, D95, and the theme) need about 1,075 px
+     for one row with the buttons' words, and about 920 px with their icons alone, which they
+     show between 61rem and 69rem (TranslateMenu.astro, ThemeToggle.astro); both edges leave
+     room for a scrollbar. Below 61rem the tabs take a row of their own under the name and the
+     buttons, so a button never drops alone to a row below the tabs. */
   @media (max-width: 61rem) {
     .site-header__inner {
       gap: 0 var(--space-3);
@@ -114,5 +125,17 @@ const current = ({ href, also = [] }: NavItem) =>
       width: 100%;
       margin-inline: calc(-1 * var(--space-2));
     }
+  }
+
+  /* While Google translates the page (D95) the tabs' words grow, so they take that row of their
+     own at every width, and the buttons stay beside the name. */
+  :global(html.translated-ltr) .site-header__inner {
+    gap: 0 var(--space-3);
+  }
+
+  :global(html.translated-ltr) nav {
+    order: 3;
+    width: 100%;
+    margin-inline: calc(-1 * var(--space-2));
   }
 </style>

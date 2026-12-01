@@ -17,7 +17,7 @@ const { publications, compact = false } = Astro.props;
     const tldr = compact ? null : approvedTldr(pub);
     return (
       <li class="pub" id={pub.id}>
-        <span class="pub__authors">
+        <span class="pub__authors" translate="no">
           {authorParts(pub.authors).map(({ before, name }) => (
             <>
               {before}
@@ -27,7 +27,7 @@ const { publications, compact = false } = Astro.props;
         </span>{' '}
         {pub.year && <span class="pub__year">({pub.year}).</span>}{' '}
         <cite class="pub__title">{pub.title}.</cite>{' '}
-        <span class="pub__venue">
+        <span class="pub__venue" translate="no">
           {pub.venue}
           {pub.details && `, ${pub.details}`}.
         </span>

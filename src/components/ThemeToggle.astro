@@ -75,7 +75,8 @@
     border-color: var(--color-text);
   }
 
-  @media (max-width: 40rem) {
+  /* Icon only where the header's first row is short of room (Header.astro, D95). */
+  @media (min-width: 61.001rem) and (max-width: 69rem), (max-width: 40rem) {
     .theme-toggle__label {
       position: absolute;
       width: 1px;

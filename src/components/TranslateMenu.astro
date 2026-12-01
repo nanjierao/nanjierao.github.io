@@ -1,0 +1,260 @@
+---
+// Translate (D95): a disclosure in the header, beside the theme button. It loads nothing from
+// Google until a visitor picks a language. Without JavaScript each language is a link that opens
+// this page on Google Translate's site. With it, the script (src/scripts/translate.ts) turns the
+// links into choices that translate the page here, with Google's page widget, and keeps the choice
+// for the visit; "Original English" ends it. The whole menu is marked translate="no", so it stays
+// in English, and each language's name is in that language.
+import { LANGUAGES, proxyUrl } from '../data/translate.ts';
+
+// The page's public address, also on a local build: Google's site can only open the public one.
+const page = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<details class="translate" data-translate translate="no">
+  <summary class="translate__toggle">
+    <svg class="translate__icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5"></circle>
+      <path d="M3.5 12h17M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5M12 3.5C9.7 5.9 8.5 8.7 8.5 12s1.2 6.1 3.5 8.5"></path>
+    </svg>
+    <span class="translate__label">Translate</span>
+  </summary>
+  <div class="translate__panel">
+    <p class="translate__title" id="translate-title">
+      Read this page in another language
+    </p>
+    <p class="translate__note translate__note--page">
+      Google Translate translates the page here. Picking a language loads it from Google and sends
+      the page’s text to Google; nothing is sent before you pick. Machine translation can be wrong,
+      and the English is the original.
+    </p>
+    <p class="translate__note translate__note--site">
+      Each language opens this page on Google Translate’s site, translated.
+    </p>
+    <ul class="translate__list" aria-labelledby="translate-title">
+      {LANGUAGES.map(({ code, label, lang }) => (
+        <li>
+          <a href={proxyUrl(code, page)} lang={lang} hreflang={lang} data-translate-to={code}>
+            {label}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="translate__status" role="status" data-translate-status></p>
+    <button type="button" class="translate__reset" data-translate-reset hidden>
+      Original English
+    </button>
+    <p class="translate__more">
+      <a href="/privacy/#translation">What Google sees</a>
+    </p>
+  </div>
+</details>
+
+<script>
+  import '../scripts/translate.ts';
+</script>
+
+<style>
+  /* The panel hangs from the header's row (Header.astro gives it position: relative), so it
+     stays on screen at every width, wherever the button sits in the row. */
+  .translate {
+    position: static;
+  }
+
+  .translate__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .translate__toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  .translate__toggle:hover,
+  .translate[open] > .translate__toggle {
+    border-color: var(--color-text);
+  }
+
+  .translate__icon {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+  }
+
+  /* While a translation is on, the globe fills in: a state cue that isn't color alone, as the
+     theme button's moon does. */
+  .translate[data-state='on'] > .translate__toggle {
+    background: var(--color-surface);
+    border-color: var(--color-text);
+  }
+
+  .translate[data-state='on'] .translate__icon circle {
+    fill: currentColor;
+    fill-opacity: 0.25;
+  }
+
+  .translate__panel {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% - var(--space-2));
+    right: var(--gutter);
+    width: min(21rem, calc(100% - 2 * var(--gutter)));
+    padding: var(--space-3) var(--space-4) var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+    box-shadow: 0 12px 28px -14px color-mix(in srgb, var(--color-text) 45%, transparent);
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    line-height: 1.45;
+  }
+
+  .translate__panel p {
+    margin: 0 0 var(--space-2);
+  }
+
+  .translate__title {
+    font-weight: 600;
+  }
+
+  .translate__note {
+    color: var(--color-text-muted);
+  }
+
+  /* Without scripts the languages are links to Google's site; with them, choices that translate
+     the page here (the script sets data-mode once it is ready). */
+  .translate__note--page,
+  .translate[data-mode='page'] .translate__note--site {
+    display: none;
+  }
+
+  .translate[data-mode='page'] .translate__note--page {
+    display: block;
+  }
+
+  .translate__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--space-3);
+    margin: 0 0 var(--space-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  .translate__list li {
+    margin: 0;
+  }
+
+  .translate__list a {
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    padding-inline: var(--space-1);
+  }
+
+  .translate__list a[aria-current] {
+    font-weight: 600;
+    text-decoration-thickness: 2px;
+  }
+
+  .translate__list a[aria-current]::after {
+    content: '✓';
+    margin-left: var(--space-2);
+    text-decoration: none;
+  }
+
+  .translate__status:empty {
+    display: none;
+  }
+
+  .translate__reset {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: var(--space-2);
+    padding: 0 var(--space-3);
+    border: 1px solid var(--color-text);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .translate__reset[hidden] {
+    display: none;
+  }
+
+  .translate__more a {
+    display: inline-block;
+    padding-block: var(--space-1);
+  }
+
+  /* Between 61rem and 69rem the name, the tabs and both buttons share one row only with the
+     buttons' words hidden (Header.astro); below 40rem, the first row has room only for icons. */
+  @media (min-width: 61.001rem) and (max-width: 69rem), (max-width: 40rem) {
+    .translate__label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+  }
+
+  @media print {
+    .translate {
+      display: none;
+    }
+  }
+</style>
+
+<style is:global>
+  /* Google Translate's own bar, menus, tooltip and spinner exist only after a visitor picks a
+     language. They are hidden, since the menu says what happened and offers "Original English",
+     and the page is not pushed down for the bar. The class names are Google's (both its older
+     and its current ones, as its widget used them on Dec 1, 2026). */
+  body > .skiptranslate,
+  iframe.skiptranslate,
+  #goog-gt-tt,
+  .goog-te-banner-frame,
+  .goog-te-balloon-frame,
+  .VIpgJd-ZVi9od-aZ2wEe-wOHMyf,
+  .VIpgJd-ZVi9od-ORHb-OEVmcd,
+  .translate-widget {
+    display: none !important;
+  }
+
+  /* Google also drops the spaces on either side of words it must leave as they are ("Soy" and
+     "Nanjie" ran together on Dec 1, 2026), so while a page is translated those words keep a
+     little room of their own; not 饶楠杰, which sits in brackets. */
+  html.translated-ltr span[translate='no']:not(.name-zh) {
+    margin-inline: 0.25em;
+  }
+
+  html.translated-ltr body,
+  html.translated-rtl body {
+    position: static !important;
+    top: 0 !important;
+  }
+
+  .goog-text-highlight,
+  .VIpgJd-yAWNEb-VIpgJd-fmcmS-sn54Q {
+    background: none !important;
+    box-shadow: none !important;
+  }
+</style>
