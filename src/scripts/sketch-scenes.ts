@@ -10,7 +10,7 @@
 const STOP = Symbol('stop');
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-type Kind = 'answer' | 'judge' | 'turn' | 'toggle' | 'choose';
+type Kind = 'answer' | 'judge' | 'turn' | 'toggle' | 'choose' | 'find';
 
 function init(root: HTMLElement): void {
   // The page has already fallen back to its finished scenes (the script came very late). Taking
@@ -367,6 +367,7 @@ function init(root: HTMLElement): void {
   function resetTask(scene: HTMLElement): void {
     scene.removeAttribute('data-task-done');
     scene.removeAttribute('data-sampled');
+    scene.removeAttribute('data-picked-sample');
     for (const input of all<HTMLInputElement>(scene, 'input')) {
       input.disabled = false;
       input.checked = input.type === 'checkbox';
@@ -377,7 +378,7 @@ function init(root: HTMLElement): void {
       row.removeAttribute('data-sampled');
     }
     if (kind(scene) === 'answer') scene.dataset.answer = 'none';
-    if (kind(scene) === 'choose') {
+    if (kind(scene) === 'choose' || kind(scene) === 'find') {
       scene.dataset.choice = 'none';
       applyChoice(scene);
     }
@@ -458,7 +459,7 @@ function init(root: HTMLElement): void {
   /** Sample answers for whatever the visitor left open, so "Show all" can show the results. */
   function fillSamples(scene: HTMLElement): void {
     if (scene.hasAttribute('data-task-done')) return;
-    if (kind(scene) === 'judge') {
+    if (kind(scene) === 'judge' || kind(scene) === 'find') {
       for (const row of rows(scene)) {
         if (row.dataset.mark) continue;
         const sample = row.dataset.sample ?? 'yes';
@@ -478,12 +479,13 @@ function init(root: HTMLElement): void {
         scene.setAttribute('data-sampled', '');
       }
     }
-    if (kind(scene) === 'choose' && scene.dataset.choice === 'none') {
+    if ((kind(scene) === 'choose' || kind(scene) === 'find') && scene.dataset.choice === 'none') {
       const sample = scene.querySelector<HTMLInputElement>('input[data-sample]');
       if (sample) {
         sample.checked = true;
         scene.dataset.choice = sample.value;
         scene.setAttribute('data-sampled', '');
+        if (kind(scene) === 'find') scene.setAttribute('data-picked-sample', '');
         applyChoice(scene);
       }
     }
@@ -501,8 +503,9 @@ function init(root: HTMLElement): void {
         const row = input.closest<HTMLElement>('[data-entry]');
         if (input.type === 'checkbox') input.checked = !row?.hasAttribute('data-off');
         else if (kind(scene) === 'answer') input.checked = input.value === scene.dataset.answer;
-        else if (kind(scene) === 'choose') input.checked = input.value === scene.dataset.choice;
-        else input.checked = input.value === row?.dataset.mark;
+        // A pick (choose, and the find task's first step) is the scene's; a mark is its row's.
+        else if (row) input.checked = input.value === row.dataset.mark;
+        else input.checked = input.value === scene.dataset.choice;
       }
     }
   }
@@ -608,6 +611,29 @@ function init(root: HTMLElement): void {
       scene.removeAttribute('data-sampled');
       applyChoice(scene);
       sayStep(scene, '.sk__status .sk__when', completeTask(scene));
+    } else if (kind(scene) === 'find') {
+      // Two steps (D94): a pick, and a mark for each proposal. The results come once both are
+      // done; until then, each answer is read out on its own.
+      const row = input.closest<HTMLElement>('[data-entry]');
+      if (row) {
+        row.dataset.mark = input.value;
+        row.removeAttribute('data-sampled');
+      } else {
+        scene.dataset.choice = input.value;
+        scene.removeAttribute('data-picked-sample');
+        applyChoice(scene);
+      }
+      const entries = rows(scene);
+      scene.toggleAttribute(
+        'data-sampled',
+        scene.hasAttribute('data-picked-sample') ||
+          entries.some((entry) => entry.hasAttribute('data-sampled')),
+      );
+      const reviewed = entries.every((entry) => entry.dataset.mark);
+      if (reviewed) updateTally(scene);
+      const said = row ? '[data-tally]' : '.sk__status .sk__when';
+      if (reviewed && scene.dataset.choice !== 'none') sayStep(scene, said, completeTask(scene));
+      else if (!row) sayStep(scene, said, false);
     }
   });
 

@@ -203,18 +203,21 @@ describe('sketch scenes (D68)', () => {
       'puppet',
       'reuptake',
       'city',
+      'home',
       'views',
       'pris',
       'zoom',
       'context',
     ]);
-    // All ten scenes are on the home page, the teacher scenes in a group of their own (D76,
+    // All eleven scenes are on the home page, the teacher scenes in a group of their own (D76,
     // Jimmy's decision of Nov 25, 2026, which accepts the home page's heavier load). The hands
-    // are the puppet's and, since D89, a storyteller's own (Hands as Narrators).
+    // are the puppet's and, since D89, a storyteller's own (Hands as Narrators); the home, since
+    // D94, is LociVision's made-up garage shelf.
     expect(sketch.SCENE_GROUPS).toEqual([
       { label: 'Learners', scenes: ['tracker', 'dorm', 'dining'] },
       { label: 'Hands', scenes: ['puppet', 'reuptake'] },
       { label: 'City', scenes: ['city'] },
+      { label: 'Home', scenes: ['home'] },
       { label: 'Teachers', scenes: ['views', 'pris', 'zoom', 'context'] },
     ]);
     expect(sketch.SCENE_GROUPS.flatMap((group) => group.scenes)).toEqual(
@@ -380,16 +383,19 @@ describe('sketch scenes (D68)', () => {
       'turn',
       'choose',
       'toggle',
+      'find',
       'choose',
       'choose',
       'choose',
       'choose',
     ]);
     // A pick: a few options with their own outcomes, one of them the sample. The values name
-    // parts of the drawing and lines of the page, so they are single lowercase words.
+    // parts of the drawing and lines of the page, so they are single lowercase words. The home
+    // scene's first step is a pick too (D94).
     for (const item of sketch.SCENES) {
-      const { task } = item;
-      if (task.kind !== 'choose') continue;
+      const task =
+        item.task.kind === 'choose' ? item.task : item.task.kind === 'find' ? item.task.find : null;
+      if (!task) continue;
       const values = task.options.map((option) => option.value);
       expect(values.length, item.id).toBeGreaterThanOrEqual(2);
       expect(new Set(values).size, item.id).toBe(values.length);
@@ -400,7 +406,7 @@ describe('sketch scenes (D68)', () => {
       expect(new Set(labels).size, item.id).toBe(labels.length);
       expect(new Set(outcomes).size, item.id).toBe(outcomes.length);
     }
-    for (const id of ['dorm', 'dining'] as const)
+    for (const id of ['dorm', 'dining', 'home'] as const)
       for (const entry of scene(id).panel.entries)
         expect(entry.sample, `${id}: ${entry.name}`).toMatch(/^(yes|no)$/);
     const city = scene('city');
@@ -452,7 +458,9 @@ describe('sketch scenes (D68)', () => {
       const options =
         item.task.kind === 'choose'
           ? item.task.options.map((option) => `pick-${option.value}`)
-          : [];
+          : item.task.kind === 'find'
+            ? item.task.find.options.map((option) => `pick-${option.value}`)
+            : [];
       expect(picks, item.id).toEqual(options.sort());
       // Each option is drawn in line as well as color: fills disappear in forced colors.
       for (const part of picks)
@@ -741,6 +749,113 @@ describe('the Hands as Narrators scene (D89)', () => {
   });
 });
 
+describe('the LociVision scene, a made-up garage shelf (D94)', () => {
+  const scene = sketch.SCENES.find((item) => item.id === 'home')!;
+  // "4 × 4" is held together with no-break spaces; read as plain spaces.
+  const words = strings(scene).join(' ').replace(/\u00A0/g, ' ');
+  const task = scene.task;
+  if (task.kind !== 'find') throw new Error('the home scene is a find scene');
+  /** facts.md §7's LociVision block, on one line without emphasis marks. */
+  const LOCI = (() => {
+    const start = FACTS.indexOf('LociVision (D92). Source:');
+    return FACTS.slice(start, FACTS.indexOf('Development clips (D85)', start))
+      .replace(/[*_`]/g, '')
+      .replace(/\s+/g, ' ');
+  })();
+  const parts = new Set(
+    DRAWINGS.home.regions.flatMap((region) =>
+      region.shapes.flatMap((shape) => (shape.part ? [shape.part] : [])),
+    ),
+  );
+
+  it('has a group of its own after the city, and says that the home is made up', () => {
+    const home = sketch.SCENE_GROUPS.find((group) => group.label === 'Home')!;
+    expect(home.scenes).toEqual(['home']);
+    const labels = sketch.SCENE_GROUPS.map((group) => group.label);
+    expect(labels.indexOf('Home')).toBe(labels.indexOf('City') + 1);
+    expect(scene.label).toBe('Garage, shelf');
+    expect(scene.badge).toBe('Made-up home');
+    expect(scene.note).toBe(
+      'The home, its shelf and its things are made up, and the drawing is an illustration.',
+    );
+    // No paper: the scene links LociVision's build page, which has the demo (D92, D94).
+    expect(scene.paper).toBeUndefined();
+    expect(scene.build).toBe('locivision');
+    expect(existsSync(join(ROOT, 'src', 'content', 'builds', 'locivision.md'))).toBe(true);
+    expect(sketch.CONTROLS.build).toBe('Try it:');
+  });
+
+  it('asks for two steps: a review of what Claude proposes, then something to find', () => {
+    expect(task.prompt).toBe(
+      'Confirm or discard each thing Claude proposes from the new photo. Then pick something to find.',
+    );
+    // The proposals: two right, and one wrong, the rag Claude takes for work gloves, whose
+    // sample answer is to discard it.
+    expect(scene.panel.title).toBe('What Claude proposes');
+    expect(scene.panel.entries.map((entry) => [entry.name, entry.sample])).toEqual([
+      ['Paint cans', 'yes'],
+      ['Work gloves', 'no'],
+      ['Extension cord', 'yes'],
+    ]);
+    for (const entry of scene.panel.entries)
+      expect(entry.why, entry.name).toMatch(/cells? [A-D][1-4]/);
+    expect(task.review).toMatchObject({ yes: 'Confirm', no: 'Discard' });
+    expect(task.review.tally).toBe('You saved {n} of {total} proposals.');
+    // The things to find: one buried behind a box, one in plain view, one missing.
+    expect(task.find.options.map((option) => option.value)).toEqual(['battery', 'bulbs', 'pump']);
+    expect(task.find.sample).toBe('battery');
+    const outcome = (value: string) =>
+      task.find.options.find((option) => option.value === value)!.outcome;
+    expect(outcome('battery')).toContain('behind the orange box');
+    expect(outcome('battery')).toContain('buried, not gone');
+    expect(outcome('pump')).toMatch(/^Bike pump: missing\./);
+    expect(scene.results[0]!.text).toContain('the “work gloves” are an old rag');
+  });
+
+  it('draws each proposal as a dashed box that a confirmation turns solid', () => {
+    scene.panel.entries.forEach((_, index) => {
+      expect(parts.has(`draft-${index}`), `draft-${index}`).toBe(true);
+      expect(parts.has(`saved-${index}`), `saved-${index}`).toBe(true);
+    });
+    for (const region of DRAWINGS.home.regions)
+      for (const shape of region.shapes) {
+        if (shape.part?.startsWith('draft-')) {
+          // Dashes: many short strokes, so the box reads as a draft without a dash style.
+          expect(shape.d.match(/M/g)!.length, shape.part).toBeGreaterThan(8);
+          expect(shape.stroke, shape.part).toBe('ink');
+        }
+        if (shape.part?.startsWith('saved-')) {
+          // A closed box and a tick: the state is in the line, not a color.
+          expect(shape.d, shape.part).toMatch(/Z M[\d. ]+ L[\d. ]+ L[\d. ]+$/);
+          expect(shape.stroke, shape.part).toBe('ink');
+        }
+      }
+    expect(DRAWINGS.home.anchors.photo).toBeDefined();
+  });
+
+  it('says about LociVision only what facts.md §7 says', () => {
+    expect(LOCI).toContain('Status: system built; evaluation not started');
+    expect(words).toContain('its evaluation has not started');
+    expect(LOCI).toContain('nothing is saved until the owner confirms');
+    expect(words).toContain('Nothing is saved until the owner confirms it.');
+    expect(LOCI).toContain('rate-limited to 10 photo analyses per hour per IP');
+    expect(words).toContain('10 photos an hour per IP address in the live version');
+    expect(LOCI).toContain('Built with: Claude Code');
+    expect(scene.source).toContain('built with Claude Code');
+    expect(LOCI).toContain('a 4 × 4 grid');
+    expect(words).toContain('a 4 × 4 grid');
+    expect(LOCI).toContain('buried, not gone');
+  });
+
+  it('names no person but the owner, and uses no em dash', () => {
+    expect(words).not.toMatch(
+      /\b(kids?|child(ren)?|partner|grandparents?|family|daughter|son|wife|husband|baby|mom|dad)\b/i,
+    );
+    expect(words).not.toContain('—');
+    expect(scene.alt).not.toMatch(/\b(person|people|man|woman|face)\b/i);
+  });
+});
+
 describe('the papers the scenes come from, and the teacher scenes (D73)', () => {
   const scene = (id: sketch.SceneId) => sketch.SCENES.find((item) => item.id === id)!;
   const words = (id: sketch.SceneId) => strings(scene(id)).join(' ');
@@ -767,6 +882,8 @@ describe('the papers the scenes come from, and the teacher scenes (D73)', () => 
       puppet: 'hcii-2021-puppet-system',
       reuptake: 'icids-2026-hands-as-narrators',
       city: 'dtrue-2026-csudt-framework',
+      // LociVision has no paper yet: the scene links its build and demo instead (D94).
+      home: null,
       views: 'icalt-2021-visual-efficiency',
       // The Kinect scene is PRIS's in-person pilot, which the paper does not report (D75).
       pris: null,
