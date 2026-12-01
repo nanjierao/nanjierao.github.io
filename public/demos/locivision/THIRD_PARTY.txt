@@ -1,0 +1,5 @@
+Third-party software in this folder
+- Pyodide (https://pyodide.org), Mozilla Public License 2.0, unmodified release files.
+- Python packages loaded by Pyodide: annotated-doc, annotated-types, anyio, fastapi, httpx, jinja2, markupsafe, numpy, pillow, pydantic, pydantic-core, sniffio, sqlalchemy, starlette, typing-extensions, typing-inspection; python-multipart, python-dotenv; rapidfuzz (pure-Python part)
+  inside pylib.zip. Each keeps its own license (see each wheel's metadata).
+The demo's own code: LociVision, (c) its author. The sample home, its items and its photos are made up.

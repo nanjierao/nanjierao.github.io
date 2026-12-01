@@ -97,6 +97,29 @@ Compared and not used:
   per region) follows the whiteboard-video method in his notes; no code from another project is
   in the scenes.
 
+## In the LociVision demo (D92; checked Dec 1, 2026)
+
+`public/demos/locivision/` is a build made outside this repository and served unchanged; none of
+it is an npm dependency of the site, and it loads only when a visitor opens the demo. Also on
+`/credits`.
+
+| Component | Version | License | Note |
+|---|---|---|---|
+| Pyodide | 314.0.7 | MPL-2.0 | Runtime files byte-identical to the npm release `pyodide@314.0.7`. MPL-2.0 is weak copyleft per file: the files are unmodified, and `/credits` links Pyodide's source. Not on CLAUDE.md's default list (MIT, BSD, Apache-2.0, ISC, CC0, OFL); Jimmy's handoff builds the demo on it. |
+| CPython standard library | 3.14.2 | PSF-2.0 | Inside Pyodide (`python_stdlib.zip`). |
+| fastapi, starlette | 0.136.1, 1.0.0 | MIT, BSD-3-Clause | Pyodide wheels; hashes match the release's `pyodide-lock.json`. |
+| pydantic, pydantic-core | 2.12.5, 2.41.5 | MIT | Pyodide wheels. |
+| sqlalchemy | 2.0.48 | MIT | Pyodide wheel. |
+| numpy | 2.4.6 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 | Pyodide wheel. |
+| pillow | 12.2.0 | MIT-CMU | Pyodide wheel. |
+| httpx, anyio, sniffio | 0.28.1, 4.13.0, 1.3.1 | BSD-3-Clause, MIT, MIT OR Apache-2.0 | Pyodide wheels. |
+| jinja2, markupsafe | 3.1.6, 3.0.3 | BSD-3-Clause | Pyodide wheels. |
+| typing-extensions, typing-inspection, annotated-types, annotated-doc | 4.15.0, 0.4.2, 0.7.0, 0.0.4 | PSF-2.0, MIT, MIT, MIT | Pyodide wheels. |
+| python-multipart, python-dotenv | 0.0.34, 1.2.4 | Apache-2.0, BSD-3-Clause | Wheels byte-identical to PyPI's (`py/`). |
+| rapidfuzz (pure-Python part) | 3.13.0 | MIT | 37 files inside `pylib.zip`, identical to PyPI's wheel. |
+| react, react-dom, zustand, lucide-react | 19.3.1, 19.3.1, 5.0.16, 1.67.0 | MIT, MIT, MIT, ISC | Bundled into the demo's interface (`assets/`). |
+| tailwindcss | 4.3.4 | MIT | The interface's styles. |
+
 ## Alternatives (pick in a spike if the recommended one disappoints)
 
 | Use | Project | License | Latest release | Notes |

@@ -22,6 +22,7 @@ const PAGES = [
   '/publications/',
   '/builds/',
   '/builds/cs-udt/',
+  '/builds/locivision/',
   '/builds/interest-extraction-pipeline/',
   '/builds/gaze-log-platform/',
   '/builds/academic-revision-checklist/',
