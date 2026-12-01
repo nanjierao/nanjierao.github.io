@@ -121,6 +121,12 @@ const page = new URL(Astro.url.pathname, Astro.site).href;
     line-height: 1.45;
   }
 
+  /* Closed, the panel takes no room at all: browsers may lay out a closed disclosure's content
+     without painting it, and the background art (D84) must not count it as text. */
+  .translate:not([open]) .translate__panel {
+    display: none;
+  }
+
   .translate__panel p {
     margin: 0 0 var(--space-2);
   }
