@@ -457,10 +457,11 @@ scenes use the facts of the sections named below. What comes only from the desig
 says so.
 
 - Title: "How AI learns about people and places". Subtitle: "Each scene shows where the data
-  comes from, what the system builds from it, and who checks it." All ten scenes are on the
-  home page: the six below (the Hands as Narrators scene since Nov 30, 2026, D89), then the four
-  teacher scenes (Jimmy's decision of Nov 25, 2026, D76); /research/teacher-support/ lists the
-  teacher scenes and links each to the home page.
+  comes from, what the system builds from it, and who checks it." All eleven scenes are on the
+  home page: the seven below (the Hands as Narrators scene since Nov 30, 2026, D89; the
+  LociVision scene since Dec 1, 2026, D94), then the four teacher scenes (Jimmy's decision of
+  Nov 25, 2026, D76); /research/teacher-support/ lists the teacher scenes and links each to the
+  home page.
 - Scene 0, Tracker Toolbox (§7; labeled a prototype; no numbers): it logs clicks, scrolls and
   searches, follows gaze with WebGazer.js, maps records to page content, and asks the learner
   once a minute. Design: the pop-up in the scene asks "Did you learn something in the last
@@ -517,6 +518,15 @@ says so.
   for the LLM." Design: the visitor can switch channels off, and with one channel left the scene
   says neither rule applies.
 
+- LociVision scene, "Garage, shelf" (§7; D94), in a group of its own, "Home", after the city;
+  labeled "Made-up home". Jimmy asked for it on Dec 1, 2026, as an animated line drawing that
+  visitors can use, on the problem of knowing you have something at home and not finding it; his
+  message of that day set its shape: a garage shelf where something is hidden behind a box, and
+  two steps, one that finds a thing and shows where the record puts it, and one in which the
+  visitor confirms or discards Claude's proposals, drawn dashed until confirmed and solid once
+  saved, as the site's annotations draw inferred and grounded. Everything it says of LociVision
+  is in §7; the home and its things are made up, and the scene says so. No paper: it links the
+  build page, which has the demo.
 - Teacher scenes (D73, D75, D76), on the home page in a group of their own, listed on
   /research/teacher-support/; one per teacher-facing paper (§5.5), and for PRIS two, its
   in-person pilot and the Zoom study the paper reports; in the same form, each with one choice to
@@ -969,6 +979,13 @@ the words the site uses:
   (a partner, a young child, grandparents nearby) may stay as it is; Pyodide's MPL-2.0 is
   accepted; the accessibility issues inside the demo app are fixed later, in its own build;
   the 23 MB the demo adds to the repository is accepted.
+- The home page's scene (Jimmy, Dec 1, 2026; D94; §5.8): LociVision on a made-up garage shelf.
+  Besides the lines above, it uses two things the demo on this site shows: its photos carry a
+  4 × 4 grid (columns A to D, rows 1 to 4), and a thing that a newer photo covers is kept on
+  record as buried, not gone (the demo marks such things "Buried"). The shelf, its things, the
+  proposals (paint cans, an old rag proposed as work gloves, an extension cord) and the things to
+  find (a drill battery behind an orange box, spare light bulbs in a blue bin, a missing bike
+  pump) are made up for the scene.
 - `TODO(jimmy)`: the year (or years) LociVision was built, for the /builds page; it shows none
   until then.
 
