@@ -4,6 +4,9 @@
 // floor plan, and keep the home page free of it.
 import { expect, test, type Page } from '@playwright/test';
 
+/** The live version Jimmy runs on a Cloudflare Worker (D93). */
+const LIVE = 'https://locivision-demo.raon-3fc.workers.dev';
+
 /** Only the local preview server answers; every other host is refused and recorded. */
 async function isolate(page: Page): Promise<string[]> {
   const external: string[] = [];
@@ -36,17 +39,45 @@ test.describe('the LociVision build page (D92)', () => {
     ]);
     await expect(rows.locator('dd')).toHaveText([
       'Claude Code',
-      'FastAPI and React (in the demo, the backend runs in your browser via Pyodide)',
+      'FastAPI and React (in the demo on this site, the backend runs in your browser via Pyodide)',
       'System built; evaluation not started',
-      'In the demo, the photo answers are fixed samples for placeholder photos, and Claude is not called',
-      'The demo uses a made-up home. Anything you change stays in your browser, and nothing is sent to a server',
+      'In the demo on this site, the photo answers are fixed samples for placeholder photos, and Claude is not called',
+      'Both demos use a made-up home. In the demo on this site, anything you change stays in your browser, and nothing is sent to a server. The live version sends the photos you analyze to a Cloudflare Worker and to Claude',
     ]);
+    // D93: the live version Jimmy runs, second to the demo on this site, in his words.
+    const live = page.getByRole('link', { name: 'Try the live version' });
+    await expect(live).toHaveAttribute('href', LIVE);
+    await expect(live).toHaveAccessibleDescription(
+      'The live version calls claude-sonnet-5-5 through a Cloudflare Worker to extract the items in each photo of the made-up home, with Set-of-Mark coordinates and stacking relations. It allows 10 photo analyses per hour per IP address, then falls back to mock drafts on its own.',
+    );
+    const buttons = page.locator('.build-demo a');
+    await expect(buttons).toHaveText(['Try it', 'Try the live version']);
+    await expect(buttons.first()).toHaveClass(/button--primary/);
+    await expect(buttons.nth(1)).not.toHaveClass(/button--primary/);
+    // Plain words: no em dash in what the page says about either demo.
+    await expect(page.locator('main')).not.toContainText('\u2014');
     // Nothing points at the private source or its account's repositories.
     for (const href of await page
       .locator('a')
       .evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).href))) {
       expect(href).not.toMatch(/github\.com\/JimmyRaoUF\/(?!$)/i);
     }
+  });
+
+  test('carries the AI, sensing and web marks on /builds, and no other (D93)', async ({ page }) => {
+    await page.goto('/builds/');
+    const areas = (await page.locator('.matrix thead th.matrix__area').allTextContents()).map(
+      (text) => text.trim(),
+    );
+    const row = page
+      .locator('.matrix tbody tr')
+      .filter({ has: page.getByRole('link', { name: 'LociVision' }) });
+    await expect(row).toHaveCount(1);
+    const marked: string[] = [];
+    for (const [index, area] of areas.entries()) {
+      if ((await row.locator('td').nth(index).innerText()).trim() === 'yes') marked.push(area);
+    }
+    expect(marked).toEqual(['AI and LLMs', 'Sensing and tracking', 'Web and dashboards']);
   });
 
   test('is second on /builds, after CS-UDT', async ({ page }) => {
@@ -59,12 +90,27 @@ test.describe('the LociVision build page (D92)', () => {
     expect(firstSeen.slice(0, 2)).toEqual(['/builds/cs-udt/', '/builds/locivision/']);
   });
 
-  test('the home page neither links nor loads the demo', async ({ page }) => {
+  test('opens Recent on the home page, with its page and the live version, never the demo files (D93)', async ({
+    page,
+  }) => {
     const requested: string[] = [];
-    page.on('request', (request) => requested.push(new URL(request.url()).pathname));
+    page.on('request', (request) => requested.push(new URL(request.url()).href));
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    expect(requested.filter((path) => path.startsWith('/demos/locivision/'))).toEqual([]);
+    const first = page.locator('.news__item').first();
+    await expect(first.locator('time')).toHaveAttribute('datetime', '2026-11-30');
+    await expect(first.locator('.news__text')).toHaveText(
+      'Put LociVision online, a home memory for where things are: try a made-up home in your browser, or the live version, where Claude reads the photos you send. LociVision · Live version',
+    );
+    await expect(first.getByRole('link', { name: 'LociVision' })).toHaveAttribute(
+      'href',
+      '/builds/locivision/',
+    );
+    await expect(first.getByRole('link', { name: 'Live version' })).toHaveAttribute('href', LIVE);
+    await expect(first).not.toContainText('\u2014');
+    // The home page links the live version but loads nothing from it, nor the demo's files.
+    expect(requested.filter((url) => url.includes('/demos/locivision/'))).toEqual([]);
+    expect(requested.filter((url) => url.startsWith(LIVE))).toEqual([]);
     expect(await page.content()).not.toContain('/demos/locivision/');
   });
 });

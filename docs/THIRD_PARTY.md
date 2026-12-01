@@ -105,7 +105,7 @@ it is an npm dependency of the site, and it loads only when a visitor opens the 
 
 | Component | Version | License | Note |
 |---|---|---|---|
-| Pyodide | 314.0.7 | MPL-2.0 | Runtime files byte-identical to the npm release `pyodide@314.0.7`. MPL-2.0 is weak copyleft per file: the files are unmodified, and `/credits` links Pyodide's source. Not on CLAUDE.md's default list (MIT, BSD, Apache-2.0, ISC, CC0, OFL); Jimmy's handoff builds the demo on it. |
+| Pyodide | 314.0.7 | MPL-2.0 | Runtime files byte-identical to the npm release `pyodide@314.0.7`. MPL-2.0 is weak copyleft per file: the files are unmodified, and `/credits` links Pyodide's source. Not on CLAUDE.md's default list (MIT, BSD, Apache-2.0, ISC, CC0, OFL); Jimmy accepted it on Dec 1, 2026 (D93). |
 | CPython standard library | 3.14.2 | PSF-2.0 | Inside Pyodide (`python_stdlib.zip`). |
 | fastapi, starlette | 0.136.1, 1.0.0 | MIT, BSD-3-Clause | Pyodide wheels; hashes match the release's `pyodide-lock.json`. |
 | pydantic, pydantic-core | 2.12.5, 2.41.5 | MIT | Pyodide wheels. |

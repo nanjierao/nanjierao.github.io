@@ -445,6 +445,11 @@ describe('what stays out of this public repository (D86, D87)', () => {
   // address, and Jimmy's message of Nov 29, 2026 relayed the rest; only the words of facts.md
   // §5.3 ("Cloudflare Workers with a D1 database") are written here.
   const HOST = /\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:workers|pages)\.dev\b/i;
+  /**
+   * The one exception (D93): the LociVision live version, which Jimmy runs himself and asked the
+   * site to link. Every other workers.dev or pages.dev host stays out, the talk's version first.
+   */
+  const LOCIVISION_LIVE = 'locivision-demo.raon-3fc.workers.dev';
   const DEV_URL = /https?:\/\/[^\s"'<>)]*\.(?:workers|pages)\.dev/i;
   /** The prototype's own repository, by name (built here so this file does not name it). */
   const REPOSITORY = new RegExp(['CSUDT', 'Prototype'].join('_'), 'i');
@@ -485,7 +490,7 @@ describe('what stays out of this public repository (D86, D87)', () => {
 
   it('writes no address, repository name or storage detail into the files D87 changed', () => {
     for (const file of [...CHANGED, ...TESTS]) {
-      const text = read(file);
+      const text = read(file).replaceAll(LOCIVISION_LIVE, '');
       expect(text, file).not.toMatch(HOST);
       expect(text, file).not.toMatch(DEV_URL);
       expect(text, file).not.toMatch(REPOSITORY);
@@ -511,12 +516,27 @@ describe('what stays out of this public repository (D86, D87)', () => {
       expect(text.replace(/’/g, "'"), where).not.toMatch(RUNNING);
   });
 
-  it('has no address of a workers.dev or pages.dev host, and no link to the prototype’s repository, anywhere', () => {
+  it('has no address of a workers.dev or pages.dev host but LociVision’s live version (D93), and no link to the prototype’s repository, anywhere', () => {
     for (const file of textFiles('.')) {
-      const text = read(file);
+      const text = read(file).replaceAll(LOCIVISION_LIVE, '');
       expect(text, file).not.toMatch(HOST);
       expect(text, file).not.toMatch(DEV_URL);
       expect(text, file).not.toMatch(REPOSITORY_URL);
+    }
+  });
+
+  it('lets LociVision’s live address through only, and never on a CS-UDT page (D93)', () => {
+    // The exception is that exact host: a look-alike, or another app on the same account, fails.
+    expect(`https://${LOCIVISION_LIVE}`.replaceAll(LOCIVISION_LIVE, '')).not.toMatch(HOST);
+    // Look-alikes, put together here so that this file holds no other such address itself.
+    for (const other of [
+      ['csudt-demo', 'raon-3fc', 'workers', 'dev'].join('.'),
+      ['locivision-demo2', 'raon-3fc', 'workers', 'dev'].join('.'),
+    ]) {
+      expect(other.replaceAll(LOCIVISION_LIVE, ''), other).toMatch(HOST);
+    }
+    for (const [where, text] of Object.entries(PAGES)) {
+      expect(text, where).not.toContain(LOCIVISION_LIVE);
     }
   });
 });

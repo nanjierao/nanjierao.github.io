@@ -152,6 +152,13 @@ export const buildSchema = <T extends z.ZodType>(image: ImageValidator<T>) =>
     demo: z
       .object({ href: z.string().regex(/^\/demos\/[a-z0-9-]+\/$/), note: z.string().min(1) })
       .optional(),
+    /** D93: a live version run elsewhere, as a second button under the demo's, with what it does. */
+    live: z
+      .object({
+        href: z.string().regex(/^https:\/\/[a-z0-9.-]+(?:\/\S*)?$/),
+        note: z.string().min(1),
+      })
+      .optional(),
     themes: z.array(z.string()).default([]),
     facts: factsRefs,
     /** Hidden until the missing facts arrive (TODO(jimmy) in the file). */
@@ -202,8 +209,11 @@ export const newsSchema = z
       })
       .optional(),
     link: z.object({ href: z.string(), label: z.string() }).optional(),
+    /** D93: a second link after the first, as in the LociVision item (its page and live version). */
+    also: z.object({ href: z.string(), label: z.string() }).optional(),
     facts: factsRefs,
   })
+  .refine((item) => !item.also || item.link, { error: 'A second link needs a first one' })
   .refine((item) => Boolean(item.text) !== Boolean(item.event), {
     error: 'A news item has either fixed text or time-aware event wording, not both',
   });

@@ -3,6 +3,12 @@
 Newest first. Status: **proposed** (drafted for Jimmy, in effect unless he objects) ·
 **needs Jimmy** (blocked on his choice) · **accepted** · **superseded**.
 
+## 2026-12-01 — LociVision's live version, marks and Recent item
+
+| ID | Decision | Why | Status |
+|---|---|---|---|
+| D93 | **LociVision links its live version, carries three marks, and opens Recent; amends D92.** **Live version:** /builds/locivision/ keeps "Try it" for the demo on this site (instant, in the browser) and adds a second button, "Try the live version", to https://locivision-demo.raon-3fc.workers.dev, with Jimmy's note in plain words: it calls `claude-sonnet-5-5` through a Cloudflare Worker to extract the items in each photo of the made-up home, with Set-of-Mark coordinates and stacking relations, and allows 10 photo analyses per hour per IP address before it falls back to mock drafts. A build's new optional `live` field draws the button. The Demo, Stack and Privacy lines now say which version they mean, and the Privacy line says that the live version sends the photos a visitor analyzes to the Worker and to Claude (its own banner says photo capture calls Claude Vision). **Marks:** AI and LLMs, Web and dashboards, and Sensing and tracking (pins on the floor plan, Set-of-Mark grid localization, what is stacked on what); not 3D, XR and robots, Hardware or User study. **Recent:** an item dated Nov 30, 2026 at the top, linking the build page and the live version (a news item's new optional `also` link). **D87's rule** that no `workers.dev` or `pages.dev` address appears in the repository now lets exactly this host through, on Jimmy's instruction; the CS-UDT talk version's address stays out. **Also recorded:** Jimmy's answers to D92's open questions (facts.md §7): the made-up household stays, MPL-2.0 is accepted, the demo app's accessibility issues are fixed later in its own build, and 23 MB in the repository is accepted. | Jimmy, Dec 1, 2026, after D92 went live: "Tag LociVision under AI and LLMs, Web and dashboards, and Sensing and tracking", "Add a clear secondary link/button to the live vision deployment", "Add a concise Nov 30, 2026 item at the top of the Recent list". The four answers came in the same session ("四项全部 OK"). The session opened the live version on Dec 1, 2026 (its banner and floor plan; no photo analyzed). | accepted (Jimmy's instruction). The button's label and the wording around his note are the session's |
+
 ## 2026-12-01 — A LociVision demo visitors can try
 
 | ID | Decision | Why | Status |

@@ -190,7 +190,8 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   Accessibility 100, Best Practices ≥ 95, SEO 100; ≤ 50 KB gzipped JS; LCP < 2.0 s; CLS < 0.05.
   Demo pages may exceed the JS budget but must lazy-load it. /demos/locivision/ (D92) is a build
   made elsewhere, served unchanged and pinned file by file by `tests/unit/locivision-demo.test.ts`;
-  a new build of it means a new review. The home page carries all ten
+  a new build of it means a new review. /builds/locivision/ also links the live version Jimmy
+  runs on a Cloudflare Worker (D93), the one `workers.dev` address the repository may hold. The home page carries all ten
   sketch scenes and may go over the LCP budget (D76: Jimmy accepted a slower home page).
 - Backgrounds (D80, D84): Plain, Sea life and Memory pieces. The head script (BaseHead) picks one
   before first paint: the visitor's stored choice, else one at random for the visit; Plain under
