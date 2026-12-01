@@ -664,7 +664,10 @@ test.describe('Blog & notes (D90)', () => {
 
   test('the header keeps every tab whole and on screen, at every width', async ({ page }) => {
     await isolate(page);
-    for (const width of [320, 360, 390, 430, 480, 560, 640, 641, 700, 768, 900, 976, 990, 1440]) {
+    // D95: the Translate button joins the row; the buttons show icons alone from 61rem to 69rem.
+    for (const width of [
+      320, 360, 390, 430, 480, 560, 640, 641, 700, 768, 900, 976, 990, 1087, 1104, 1105, 1200, 1440,
+    ]) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto('/blog/');
       const layout = await page.evaluate(() => {
@@ -678,6 +681,7 @@ test.describe('Blog & notes (D90)', () => {
         const others = [
           document.querySelector('.site-header__name')!,
           document.querySelector('[data-theme-toggle]')!,
+          document.querySelector('[data-translate] summary')!,
         ];
         const boxes = [...links, ...others].map(rect);
         const overlaps = boxes.some((a, i) =>

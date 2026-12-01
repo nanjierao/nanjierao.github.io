@@ -18,7 +18,10 @@ import { PERSON } from '../data/site.ts';
 
     <h2>What this site does</h2>
     <ul>
-      <li>No cookies, no analytics, no trackers, and no advertising.</li>
+      <li>
+        No analytics, no trackers, and no advertising. No cookies either, unless you ask for a
+        translation (<a href="#translation">below</a>).
+      </li>
       <li>Fonts are served from this site, not from a font service.</li>
       <li>
         If you switch between the light and dark theme, your choice is saved in your own browser
@@ -56,6 +59,17 @@ import { PERSON } from '../data/site.ts';
       <li>
         <strong>Videos</strong> load nothing from YouTube until you click play. Then the player
         loads from youtube-nocookie.com, and YouTube’s own policies apply.
+      </li>
+      <li id="translation">
+        <strong>Translation</strong> goes through Google Translate, and only when you ask for it.
+        The Translate menu at the top of each page makes no request to Google until you pick a
+        language. Picking one loads Google Translate’s scripts from Google, sends the page’s text to
+        Google to be translated, and lets Google set a cookie on this site, googtrans, which holds
+        the language. Your choice is also kept in your browser’s session storage for the visit, so
+        the next page is translated too. “Original English” removes both and reloads the page.
+        Without JavaScript, each language is a link that opens the page on Google Translate’s own
+        site. Google’s <a href="https://policies.google.com/privacy">privacy policy</a> covers what
+        it receives.
       </li>
       <li>
         <strong>The CS-UDT demo</strong> loads map software (unpkg.com), map tiles (OpenStreetMap)

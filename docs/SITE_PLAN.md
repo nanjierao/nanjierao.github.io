@@ -322,6 +322,10 @@ Visitor's browser ──(only if PUBLIC_API_URL is set)──▶ Cloudflare Work
   session and in CI. Personal items are Jimmy's call (D51); research-ethics items stay.
 - Analytics: none, or a cookieless beacon (Cloudflare Web Analytics works on any site) if Jimmy
   wants numbers later.
+- Translation (D95): the header's Translate menu sends nothing to Google until a visitor picks a
+  language; then Google's widget loads, the page's text goes to Google, and Google sets its
+  `googtrans` cookie, all of which /privacy says. Without JavaScript the languages are links to
+  Google Translate's own site.
 - Camera frames never leave the device. Visitor text is never stored or logged anywhere (D09). In
   "your own AI" mode the visitor's records never reach this site at all.
 - Consent card and 18+ notice on /life before any text box. Photos: D31.
