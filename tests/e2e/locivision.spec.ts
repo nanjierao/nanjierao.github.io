@@ -21,6 +21,8 @@ test.describe('the LociVision build page (D92)', () => {
   test('says what it is, with "Try it" to the demo and what opening it loads', async ({ page }) => {
     await page.goto('/builds/locivision/');
     await expect(page.locator('h1')).toHaveText('LociVision');
+    // The year Jimmy gave on Dec 1, 2026 (facts.md §7).
+    await expect(page.locator('h1 + p.muted')).toHaveText('2026');
     await expect(page.locator('.lede')).toHaveText(
       'LociVision is a home memory for where things are. Pins on a floor plan keep dated photo layers; Claude reads each photo and proposes what is there, and nothing is saved until the owner confirms.',
     );
@@ -42,7 +44,7 @@ test.describe('the LociVision build page (D92)', () => {
       'FastAPI and React (in the demo on this site, the backend runs in your browser via Pyodide)',
       'System built; evaluation not started',
       'In the demo on this site, the photo answers are fixed samples for placeholder photos, and Claude is not called',
-      'Both demos use a made-up home. In the demo on this site, anything you change stays in your browser, and nothing is sent to a server. The live version sends the photos you analyze to a Cloudflare Worker and to Claude',
+      'Both demos use a made-up home. In the demo on this site, anything you change stays in your browser, and nothing is sent to a server. The live version sends the photos you analyze to a Cloudflare Worker and to Claude. The Worker stores no photos, only a hashed count per IP address for the hourly limit, kept for an hour. Anthropic does not train its models on these photos, and by default it deletes them within 30 days',
     ]);
     // D93: the live version Jimmy runs, second to the demo on this site, in his words.
     const live = page.getByRole('link', { name: 'Try the live version' });
