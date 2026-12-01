@@ -920,7 +920,7 @@ Optional (on Google Scholar, omitted from recent CVs — ask Jimmy): 饶正寿, 
 | Build | When | Facts | Media |
 |---|---|---|---|
 | CS-UDT flood digital twin (demo files on this site; the talk's version: 5.3) | 2026 | See 5.3 | demo files; `TODO` screenshots |
-| LociVision (demo on this site, D92) | `TODO` year | See "LociVision" below | demo files; `TODO` screenshots |
+| LociVision (demo on this site, D92; live version, D93) | `TODO` year | See "LociVision" below | demo files; `TODO` screenshots |
 | LLM interest-extraction pipeline | ICALT 2026 study | Qualtrics front end, JavaScript backend, OpenAI API, five-step extraction prompt, no cross-call retention; used by 77 participants | `TODO` diagram |
 | Gaze + interaction-log study platform | ICIDS 2026 study (`TODO` build year) | WebGazer.js gaze stream synchronized with time-stamped scrubbing and keystrokes; each inferred episode anchored to a logged event to offset webcam gaze noise; N = 24 | `TODO` |
 | Academic revision checklist (open source, github.com/JimmyRaoUF/academic-revision-checklist) | Oct 2026 (v1.0.0 published Oct 29, 2026) | A revision checklist for academic English, written for a first-time reader: 66 rules (54 with a sentence from the dissertation before and after the fix, 62 with a way to check for it), a 16-item quick list, the method "one case, one rule, the whole document" (fix the sentence where a reader stopped, write the fix as a rule that can be checked, then check the whole document for it), reading protocols, and a script that lists candidates for the mechanical checks (Python 3, no other packages; reads .tex, .md and .txt). The rules come from five weeks and more than 60 revision rounds of his English-language HCI dissertation; each began as one sentence where a reader stopped. In his own revision an abbreviation check flagged 13 places, of which 3 were real problems (the v1.0.0 script has no abbreviation check). "Reads like AI" there means the places where a first-time reader stops or reads twice; it is not a tool for getting past AI detectors. Use: as a checklist, as a Claude Code skill, or pasted into another AI assistant. Rules written in Chinese with English example sentences; SKILL.md in English. Text CC BY 4.0, scripts MIT. First posted in a Zhihu answer. Source: the repository README, v1.0.0 | `TODO` screenshots |
@@ -951,6 +951,24 @@ the words the site uses:
   served as they were built (built from that source at commit 60a8746) and are not edited here.
 - Not on the site: numbers from the owner's log, study plans, results or hypotheses, commit
   counts, build time, real floor plans, family names and the city.
+- The live version (Jimmy, Dec 1, 2026; D93), in his words: it "calls `claude-sonnet-5-5`
+  through a Cloudflare Worker to extract items with Set-of-Mark coordinates and stacking
+  relations on the made-up home, rate-limited to 10 photo analyses per hour per IP with
+  automatic fallback to mock drafts". Address: https://locivision-demo.raon-3fc.workers.dev (it
+  opens /demos/locivision/ there). Its own banner, read on Dec 1, 2026, says that changes stay
+  in the browser, that photo capture calls Claude Vision (10 per hour per IP), that it proposes
+  only until the visitor confirms, and that Ask uses sample search. So the photos a visitor
+  analyzes there go to the Worker and to Claude. `TODO(jimmy)`: whether the Worker or the API
+  keeps those photos, if /privacy or the page should say more.
+- The marks on /builds (Jimmy, Dec 1, 2026; D93): AI and LLMs, Web and dashboards, and Sensing
+  and tracking (pins on the floor plan, Set-of-Mark grid localization, what is stacked on
+  what); not 3D, XR and robots, Hardware or User study.
+- Recent on the home page (D93): an item dated Nov 30, 2026, linking the build page and the
+  live version.
+- Confirmed by Jimmy on Dec 1, 2026 (D92's open questions): the made-up household of the demo
+  (a partner, a young child, grandparents nearby) may stay as it is; Pyodide's MPL-2.0 is
+  accepted; the accessibility issues inside the demo app are fixed later, in its own build;
+  the 23 MB the demo adds to the repository is accepted.
 - `TODO(jimmy)`: the year (or years) LociVision was built, for the /builds page; it shows none
   until then.
 
