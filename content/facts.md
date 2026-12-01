@@ -930,7 +930,7 @@ Optional (on Google Scholar, omitted from recent CVs — ask Jimmy): 饶正寿, 
 | Build | When | Facts | Media |
 |---|---|---|---|
 | CS-UDT flood digital twin (demo files on this site; the talk's version: 5.3) | 2026 | See 5.3 | demo files; `TODO` screenshots |
-| LociVision (demo on this site, D92; live version, D93) | `TODO` year | See "LociVision" below | demo files; `TODO` screenshots |
+| LociVision (demo on this site, D92; live version, D93) | 2026 | See "LociVision" below | demo files; `TODO` screenshots |
 | LLM interest-extraction pipeline | ICALT 2026 study | Qualtrics front end, JavaScript backend, OpenAI API, five-step extraction prompt, no cross-call retention; used by 77 participants | `TODO` diagram |
 | Gaze + interaction-log study platform | ICIDS 2026 study (`TODO` build year) | WebGazer.js gaze stream synchronized with time-stamped scrubbing and keystrokes; each inferred episode anchored to a logged event to offset webcam gaze noise; N = 24 | `TODO` |
 | Academic revision checklist (open source, github.com/JimmyRaoUF/academic-revision-checklist) | Oct 2026 (v1.0.0 published Oct 29, 2026) | A revision checklist for academic English, written for a first-time reader: 66 rules (54 with a sentence from the dissertation before and after the fix, 62 with a way to check for it), a 16-item quick list, the method "one case, one rule, the whole document" (fix the sentence where a reader stopped, write the fix as a rule that can be checked, then check the whole document for it), reading protocols, and a script that lists candidates for the mechanical checks (Python 3, no other packages; reads .tex, .md and .txt). The rules come from five weeks and more than 60 revision rounds of his English-language HCI dissertation; each began as one sentence where a reader stopped. In his own revision an abbreviation check flagged 13 places, of which 3 were real problems (the v1.0.0 script has no abbreviation check). "Reads like AI" there means the places where a first-time reader stops or reads twice; it is not a tool for getting past AI detectors. Use: as a checklist, as a Claude Code skill, or pasted into another AI assistant. Rules written in Chinese with English example sentences; SKILL.md in English. Text CC BY 4.0, scripts MIT. First posted in a Zhihu answer. Source: the repository README, v1.0.0 | `TODO` screenshots |
@@ -968,8 +968,15 @@ the words the site uses:
   opens /demos/locivision/ there). Its own banner, read on Dec 1, 2026, says that changes stay
   in the browser, that photo capture calls Claude Vision (10 per hour per IP), that it proposes
   only until the visitor confirms, and that Ask uses sample search. So the photos a visitor
-  analyzes there go to the Worker and to Claude. `TODO(jimmy)`: whether the Worker or the API
-  keeps those photos, if /privacy or the page should say more.
+  analyzes there go to the Worker and to Claude.
+- What the live version keeps (Jimmy, Dec 1, 2026), in his words: "Neither my Cloudflare Worker
+  nor Cloudflare KV stores uploaded photos (KV stores only hashed IP counters with a 1-hour TTL
+  for the 10/hr rate limit). Analyzed photos are forwarded in memory to the Anthropic commercial
+  API, which does not train models on API inputs." Anthropic's own pages, as a web search
+  reported them on Dec 1, 2026, say the same of training, and that by default it deletes API
+  inputs and outputs within 30 days of receipt (longer for inputs flagged under its Usage
+  Policy). The build page's Privacy line says this in plain words; /privacy covers this site
+  only, and the live version runs elsewhere.
 - The marks on /builds (Jimmy, Dec 1, 2026; D93): AI and LLMs, Web and dashboards, and Sensing
   and tracking (pins on the floor plan, Set-of-Mark grid localization, what is stacked on
   what); not 3D, XR and robots, Hardware or User study.
@@ -986,8 +993,7 @@ the words the site uses:
   proposals (paint cans, an old rag proposed as work gloves, an extension cord) and the things to
   find (a drill battery behind an orange box, spare light bulbs in a blue bin, a missing bike
   pump) are made up for the scene.
-- `TODO(jimmy)`: the year (or years) LociVision was built, for the /builds page; it shows none
-  until then.
+- Built: 2026 (Jimmy, Dec 1, 2026), shown on /builds as the build's year.
 
 Development clips (D85), listed on /builds/puppet-system/ as links with their lengths, oldest
 first, in the order they were uploaded: the first three between Nov 2018 and Nov 2019, the last
