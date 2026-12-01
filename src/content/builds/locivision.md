@@ -4,17 +4,21 @@ order: 2
 summary: LociVision is a home memory for where things are. Pins on a floor plan keep dated photo layers; Claude reads each photo and proposes what is there, and nothing is saved until the owner confirms.
 datasheet:
   - { label: Built with, value: 'Claude Code' }
-  - { label: Stack, value: 'FastAPI and React (in the demo, the backend runs in your browser via Pyodide)' }
+  - { label: Stack, value: 'FastAPI and React (in the demo on this site, the backend runs in your browser via Pyodide)' }
   - { label: Status, value: 'System built; evaluation not started' }
-  - { label: Demo, value: 'In the demo, the photo answers are fixed samples for placeholder photos, and Claude is not called' }
-  - { label: Privacy, value: 'The demo uses a made-up home. Anything you change stays in your browser, and nothing is sent to a server' }
+  - { label: Demo, value: 'In the demo on this site, the photo answers are fixed samples for placeholder photos, and Claude is not called' }
+  - { label: Privacy, value: 'Both demos use a made-up home. In the demo on this site, anything you change stays in your browser, and nothing is sent to a server. The live version sends the photos you analyze to a Cloudflare Worker and to Claude' }
 tags: [vision LLM, home inventory, Pyodide, web]
-# The AI mark (D61): the app has Claude read each photo. The demo on this site calls no model, as
-# its Demo line says, like CS-UDT's copy (D87).
-areas: [ai, web]
+# The marks (D61, D93, Jimmy's choice): AI (Claude reads each photo), web, and sensing and
+# tracking (pins on the floor plan, Set-of-Mark grid localization, and what is stacked on what).
+areas: [ai, sensing, web]
 demo:
   href: /demos/locivision/
   note: Opens a made-up home. The first visit downloads about 20 MB; it runs entirely in your browser.
+# D93: the live version Jimmy runs on a Cloudflare Worker, in his words (facts.md §7).
+live:
+  href: https://locivision-demo.raon-3fc.workers.dev
+  note: The live version calls claude-sonnet-5-5 through a Cloudflare Worker to extract the items in each photo of the made-up home, with Set-of-Mark coordinates and stacking relations. It allows 10 photo analyses per hour per IP address, then falls back to mock drafts on its own.
 facts: ['7']
 # D92: Jimmy's LociVision handoff of Nov 29, 2026 (facts.md §7). The demo files in
 # public/demos/locivision/ are served as they were built, unedited, and pinned by

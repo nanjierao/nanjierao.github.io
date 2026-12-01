@@ -18,7 +18,8 @@ interface Props {
 }
 
 const { build } = Astro.props;
-const { title, when, summary, datasheet, video, images, hardestBug, links, demo } = build.data;
+const { title, when, summary, datasheet, video, images, hardestBug, links, demo, live } =
+  build.data;
 const { Content } = await render(build);
 const themes = (await getThemes()).filter((theme) => build.data.themes.includes(theme.id));
 /** Short clips on the YouTube channel (D85), listed as links after the video. */
@@ -41,6 +42,17 @@ const clips = clipsFor(build.id);
       </a>
       <span id="build-demo-note" class="build-demo__note">
         {demo.note}
+      </span>
+    </p>
+  )}
+  {/* D93: a live version run elsewhere, second to the demo on this site. */}
+  {live && (
+    <p class="build-demo">
+      <a class="button" href={live.href} aria-describedby="build-live-note">
+        Try the live version
+      </a>
+      <span id="build-live-note" class="build-demo__note">
+        {live.note}
       </span>
     </p>
   )}

@@ -168,6 +168,12 @@ const cvPdf = hasCvPdf();
                 <a href={item.link.href}>{item.link.label}</a>
               </>
             )}
+            {item.also && (
+              <>
+                {' · '}
+                <a href={item.also.href}>{item.also.label}</a>
+              </>
+            )}
           </span>
         </li>
       ))}

@@ -71,6 +71,7 @@ teaching (teaching assistant for eight courses at UF, Fall 2021 to Fall 2026, D8
 /demos/csudt           CS-UDT flood digital twin (existing demo files)
 /demos/locivision      LociVision on a made-up home (D92): a static build served as it is, its
                        backend in the visitor's browser (Pyodide); /builds/locivision has "Try it"
+                       and "Try the live version" (Jimmy's Cloudflare Worker, D93)
 /talks/dtrue-2026      Talk page (the talk's QR codes open the talk's version of the demo, D87)
 /teaching · /cv (HTML + PDF) · /about · /privacy · /credits · /404
 /ambience/findings.json Built data, not a page: the backgrounds' findings (D80)
