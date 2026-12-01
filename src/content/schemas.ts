@@ -148,6 +148,10 @@ export const buildSchema = <T extends z.ZodType>(image: ImageValidator<T>) =>
     /** D29: optional "Hardest bug & fix", only from facts.md §7. */
     hardestBug: z.string().optional(),
     links: z.array(z.object({ label: z.string(), href: z.string() })).default([]),
+    /** D92: a "Try it" button under the lede for a demo on this site, with a line on what it loads. */
+    demo: z
+      .object({ href: z.string().regex(/^\/demos\/[a-z0-9-]+\/$/), note: z.string().min(1) })
+      .optional(),
     themes: z.array(z.string()).default([]),
     facts: factsRefs,
     /** Hidden until the missing facts arrive (TODO(jimmy) in the file). */

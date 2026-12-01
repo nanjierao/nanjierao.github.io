@@ -218,9 +218,9 @@ they supersede the CVs and the research statement wherever they differ.
 - Hosting of the talk's version (Jimmy, Nov 29, 2026; D87), in the words the site uses: "The
   talk's version runs on Cloudflare Workers with a D1 database. It stores no exact coordinates,
   strips photo metadata before storing a photo, and keeps device ids only as hashes."
-- `TODO(jimmy)` (an option, not on the site; nothing changes until you say so): whether to add
-  LociVision to the site, and with it a line that CS-UDT's hosting follows your LociVision
-  approach.
+- `TODO(jimmy)` (an option, not on the site; nothing changes until you say so): whether the
+  CS-UDT page should say that its hosting follows your LociVision approach. LociVision itself is
+  on the site since D92 (§7).
 - Simulated replay modeled on Hurricane Irma (Sep 10–12, 2017), with simulated phone barometers
   in 14 neighborhoods: first three-channel confirmation **10.8 hours** into a 30-hour replay; by
   hour 19, four confirmed cells and three open quests; official stations alone, as in a
@@ -920,6 +920,7 @@ Optional (on Google Scholar, omitted from recent CVs — ask Jimmy): 饶正寿, 
 | Build | When | Facts | Media |
 |---|---|---|---|
 | CS-UDT flood digital twin (demo files on this site; the talk's version: 5.3) | 2026 | See 5.3 | demo files; `TODO` screenshots |
+| LociVision (demo on this site, D92) | `TODO` year | See "LociVision" below | demo files; `TODO` screenshots |
 | LLM interest-extraction pipeline | ICALT 2026 study | Qualtrics front end, JavaScript backend, OpenAI API, five-step extraction prompt, no cross-call retention; used by 77 participants | `TODO` diagram |
 | Gaze + interaction-log study platform | ICIDS 2026 study (`TODO` build year) | WebGazer.js gaze stream synchronized with time-stamped scrubbing and keystrokes; each inferred episode anchored to a logged event to offset webcam gaze noise; N = 24 | `TODO` |
 | Academic revision checklist (open source, github.com/JimmyRaoUF/academic-revision-checklist) | Oct 2026 (v1.0.0 published Oct 29, 2026) | A revision checklist for academic English, written for a first-time reader: 66 rules (54 with a sentence from the dissertation before and after the fix, 62 with a way to check for it), a 16-item quick list, the method "one case, one rule, the whole document" (fix the sentence where a reader stopped, write the fix as a rule that can be checked, then check the whole document for it), reading protocols, and a script that lists candidates for the mechanical checks (Python 3, no other packages; reads .tex, .md and .txt). The rules come from five weeks and more than 60 revision rounds of his English-language HCI dissertation; each began as one sentence where a reader stopped. In his own revision an abbreviation check flagged 13 places, of which 3 were real problems (the v1.0.0 script has no abbreviation check). "Reads like AI" there means the places where a first-time reader stops or reads twice; it is not a tool for getting past AI detectors. Use: as a checklist, as a Claude Code skill, or pasted into another AI assistant. Rules written in Chinese with English example sentences; SKILL.md in English. Text CC BY 4.0, scripts MIT. First posted in a Zhihu answer. Source: the repository README, v1.0.0 | `TODO` screenshots |
@@ -931,6 +932,27 @@ Optional (on Google Scholar, omitted from recent CVs — ask Jimmy): 饶正寿, 
 | Wearable baby thermometer (Galaxy Studio) | 2012–16 | Designed and iterated; later commercialized and sold in the U.S. | `TODO` |
 | IoT Curiosity Detector for Connected Learning: the Tracker Toolbox | 2020–22 | Tracker Toolbox, a Chrome extension (2020 to 2022, unpublished): it logs clicks, scrolls, searches and WebGazer.js gaze, maps them to page content, and asks learners two self-report questions every 60 seconds. Don't mention a competition placement. (Jimmy, Nov 24, 2026.) | YouTube `zzlthBSD1ns`, captioned neutrally "2021 UF IoT Design Competition entry video" (D85, decided Nov 29, 2026: the site does not say it shows the Tracker Toolbox and ties it to no paper) |
 | Engagement dashboards — The Teaching Lab (internship) | 2022 | Two interactive dashboards of student-engagement data for program directors; centralized web grading system | `TODO` |
+
+LociVision (D92). Source: Jimmy's handoff of Nov 29, 2026 (17:29 ET), after his message that
+day asking for a way for visitors to try LociVision as soon as possible, following the CS-UDT
+approach ("locivision的情况请你参照我刚发你的dtrue hosting方法思索下，如何尽快能让访问者试用"). In
+the words the site uses:
+- What it is: "LociVision is a home memory for where things are. Pins on a floor plan keep dated
+  photo layers; Claude reads each photo and proposes what is there, and nothing is saved until
+  the owner confirms."
+- Built with: Claude Code. Stack: FastAPI and React (in the demo, the backend runs in the
+  browser via Pyodide). Status: system built; evaluation not started.
+- The demo (/demos/locivision/): a static build. The app's real backend runs inside the
+  visitor's browser (Pyodide in a Web Worker) on a made-up home; there is no server and no
+  Claude call, and each visitor's changes stay in their own browser. The sample photos are
+  placeholders, and their answers were written by hand; the app's banner and its review screen
+  say so. The first visit downloads about 20 MB.
+- The app's source is private, and so is its history; the site links neither. The demo files are
+  served as they were built (built from that source at commit 60a8746) and are not edited here.
+- Not on the site: numbers from the owner's log, study plans, results or hypotheses, commit
+  counts, build time, real floor plans, family names and the city.
+- `TODO(jimmy)`: the year (or years) LociVision was built, for the /builds page; it shows none
+  until then.
 
 Development clips (D85), listed on /builds/puppet-system/ as links with their lengths, oldest
 first, in the order they were uploaded: the first three between Nov 2018 and Nov 2019, the last

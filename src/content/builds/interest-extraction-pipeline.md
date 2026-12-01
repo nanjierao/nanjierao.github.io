@@ -1,7 +1,7 @@
 ---
 title: LLM interest-extraction pipeline
 when: ICALT 2026 study
-order: 2
+order: 3
 summary: The pipeline behind Study 2 of my dissertation, which extracted students’ interests, with explanations, from their browsing history and social-media posts.
 datasheet:
   - { label: Front end, value: Qualtrics }
