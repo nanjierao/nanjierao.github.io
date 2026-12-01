@@ -138,6 +138,20 @@ it is an npm dependency of the site, and it loads only when a visitor opens the 
 | Vector animation | `@lottiefiles/dotlottie-web` / `lottie-web` | MIT | 0.81.0 / 5.13.0 | Runtime is MIT; each animation file has its own license. |
 | Interactive animation | `@rive-app/canvas` | MIT runtime | 2.47.1 · 2026-10 | Runtime MIT; assets licensed separately. |
 
+## Loaded from Google only when a visitor asks (D95; checked Dec 1, 2026)
+
+- **Google Translate's page widget** (`translate.google.com/translate_a/element.js`, and the
+  scripts, styles and translation requests it brings from translate.googleapis.com,
+  translate-pa.googleapis.com, www.gstatic.com, fonts.gstatic.com and www.google.com): a service,
+  not code in this repository, loaded only after a visitor picks a language in the header's
+  Translate menu. Google stopped offering it to new sites in 2019 and, as web search reported,
+  set its retirement for Oct 1, 2026; it still answered and translated on Dec 1, 2026 (version
+  TE_20261123). When it fails, the menu offers Google Translate's ordinary web page instead
+  (`translate.google.com/translate?…`), which is also what each language links to without
+  JavaScript. Alternatives considered: a paid service such as GTranslate (a third party with its
+  own scripts on every page), or Google's Cloud Translation API (needs a key and a server, so the
+  Worker; nothing on this site holds a key). Neither is in use.
+
 ## Avoid, or ask Jimmy first
 
 - `typed.js` — **GPL-3.0 since v3** (checked 2026-10). Don't ship it; a typewriter effect is a few
