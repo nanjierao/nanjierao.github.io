@@ -331,11 +331,19 @@ describe('the live demo at DTRUE 2026 as Jimmy confirmed it on Nov 29, 2026 (D87
     expect(section('## 6. ')).not.toContain('an outside demo address on pp. 19 and 28');
   });
 
-  it('keeps LociVision a question for Jimmy, off the site', () => {
+  it('keeps the LociVision line a question for Jimmy, off the CS-UDT pages (D92)', () => {
+    // LociVision has its own build page since D92; whether CS-UDT's pages say that its hosting
+    // follows LociVision's approach is still Jimmy's call (the CS-UDT handoff, item 4).
     expect(CIVIC).toContain(
-      "`TODO(jimmy)` (an option, not on the site; nothing changes until you say so): whether to add LociVision to the site, and with it a line that CS-UDT's hosting follows your LociVision approach.",
+      '`TODO(jimmy)` (an option, not on the site; nothing changes until you say so): whether the CS-UDT page should say that its hosting follows your LociVision approach. LociVision itself is on the site since D92 (§7).',
     );
-    for (const file of textFiles('src')) expect(read(file), file).not.toMatch(/LociVision/i);
+    for (const file of [
+      'src/content/builds/cs-udt.md',
+      'src/content/themes/civic-digital-twins.mdx',
+      'src/pages/demos/csudt/index.astro',
+    ]) {
+      expect(read(file), file).not.toMatch(/LociVision/i);
+    }
   });
 
   it('gives the build page the two sentences, the Hosting line, and the AI mark again (D61)', () => {
