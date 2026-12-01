@@ -752,7 +752,9 @@ describe('the Hands as Narrators scene (D89)', () => {
 describe('the LociVision scene, a made-up garage shelf (D94)', () => {
   const scene = sketch.SCENES.find((item) => item.id === 'home')!;
   // "4 × 4" is held together with no-break spaces; read as plain spaces.
-  const words = strings(scene).join(' ').replace(/\u00A0/g, ' ');
+  const words = strings(scene)
+    .join(' ')
+    .replace(/\u00A0/g, ' ');
   const task = scene.task;
   if (task.kind !== 'find') throw new Error('the home scene is a find scene');
   /** facts.md §7's LociVision block, on one line without emphasis marks. */
