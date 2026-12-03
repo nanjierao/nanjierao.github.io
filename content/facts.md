@@ -931,6 +931,7 @@ Optional (on Google Scholar, omitted from recent CVs — ask Jimmy): 饶正寿, 
 |---|---|---|---|
 | CS-UDT flood digital twin (demo files on this site; the talk's version: 5.3) | 2026 | See 5.3 | demo files; `TODO` screenshots |
 | LociVision (demo on this site, D92; live version, D93) | 2026 | See "LociVision" below | demo files; `TODO` screenshots |
+| Lucky's Purple Adventure (D96) | Dec 2, 2026 | See "Lucky's Purple Adventure" below | the game's own page |
 | LLM interest-extraction pipeline | ICALT 2026 study | Qualtrics front end, JavaScript backend, OpenAI API, five-step extraction prompt, no cross-call retention; used by 77 participants | `TODO` diagram |
 | Gaze + interaction-log study platform | ICIDS 2026 study (`TODO` build year) | WebGazer.js gaze stream synchronized with time-stamped scrubbing and keystrokes; each inferred episode anchored to a logged event to offset webcam gaze noise; N = 24 | `TODO` |
 | Academic revision checklist (open source, github.com/JimmyRaoUF/academic-revision-checklist) | Oct 2026 (v1.0.0 published Oct 29, 2026) | A revision checklist for academic English, written for a first-time reader: 66 rules (54 with a sentence from the dissertation before and after the fix, 62 with a way to check for it), a 16-item quick list, the method "one case, one rule, the whole document" (fix the sentence where a reader stopped, write the fix as a rule that can be checked, then check the whole document for it), reading protocols, and a script that lists candidates for the mechanical checks (Python 3, no other packages; reads .tex, .md and .txt). The rules come from five weeks and more than 60 revision rounds of his English-language HCI dissertation; each began as one sentence where a reader stopped. In his own revision an abbreviation check flagged 13 places, of which 3 were real problems (the v1.0.0 script has no abbreviation check). "Reads like AI" there means the places where a first-time reader stops or reads twice; it is not a tool for getting past AI detectors. Use: as a checklist, as a Claude Code skill, or pasted into another AI assistant. Rules written in Chinese with English example sentences; SKILL.md in English. Text CC BY 4.0, scripts MIT. First posted in a Zhihu answer. Source: the repository README, v1.0.0 | `TODO` screenshots |
@@ -994,6 +995,24 @@ the words the site uses:
   find (a drill battery behind an orange box, spare light bulbs in a blue bin, a missing bike
   pump) are made up for the scene.
 - Built: 2026 (Jimmy, Dec 1, 2026), shown on /builds as the build's year.
+
+Lucky's Purple Adventure (D96). Source: Jimmy's request of Dec 3, 2026, relayed from another of
+his sessions, and his answer the same day.
+- What it is, in his words: "A small social-skills game built in Google AI Studio (Gemini) on
+  Dec 2, 2026. Purple, hand-sketched art; three scenes a young child can play through: joining a
+  group of girls, playing with boys at an outdoor playground while staying safe, and playing
+  happily alone." Address: https://lucky-s-purple-adventure.ai.studio.
+- Why he made it, in his words: "my young daughter was finding it hard to make friends at
+  preschool. At home her parents play with her and say yes to almost everything, so group play at
+  school felt different. I built the game so she could rehearse joining play, taking turns and
+  being okay on her own, in a playful way." The page tells it in his voice, with nothing added.
+- Lucky is his daughter's English name (Jimmy, Dec 3, 2026).
+- Seen in the game on Dec 3, 2026 (the session opened it and read its code): drawn characters and
+  no photos or other images; no API key and no Google Cloud project ID in its code; it reads its
+  lines aloud through its own server (`/api/tts`), or with the browser's voice when that fails;
+  it loads its fonts from Google Fonts; a guide for the parent in English and Chinese. The
+  classmates in its scenes have first names. `TODO(jimmy)`: whether those are real children's
+  names (other families' children are not covered by D96).
 
 Development clips (D85), listed on /builds/puppet-system/ as links with their lengths, oldest
 first, in the order they were uploaded: the first three between Nov 2018 and Nov 2019, the last
@@ -1154,10 +1173,15 @@ outside review.
 - Personal contact details beyond the one public email: phone number, home or street address
 - Grades (GPA)
 - Immigration or work-authorization matters
-- Family members, health, compensation. One exception (Jimmy, Nov 29, 2026; D83): the
-  publication timeline marks 2024 and 2025 "Full-time dad", with line drawings of everyday care
-  that show objects and an adult's hands only (§6). Nothing more: no name, birth date, age,
-  photo, face or other detail of a family member, anywhere.
+- Health, compensation.
+- Family members: no longer in this list (Jimmy, Dec 3, 2026; D96, which amends D83). Family
+  content reaches the site when Jimmy sends it for the site, real names included: he plans to
+  make family content, and "真实姓名和信息更容易取得观众信任" (real names and details earn an
+  audience's trust more easily). Sessions add nothing about his family on their own, and a
+  family member's health stays in this list. The privacy check reports family wording as
+  warnings to review, no longer as errors. Photos of family members or children still need his
+  word for each one (D31; the bullet below). The publication timeline's 2024 and 2025 marks,
+  "Full-time dad", stay as D83 made them (§6).
 - Job-search activity (applications, interviews, offers) and references' contact details
 - Location or availability constraints
 - Study participant data, raw datasets, transcripts, participant quotations, reviewer comments,
