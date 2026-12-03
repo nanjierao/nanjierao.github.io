@@ -20,6 +20,13 @@ demo:
 live:
   href: https://locivision-demo.raon-3fc.workers.dev
   note: The live version calls claude-sonnet-5-5 through a Cloudflare Worker to extract the items in each photo of the made-up home, with Set-of-Mark coordinates and stacking relations. It allows 10 photo analyses per hour per IP address, then falls back to mock drafts on its own.
+# D100 (Jimmy, Dec 3, 2026; facts.md §7): his public repository of the AWS backend, linked beside
+# the live version, with one sentence from his words. The app's main source stays private and is
+# never linked or named here.
+code:
+  href: https://github.com/JimmyRaoUF/locivision-aws-bedrock
+  label: 'AWS Enterprise Backend (Code & Kiro Specs)'
+  note: Beside the browser and edge demos, LociVision has an enterprise backend built with Python FastAPI, Amazon Bedrock (Claude Sonnet 4.6), Bedrock Guardrails for personal data (PII), CloudWatch observability and Qdrant vector search, on synthetic demo data only.
 facts: ['7']
 # D92: Jimmy's LociVision handoff of Nov 29, 2026 (facts.md §7). The demo files in
 # public/demos/locivision/ are served as they were built, unedited, and pinned by
