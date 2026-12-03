@@ -320,6 +320,9 @@ Visitor's browser ──(only if PUBLIC_API_URL is set)──▶ Cloudflare Work
 
 - Public repository: nothing private in files or history (D39); `npm run check:privacy` in every
   session and in CI. Personal items are Jimmy's call (D51); research-ethics items stay.
+- Family content (D96): Jimmy's own, when he sends it, real names included; the privacy check
+  lists family wording as warnings to review. Photos of family members or children still need
+  his word for each one (D31). Fetched YouTube titles keep D54's strict family filter.
 - Analytics: none, or a cookieless beacon (Cloudflare Web Analytics works on any site) if Jimmy
   wants numbers later.
 - Translation (D95): the header's Translate menu sends nothing to Google until a visitor picks a

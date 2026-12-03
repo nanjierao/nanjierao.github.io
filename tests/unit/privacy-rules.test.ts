@@ -7,6 +7,7 @@ import {
   exifHasGps,
   findAddresses,
   findEmails,
+  findFamilyMentions,
   findPhones,
   findSection15Terms,
   isPublishableVideoTitle,
@@ -72,14 +73,19 @@ describe('facts.md §15 terms', () => {
       'visa status',
       'work authorization',
       'OPT extension',
-      'my daughter loves this',
       'salary expectations',
       'job search update',
       'willing to relocate',
       'cited by 120',
-      '我的女儿',
     ];
     for (const text of cases) expect(findSection15Terms(text), text).not.toHaveLength(0);
+  });
+
+  it('reports family wording for review, no longer as a §15 term (D96)', () => {
+    for (const text of ['my daughter loves this', '我的女儿']) {
+      expect(findSection15Terms(text), text).toEqual([]);
+      expect(findFamilyMentions(text), text).not.toHaveLength(0);
+    }
   });
 
   it('flags the retired dissertation framing (facts.md §5.1)', () => {
@@ -95,7 +101,11 @@ describe('facts.md §15 terms', () => {
 
   it('gates fetched titles', () => {
     expect(isPublishableText('Testing a parenting tip')).toBe(true);
-    expect(isPublishableText('My son tries the tip')).toBe(false);
+    expect(isPublishableText('Visa status update')).toBe(false);
+    // D96: family wording no longer holds back a repository's name or description, but the
+    // latest-video card keeps D54's strict family filter.
+    expect(isPublishableText('My son tries the tip')).toBe(true);
+    expect(isPublishableVideoTitle('My son tries the tip')).toBe(false);
   });
 });
 
@@ -231,10 +241,11 @@ describe('second review: real cases and false positives', () => {
       'I had an on-site interview at the University of Washington.',
       'Interviewed with the search committee at Georgia Tech',
       'Expected compensation: negotiable',
-      'We are expecting our second child.',
-      '我们家的周末',
     ];
     for (const text of cases) expect(findSection15Terms(text), text).not.toHaveLength(0);
+    // D96: family wording is reported for review.
+    for (const text of ['We are expecting our second child.', '我们家的周末'])
+      expect(findFamilyMentions(text), text).not.toHaveLength(0);
   });
 
   it('catches dashes, dots and full-width digits in phone numbers', () => {
@@ -321,6 +332,8 @@ describe('third review: regressions and gaps', () => {
     ...findPhones(text),
     ...findAddresses(text),
     ...findSection15Terms(text),
+    // D96: family wording is a warning now; false positives there still count.
+    ...findFamilyMentions(text),
   ];
 
   it('finds numbers after en or em dashes and a slash label', () => {
@@ -352,7 +365,6 @@ describe('third review: regressions and gaps', () => {
       'interviews with Meta',
       '1,234 citations',
       '500+ citations',
-      'I live with my partner',
       'Compensation: negotiable',
       'a salary of $90,000',
       'GPA3.9',
@@ -362,12 +374,6 @@ describe('third review: regressions and gaps', () => {
       'Visa delays',
       'seeking faculty positions starting Fall 2027',
       'Open to full-time roles from Summer 2027',
-      '我太太',
-      '我爱人',
-      '我先生',
-      '我媳妇',
-      '我妈',
-      '我爸',
       '签证',
       '绿卡',
       '年薪30万',
@@ -377,6 +383,18 @@ describe('third review: regressions and gaps', () => {
       '秋招',
     ]) {
       expect(findSection15Terms(text), text).not.toHaveLength(0);
+    }
+    // D96: family wording, reported for review.
+    for (const text of [
+      'I live with my partner',
+      '我太太',
+      '我爱人',
+      '我先生',
+      '我媳妇',
+      '我妈',
+      '我爸',
+    ]) {
+      expect(findFamilyMentions(text), text).not.toHaveLength(0);
     }
   });
 
@@ -451,7 +469,11 @@ describe('sixth review: the owner view reports whole words', () => {
   const owner = 'Jim' + 'my';
   const given = 'Nan' + 'jie';
   const surname = 'Ra' + 'o';
-  const matches = (text: string) => findSection15Terms(text).map((f) => [f.index, f.match]);
+  // §15 terms and family wording (D96) read the owner's name the same way.
+  const matches = (text: string) =>
+    [...findSection15Terms(text), ...findFamilyMentions(text)]
+      .sort((a, b) => a.index - b.index)
+      .map((f) => [f.index, f.match]);
 
   it('maps a rewritten match back to the words it came from', () => {
     expect(matches(`${owner} has asthma.`)).toEqual([[0, `${owner} has asthma`]]);

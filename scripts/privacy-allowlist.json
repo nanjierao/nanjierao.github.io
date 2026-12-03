@@ -118,5 +118,30 @@
     "file": "public/demos/locivision/state.zip",
     "fingerprint": "eac9884d6f6244c3",
     "reason": "LociVision demo (D92): the made-up sample home, a SQLite database and ten drawn placeholder photos (objects only, no metadata). Read by hand on Dec 1, 2026. tests/unit/locivision-demo.test.ts looks inside it."
+  },
+  {
+    "file": "src/content/builds/lucky-purple-adventure.md",
+    "fingerprint": "81ac9eb1c3715988",
+    "reason": "D96: the summary of the Lucky's Purple Adventure page, from Jimmy's own words of Dec 3, 2026; family content he sent for the site."
+  },
+  {
+    "file": "src/content/builds/lucky-purple-adventure.md",
+    "fingerprint": "f4e50407bcc4e53a",
+    "reason": "D96: Jimmy's story on the Lucky's Purple Adventure page, in his words of Dec 3, 2026; family content he sent for the site."
+  },
+  {
+    "file": "dist/builds/index.html",
+    "fingerprint": "81ac9eb1c3715988",
+    "reason": "D96: the summary of the Lucky's Purple Adventure page, from Jimmy's own words of Dec 3, 2026; family content he sent for the site. Shown on its card on /builds."
+  },
+  {
+    "file": "dist/builds/lucky-purple-adventure/index.html",
+    "fingerprint": "81ac9eb1c3715988",
+    "reason": "D96: the summary of the Lucky's Purple Adventure page, from Jimmy's own words of Dec 3, 2026; family content he sent for the site. Also in the page's description metadata."
+  },
+  {
+    "file": "dist/builds/lucky-purple-adventure/index.html",
+    "fingerprint": "f4e50407bcc4e53a",
+    "reason": "D96: Jimmy's story on the Lucky's Purple Adventure page, in his words of Dec 3, 2026; family content he sent for the site."
   }
 ]

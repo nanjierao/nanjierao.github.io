@@ -30,7 +30,7 @@ note is not in the repository at all (step 3).
 3. **Hold back and ask** before writing anything, when a line
    - touches anything in facts.md §15. Read all of §15 for each note; this list gives examples
      and doesn't replace it: job search (applications and application materials, interviews,
-     offers), grades, immigration or work authorization, family members, health, compensation,
+     offers), grades, immigration or work authorization, health (a family member's too), compensation,
      location or availability, study participants or their data, raw datasets or transcripts,
      reviewer comments (quoted or in his own words), numbers or results from work that facts.md
      doesn't hold, exact citation counts, private documents;
