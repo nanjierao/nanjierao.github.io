@@ -5,6 +5,7 @@ import {
   type Finding,
   findAddresses,
   findEmails,
+  findFamilyMentions,
   findPhones,
   findSection15Terms,
   isPublishableVideoTitle,
@@ -13,7 +14,7 @@ import {
 } from '../../scripts/lib/privacy-rules.ts';
 import { type CorpusFamily, corpus, knownLimits } from './privacy-corpus.ts';
 
-/** All four rule sets, the way scripts/check-privacy.ts runs them on one file. */
+/** All five rule sets, the way scripts/check-privacy.ts runs them on one file (family: D96). */
 function scanAll(input: string, code = false): Finding[] {
   const text = normalizeForScan(code ? stripLicenseComments(input) : input);
   return [
@@ -21,6 +22,7 @@ function scanAll(input: string, code = false): Finding[] {
     ...findEmails(text),
     ...findAddresses(text),
     ...findSection15Terms(text, { code }),
+    ...findFamilyMentions(text, { code }),
   ];
 }
 
@@ -34,6 +36,8 @@ function flagFindings(family: CorpusFamily, text: string): Finding[] {
       return findAddresses(text);
     case 'terms':
       return findSection15Terms(text);
+    case 'family':
+      return findFamilyMentions(text);
     case 'code':
       return scanAll(text, true);
     case 'videoTitle':

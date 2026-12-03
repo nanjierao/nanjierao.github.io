@@ -7,7 +7,8 @@
 // excluded from the repository scan (SELF in scripts/check-privacy.ts).
 
 /** Which function a family's `flag` entries must trip. */
-export type CorpusFunction = 'phones' | 'emails' | 'addresses' | 'terms' | 'videoTitle' | 'code';
+export type CorpusFunction =
+  'phones' | 'emails' | 'addresses' | 'terms' | 'family' | 'videoTitle' | 'code';
 
 export interface CorpusFamily {
   name: string;
@@ -17,8 +18,8 @@ export interface CorpusFamily {
   /** Must produce a finding from `fn` (videoTitle: must be held back). */
   flag: string[];
   /**
-   * Must produce no finding from any of findPhones, findEmails, findAddresses and
-   * findSection15Terms (videoTitle: must be shown; code: scanned the way check-privacy scans
+   * Must produce no finding from any of findPhones, findEmails, findAddresses,
+   * findSection15Terms and findFamilyMentions (videoTitle: must be shown; code: scanned the way check-privacy scans
    * .js/.css files).
    */
   pass: string[];
@@ -1327,8 +1328,9 @@ const immigration: CorpusFamily = {
 
 const family: CorpusFamily = {
   name: 'family members',
-  fn: 'terms',
-  category: '§15 family',
+  // D96: family wording is no longer a §15 term; check-privacy reports it as a warning.
+  fn: 'family',
+  category: 'family members',
   flag: [
     'my daughter loves this',
     '我的女儿',

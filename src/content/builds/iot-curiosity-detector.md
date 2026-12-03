@@ -1,6 +1,6 @@
 ---
 title: IoT Curiosity Detector for Connected Learning
-order: 12
+order: 13
 summary: 'Hidden until facts.md §7 has a description.'
 datasheet:
   - { label: Status, value: 'Waiting for a description' }

@@ -1031,7 +1031,8 @@ interface TermRule {
   accept?: (source: string, index: number, length: number) => boolean;
 }
 
-const FAMILY = '§15 family members';
+/** Not a §15 category since D96: reported for review (warnings), never an error. */
+const FAMILY = 'family members (D96: review)';
 const HEALTH = '§15 health';
 const GRADES = '§15 grades';
 const IMMIGRATION = '§15 immigration or work authorization';
@@ -2116,7 +2117,6 @@ const CITATION_RULES: TermRule[] = [
 export const SECTION_15_TERMS: readonly TermRule[] = [
   ...GRADE_RULES,
   ...IMMIGRATION_RULES,
-  ...FAMILY_RULES,
   ...HEALTH_RULES,
   ...COMPENSATION_RULES,
   ...JOB_SEARCH_RULES,
@@ -2152,6 +2152,20 @@ export function findSection15Terms(input: string, options: { code?: boolean } = 
 }
 
 /**
+ * Family wording (D96, Jimmy, Dec 3, 2026): family content may reach the site when he sends it,
+ * so these findings are warnings to review, not errors. They mark where a page speaks of his
+ * family, so that nothing about it goes up without someone seeing it.
+ */
+export function findFamilyMentions(input: string, options: { code?: boolean } = {}): Finding[] {
+  const text = normalizeForScan(input);
+  return collect(
+    text,
+    FAMILY_RULES.filter((rule) => !(options.code && rule.proseOnly)),
+    ownerView(text),
+  );
+}
+
+/**
  * True when text passes every rule the build-output scan applies. Fetched repository names and
  * descriptions use this, so they can never fail a deploy.
  */
@@ -2166,7 +2180,12 @@ export function isPublishableText(text: string): boolean {
 
 /** For fetched YouTube titles (D54): the page-text rules plus the strict family rule. */
 export function isPublishableVideoTitle(text: string): boolean {
-  return isPublishableText(text) && !TITLE_FAMILY.test(normalizeForScan(text));
+  // D96 left D54 as it was: family wording keeps a fetched title off the card.
+  return (
+    isPublishableText(text) &&
+    findFamilyMentions(text).length === 0 &&
+    !TITLE_FAMILY.test(normalizeForScan(text))
+  );
 }
 
 // ---------------------------------------------------------------- image metadata

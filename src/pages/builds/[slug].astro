@@ -49,7 +49,7 @@ const clips = clipsFor(build.id);
   {live && (
     <p class="build-demo">
       <a class="button" href={live.href} aria-describedby="build-live-note">
-        Try the live version
+        {live.label ?? 'Try the live version'}
       </a>
       <span id="build-live-note" class="build-demo__note">
         {live.note}
