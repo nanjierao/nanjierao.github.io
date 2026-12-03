@@ -81,7 +81,7 @@ const CJK = '\\p{Script=Han}\\u3000-\\u303F\\uFF00-\\uFFEF';
 /** What may sit between two stretches of Chinese and still belong to them. */
 const GLUE = '\\s\\d\\u00B7\\u2014\\u2018-\\u201F\\u2026';
 /** One run of Chinese, with an opening quote before it and a closing quote after it. */
-const CHINESE_RUN = new RegExp(
+export const CHINESE_RUN = new RegExp(
   `([\\u2018\\u201C]?[${CJK}]+(?:[${GLUE}]*[${CJK}]+)*[\\u2019\\u201D]?)`,
   'u',
 );
@@ -170,4 +170,15 @@ export function noteLine(line: string): { lang?: 'zh-CN'; parts: NotePart[] } {
   if (only && !only.strong && only.runs.length === 1 && only.runs[0]?.lang)
     return { lang: 'zh-CN', parts: [{ runs: [{ text }] }] };
   return { parts };
+}
+
+/**
+ * A paragraph of a note written in pairs (D98), as its bold and plain stretches. The columns
+ * mark the language themselves (Zh as a whole, En run by run), so no runs are needed here.
+ */
+export function noteParts(line: string): Array<{ strong: boolean; text: string }> {
+  return noteLine(line).parts.map((part) => ({
+    strong: part.strong === true,
+    text: part.runs.map((run) => run.text).join(''),
+  }));
 }

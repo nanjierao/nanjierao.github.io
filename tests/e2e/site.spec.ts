@@ -414,7 +414,7 @@ test.describe('daily notes (D71)', () => {
     await expect(page).toHaveURL(/\/notes\/$/);
     await expect(page.locator('h1')).toHaveText('Daily notes');
     await expect(page.locator('main .lede')).toHaveText(
-      'Each entry is a date and three short notes: what I did that day, and what I learned, at work or outside it.',
+      'One note a day, in Chinese and English side by side, with a drawing: one thing from the day, told with what led to it and what came of it. Entries before December 2026 are three short notes each.',
     );
   });
 
@@ -435,50 +435,69 @@ test.describe('daily notes (D71)', () => {
       await expect(page.locator('main h2')).toHaveCount(0);
       await page.goto('/');
       await expect(card.locator('p')).toHaveText(
-        'A date and three short notes a day: what I did, and what I learned.',
+        'One note a day, in Chinese and English: what I did, and what I learned.',
       );
       await expect(card.locator('li')).toHaveCount(0);
       return;
     }
     // Newest first: the ids are dates, and they sort.
     expect(ids).toEqual([...ids].sort().reverse());
-    // The home card shows the newest note: each item, or only its bold lead when it has one,
-    // then a link to the full note. Chinese is marked there as on the page, and no ** shows.
+    // The home card shows the newest note. A note in pairs (D98): its opening pair, in Chinese
+    // and in English, and a link to the full note. A note of items (D71): each item, or only
+    // its bold lead when it has one, then the link. Chinese is marked there as on the page, and
+    // no ** shows.
     await expect(card.locator('time')).toHaveAttribute('datetime', ids[0]!);
-    const shown = await card.locator('li').allTextContents();
-    expect(await card.locator('ol').evaluateAll(misLabelled)).toEqual([]);
     const fullNote = await card
       .getByRole('link', { name: 'Read the full note' })
       .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
     expect(await page.locator('main').innerText()).not.toContain('**');
-    await page.goto('/notes/');
-    const items = await notes
-      .first()
-      .locator('li')
-      .evaluateAll((lines) =>
-        lines.map((line) => {
-          // A lead is a whole sentence in bold at the start, with more after it: after a space,
-          // or straight after a Chinese sentence's end (noteLead in src/lib/notes.ts).
-          const text = line.textContent ?? '';
-          const first = line.firstChild;
-          const bold =
-            first instanceof HTMLElement && first.tagName === 'STRONG'
-              ? (first.textContent ?? '')
-              : '';
-          const rest = text.slice(bold.length);
-          const sentence = /[.!?\u3002\uFF01\uFF1F]['"\u2019\u201D)\uFF09\u300D\u300F]?$/u.test(
-            bold,
-          );
-          const chinese = /[\u3002\uFF01\uFF1F]['"\u2019\u201D)\uFF09\u300D\u300F]?$/u.test(bold);
-          const lead =
-            bold && sentence && (/^\s+\S/u.test(rest) || (chinese && /^\S/u.test(rest)))
-              ? bold
-              : null;
-          return { text, lead };
-        }),
-      );
-    expect(shown).toEqual(items.map((item) => item.lead ?? item.text));
-    expect(fullNote).toEqual(items.some((item) => item.lead) ? [`/notes/#${ids[0]}`] : []);
+    const inPairs = (await card.locator('.daily-note--pair').count()) > 0;
+    if (inPairs) {
+      const opening = await card.locator('.daily-note--pair p').allInnerTexts();
+      expect(opening).toHaveLength(2);
+      await expect(card.locator('.daily-note--pair p').first()).toHaveAttribute('lang', 'zh-CN');
+      expect(await card.locator('.daily-note--pair p').nth(1).evaluateAll(misLabelled)).toEqual([]);
+      await expect(card.locator('li')).toHaveCount(0);
+      expect(fullNote).toEqual([`/notes/#${ids[0]}`]);
+      await page.goto('/notes/');
+      const first = notes.first().locator('.pair').first();
+      await expect(notes.first()).toHaveClass(/note--pairs/);
+      expect([
+        await first.locator('.pair__zh').innerText(),
+        await first.locator('.pair__en').innerText(),
+      ]).toEqual(opening);
+    } else {
+      const shown = await card.locator('li').allTextContents();
+      expect(await card.locator('ol').evaluateAll(misLabelled)).toEqual([]);
+      await page.goto('/notes/');
+      const items = await notes
+        .first()
+        .locator('li')
+        .evaluateAll((lines) =>
+          lines.map((line) => {
+            // A lead is a whole sentence in bold at the start, with more after it: after a
+            // space, or straight after a Chinese sentence's end (noteLead in src/lib/notes.ts).
+            const text = line.textContent ?? '';
+            const first = line.firstChild;
+            const bold =
+              first instanceof HTMLElement && first.tagName === 'STRONG'
+                ? (first.textContent ?? '')
+                : '';
+            const rest = text.slice(bold.length);
+            const sentence = /[.!?\u3002\uFF01\uFF1F]['"\u2019\u201D)\uFF09\u300D\u300F]?$/u.test(
+              bold,
+            );
+            const chinese = /[\u3002\uFF01\uFF1F]['"\u2019\u201D)\uFF09\u300D\u300F]?$/u.test(bold);
+            const lead =
+              bold && sentence && (/^\s+\S/u.test(rest) || (chinese && /^\S/u.test(rest)))
+                ? bold
+                : null;
+            return { text, lead };
+          }),
+        );
+      expect(shown).toEqual(items.map((item) => item.lead ?? item.text));
+      expect(fullNote).toEqual(items.some((item) => item.lead) ? [`/notes/#${ids[0]}`] : []);
+    }
     expect(await page.locator('main').innerText()).not.toContain('**');
     await expect(page.locator('.notes-empty')).toHaveCount(0);
     // One month heading per month, newest first; each day under its own month.
@@ -500,16 +519,33 @@ test.describe('daily notes (D71)', () => {
         });
         expect(month.heading).toBe(label);
       }
-    // Each day: a heading with its date, and one to five lines.
+    // Each day: a heading with its date, and one to five items (D71) or, for a note in pairs
+    // (D98), one to eight rows, each with its Chinese on the left and its English on the right.
     for (const id of ids) {
       const note = page.locator(`article.note[id="${id}"]`);
       await expect(note.locator('h3 time')).toHaveAttribute('datetime', id);
+      const rows = await note.locator('.pair').count();
       const count = await note.locator('li').count();
-      expect(count).toBeGreaterThanOrEqual(1);
-      expect(count).toBeLessThanOrEqual(5);
+      if (rows > 0) {
+        expect(count).toBe(0);
+        expect(rows).toBeLessThanOrEqual(8);
+        await expect(note.locator('.pair > .pair__zh[lang="zh-CN"]')).toHaveCount(rows);
+        await expect(note.locator('.pair > .pair__en')).toHaveCount(rows);
+        // Its drawing says what it shows in English, and in Chinese for screen readers.
+        const picture = note.locator('.pair-picture');
+        if ((await picture.count()) > 0) {
+          expect((await picture.locator('img').getAttribute('alt'))?.length).toBeGreaterThan(10);
+          await expect(picture.locator('figcaption[lang="zh-CN"]')).toHaveText(/\p{Script=Han}/u);
+        }
+      } else {
+        expect(count).toBeGreaterThanOrEqual(1);
+        expect(count).toBeLessThanOrEqual(5);
+      }
     }
-    // Chinese text is marked as Chinese, and nothing else is.
+    // Chinese text is marked as Chinese, and nothing else is: in the items, and in the English
+    // column of a note in pairs, where each Chinese word it quotes is marked by itself.
     expect(await page.locator('.note__lines').evaluateAll(misLabelled)).toEqual([]);
+    expect(await page.locator('.note .pair__en').evaluateAll(misLabelled)).toEqual([]);
   });
 
   test('keeps the words of a note exactly, and gives each day an address', async ({ page }) => {
@@ -620,7 +656,7 @@ test.describe('blog', () => {
 test.describe('Blog & notes (D90)', () => {
   const TAB = '.site-nav a[href="/blog/"]';
   const NOTES = 'section[aria-labelledby="daily-notes"]';
-  const ANSWERS = 'section[aria-labelledby="zhihu-answers"]';
+  const POSTS = 'section[aria-labelledby="posts"]';
   const FIXTURE_POST = '/blog/2026-10-01-fixture-post/';
   /** Each day as a page shows it: its date, its address on /notes/, and its items' markup. */
   const days = (articles: Element[]) =>
@@ -631,8 +667,13 @@ test.describe('Blog & notes (D90)', () => {
       link: article.querySelector('h3 a')?.getAttribute('href') ?? null,
       labelledBy: article.getAttribute('aria-labelledby'),
       headingId: article.querySelector('h3')?.id ?? '',
-      items: [...article.querySelectorAll('ol > li')].map((li) => li.outerHTML),
-      text: [...article.querySelectorAll('ol > li')].map((li) => li.textContent ?? ''),
+      // A note's items (D71), or the rows, the drawing and the link of a note in pairs (D98).
+      items: [...article.querySelectorAll('ol > li, .pair, .pair-picture, .note__full')].map(
+        (el) => el.outerHTML,
+      ),
+      text: [...article.querySelectorAll('ol > li, .pair, .note__full')].map(
+        (el) => el.textContent ?? '',
+      ),
     }));
   const duplicateIds = (page: Page) =>
     page.evaluate(() => {
@@ -725,32 +766,24 @@ test.describe('Blog & notes (D90)', () => {
     await page.goto('/blog/');
     await expect(page.locator('h1')).toHaveText('Blog & notes');
     await expect(page).toHaveTitle(/^Blog & notes/);
-    // The lede says the page holds answers only once it lists one; until then, that they will
-    // come here.
-    const hasPosts = (await page.locator(`${ANSWERS} .post-item`).count()) > 0;
+    // D98: the notes, then the posts that tell them in full; the Zhihu answers stay on Zhihu.
     await expect(page.locator('main .lede')).toHaveText(
-      hasPosts
-        ? 'This page has my daily notes, on what I did each day and what I learned, and my answers on Zhihu. The answers are in Chinese; each has an English title and a short English summary, so you can see what it is about without reading Chinese. Discussion stays on Zhihu. RSS feed of the answers.'
-        : 'This page has my daily notes, on what I did each day and what I learned. My answers on Zhihu will come here too, in Chinese, each with an English title and a short English summary, so you can see what it is about without reading Chinese. Discussion stays on Zhihu. RSS feed of the answers.',
+      'This page has my daily notes and my posts. A note is one thing from the day, in Chinese and English side by side, with a drawing. A post is the full version of a note: the same story with more context and more pictures. My answers on Zhihu, in Chinese, stay there for now. RSS feed of the posts.',
     );
     expect(await page.locator('meta[name="description"]').getAttribute('content')).toBe(
-      hasPosts
-        ? 'Nanjie (Jimmy) Rao’s daily notes on what he did and what he learned, and his answers on Zhihu, in Chinese, each with an English title and summary.'
-        : 'Nanjie (Jimmy) Rao’s daily notes on what he did and what he learned. His answers on Zhihu, in Chinese, each with an English title and summary, will come here too.',
+      'Nanjie (Jimmy) Rao’s daily notes, one a day in Chinese and English, and the posts that tell them in full.',
     );
     await expect(
       page.locator('main .lede a[href="https://www.zhihu.com/people/daozhu"]'),
     ).toHaveText('Zhihu');
-    await expect(page.locator('main .lede a[href="/rss.xml"]')).toHaveText(
-      'RSS feed of the answers',
-    );
-    // The notes come first, then the answers.
-    await expect(page.locator('main h2')).toHaveText(['Daily notes', 'Zhihu answers']);
+    await expect(page.locator('main .lede a[href="/rss.xml"]')).toHaveText('RSS feed of the posts');
+    // The notes come first, then the posts.
+    await expect(page.locator('main h2')).toHaveText(['Daily notes', 'Posts']);
     const section = page.locator(NOTES);
     const shown = await section.locator('article.note').evaluateAll(days);
     expect(shown.length).toBe(Math.min(BLOG_NOTE_DAYS, archive.length));
     // The newest days, newest first, in the same words and the same markup as on /notes/: the
-    // same numbered items, bold and lang="zh-CN" runs.
+    // same numbered items or paired rows, bold and lang="zh-CN" runs.
     const newest = archive.slice(0, shown.length);
     expect(shown.map((day) => day.date)).toEqual(newest.map((day) => day.id));
     expect(shown.map((day) => day.date)).toEqual(
@@ -795,15 +828,14 @@ test.describe('Blog & notes (D90)', () => {
     await expect(page.locator('h1')).toHaveText('Daily notes');
   });
 
-  test('lists the Zhihu answers, or links the Zhihu profile while there are none', async ({
+  test('lists the posts, newest first, each with its date, Chinese title and language', async ({
     page,
   }) => {
     await isolate(page);
     const fixtureBuild = (await page.goto(FIXTURE_POST))?.status() === 200;
     await page.goto('/blog/');
-    const section = page.locator(ANSWERS);
-    await expect(section.locator('h2')).toHaveText('Zhihu answers');
-    await expect(page.locator('main')).not.toContainText('No posts yet');
+    const section = page.locator(POSTS);
+    await expect(section.locator('h2')).toHaveText('Posts');
     const posts = section.locator('.post-item');
     // The posts the build should list: each folder's index.md (or .mdx) that is not a draft, from
     // the folder this build read (tests/fixtures/blog with BLOG_FIXTURES=1).
@@ -819,12 +851,23 @@ test.describe('Blog & notes (D90)', () => {
           .filter((file) => existsSync(file))
           .map((file) => {
             const front = /^---\r?\n([\s\S]*?)\r?\n---/.exec(readFileSync(file, 'utf8'))?.[1];
-            return parseYaml(front ?? '') as { title_en: string; draft?: boolean };
+            return {
+              folder: entry.name,
+              ...(parseYaml(front ?? '') as {
+                title_en: string;
+                draft?: boolean;
+                bilingual?: boolean;
+              }),
+            };
           }),
       )
       .filter((post) => post.draft !== true);
     await expect(posts).toHaveCount(published.length);
-    // Every published answer, by its English title, and the newest first.
+    if (published.length === 0) {
+      await expect(section.locator('p')).toHaveText(['No posts yet.']);
+      return;
+    }
+    // Every published post, by its English title, and the newest first.
     expect((await posts.locator('h3 a').allTextContents()).sort()).toEqual(
       published.map((post) => post.title_en).sort(),
     );
@@ -832,54 +875,24 @@ test.describe('Blog & notes (D90)', () => {
       .locator('time')
       .evaluateAll((times) => times.map((time) => time.getAttribute('datetime') ?? ''));
     expect(dates).toEqual([...dates].sort().reverse());
-    if (fixtureBuild) {
-      // BLOG_FIXTURES=1: the synthetic post, by its English title, date, Chinese title and summary.
-      await expect(posts).toHaveCount(1);
-      await expect(posts.locator('h3 a')).toHaveText(
-        'Test post: a sample used to check the layout',
+    // Each says whether it is in both languages (D98) or a Zhihu answer in Chinese (D41), and
+    // links its own page.
+    for (const post of published) {
+      const item = posts.filter({ has: page.locator(`a[href="/blog/${post.folder}/"]`) });
+      await expect(item).toHaveCount(1);
+      await expect(item.locator('.post-item__meta')).toContainText(
+        post.bilingual ? 'Chinese and English' : 'Chinese, from Zhihu',
       );
-      await expect(posts.locator('h3 a')).toHaveAttribute('href', FIXTURE_POST);
-      await expect(posts.locator('time')).toHaveAttribute('datetime', '2026-10-01');
-      await expect(posts.locator('[lang="zh-CN"]')).toHaveCount(1);
-      await expect(section.locator('.zhihu-elsewhere')).toHaveCount(0);
-      return;
+      await expect(item.locator('.post-item__meta [lang="zh-CN"]')).toHaveCount(1);
     }
-    if (published.length > 0) {
-      // Real answers: they replace the line that sends the reader to the Zhihu profile.
-      await expect(section.locator('.zhihu-elsewhere')).toHaveCount(0);
-      return;
+    if (fixtureBuild) {
+      // BLOG_FIXTURES=1: the two synthetic posts, the one in two languages first.
+      await expect(posts.locator('h3 a')).toHaveText([
+        'Test post: Chinese and English side by side',
+        'Test post: a sample used to check the layout',
+      ]);
+      await expect(posts.locator('time').nth(1)).toHaveAttribute('datetime', '2026-10-01');
     }
-    // No posts yet: one line that sends the reader to the Zhihu profile.
-    await expect(section.locator('p')).toHaveText([
-      'For now they are on my Zhihu profile, in Chinese.',
-    ]);
-    await expect(section.getByRole('link', { name: 'my Zhihu profile' })).toHaveAttribute(
-      'href',
-      'https://www.zhihu.com/people/daozhu',
-    );
-  });
-
-  test('/notes/ stays the archive, at the same addresses', async ({ page }) => {
-    await isolate(page);
-    await page.goto('/notes/');
-    await expect(page.locator('h1')).toHaveText('Daily notes');
-    await expect(page).toHaveTitle(/^Daily notes/);
-    const archive = await page.locator('article.note').evaluateAll(days);
-    for (const day of archive) {
-      // Each day's id is its date, its heading's id day-<date>, and the date has no link.
-      expect(day.id).toBe(day.date);
-      expect(day.headingId).toBe(`day-${day.date}`);
-      expect(day.labelledBy).toBe(`day-${day.date}`);
-      expect(day.link).toBeNull();
-    }
-    expect(await duplicateIds(page)).toEqual([]);
-    // The footer link and the home card still lead here.
-    await page.goto('/');
-    expect(await duplicateIds(page)).toEqual([]);
-    await expect(page.locator('footer a[href="/notes/"]')).toHaveText('Daily notes');
-    await expect(
-      page.locator('section[aria-labelledby="daily-notes"] h3 a[href="/notes/"]'),
-    ).toHaveCount(1);
   });
 });
 

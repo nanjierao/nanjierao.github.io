@@ -1,11 +1,17 @@
 // Daily notes (D71): the files in src/content/notes/ (the real site) and tests/fixtures/notes/
 // (synthetic notes for the end-to-end tests), and the helpers the pages use.
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { isMap, isScalar, isSeq, parseDocument, Scalar } from 'yaml';
-import { NOTE_CARD_MAX, NOTE_LINE_MAX, noteSchema } from '../../src/content/schemas.ts';
+import { parseDocument, Scalar, visit } from 'yaml';
+import {
+  blogSchema,
+  NOTE_CARD_MAX,
+  NOTE_LINE_MAX,
+  NOTE_PAIRS_MAX,
+  noteSchema,
+} from '../../src/content/schemas.ts';
 import { TEACHING_ASSISTANT, TEACHING_MENTORING } from '../../src/data/cv.ts';
 import { PERSON } from '../../src/data/site.ts';
 import {
@@ -18,6 +24,7 @@ import {
   newestNotes,
   noteLead,
   noteLine,
+  noteParts,
   noteText,
 } from '../../src/lib/notes.ts';
 import { CLASS_STUDY_FORBIDDEN, COURSE_NUMBER, VENUE_YEAR } from './class-study-patterns.ts';
@@ -39,24 +46,32 @@ const CLEARED_LINES: Readonly<Record<string, string>> = {};
 
 const fingerprint = (line: string) => createHash('sha256').update(line).digest('hex').slice(0, 16);
 
-/** Every note file: what the YAML says, and how each line is written in it. */
+/**
+ * Every note file: what the YAML says, and how each of its values is written in it. A note's
+ * `lines` here are all the words it shows, in either format: its items (D71), or its paragraphs
+ * in both languages and what its drawing shows (D98).
+ */
 function readNotes(dir: string) {
   return readdirSync(dir)
     .filter((name) => name.endsWith('.yaml'))
     .map((name) => {
       const raw = readFileSync(join(dir, name), 'utf8');
       const doc = parseDocument(raw);
-      const lines = isMap(doc.contents) ? doc.contents.get('lines', true) : undefined;
-      const items = (isSeq(lines) ? lines.items : []).map((item) =>
-        isScalar(item)
-          ? {
-              style: item.type,
-              source: item.range ? raw.slice(item.range[0], item.range[1]) : '',
-              comment: item.comment || item.commentBefore || undefined,
-            }
-          : { style: 'not text', source: '', comment: undefined },
-      );
+      // Every value in the file, as written: an item, a paragraph of a pair, the drawing's path
+      // and words, the full version's name.
+      const items: Array<{ style: string | undefined; source: string; comment?: string }> = [];
+      visit(doc, {
+        Scalar(key, node) {
+          if (key === 'key') return;
+          items.push({
+            style: node.type ?? undefined,
+            source: node.range ? raw.slice(node.range[0], node.range[1]) : '',
+            comment: node.comment || node.commentBefore || undefined,
+          });
+        },
+      });
       const data = doc.toJS() as unknown;
+      const parsed = noteSchema.safeParse(data).data;
       return {
         name,
         id: name.replace(/\.yaml$/, ''),
@@ -64,7 +79,12 @@ function readNotes(dir: string) {
         doc,
         data,
         items,
-        lines: noteSchema.safeParse(data).data?.lines ?? [],
+        parsed,
+        lines: [
+          ...(parsed?.lines ?? []),
+          ...(parsed?.pairs?.flatMap((pair) => [pair.zh, pair.en]) ?? []),
+          ...(parsed?.picture ? [parsed.picture.alt, parsed.picture.alt_zh] : []),
+        ],
       };
     });
 }
@@ -200,12 +220,40 @@ function problemsIn(
 }
 
 describe('daily notes on the site (D71)', () => {
-  it('keeps only dated YAML files and the README in src/content/notes', () => {
+  it('keeps only dated notes, their drawings and the README in src/content/notes', () => {
     for (const name of readdirSync(SITE)) {
       if (name === 'README.md') continue;
-      expect(name, 'a note is <YYYY-MM-DD>.yaml').toMatch(/^\d{4}-\d{2}-\d{2}\.yaml$/);
+      expect(name, 'a note is <YYYY-MM-DD>.yaml, its drawing <YYYY-MM-DD>.svg').toMatch(
+        /^\d{4}-\d{2}-\d{2}\.(?:yaml|svg)$/,
+      );
     }
   });
+
+  for (const [where, dir, notes] of [
+    ['src/content/notes', SITE, site],
+    ['tests/fixtures/notes', FIXTURES, fixtures],
+  ] as const) {
+    it(`gives each note in pairs in ${where} its own drawing, a plain SVG with nothing hidden (D98)`, () => {
+      const drawings = readdirSync(dir).filter((name) => name.endsWith('.svg'));
+      const named = notes.flatMap((note) =>
+        note.parsed?.picture ? [note.parsed.picture.src.replace(/^\.\//, '')] : [],
+      );
+      // Every drawing belongs to the note of its day, and every named drawing is there.
+      expect(drawings.sort()).toEqual([...named].sort());
+      for (const note of notes) {
+        if (!note.parsed?.pairs) continue;
+        expect(note.parsed.picture?.src, note.name).toBe(`./${note.id}.svg`);
+        const svg = readFileSync(join(dir, `${note.id}.svg`), 'utf8');
+        expect(svg, note.name).toMatch(/^<svg\b[^>]*\bviewBox="0 0 \d+ \d+"/);
+        // Shown as an image, so it brings nothing with it: no script, no link out, no embedded
+        // file, and no metadata block (the content-credential manifest a chat export adds).
+        expect(svg, note.name).not.toMatch(
+          /<script|<metadata|<foreignObject|<image\b|href\s*=|url\(|@import|c2pa|data:/i,
+        );
+        expect(problemsIn(`${note.id}.svg`, [svg.replace(/<[^>]+>/g, ' ')])).toEqual([]);
+      }
+    });
+  }
 
   for (const [where, notes] of [
     ['src/content/notes', site],
@@ -224,7 +272,7 @@ describe('daily notes on the site (D71)', () => {
         expect(note.doc.errors, note.name).toEqual([]);
         expect(noteSchema.safeParse(note.data).error?.issues ?? [], note.name).toEqual([]);
         note.items.forEach((item, i) => {
-          const at = `${note.name}, line ${i + 1}`;
+          const at = `${note.name}, value ${i + 1}`;
           // A plain line would end at " #" and could turn "Learned: …" into a key.
           expect([Scalar.QUOTE_SINGLE, Scalar.QUOTE_DOUBLE], `${at}: quote the line`).toContain(
             item.style,
@@ -452,6 +500,87 @@ describe('daily notes: the schema', () => {
     expect(lines('今天**学到**了一件事。')).toBe(true);
     expect(lines('(**Note:** a bold label in brackets.)')).toBe(true);
   });
+});
+
+describe('daily notes: the schema of a note in pairs (D98)', () => {
+  const pair = { zh: '今天的一句话。', en: 'One sentence for today.' };
+  const picture = { src: './2026-12-03.svg', alt: 'A drawing of a terminal.', alt_zh: '终端' };
+  const ok = (note: unknown) => noteSchema.safeParse(note).success;
+
+  it('takes paragraphs in Chinese and English, a drawing and the name of the full version', () => {
+    expect(ok({ pairs: [pair] })).toBe(true);
+    expect(ok({ pairs: [pair, pair, pair], picture, full: '2026-12-03-cli-ai-words' })).toBe(true);
+    expect(ok({ pairs: Array.from({ length: NOTE_PAIRS_MAX }, () => pair) })).toBe(true);
+    expect(ok({ pairs: Array.from({ length: NOTE_PAIRS_MAX + 1 }, () => pair) })).toBe(false);
+    expect(ok({ pairs: [] })).toBe(false);
+    // A later paragraph may be long; the opening pair is what the home card shows.
+    const long = { zh: `中文${'字'.repeat(NOTE_CARD_MAX)}`, en: 'x'.repeat(NOTE_CARD_MAX + 1) };
+    expect(ok({ pairs: [pair, long] })).toBe(true);
+    expect(ok({ pairs: [long, pair] })).toBe(false);
+    expect(ok({ pairs: [{ ...pair, en: 'x'.repeat(NOTE_LINE_MAX + 1) }] })).toBe(false);
+  });
+
+  it('wants both languages in every pair, Chinese in zh, and nothing else in a pair', () => {
+    expect(ok({ pairs: [{ zh: pair.zh }] })).toBe(false);
+    expect(ok({ pairs: [{ en: pair.en }] })).toBe(false);
+    expect(ok({ pairs: [{ zh: 'English in the Chinese column.', en: pair.en }] })).toBe(false);
+    expect(ok({ pairs: [{ ...pair, fr: 'Une phrase.' }] })).toBe(false);
+    expect(ok({ pairs: [{ ...pair, en: ' Padded.' }] })).toBe(false);
+    expect(ok({ pairs: [{ ...pair, en: 'A lone ** marker.' }] })).toBe(false);
+    expect(ok({ pairs: [{ ...pair, zh: '两行\n中文。' }] })).toBe(false);
+  });
+
+  it('keeps the two formats apart, and a drawing and a full version with a note in pairs', () => {
+    expect(ok({ lines: ['One.'], pairs: [pair] })).toBe(false);
+    expect(ok({ lines: ['One.'], picture })).toBe(false);
+    expect(ok({ lines: ['One.'], full: '2026-12-03-cli-ai-words' })).toBe(false);
+    expect(ok({ pairs: [pair], picture: { ...picture, alt_zh: undefined } })).toBe(false);
+    expect(ok({ pairs: [pair], picture: { ...picture, src: 'https://example.org/x.svg' } })).toBe(
+      false,
+    );
+    expect(ok({ pairs: [pair], full: 'Not a folder name' })).toBe(false);
+    expect(ok({ pairs: [pair], extra: true })).toBe(false);
+  });
+
+  it('gives a paragraph its bold and plain stretches, without the asterisks', () => {
+    expect(noteParts('**今天的一句话。**')).toEqual([{ strong: true, text: '今天的一句话。' }]);
+    expect(noteParts('Plain, then **bold 中文**, then plain.')).toEqual([
+      { strong: false, text: 'Plain, then ' },
+      { strong: true, text: 'bold 中文' },
+      { strong: false, text: ', then plain.' },
+    ]);
+  });
+});
+
+describe('daily notes and their full versions on the blog (D98)', () => {
+  const BLOG = join(ROOT, 'src', 'content', 'blog');
+  const BLOG_FIXTURES = join(ROOT, 'tests', 'fixtures', 'blog');
+  /** A post's front matter, read with the blog schema. */
+  const post = (dir: string, folder: string) => {
+    const file = ['index.mdx', 'index.md']
+      .map((name) => join(dir, folder, name))
+      .find((path) => existsSync(path));
+    if (!file) return undefined;
+    const front = /^---\r?\n([\s\S]*?)\r?\n---/.exec(readFileSync(file, 'utf8'))?.[1] ?? '';
+    return blogSchema.parse(parseDocument(front).toJS());
+  };
+
+  for (const [where, notes, blog] of [
+    ['src/content', site, BLOG],
+    ['tests/fixtures', fixtures, BLOG_FIXTURES],
+  ] as const) {
+    it(`names, in ${where}, only full versions that are on the blog and name the note back`, () => {
+      for (const note of notes) {
+        const full = note.parsed?.full;
+        if (!full) continue;
+        const found = post(blog, full);
+        expect(found, `${note.name}: no post ${full}`).toBeDefined();
+        expect(found?.bilingual, `${full} is written for this site`).toBe(true);
+        expect(found?.draft, `${full} is published`).toBe(false);
+        expect(found?.note, `${full} names its note`).toBe(note.id);
+      }
+    });
+  }
 });
 
 describe('daily notes: helpers', () => {

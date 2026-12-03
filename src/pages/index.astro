@@ -23,7 +23,7 @@ import {
   getPosts,
   getThemesByContext,
 } from '../lib/content.ts';
-import { noteLead, noteLine } from '../lib/notes.ts';
+import { noteLead, noteLine, noteText } from '../lib/notes.ts';
 import { getExternalData } from '../lib/external.ts';
 import { formatDay, formatPartialDate, isoDay } from '../lib/format.ts';
 import { CV_PDF_HREF, hasCvPdf } from '../lib/cv-pdf.ts';
@@ -35,6 +35,8 @@ const ongoing = await getOngoingThemes();
 const news = await getNews(3);
 const [latestPost] = await getPosts();
 const [latestNote] = await getNotes();
+/** The opening pair of a note written in Chinese and English (D98). */
+const opening = latestNote?.data.pairs?.[0];
 const external = getExternalData();
 const cvPdf = hasCvPdf();
 // Status line (D21): none until Jimmy approves one in facts.md §2. TODO(jimmy)
@@ -189,30 +191,47 @@ const cvPdf = hasCvPdf();
             <p class="muted small">
               <time datetime={latestNote.id}>{formatPartialDate(latestNote.id)}</time>
             </p>
-            <ol class="daily-note small">
-              {latestNote.data.lines.map((line) => {
-                // An item with a bold lead shows only the lead here; /notes/ has all of it.
-                const { lang, parts } = noteLine(noteLead(line) ?? line);
-                return (
-                  <li lang={lang}>
-                    {parts.map((part) => {
-                      const words = part.runs.map((run) =>
-                        run.lang ? <span lang={run.lang}>{run.text}</span> : run.text,
-                      );
-                      return part.strong ? <strong>{words}</strong> : words;
-                    })}
-                  </li>
-                );
-              })}
-            </ol>
-            {latestNote.data.lines.some((line) => noteLead(line)) && (
+            {latestNote.data.lines && (
+              <ol class="daily-note small">
+                {latestNote.data.lines.map((line) => {
+                  // An item with a bold lead shows only the lead here; /notes/ has all of it.
+                  const { lang, parts } = noteLine(noteLead(line) ?? line);
+                  return (
+                    <li lang={lang}>
+                      {parts.map((part) => {
+                        const words = part.runs.map((run) =>
+                          run.lang ? <span lang={run.lang}>{run.text}</span> : run.text,
+                        );
+                        return part.strong ? <strong>{words}</strong> : words;
+                      })}
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+            {/* D98: a note in pairs shows its opening pair, in Chinese and in English. */}
+            {opening && (
+              <div class="daily-note daily-note--pair small">
+                <p lang="zh-CN">{noteText(opening.zh)}</p>
+                <p>
+                  {noteLine(noteText(opening.en)).parts.flatMap((part) =>
+                    part.runs.map((run) =>
+                      run.lang ? <span lang={run.lang}>{run.text}</span> : run.text,
+                    ),
+                  )}
+                </p>
+              </div>
+            )}
+            {(opening || latestNote.data.lines?.some((line) => noteLead(line))) && (
               <p class="small daily-note__more">
                 <a href={`/notes/#${latestNote.id}`}>Read the full note</a>
               </p>
             )}
           </>
         ) : (
-          <p class="small">A date and three short notes a day: what I did, and what I learned.</p>
+          <p class="small">
+            One note a day, in Chinese and English: what I did, and what I learned.
+          </p>
         )}
       </section>
       {latestPost && (
@@ -405,6 +424,19 @@ const cvPdf = hasCvPdf();
   }
 
   .daily-note li + li {
+    margin-top: var(--space-1);
+  }
+
+  /* A note in pairs (D98): its opening sentence in Chinese, then in English, with no list. */
+  .daily-note--pair {
+    padding-left: 0;
+  }
+
+  .daily-note--pair p {
+    margin: 0;
+  }
+
+  .daily-note--pair p + p {
     margin-top: var(--space-1);
   }
 

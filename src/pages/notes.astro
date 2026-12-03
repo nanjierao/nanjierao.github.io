@@ -1,5 +1,5 @@
 ---
-// Daily notes (D71): one entry a day in Jimmy's words, newest first, grouped by month. Each day
+// Daily notes (D71, D98): one entry a day in Jimmy's words, newest first, grouped by month. Each day
 // is a file in src/content/notes/; the add-note skill adds them. This is the archive: /blog/
 // shows the newest days (D90) with the same component, NoteDay.
 import NoteDay from '../components/NoteDay.astro';
@@ -12,12 +12,13 @@ const months = groupNotesByMonth(await getNotes());
 
 <BaseLayout
   title="Daily notes"
-  description="Nanjie (Jimmy) Rao’s daily notes: a date and three short notes on what he did that day and what he learned."
+  description="Nanjie (Jimmy) Rao’s daily notes: one note a day, in Chinese and English side by side, with a drawing."
 >
   <h1>Daily notes</h1>
   <p class="lede">
-    Each entry is a date and three short notes: what I did that day, and what I learned, at work or
-    outside it.
+    One note a day, in Chinese and English side by side, with a drawing: one thing from the day,
+    told with what led to it and what came of it. Entries before December 2026 are three short notes
+    each.
   </p>
 
   {months.length === 0 ? (
@@ -35,7 +36,7 @@ const months = groupNotesByMonth(await getNotes());
 </BaseLayout>
 
 <style>
-  .notes-month,
+  /* The notes set their own width (NoteDay): a note in pairs runs wider than the measure. */
   .notes-empty {
     max-width: var(--measure);
   }

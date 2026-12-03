@@ -1,9 +1,16 @@
 ---
-// One day of the daily notes (D71), as /notes/ shows it and /blog/ repeats it (D90): the date as a
-// heading, then Jimmy's items as a numbered list, his bold leads in bold and his Chinese marked
-// lang="zh-CN" (noteLine). Both pages use this component, so they cannot show a note differently.
-import type { Note } from '../lib/content.ts';
-import { formatNoteDay, noteLine } from '../lib/notes.ts';
+// One day of the daily notes, as /notes/ shows it and /blog/ repeats it (D90): the date as a
+// heading, then the note. Both pages use this component, so they cannot show a note differently.
+// A note in the first format (D71) is Jimmy's items as a numbered list, his bold leads in bold
+// and his Chinese marked lang="zh-CN" (noteLine). A note in pairs (D98) is one story, paragraph
+// by paragraph, Chinese on the left and English on the right (Pair), with its drawing after the
+// opening pair and, when the blog has it, a link to the full version.
+import { getPosts, type Note } from '../lib/content.ts';
+import { formatNoteDay, noteLine, noteParts } from '../lib/notes.ts';
+import En from './bilingual/En.astro';
+import Pair from './bilingual/Pair.astro';
+import Picture from './bilingual/Picture.astro';
+import Zh from './bilingual/Zh.astro';
 
 interface Props {
   note: Pick<Note, 'id' | 'data'>;
@@ -17,9 +24,16 @@ interface Props {
 
 const { note, linked = false } = Astro.props;
 const headingId = linked ? `recent-day-${note.id}` : `day-${note.id}`;
+const { lines, pairs, picture, full } = note.data;
+// The full version is linked only when the blog of this build has that post.
+const fullPost = full ? (await getPosts()).find((post) => post.id === full) : undefined;
 ---
 
-<article class="note" id={linked ? undefined : note.id} aria-labelledby={headingId}>
+<article
+  class:list={['note', pairs && 'note--pairs']}
+  id={linked ? undefined : note.id}
+  aria-labelledby={headingId}
+>
   <h3 id={headingId} class="note__day">
     {linked ? (
       <a href={`/notes/#${note.id}`}>
@@ -29,28 +43,74 @@ const headingId = linked ? `recent-day-${note.id}` : `day-${note.id}`;
       <time datetime={note.id}>{formatNoteDay(note.id)}</time>
     )}
   </h3>
-  <ol class="note__lines">
-    {note.data.lines.map((line) => {
-      const { lang, parts } = noteLine(line);
-      return (
-        <li lang={lang}>
-          {parts.map((part) => {
-            const words = part.runs.map((run) =>
-              run.lang ? <span lang={run.lang}>{run.text}</span> : run.text,
-            );
-            return part.strong ? <strong>{words}</strong> : words;
-          })}
-        </li>
-      );
-    })}
-  </ol>
+  {lines && (
+    <ol class="note__lines">
+      {lines.map((line) => {
+        const { lang, parts } = noteLine(line);
+        return (
+          <li lang={lang}>
+            {parts.map((part) => {
+              const words = part.runs.map((run) =>
+                run.lang ? <span lang={run.lang}>{run.text}</span> : run.text,
+              );
+              return part.strong ? <strong>{words}</strong> : words;
+            })}
+          </li>
+        );
+      })}
+    </ol>
+  )}
+  {pairs && (
+    <div class="note__pairs">
+      {pairs.map((pair, i) => (
+        <>
+          <Pair>
+            <Zh>
+              <p>
+                {noteParts(pair.zh).map((part) =>
+                  part.strong ? <strong>{part.text}</strong> : part.text,
+                )}
+              </p>
+            </Zh>
+            <En>
+              <p>
+                {noteParts(pair.en).map((part) =>
+                  part.strong ? <strong>{part.text}</strong> : part.text,
+                )}
+              </p>
+            </En>
+          </Pair>
+          {i === 0 && picture && (
+            <Picture src={picture.src} alt={picture.alt} altZh={picture.alt_zh} />
+          )}
+        </>
+      ))}
+      {fullPost && (
+        <p class="note__full">
+          <a href={`/blog/${fullPost.id}/`}>Read the full version</a>
+        </p>
+      )}
+    </div>
+  )}
 </article>
 
 <style>
+  /* A note of items keeps the reading measure; a note in pairs takes the page's width for its
+     two columns. */
   .note {
+    max-width: var(--measure);
     margin: 0 0 var(--space-5);
     /* A link to /notes/#<date> lands with the day's heading clear of the window's top edge. */
     scroll-margin-top: var(--space-5);
+  }
+
+  .note--pairs {
+    max-width: none;
+    margin-bottom: var(--space-6);
+  }
+
+  .note__full {
+    margin: var(--space-2) 0 0;
   }
 
   .note__day {

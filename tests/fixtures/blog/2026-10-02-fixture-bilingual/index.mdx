@@ -1,0 +1,72 @@
+---
+title: 测试文章：中英对照版式
+title_en: 'Test post: Chinese and English side by side'
+summary_en: This is a synthetic post used only in end-to-end tests and layout screenshots. It checks the two-column layout of a post written for this site and never appears on the live site.
+date: 2026-10-02
+bilingual: true
+note: '2026-09-29'
+tags: [test, layout]
+---
+
+import drawing from './drawing.svg';
+
+<Pair>
+<Zh>
+
+这是一段用于测试的中文，不是真实的文章内容。它在左边一栏。
+
+</Zh>
+<En>
+
+This is a synthetic English paragraph in the right column. It quotes 一个中文词 and "an English phrase", so the Chinese run is marked.
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+第二段紧跟第一段，两栏之间的线应当连续。
+
+</Zh>
+<En>
+
+A second pair follows the first, so the rule between the columns runs on.
+
+</En>
+</Pair>
+
+<Picture
+  src={drawing}
+  alt="Synthetic drawing for the layout tests: two boxes joined by an arrow."
+  altZh="测试图：两个方框，中间一个箭头"
+/>
+
+<Wide table="Synthetic table">
+
+| 英文 English | 中文 Chinese | 说明 Note |
+|---|---|---|
+| Layout | 版式 | 表格跨两栏 / the table spans both columns, and its frame scrolls on a phone |
+| Prompt | 提示词 | C:\\> 里的反斜杠要保留 / the backslash in C:\\> stays |
+
+</Wide>
+
+<Pair>
+<Zh>
+
+## 参考来源
+
+</Zh>
+<En>
+
+## Sources
+
+</En>
+</Pair>
+
+<Wide>
+
+- A synthetic source with a long address: [https://example.org/a/very/long/path/that/must/wrap/on/a/phone/without/making/the/page/scroll/sideways](https://example.org/a/very/long/path/that/must/wrap/on/a/phone/without/making/the/page/scroll/sideways)
+- 中文来源: [https://example.org/字](https://example.org/字)
+
+</Wide>

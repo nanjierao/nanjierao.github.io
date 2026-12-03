@@ -1,0 +1,9 @@
+---
+// The English paragraph of a pair (D98), on the right. The Chinese words it quotes are marked
+// lang="zh-CN" one by one (markChinese).
+import { markChinese } from '../../lib/bilingual.ts';
+
+const html = markChinese(await Astro.slots.render('default'));
+---
+
+<div class="pair__en" set:html={html} />

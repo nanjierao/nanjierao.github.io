@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-labelledby="t d">
+  <title id="t">Prompt, agent, token: the everyday English picture and the Chinese name / 提示词、智能体、词元</title>
+  <desc id="d">Three rows. Prompt: a stagehand behind a curtain whispers to an actor, beside a teacher pointing at a board labelled 提示. Agent: a person with a briefcase holding a house key, beside a glowing robot head labelled 智能体. Token: a round arcade coin, beside a tiger-shaped tally labelled 令牌 and a small block labelled 词元.</desc>
+  <style>
+    .ink{fill:none;stroke:#2d2a26;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+    .thin{fill:none;stroke:#2d2a26;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .blue{fill:none;stroke:#3b6fb6;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+    .orng{fill:none;stroke:#e07b39;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+    text{font-family:"Chalkboard SE","Comic Sans MS","Segoe Print","PingFang SC","Noto Sans CJK SC","WenQuanYi Zen Hei","Microsoft YaHei",sans-serif;fill:#2d2a26}
+    .mid{font-size:22px}.sm{font-size:16px}
+  </style>
+  <rect width="800" height="500" fill="#fbf7ee"/>
+  <text class="sm" x="150" y="34">English, every day</text>
+  <text class="sm" x="560" y="34">译成中文以后</text>
+  <path class="thin" d="M30 170 C200 166 600 174 770 168 M30 330 C220 334 580 326 770 332"/>
+
+  <!-- ROW 1 PROMPT -->
+  <text class="mid" x="30" y="80">Prompt</text>
+  <g transform="translate(140,48)">
+    <!-- curtain -->
+    <path d="M0 0 Q20 40 6 110 L40 110 Q30 50 44 0 Z" fill="#c9533b" opacity=".75"/>
+    <circle class="ink" cx="64" cy="34" r="12"/>
+    <path class="ink" d="M64 46 L64 82 M64 82 L54 108 M64 82 L74 108 M64 58 L50 66"/>
+    <path class="thin" d="M80 28 q8 -4 12 2 M84 38 q8 0 10 6"/>
+    <circle class="ink" cx="160" cy="30" r="13"/>
+    <path class="ink" d="M160 43 L160 84 M160 84 L148 110 M160 84 L172 110 M160 58 L182 46 M160 58 L140 70"/>
+    <path class="thin" d="M176 18 q8 -10 16 0" />
+    <text class="sm" x="196" y="40">…to be?</text>
+  </g>
+  <path class="orng" d="M390 100 L450 100 M438 90 L452 100 L438 110"/>
+  <g transform="translate(500,44)">
+    <rect x="70" y="4" width="160" height="80" rx="4" fill="#2f4f3e"/>
+    <text x="110" y="56" font-size="28" style="fill:#fbf7ee">提示</text>
+    <circle class="ink" cx="30" cy="40" r="13"/>
+    <path class="ink" d="M30 53 L30 92 M30 92 L20 116 M30 92 L40 116 M30 64 L72 40"/>
+    <text class="sm" x="160" y="112">提示词</text>
+  </g>
+
+  <!-- ROW 2 AGENT -->
+  <text class="mid" x="30" y="240">Agent</text>
+  <g transform="translate(150,190)">
+    <circle class="ink" cx="40" cy="20" r="13"/>
+    <path class="ink" d="M40 33 L40 74 M40 74 L30 104 M40 74 L50 104 M40 48 L18 70 M40 48 L66 58"/>
+    <rect x="6" y="70" width="26" height="20" rx="3" fill="#8a6a4a"/>
+    <path class="ink" d="M66 58 l10 -4 m-6 2 l2 6"/>
+    <path class="blue" d="M110 100 L110 56 L145 28 L180 56 L180 100 Z"/>
+    <path class="thin" d="M136 100 L136 76 L154 76 L154 100"/>
+    <text class="sm" x="96" y="126">works for you</text>
+  </g>
+  <path class="orng" d="M390 250 L450 250 M438 240 L452 250 L438 260"/>
+  <g transform="translate(520,190)">
+    <circle cx="80" cy="56" r="58" fill="#cfe0f5" opacity=".7"/>
+    <rect x="44" y="24" width="72" height="62" rx="12" fill="#fbf7ee" stroke="#2d2a26" stroke-width="3"/>
+    <circle cx="66" cy="50" r="7" fill="#3b6fb6"/><circle cx="94" cy="50" r="7" fill="#3b6fb6"/>
+    <path class="thin" d="M66 70 L94 70 M80 24 L80 10"/><circle cx="80" cy="8" r="4" fill="#e07b39"/>
+    <path class="thin" d="M24 20 l-10 -6 M136 20 l10 -6 M20 60 l-12 0 M140 60 l12 0"/>
+    <text class="sm" x="160" y="64">智能体</text>
+  </g>
+
+  <!-- ROW 3 TOKEN -->
+  <text class="mid" x="30" y="405">Token</text>
+  <g transform="translate(160,360)">
+    <circle cx="50" cy="44" r="40" fill="#f2c14e" stroke="#2d2a26" stroke-width="3"/>
+    <circle class="thin" cx="50" cy="44" r="30"/>
+    <text x="40" y="54" font-size="28">T</text>
+    <path class="ink" d="M130 20 L130 80 L200 80 L200 20 Z"/>
+    <path class="thin" d="M150 30 L180 30"/>
+    <circle cx="165" cy="58" r="10" fill="#f2c14e" stroke="#2d2a26" stroke-width="2"/>
+    <text class="sm" x="120" y="108">subway · arcade</text>
+  </g>
+  <path class="orng" d="M390 410 L450 410 M438 400 L452 410 L438 420"/>
+  <g transform="translate(490,360)">
+    <!-- tiger tally -->
+    <path d="M10 60 C10 30 40 20 70 26 C100 30 120 24 130 40 C138 54 128 70 110 70 L30 72 C18 72 10 68 10 60 Z" fill="#c9a24a" stroke="#2d2a26" stroke-width="3"/>
+    <path class="thin" d="M70 26 L70 72"/>
+    <circle cx="118" cy="44" r="3" fill="#2d2a26"/>
+    <path class="thin" d="M112 30 l4 -10 l6 8"/>
+    <path class="thin" d="M40 32 l4 14 M54 28 l3 14 M88 28 l-3 14 M100 30 l-4 14"/>
+    <path class="thin" d="M36 72 l0 10 M56 72 l0 10 M90 71 l0 10 M108 70 l0 10"/>
+    <path class="thin" d="M20 50 q-14 -6 -10 -20"/>
+    <text class="sm" x="40" y="100">令牌</text>
+    <rect x="180" y="30" width="34" height="34" fill="#cfe0f5" stroke="#2d2a26" stroke-width="2.5"/>
+    <rect x="218" y="30" width="34" height="34" fill="#cfe0f5" stroke="#2d2a26" stroke-width="2.5"/>
+    <text class="sm" x="196" y="100">词元</text>
+  </g>
+</svg>
