@@ -5,6 +5,9 @@ argument-hint: "[zhihu-url] (draft pasted in chat or uploaded to inbox/)"
 disable-model-invocation: true
 ---
 
+Since D98 (Dec 3, 2026) the blog holds, for now, the full versions of daily notes (CLAUDE.md
+rule 10); porting Zhihu answers waits until Jimmy has time. This skill is for when he does.
+
 Publish one Zhihu answer as a blog post. Zhihu URL of the original (optional): `$ARGUMENTS`.
 Rules come from CLAUDE.md (public repository, content rules, images, git workflow) and DECISIONS
 D41 and D52.

@@ -1173,21 +1173,23 @@ outside review.
 - Personal contact details beyond the one public email: phone number, home or street address
 - Grades (GPA)
 - Immigration or work-authorization matters
-- Health, compensation.
+- Jimmy's own health; compensation.
 - Family members: no longer in this list (Jimmy, Dec 3, 2026; D96, which amends D83). Family
   content reaches the site when Jimmy sends it for the site, real names included: he plans to
   make family content, and "真实姓名和信息更容易取得观众信任" (real names and details earn an
-  audience's trust more easily). Sessions add nothing about his family on their own, and a
-  family member's health stays in this list. The privacy check reports family wording as
-  warnings to review, no longer as errors. Photos of family members or children still need his
-  word for each one (D31; the bullet below). The publication timeline's 2024 and 2025 marks,
-  "Full-time dad", stay as D83 made them (§6).
+  audience's trust more easily). Since D97 (Jimmy, the same day) that takes in his family's
+  health and photos of his family, his children included, with nothing to confirm photo by
+  photo. Sessions add nothing about his family on their own. The privacy check reports family
+  wording as warnings to review, no longer as errors; a line it still flags (a family member's
+  health can read as §15 health) is reviewed and allowlisted. The publication timeline's 2024
+  and 2025 marks, "Full-time dad", stay as D83 made them (§6).
 - Job-search activity (applications, interviews, offers) and references' contact details
 - Location or availability constraints
 - Study participant data, raw datasets, transcripts, participant quotations, reviewer comments,
   unpublished numbers not in this file
 - Exact citation counts (link to Scholar instead)
-- Photo metadata (EXIF/GPS) and photos of family members or children (D31)
+- Photo metadata (EXIF/GPS), and photos of other people's children, such as study participants
+  (D31). Photos of Jimmy's own family, his children included, go up when he sends them (D97).
 - Application materials and private documents (they stay in Jimmy's local folders, never in this
   repository)
 
