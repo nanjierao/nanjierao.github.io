@@ -1,0 +1,16 @@
+pairs:
+  - zh: '**今天我把 CLI 这三个英文词拆开看了看，发现「命令行界面」和 Command Line Interface 讲的不太是同一种关系。**'
+    en: '**Today I took the three words in CLI apart and found that the Chinese name and the English one describe slightly different relationships.**'
+  - zh: '起因很简单。我每天在 Claude Code、Antigravity、Kiro 这些命令行工具里中英混着敲字，敲着敲着就好奇了，中国人看到「命令行界面」，美国人看到 Command Line Interface，脑子里的画面是一样的吗？我就把这个问题丢给了一个 AI。'
+    en: 'It started with a small question. I spend my days in command-line tools like Claude Code, Antigravity and Kiro, typing in Chinese and English mixed together, and I began to wonder whether a Chinese speaker and an English speaker picture the same thing when they read the name. So I asked an AI.'
+  - zh: '它的回答里有几处我觉得挺有意思。command 来自拉丁语 mandare，常见的拆法是「手」加「给」，意思偏向把一件事交到别人手里；中文的「令」，甲骨文常见的解读是上面聚众发号、下面一个人跪着听。interface 最早出现在 1882 年一本流体静力学的书里，指同一种物质两部分之间的那层交界面，重点是两边挨着；中文「界面」的「界」，《说文》说是「境也」，重点成了划一道边。台湾叫「介面」，「介」是夹在中间，反倒更贴近英文。'
+    en: 'Some of the answer was fun. "Command" comes from Latin mandare, usually read as "hand" plus "give": you put a job into someone''s hands. The Chinese 令 in oracle bone script is usually read as a person kneeling under a sign for gathering people to hear orders. "Interface" first shows up in an 1882 book on hydrostatics, for the face between two parts of the same substance, so the stress is on two sides touching. The 界 in the mainland name 界面 means a border, so the stress moves to drawing a line. Taiwan''s 介面 uses 介, "in between", which is closer to the English.'
+  - zh: '我让 Claude 把出处核了一遍，发现它也说错了几处。它说 Unix 里的 daemon 来自苏格拉底耳边的精灵。词根确实是希腊语 daimōn，苏格拉底说的那个内心精灵也是这个词，但 MIT 那批程序员自己讲过，他们借的是物理里的「麦克斯韦妖」。它说「命」是「口含令印」，查过的字典里都没找到这个说法，比较可靠的讲法是「令」后来加了个「口」，才分出了「命」。它还说英文爱用平视的市井比喻、中文爱用居高临下的威权词，可英文终端里 kill、execute、abort 一样不客气。'
+    en: 'I had Claude check the sources, and a few claims did not hold. It said the Unix "daemon" comes from the spirit that whispered to Socrates. The root is indeed the Greek daimōn, the same word as Socrates'' inner spirit, but the MIT programmers who coined the term said they borrowed it from Maxwell''s demon in physics. It said 命 shows "a mouth holding a seal of command", which none of the character dictionaries checked support; the usual account is that 令 later gained a 口 and split off 命. It also said English tech words are casual and Chinese ones are about rank, yet an English terminal is full of kill, execute and abort.'
+  - zh: '我的感受，历史真的是螺旋上升的。'
+    en: 'How I feel: history really does move in an upward spiral.'
+picture:
+  src: './2026-12-03.svg'
+  alt: 'Line drawing, "Command Line Interface, read two ways". Left: one stick figure hands a note to another, and two faces touch across a dotted line, for "command" (hand over) and "interface" (two faces meeting). Right: a figure gives orders from a box to a kneeling listener, and a fence marks a border, for 令 and 界. A small terminal sits in the middle.'
+  alt_zh: '命令行界面的两种读法'
+full: '2026-12-03-cli-ai-words'

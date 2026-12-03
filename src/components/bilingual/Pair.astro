@@ -1,0 +1,115 @@
+---
+// Chinese and English side by side (D98): one row of a daily note or a blog post, the Chinese
+// paragraph on the left (Zh) and the English one on the right (En), like a bilingual reader.
+// Below 48rem the two stack, Chinese first. Rows that follow each other share one rule between
+// the columns; a table or a picture (Wide, Picture) spans both and breaks it.
+---
+
+<div class="pair">
+  <slot />
+</div>
+
+<style is:global>
+  .pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .pair__zh,
+  .pair__en {
+    padding-block: var(--space-2);
+    /* A long address or code name wraps instead of making a phone page scroll sideways. */
+    overflow-wrap: anywhere;
+  }
+
+  .pair__zh {
+    padding-right: var(--space-5);
+  }
+
+  /* The rule between the columns belongs to the English cell, so it runs unbroken down
+     consecutive rows; a cell is at least as tall as its neighbour (align-self). */
+  .pair__en {
+    align-self: stretch;
+    padding-left: var(--space-5);
+    border-left: 1px solid var(--color-rule);
+  }
+
+  .pair :is(.pair__zh, .pair__en) > :first-child {
+    margin-top: 0;
+  }
+
+  .pair :is(.pair__zh, .pair__en) > :last-child {
+    margin-bottom: 0;
+  }
+
+  /* The headings of a pair keep the size of the text around them in check. */
+  .pair :is(h2, h3) {
+    margin-bottom: 0;
+    font-size: var(--text-lg);
+  }
+
+  /* A Chinese phrase quoted in an English paragraph keeps that paragraph's line height. */
+  .pair__en span[lang],
+  .pair-wide span[lang] {
+    line-height: inherit;
+  }
+
+  .pair-wide {
+    margin-block: var(--space-4);
+  }
+
+  /* A source's address, shown as a link, breaks where it must on a phone. */
+  .pair-wide :is(p, li) {
+    overflow-wrap: anywhere;
+  }
+
+  .pair-wide > :first-child {
+    margin-top: 0;
+  }
+
+  .pair-wide > :last-child {
+    margin-bottom: 0;
+  }
+
+  .pair-wide .table-wrap--wide table {
+    min-width: 52rem;
+  }
+
+  .pair-wide :is(th, td) {
+    vertical-align: top;
+  }
+
+  .pair-picture {
+    margin: var(--space-4) 0;
+  }
+
+  .pair-picture img {
+    display: block;
+    width: 100%;
+    max-width: 44rem;
+    height: auto;
+    margin-inline: auto;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius);
+  }
+
+  @media (max-width: 48rem) {
+    .pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pair__zh {
+      padding-right: 0;
+      padding-bottom: 0;
+    }
+
+    /* Stacked, the English follows its Chinese closely and the next pair stands apart. */
+    .pair__en {
+      padding-left: 0;
+      padding-top: var(--space-1);
+      padding-bottom: var(--space-4);
+      border-left: 0;
+    }
+  }
+</style>

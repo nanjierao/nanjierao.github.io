@@ -1,0 +1,15 @@
+# Synthetic daily note for the end-to-end tests and layout screenshots (NOTES_FIXTURES=1).
+# It is never part of the real site. It is a note in pairs (D98): Chinese and English side by
+# side, with a drawing and a full version on the (synthetic) blog.
+pairs:
+  - zh: '**测试日记：这是一句用来检查中英对照版式的开头，里面有一个英文词 layout。**'
+    en: '**Test note: an opening sentence for the two-column layout, with a Chinese word, 版式, in it.**'
+  - zh: '第二段用来检查分栏。左边是中文，右边是英文，手机上先中文后英文。'
+    en: 'A second paragraph for the columns: Chinese on the left, English on the right, and on a phone the Chinese first. It quotes 中文 and "English" so that each run of Chinese is marked.'
+  - zh: '第三段有一个很长的名字，必须能换行：Intl.DateTimeFormat.prototype.formatToParts。'
+    en: 'A third paragraph with a long name that must wrap: Intl.DateTimeFormat.prototype.formatToParts.'
+picture:
+  src: './2026-09-29.svg'
+  alt: 'Synthetic drawing for the layout tests: two boxes joined by an arrow.'
+  alt_zh: '测试图：两个方框，中间一个箭头'
+full: '2026-10-02-fixture-bilingual'

@@ -1,0 +1,17 @@
+---
+// What spans both columns of a bilingual page (D98): a table whose cells hold both languages, or
+// a list. Its Chinese is marked lang="zh-CN" run by run. With `table`, the table sits in a frame
+// that scrolls sideways on a narrow screen and carries that name for screen readers.
+import { frameTables, markChinese } from '../../lib/bilingual.ts';
+
+interface Props {
+  /** A short name for the table, in English: the scroll frame's accessible name. */
+  table?: string;
+}
+
+const { table } = Astro.props;
+const marked = markChinese(await Astro.slots.render('default'));
+const html = table ? frameTables(marked, table) : marked;
+---
+
+<div class="pair-wide" set:html={html} />

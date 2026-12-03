@@ -5,7 +5,7 @@ import {
   blogSchema,
   buildSchema,
   newsSchema,
-  noteSchema,
+  noteSchemaWith,
   publicationSchema,
   talkSchema,
   themeSchema,
@@ -50,8 +50,8 @@ const blog = defineCollection({
   schema: blogSchema,
 });
 
-// Daily notes (D71): one YAML file per day, src/content/notes/<YYYY-MM-DD>.yaml; the file name is
-// the date. NOTES_FIXTURES=1 reads synthetic notes from tests/fixtures/notes instead, for
+// Daily notes (D71, D98): one YAML file per day, src/content/notes/<YYYY-MM-DD>.yaml; the file
+// name is the date, and a note's drawing is <YYYY-MM-DD>.svg beside it. NOTES_FIXTURES=1 reads synthetic notes from tests/fixtures/notes instead, for
 // end-to-end tests and layout screenshots; it is never set for the real site.
 const notes = defineCollection({
   loader: glob({
@@ -64,7 +64,7 @@ const notes = defineCollection({
       return id;
     },
   }),
-  schema: noteSchema,
+  schema: ({ image }) => noteSchemaWith(image),
 });
 
 // The homepage word cloud lives with the other editable drafts in content/.
