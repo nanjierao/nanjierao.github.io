@@ -141,9 +141,12 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
    reaches the site only after Jimmy adds it to facts.md; facts.md §16 lists claims still waiting.
 9. Time-sensitive copy (D26): dated items carry dates in content, and pages compute "upcoming" vs.
    "presented" from them (build time plus a small client-side check). Never hard-code tense.
-10. Blog posts are Jimmy's Zhihu answers, in Chinese. Keep his words. Each post adds `title_en`
-    and a 2–3 sentence `summary_en` that only summarizes the post, sets `lang="zh-CN"` on the
-    body, and links the Zhihu original. Publish with `/post-zhihu` (`.claude/skills/post-zhihu/`).
+10. The blog (D98, Dec 3, 2026): for now it holds the full versions of daily notes, the note's
+    text tidied, with more context and more pictures, through the same two writing skills and in
+    the same Chinese and English columns as the notes (rule 13). His Zhihu answers wait until he
+    has time to port them; each then keeps his words, adds `title_en` and a 2–3 sentence
+    `summary_en` that only summarizes the post, sets `lang="zh-CN"` on the body, and links the
+    Zhihu original, with `/post-zhihu` (`.claude/skills/post-zhihu/`).
 11. Elsewhere links (facts.md §13): Google Scholar, GitHub (JimmyRaoUF), YouTube, Zhihu. Show them
     in the intro strip's link row, on /about, and in the footer.
 12. The ongoing class study (facts.md §5.9, D69): its page describes the design only. Never name
@@ -151,14 +154,22 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
     who or how many take part: not in a page, a test, a file name, a commit message or a pull
     request. Its study materials (emails, forms, the exempt determination) stay out of the
     repository. The page's words are Jimmy's; change them only with a new text from him.
-13. Daily notes (/notes/, D71; /blog/ shows the newest days too, D90) are Jimmy's words: add each
+13. Daily notes (/notes/, D71; /blog/ shows the newest days too, D90) are Jimmy's: add each
     day's note as he sends it, with the `add-note` skill (`.claude/skills/add-note/`), and merge
-    once the checks pass. Don't correct, translate or add to them. facts.md does not hold them,
-    and no other page takes facts from them (the home page card and /blog/ only repeat the
-    newest notes). Rules 2 and 12 still apply: a line that touches facts.md §15 or the class
-    study is not written to the repository; ask Jimmy instead. A note changes no layout, so its
-    pull request quotes the note instead of attaching screenshots; the end-to-end tests, run on
-    the real build, check it.
+    once the checks pass. Since D98 (Dec 3, 2026), in his words: one note a day, not three items,
+    chosen not for being the day's most important thing but for a whole story, cause and effect
+    (前因后果完整); each note gets one drawing made from it, a line sketch or a flow diagram,
+    "interesting and visually fun and aesthetically pleasing" rather than a copy of all its
+    text; before it goes up it passes his two writing skills, de-AI (`deai-zhihu`) and plain
+    speech (the khazix one, `khazix-writer_zhihu`, where the session has it); and it appears in
+    Chinese and English side by side, paragraph by paragraph, in two columns like a bilingual
+    reader (国内书虫系列), stacked on phones. The new format and layout come with the first such
+    note; earlier notes stay as they are. The skills tidy his wording; nothing goes in that he
+    did not say. facts.md does not hold the notes, and no other page takes facts from them (the
+    home page card and /blog/ only repeat the newest notes). Rules 2 and 12 still apply: a line
+    that touches facts.md §15 or the class study is not written to the repository; ask Jimmy
+    instead. A note's pull request quotes the note and shows its drawing; the end-to-end tests,
+    run on the real build, check it.
 
 ## Design rules
 
@@ -237,13 +248,14 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
 
 ## Images and media (D31)
 
-- Only landscapes, objects, and Jimmy himself. No family members, no children, and no other
-  people's faces unless Jimmy confirms their consent. One exception Jimmy allowed (D54): the
+- Only landscapes, objects, Jimmy himself and, since D97, his family, his children included, when
+  he sends the photos. No other children, and no other people's faces unless Jimmy confirms
+  their consent. One exception Jimmy allowed (D54): the
   latest-video card shows his own YouTube thumbnail. Another (D83): the publication timeline
   marks 2024 and 2025 "Full-time dad", with line drawings of objects and an adult's hands only.
   Since D96 (Dec 3, 2026) family content reaches the site when Jimmy sends it, real names
-  included (facts.md §15); sessions add nothing about his family on their own, and photos of
-  family members or children still need his word for each one. The first such page is
+  included (facts.md §15), and since D97 his family's health and photos too; sessions add
+  nothing about his family on their own. The first such page is
   /builds/lucky-purple-adventure/, his story in his words.
 - Every photo or screenshot lives in `src/assets/` (or beside its blog post) and goes through
   Astro's image pipeline, which strips metadata. None go raw into `public/` (favicons, the QR SVG,
