@@ -161,6 +161,17 @@ export const buildSchema = <T extends z.ZodType>(image: ImageValidator<T>) =>
         note: z.string().min(1),
       })
       .optional(),
+    /**
+     * D100: the build's public source on GitHub, as a button after the demos, with one sentence
+     * on what the repository holds.
+     */
+    code: z
+      .object({
+        href: z.string().regex(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/),
+        label: z.string().min(1),
+        note: z.string().min(1),
+      })
+      .optional(),
     themes: z.array(z.string()).default([]),
     facts: factsRefs,
     /** Hidden until the missing facts arrive (TODO(jimmy) in the file). */
