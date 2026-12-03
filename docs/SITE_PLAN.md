@@ -211,8 +211,9 @@ Full spec and copy: `content/life-portal.md`. Five acts:
 - Since D98 (Dec 3, 2026) the blog holds, for now, the full versions of daily notes: the text
   tidied, more context, more pictures; Zhihu answers wait. Notes and posts pass Jimmy's de-AI and
   plain-speech skills and show Chinese and English side by side in two columns (stacked on
-  phones); each note has one drawing (a sketch or a flow diagram). The format and layout come
-  with the first such note.
+  phones); each note has one drawing (a sketch or a flow diagram). Built with the first such
+  note and post on Dec 3, 2026 (D99): a pair is one row, tables and drawings span both columns,
+  the note and its post link each other, and /blog/ lists the notes and then the posts.
 - Since D90 the tab is "Blog & notes", and /blog/ opens with the newest five days of daily notes
   (drawn as on /notes/, each day linking to `/notes/#<date>`, then "All daily notes"); the
   answers follow under "Zhihu answers". /notes/ stays the archive at its address.

@@ -1,9 +1,19 @@
 ---
+// A blog post. A post written for this site (D98) is in Chinese and English side by side: its
+// body is MDX built from Pair, Zh, En, Wide and Picture, and it names the daily note it tells in
+// full. A Zhihu answer (D41) is in Chinese, under an English title and summary, and links its
+// original.
 import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
+import En from '../../components/bilingual/En.astro';
+import Pair from '../../components/bilingual/Pair.astro';
+import Picture from '../../components/bilingual/Picture.astro';
+import Wide from '../../components/bilingual/Wide.astro';
+import Zh from '../../components/bilingual/Zh.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getPosts, type Post } from '../../lib/content.ts';
+import { getNotes, getPosts, type Post } from '../../lib/content.ts';
 import { formatDay, isoDay } from '../../lib/format.ts';
+import { formatNoteDay } from '../../lib/notes.ts';
 
 export const getStaticPaths = (async () => {
   const posts = await getPosts();
@@ -15,8 +25,10 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const { title, title_en, summary_en, date, lang, zhihu_url, tags } = post.data;
+const { title, title_en, summary_en, date, lang, zhihu_url, bilingual, note, tags } = post.data;
 const { Content } = await render(post);
+// The daily note this post tells in full: linked only when that note is on the site.
+const shortVersion = note && (await getNotes()).some((day) => day.id === note) ? note : undefined;
 ---
 
 <BaseLayout title={title_en} description={summary_en} ogType="article">
@@ -26,13 +38,34 @@ const { Content } = await render(post);
         <a href="/blog/">Blog &amp; notes</a>
       </p>
       <h1>{title_en}</h1>
+      {bilingual && (
+        <p class="post__title-zh" lang="zh-CN">
+          {title}
+        </p>
+      )}
       <p class="post__summary">
-        <span class="post__summary-label">In English:</span>
+        {!bilingual && <span class="post__summary-label">In English:</span>}
         {summary_en}
       </p>
       <p class="muted small">
         <time datetime={isoDay(date)}>{formatDay(date)}</time>
-        {' · '}Written in Chinese · <a href={zhihu_url}>Original on Zhihu</a>
+        {bilingual ? (
+          <>
+            {' · '}In Chinese and English, side by side
+            {shortVersion && (
+              <>
+                {' · '}
+                <a href={`/notes/#${shortVersion}`}>
+                  The short version: daily note for {formatNoteDay(shortVersion)}
+                </a>
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            {' · '}Written in Chinese · <a href={zhihu_url}>Original on Zhihu</a>
+          </>
+        )}
       </p>
       {tags.length > 0 && (
         <ul class="tag-list" aria-label="Tags">
@@ -43,19 +76,27 @@ const { Content } = await render(post);
       )}
     </header>
 
-    <div class="post__body prose" lang={lang}>
-      <p class="post__title-zh">{title}</p>
-      <Content />
-    </div>
+    {bilingual ? (
+      <div class="post__body post__body--pairs">
+        <Content components={{ Pair, Zh, En, Wide, Picture }} />
+      </div>
+    ) : (
+      <div class="post__body prose" lang={lang}>
+        <p class="post__title-zh">{title}</p>
+        <Content />
+      </div>
+    )}
 
-    <footer class="post__footer">
-      <p>
-        <a href={zhihu_url} lang="zh-CN">
-          在知乎阅读原文并参与讨论
-        </a>
-        <span class="muted"> (Read and discuss the original on Zhihu.)</span>
-      </p>
-    </footer>
+    {zhihu_url && (
+      <footer class="post__footer">
+        <p>
+          <a href={zhihu_url} lang="zh-CN">
+            在知乎阅读原文并参与讨论
+          </a>
+          <span class="muted"> (Read and discuss the original on Zhihu.)</span>
+        </p>
+      </footer>
+    )}
   </article>
 </BaseLayout>
 
@@ -80,6 +121,13 @@ const { Content } = await render(post);
     font-size: var(--text-xl);
     font-weight: 600;
     line-height: var(--leading-tight);
+  }
+
+  /* Under the English title of a post in two languages, the Chinese title steps back. */
+  .post__header .post__title-zh {
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-lg);
+    color: var(--color-text-muted);
   }
 
   .post__body :global(img) {

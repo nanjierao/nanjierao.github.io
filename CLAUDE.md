@@ -64,7 +64,8 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   CJK fonts (PingFang SC, Noto Sans CJK SC, Microsoft YaHei). No Google Fonts CDN, no trackers,
   no cookies, except Google Translate's own (`googtrans`) once a visitor picks a language (D95).
 - Content: Astro content collections (`src/content/`), Markdown/MDX plus YAML. Blog posts live in
-  `src/content/blog/<slug>/index.md` with their images beside them.
+  `src/content/blog/<slug>/index.mdx` (a Zhihu answer: `index.md`) with their images beside them;
+  a daily note is `src/content/notes/<date>.yaml` with its drawing, `<date>.svg`.
 - Hosting: GitHub Pages through the official Astro GitHub Action and `actions/deploy-pages`,
   triggered by pushes to `main`, by hand (`workflow_dispatch`), and by a schedule (Mondays and
   Thursdays, 15:17 UTC) that only rebuilds (it refreshes "Recent" and time-aware copy). No
@@ -91,7 +92,8 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   (git-ignored), and keeps the last video that worked in `.cache/external/` (git-ignored, D62). `EXTERNAL_DATA=fixtures` uses `tests/fixtures/`, `off` skips the network, `keep`
   (CI) reuses data fetched earlier in the job. Blocked hosts fail quietly.
 - `npm run check` — `astro check` and TypeScript
-- `npm run lint` · `npm run format` — ESLint and `prettier --check` · `prettier --write`
+- `npm run lint` · `npm run format` — ESLint and `prettier --check` · `prettier --write` (never
+  on `src/content/blog/`: `.prettierignore` keeps the formatter off Jimmy's posts)
 - `npm run test` — Vitest, including content checks (every publication has year, venue, authors)
 - `npm run test:e2e` — Playwright smoke tests and axe accessibility checks against `dist/` (build
   first; `E2E_PORT=<port>` serves it on another port than 4321). For the full set, build with
@@ -163,9 +165,11 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
     text; before it goes up it passes his two writing skills, de-AI (`deai-zhihu`) and plain
     speech (the khazix one, `khazix-writer_zhihu`, where the session has it); and it appears in
     Chinese and English side by side, paragraph by paragraph, in two columns like a bilingual
-    reader (国内书虫系列), stacked on phones. The new format and layout come with the first such
-    note; earlier notes stay as they are. The skills tidy his wording; nothing goes in that he
-    did not say. facts.md does not hold the notes, and no other page takes facts from them (the
+    reader (国内书虫系列), stacked on phones (D99: `src/components/bilingual/`; the first such
+    note is Dec 3, 2026, and the one before it stays as it is). The note and the post arrive
+    final from his drafting session, which runs the skills; copy them exactly, and nothing goes
+    in that he did not say. A drawing is a plain SVG: take out the hidden `<metadata>` block a
+    chat export adds, and never redraw it. facts.md does not hold the notes, and no other page takes facts from them (the
     home page card and /blog/ only repeat the newest notes). Rules 2 and 12 still apply: a line
     that touches facts.md §15 or the class study is not written to the repository; ask Jimmy
     instead. A note's pull request quotes the note and shows its drawing; the end-to-end tests,
@@ -188,10 +192,11 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   /research/experiments/ (D74), before its Research overview link. The footer
   carries the annotation legend (D30), the public email address (D70) and a link to the Daily
   notes. In Recent, the cards after the three news items start with Daily notes, which links to
-  /notes/ and shows the newest note, an item with a bold lead by its lead alone (D71).
+  /notes/ and shows the newest note: a note in pairs by its opening pair, in Chinese and in
+  English (D99); a note of items by each item, one with a bold lead by its lead alone (D71).
 - The tab "Blog & notes" (D90) leads to /blog/: the newest five days of notes, drawn by the
   component /notes/ uses (`NoteDay.astro`) with each day linking to `/notes/#<date>`, then the
-  Zhihu answers (one line linking the Zhihu profile while there are none). /notes/ stays the
+  posts (D98, D99: the full versions of notes; a post and its note link each other). /notes/ stays the
   full archive at its address, and the tab is current there too. Below 61rem the header puts the
   tabs on a row of their own, under the name and the Translate and theme buttons; from 61rem to
   69rem the two buttons show icons alone (D95).

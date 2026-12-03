@@ -1,0 +1,235 @@
+---
+# D98: Jimmy's post of Dec 3, 2026, as he sent it. Each pair is one row, Chinese left and English
+# right; the tables and the list span both columns. Pair, Zh, En, Wide and Picture come from the
+# post page (src/pages/blog/[slug].astro). The formatter leaves this folder alone.
+title: CLI 和几个 AI 词，在中文里换了什么味道
+title_en: What CLI and a few AI words turn into in Chinese
+summary_en: 'I asked an AI how "command line interface" reads in Chinese and English, then had Claude check its answer against dictionaries. Some of it held, some did not. This post keeps what held, fixes what did not, and does the same for prompt, agent and token.'
+date: 2026-12-03
+bilingual: true
+note: '2026-12-03'
+tags: [language, HCI, AI]
+---
+
+import cliSplit from './cli-split.svg';
+import promptAgentToken from './prompt-agent-token.svg';
+import daemon from './daemon.svg';
+
+<Pair>
+<Zh>
+
+我每天大部分时间泡在命令行里。Claude Code、Antigravity、Kiro，一个个都是黑底白字的终端，我在里面中英混着敲，指令是英文，想法常常是中文。今天敲着敲着冒出一个问题，「命令行界面」和 Command Line Interface 明明是同一个东西，两边的人读到这几个字，脑子里的画面一样吗？
+
+</Zh>
+<En>
+
+I spend most of my day in a command line. Claude Code, Antigravity and Kiro all live in a dark terminal window, and I type into them in a mix of English and Chinese: the commands in English, the thinking often in Chinese. Today a question came up while I typed. "命令行界面" and "Command Line Interface" name the same thing. Do people on each side picture the same thing when they read it?
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+我做人机交互研究，名字怎么起，会悄悄影响人怎么用一个东西，这是我们这行常聊的事。所以我把这个问题丢给了一个 AI，让它从拆字和文化的角度讲讲。它讲得很顺。我让 Claude 把每一条的出处都核了一遍，下面是核完还站得住的部分，再加上查出来的几处错。
+
+</Zh>
+<En>
+
+I work in human-computer interaction, where we often talk about how a name quietly shapes the way people use a thing. So I gave the question to an AI and asked it to take the words apart and look at the culture behind them. The answer read smoothly. I had Claude check the source of each claim. What follows is what survived the check, plus the parts that did not.
+
+</En>
+</Pair>
+
+<Picture
+  src={cliSplit}
+  alt="Line drawing. Command Line Interface, read two ways. Left: one stick figure hands a note to another, and two faces touch across a dotted line, for &quot;command&quot; (hand over) and &quot;interface&quot; (two faces meeting). Right: a figure gives orders from a box to a kneeling listener, and a fence marks a border, for 令 and 界. A small terminal sits in the middle."
+  altZh="命令行界面的两种读法"
+/>
+
+<Pair>
+<Zh>
+
+先把三个词一个个拆开。
+
+</Zh>
+<En>
+
+First, the three words one at a time.
+
+</En>
+</Pair>
+
+<Wide table="CLI, word by word">
+
+| 英文 English | 词源 Origin | 中文 Chinese | 字里的意思 What the characters suggest | 差在哪 The gap |
+|---|---|---|---|---|
+| Command | 拉丁语 mandare，常见拆法是 manus（手）+ dare（给），「交到手里」 / Latin mandare, often read as manus "hand" + dare "give" | 命令 | 「令」甲骨文常见解读是上面聚众、下面一人跪着听；《说文》「令，发号也」。「命」是后来「令」加「口」分出来的 / 令: people gathered above a kneeling listener; 命 split off later when 令 gained a 口 | 英文偏「托付」，中文偏「上对下发话」 / English leans to handing over a job, Chinese to orders from above |
+| Line | 拉丁语 linea，亚麻线；终端里指一行输入，敲完回车整行交给机器 / Latin linea, linen thread; in a terminal, one line of input sent with Enter | 行 (háng) | 甲骨文像十字路口；读 háng 时是行列、一行字 / oracle form shows a crossroads; read háng it means a row | 意思差不多，都是一行字 / close: both mean a row of text |
+| Interface | inter（之间）+ face（面）。最早见于 1882 年一本流体静力学书，指同种物质两部分之间的分界面；1960 年代才用到计算机上 / first in an 1882 hydrostatics book for the face between two parts of a substance; computing use from the 1960s | 界面（大陆）/ 介面（台湾） | 「界」，《说文》「境也」，是划边界；「介」是夹在中间 / 界 means a border; 介 means in between | 英文重「两边挨着」，「界面」重「划清边」，「介面」更贴近英文 / English stresses touching; 界面 stresses a border; 介面 is closer |
+
+</Wide>
+
+<Pair>
+<Zh>
+
+拆完我觉得最有意思的是 interface。英文只有这一个词，中文却把它劈成了两半，人看的叫「界面」，程序之间对接的叫「接口」，API 就是「应用程序接口」。于是很多人会说「这个程序没界面，只能跑命令行」，好像黑底白字不算界面。在英文里这句话就有点别扭，命令行本身就是一种 interface。
+
+</Zh>
+<En>
+
+The most interesting one to me is interface. English has one word; Chinese splits it in two. What people look at is 界面, and what programs connect through is 接口, so an API is an "application program 接口". That is why you often hear in Chinese that a program "has no 界面, only a command line", as if black-and-white text were not an interface at all. In English the sentence sounds odd, because the command line is itself an interface.
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+还有一个很实际的差别。英文是字母一路敲下去，手指和屏幕上那一行是同步的。中文要经过输入法选词，在终端里一旦忘了切回英文，敲出一个全角冒号「：」或者中文引号，命令直接报错。在终端里用中文的人，大概都碰到过。
+
+</Zh>
+<En>
+
+There is also a practical gap. English is typed letter by letter, and the fingers move in step with the line on the screen. Chinese goes through an input method that asks you to pick characters. Forget to switch back in a terminal, type a full-width colon or Chinese quotation marks, and the command fails. Most people who use a terminal in Chinese have run into this.
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+接着我又问了 Prompt、Agent、Token 这三个 AI 词。同样让 Claude 核了一遍，结果如下。
+
+</Zh>
+<En>
+
+Then I asked about three AI words: prompt, agent and token. Claude checked those too.
+
+</En>
+</Pair>
+
+<Picture
+  src={promptAgentToken}
+  alt="Line drawing. Prompt, agent, token: the everyday English picture and the Chinese name. Three rows. Prompt: a stagehand behind a curtain whispers to an actor, beside a teacher pointing at a board labelled 提示. Agent: a person with a briefcase holding a house key, beside a glowing robot head labelled 智能体. Token: a round arcade coin, beside a tiger-shaped tally labelled 令牌 and a small block labelled 词元."
+  altZh="提示词、智能体、词元"
+/>
+
+<Wide table="Prompt, agent and token">
+
+| 英文 English | 英文里的日常意思 Everyday sense in English | 中文 Chinese | 译过来以后 After translation |
+|---|---|---|---|
+| Prompt | 拉丁语 promptus，「拿出来的、现成的」。动词「给演员提词」15 世纪就有了；DOS 里的 C:\\> 也叫 prompt，意思是轮到你了 / from Latin promptus "brought out, ready"; "to cue an actor" since the 15th century; the C:\\> in DOS is also a prompt: your turn | 提示词 | 「提示」常是知道答案的人点拨不知道的人；多出来的「词」字，容易让人以为几个关键词就够了 / 提示 often means a hint from someone who knows the answer, and 词 "word" makes it sound like a few keywords are enough |
+| Agent | 拉丁语 agere，「去做」。日常里是房产中介、经纪人，替你跑腿办事的人 / from Latin agere "to do"; in daily life a real-estate agent or a talent agent, someone acting for you | 智能体 / 代理 | 「代理」最贴原意，但在中文技术语境里常被网络代理（proxy）占着；「智能体」听起来像一个有心智的个体 / 代理 fits best but often means a network proxy; 智能体 sounds like a being with a mind |
+| Token | 替代物、小筹码，纽约地铁币、游戏厅代币都叫 token / a stand-in or small chip, like a subway or arcade token | 词元 / 令牌 | 2026 年 3 月，全国科学技术名词审定委员会把 AI 里的 token 定名为「词元」（试用）；身份验证里的 token 多叫「令牌」 / In March 2026 China's national terminology committee set 词元 as the trial name for the AI sense; in login and access, 令牌 |
+
+</Wide>
+
+<Pair>
+<Zh>
+
+这三组里，agent 的差别最会影响人怎么用它。英文里说 agent，第一反应是一个替你办事的人，接下来自然会问，给它多大权限，办砸了谁负责。叫成「智能体」以后，问题容易变成它够不够聪明。
+
+</Zh>
+<En>
+
+Of the three, agent is the one where the name most changes how people use the thing. In English the word first suggests someone doing a job for you, so the next questions are how much power to give it and who answers when it gets things wrong. Call it 智能体, an "intelligent body", and the question drifts toward how smart it is.
+
+</En>
+</Pair>
+
+<Picture
+  src={daemon}
+  alt="Line drawing. Where &quot;daemon&quot; comes from: the Greek root daimōn, borrowed through Maxwell's demon. Left: a Greek bust with a speech bubble, marked as sharing the root word but not the source, with a dashed line to the demon. Right: a small horned demon at a door between two boxes, letting fast orange dots into one side and slow blue dots into the other. A note says MIT Project MAC, around 1963."
+  altZh="daemon 的来历：希腊词根 daimōn，借自麦克斯韦妖"
+/>
+
+<Pair>
+<Zh>
+
+再说说查出来的错。第一处是 daemon。AI 说它来自苏格拉底耳边那个智慧精灵。查下来，造这个词的是 1963 年前后 MIT Project MAC 的程序员，Fernando Corbató 说过，灵感是物理里的「麦克斯韦妖」，一个在后台默默给分子分拣的假想小家伙。词根确实是希腊语 daimōn，苏格拉底说的那个内心精灵（daimonion）也是这个词，希腊人用它指在背后干活的超自然存在。所以苏格拉底和它同根，算远亲，但 MIT 那批人借的是麦克斯韦妖，不是苏格拉底。
+
+</Zh>
+<En>
+
+Now the mistakes. The first is daemon. The AI said it comes from the spirit that whispered to Socrates. The term was coined around 1963 by programmers at MIT's Project MAC, and Fernando Corbató said the inspiration was Maxwell's demon, an imaginary creature in physics that sorts molecules in the background. The root is indeed the Greek daimōn, the same word as Socrates' inner spirit (daimonion), a supernatural being working behind the scenes. So Socrates shares the root and is a distant relative, but the MIT programmers borrowed the word from Maxwell's demon, not from Socrates.
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+第二处是「命」。AI 说「命」是「口含令印」。查过的字典里都没有这个说法。比较可靠的讲法是，甲骨文里「命」「令」原本是一个字，西周以后「令」加了个「口」，才分出「命」。
+
+</Zh>
+<En>
+
+The second is 命. The AI said the character shows "a mouth holding a seal of command". None of the dictionaries checked say so. The more reliable account is that 命 and 令 were one character in oracle bone script, and 命 split off in the Western Zhou period when 令 gained a 口, "mouth".
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+第三处是 line。AI 说这个 line 也暗含电报、电话那条线。终端早年确实连在电传打字机和线路上，可 command line 里的 line，说的就是你敲的那一行字，扯上电话线有点过了。
+
+</Zh>
+<En>
+
+The third is line. The AI said the word also carries the sense of a telegraph or telephone line. Early terminals were teletypes on wires, true, but the "line" in command line is the line of text you type. The phone-line reading stretches it.
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+第四处不是事实错，是说得太满。AI 的总结是，英文技术词爱用平视的市井比喻，中文译名爱用居高临下的威权词。这个对比很工整，可英文终端里 kill、execute、abort 这些词一点也不客气。中英文各有各的硬词和软词。
+
+</Zh>
+<En>
+
+The fourth is not a factual error but an overreach. The AI concluded that English tech words use casual street-level images while Chinese translations sound like orders from above. It is a neat contrast, but an English terminal is full of kill, execute and abort. Both languages have hard words and soft ones.
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+我的感受，历史真的是螺旋上升的。
+
+</Zh>
+<En>
+
+How I feel: history really does move in an upward spiral.
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+## 参考来源
+
+</Zh>
+<En>
+
+## Sources
+
+</En>
+</Pair>
+
+<Wide>
+
+- Wikipedia, Daemon (computing): [https://en.wikipedia.org/wiki/Daemon_(computing)](https://en.wikipedia.org/wiki/Daemon_(computing))
+- EVS Translations, the history of "interface" (Bottomley, Hydrostatics, 1882): [https://www.evs-translations.com/blog/interface/](https://www.evs-translations.com/blog/interface/)
+- 汉典「令」: [https://www.zdic.net/hans/令](https://www.zdic.net/hans/令)
+- 「命」字源: [https://www.fobip.com/chinese/characters/命.html](https://www.fobip.com/chinese/characters/命.html)
+- Dong Chinese「行」: [https://www.dong-chinese.com/wiki/行](https://www.dong-chinese.com/wiki/行)
+- Merriam-Webster, prompt: [https://www.merriam-webster.com/dictionary/prompt](https://www.merriam-webster.com/dictionary/prompt)
+- 光明网，人工智能领域名词 token 中文名定为「词元」（2026-03-26）: [https://m.gmw.cn/2026-03/26/content_38671137.htm](https://m.gmw.cn/2026-03/26/content_38671137.htm)
+
+</Wide>

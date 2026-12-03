@@ -1,10 +1,46 @@
 # Daily notes
 
-One file per day, added with the `add-note` skill (`.claude/skills/add-note/`; D71). The page is
-`/notes/`. The footer links it on every page, and on the home page the first card in Recent shows
+One note per day, added with the `add-note` skill (`.claude/skills/add-note/`; D71, D98). The
+page is `/notes/`. The footer links it on every page, and on the home page the first card in Recent shows
 the newest note (an item with a bold lead by its lead alone, with a link to the full note).
 `/blog/`, under the tab "Blog & notes", shows the newest five days in full, drawn by the same
 component as `/notes/` (`src/components/NoteDay.astro`; D90).
+
+## Since Dec 3, 2026: one note in Chinese and English, with a drawing (D98)
+
+```
+src/content/notes/<YYYY-MM-DD>.yaml   the file name is the note's date
+src/content/notes/<YYYY-MM-DD>.svg    its drawing
+```
+
+```yaml
+pairs:
+  - zh: '**今天的一句话。**'
+    en: '**The day in one sentence.**'
+  - zh: '起因、经过，一段一段写。'
+    en: 'What led to it and what came of it, paragraph by paragraph.'
+picture:
+  src: './2026-12-03.svg'
+  alt: 'What the drawing shows, in English.'
+  alt_zh: '这张图画的是什么'
+full: '2026-12-03-short-english-slug'
+```
+
+- One note a day, one story: each pair is one paragraph, said in Chinese and in English. The
+  page shows a pair as one row, Chinese left and English right, and stacks them on a phone
+  (`src/components/bilingual/`). At most eight pairs; the long version belongs on the blog.
+- The first pair is the note's opening sentence, at most 300 characters in each language: the
+  home card shows it, without its bold.
+- `picture` is the note's one drawing, an SVG beside the note, shown after the opening pair. It
+  is a plain drawing: no script, no link, no embedded image and no `<metadata>` block (a chat
+  export adds one; take it out). Its `alt` says what it shows in English and `alt_zh` in Chinese.
+- `full` is the folder name of the blog post that tells the note in full, when there is one; that
+  post names the note back (`note:` in its front matter). The link shows only when the post is
+  built.
+- The words are Jimmy's, as his drafting session sent them after his two writing skills. Copy
+  them exactly; quoting, bold and the checks below are as in the first format.
+
+## Until November 2026: three items (D71)
 
 ```
 src/content/notes/<YYYY-MM-DD>.yaml   the file name is the note's date

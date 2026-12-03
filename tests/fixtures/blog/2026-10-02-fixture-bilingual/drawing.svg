@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-labelledby="t d">
+  <title id="t">Synthetic drawing / 测试图</title>
+  <desc id="d">A synthetic drawing for the layout tests: two boxes joined by an arrow.</desc>
+  <rect width="800" height="500" fill="#fbf7ee"/>
+  <rect x="120" y="170" width="200" height="160" rx="12" fill="none" stroke="#2d2a26" stroke-width="4"/>
+  <rect x="480" y="170" width="200" height="160" rx="12" fill="none" stroke="#3b6fb6" stroke-width="4"/>
+  <path d="M330 250 L465 250 M445 235 L465 250 L445 265" fill="none" stroke="#e07b39" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="400" y="420" text-anchor="middle" font-family="sans-serif" font-size="24" fill="#2d2a26">Synthetic drawing · 测试图</text>
+</svg>
