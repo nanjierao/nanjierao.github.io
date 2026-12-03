@@ -6,6 +6,8 @@ import { expect, test, type Page } from '@playwright/test';
 
 /** The live version Jimmy runs on a Cloudflare Worker (D93). */
 const LIVE = 'https://locivision-demo.raon-3fc.workers.dev';
+/** His public repository of the AWS backend (D100). The app's main source stays private. */
+const AWS_BACKEND = 'https://github.com/JimmyRaoUF/locivision-aws-bedrock';
 
 /** Only the local preview server answers; every other host is refused and recorded. */
 async function isolate(page: Page): Promise<string[]> {
@@ -52,18 +54,33 @@ test.describe('the LociVision build page (D92)', () => {
     await expect(live).toHaveAccessibleDescription(
       'The live version calls claude-sonnet-5-5 through a Cloudflare Worker to extract the items in each photo of the made-up home, with Set-of-Mark coordinates and stacking relations. It allows 10 photo analyses per hour per IP address, then falls back to mock drafts on its own.',
     );
+    // D100: his public repository of the AWS backend, third, with one sentence from his words.
+    const code = page.getByRole('link', { name: 'AWS Enterprise Backend (Code & Kiro Specs)' });
+    await expect(code).toHaveAttribute('href', AWS_BACKEND);
+    await expect(code).toHaveAccessibleDescription(
+      'Beside the browser and edge demos, LociVision has an enterprise backend built with Python FastAPI, Amazon Bedrock (Claude Sonnet 4.6), Bedrock Guardrails for personal data (PII), CloudWatch observability and Qdrant vector search, on synthetic demo data only.',
+    );
     const buttons = page.locator('.build-demo a');
-    await expect(buttons).toHaveText(['Try it', 'Try the live version']);
+    await expect(buttons).toHaveText([
+      'Try it',
+      'Try the live version',
+      'AWS Enterprise Backend (Code & Kiro Specs)',
+    ]);
     await expect(buttons.first()).toHaveClass(/button--primary/);
     await expect(buttons.nth(1)).not.toHaveClass(/button--primary/);
+    await expect(buttons.nth(2)).not.toHaveClass(/button--primary/);
     // Plain words: no em dash in what the page says about either demo.
     await expect(page.locator('main')).not.toContainText('\u2014');
-    // Nothing points at the private source or its account's repositories.
-    for (const href of await page
+    // Nothing points at the private source: of the account's repositories, only the public AWS
+    // backend (D100) is linked, once.
+    const hrefs = await page
       .locator('a')
-      .evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).href))) {
+      .evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).href));
+    for (const href of hrefs) {
+      if (href === AWS_BACKEND) continue;
       expect(href).not.toMatch(/github\.com\/JimmyRaoUF\/(?!$)/i);
     }
+    expect(hrefs.filter((href) => href === AWS_BACKEND)).toHaveLength(1);
   });
 
   test('carries the AI, sensing and web marks on /builds, and no other (D93)', async ({ page }) => {
