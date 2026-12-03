@@ -208,6 +208,11 @@ Full spec and copy: `content/life-portal.md`. Five acts:
   tags, and a link to the original on Zhihu. Index: English titles and summaries, so readers who
   don't read Chinese can still see what he thinks about. RSS feed. No comment system; discussion
   stays on Zhihu.
+- Since D98 (Dec 3, 2026) the blog holds, for now, the full versions of daily notes: the text
+  tidied, more context, more pictures; Zhihu answers wait. Notes and posts pass Jimmy's de-AI and
+  plain-speech skills and show Chinese and English side by side in two columns (stacked on
+  phones); each note has one drawing (a sketch or a flow diagram). The format and layout come
+  with the first such note.
 - Since D90 the tab is "Blog & notes", and /blog/ opens with the newest five days of daily notes
   (drawn as on /notes/, each day linking to `/notes/#<date>`, then "All daily notes"); the
   answers follow under "Zhihu answers". /notes/ stays the archive at its address.
@@ -320,9 +325,9 @@ Visitor's browser ──(only if PUBLIC_API_URL is set)──▶ Cloudflare Work
 
 - Public repository: nothing private in files or history (D39); `npm run check:privacy` in every
   session and in CI. Personal items are Jimmy's call (D51); research-ethics items stay.
-- Family content (D96): Jimmy's own, when he sends it, real names included; the privacy check
-  lists family wording as warnings to review. Photos of family members or children still need
-  his word for each one (D31). Fetched YouTube titles keep D54's strict family filter.
+- Family content (D96, D97): Jimmy's own, when he sends it, real names, health and photos
+  included; the privacy check lists family wording as warnings to review. Photos of other
+  people's children stay off (D31). Fetched YouTube titles keep D54's strict family filter.
 - Analytics: none, or a cookieless beacon (Cloudflare Web Analytics works on any site) if Jimmy
   wants numbers later.
 - Translation (D95): the header's Translate menu sends nothing to Google until a visitor picks a
