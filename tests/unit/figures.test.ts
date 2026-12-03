@@ -121,7 +121,7 @@ describe('publication timeline: the marked years (D83)', () => {
       .find((text) => text.includes(label));
     expect(paragraph, `facts.md §6 has no paragraph with ${label}`).toBeDefined();
     for (const year of PUB_TIMELINE_MARK.years) expect(paragraph).toContain(String(year));
-    // §15 keeps family members off the site, with this one exception.
+    // §15 records that the marks stay as D83 made them (D96 took family members off its list).
     expect(section('## 15.', '## 16.')).toContain(label);
   });
 

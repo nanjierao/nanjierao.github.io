@@ -99,7 +99,8 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   and synthetic daily notes; never for the real site). Agents: `astro preview` runs in the
   background unless `--ignore-lock` is passed (the Playwright config does this).
 - `npm run check:privacy` — scans the repository and the build output for phone numbers,
-  unexpected email addresses, street addresses, facts.md §15 terms, and image GPS/EXIF. Runs in CI.
+  unexpected email addresses, street addresses, facts.md §15 terms, and image GPS/EXIF, and lists
+  family wording as warnings to review (D96). Runs in CI.
   `--repo` or `--dist` limits the scope; known exceptions live in `scripts/privacy-allowlist.json`
   as fingerprints with a reason, never as the values themselves. It fails closed: any image
   metadata, unreadable images, and files it can't look inside (PDF, video, audio, office files)
@@ -239,8 +240,11 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
 - Only landscapes, objects, and Jimmy himself. No family members, no children, and no other
   people's faces unless Jimmy confirms their consent. One exception Jimmy allowed (D54): the
   latest-video card shows his own YouTube thumbnail. Another (D83): the publication timeline
-  marks 2024 and 2025 "Full-time dad", with line drawings of objects and an adult's hands only;
-  nothing more about his family, anywhere.
+  marks 2024 and 2025 "Full-time dad", with line drawings of objects and an adult's hands only.
+  Since D96 (Dec 3, 2026) family content reaches the site when Jimmy sends it, real names
+  included (facts.md §15); sessions add nothing about his family on their own, and photos of
+  family members or children still need his word for each one. The first such page is
+  /builds/lucky-purple-adventure/, his story in his words.
 - Every photo or screenshot lives in `src/assets/` (or beside its blog post) and goes through
   Astro's image pipeline, which strips metadata. None go raw into `public/` (favicons, the QR SVG,
   and the demo files are the only images there). CI fails if any built image carries GPS or other

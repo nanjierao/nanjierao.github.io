@@ -156,6 +156,8 @@ export const buildSchema = <T extends z.ZodType>(image: ImageValidator<T>) =>
     live: z
       .object({
         href: z.string().regex(/^https:\/\/[a-z0-9.-]+(?:\/\S*)?$/),
+        /** The button's words, when "Try the live version" does not fit (D96: "Play the game"). */
+        label: z.string().min(1).optional(),
         note: z.string().min(1),
       })
       .optional(),

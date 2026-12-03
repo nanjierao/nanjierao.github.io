@@ -23,6 +23,7 @@ import {
   findAddresses,
   findEmails,
   findPhones,
+  findFamilyMentions,
   findSection15Terms,
   lineOf,
   mask,
@@ -174,6 +175,10 @@ function scanText(file: string, raw: string, scope: 'repo' | 'dist'): Result[] {
       findSection15Terms(text, { code }),
       startsWithAny(file, TERM_SCAN_WARN_ONLY) ? 'warning' : 'error',
     );
+  }
+  // Family wording (D96): allowed when Jimmy sends it, listed for review on every scan.
+  if (scope === 'dist' || !startsWithAny(file, TERM_SCAN_EXEMPT)) {
+    push(findFamilyMentions(text, { code }), 'warning');
   }
   return results;
 }
