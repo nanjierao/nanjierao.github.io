@@ -3,6 +3,12 @@ name: add-note
 description: Add one day's entry to the Daily notes page (/notes/) of nanjierao.github.io, in Jimmy's words, and merge it once the checks pass. Use when Jimmy sends a day's note, typed in the session or relayed from another of his sessions, or asks to change or remove a note.
 ---
 
+**D98 (Dec 3, 2026) changes what a note is:** one note a day with a whole story, one drawing
+made from it, his two writing skills (de-AI and plain speech) before it goes up, and Chinese and
+English side by side (CLAUDE.md rule 13). The first such note brings the new format and layout;
+until it is built, steps 2 and 4 describe the old one-language format. Steps 1, 3, 5 and 6 still
+hold.
+
 Add one daily note. Rules: CLAUDE.md content rules 2, 12 and 13, and D71 in `docs/DECISIONS.md`.
 The file format is in `src/content/notes/README.md`. This repository is public, and a pushed
 branch is public even when it is never merged: whenever a step says to ask Jimmy and wait, the
@@ -30,7 +36,7 @@ note is not in the repository at all (step 3).
 3. **Hold back and ask** before writing anything, when a line
    - touches anything in facts.md §15. Read all of §15 for each note; this list gives examples
      and doesn't replace it: job search (applications and application materials, interviews,
-     offers), grades, immigration or work authorization, health (a family member's too), compensation,
+     offers), grades, immigration or work authorization, his own health, compensation,
      location or availability, study participants or their data, raw datasets or transcripts,
      reviewer comments (quoted or in his own words), numbers or results from work that facts.md
      doesn't hold, exact citation counts, private documents;
