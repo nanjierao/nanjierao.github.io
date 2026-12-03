@@ -18,7 +18,7 @@ interface Props {
 }
 
 const { build } = Astro.props;
-const { title, when, summary, datasheet, video, images, hardestBug, links, demo, live } =
+const { title, when, summary, datasheet, video, images, hardestBug, links, demo, live, code } =
   build.data;
 const { Content } = await render(build);
 const themes = (await getThemes()).filter((theme) => build.data.themes.includes(theme.id));
@@ -53,6 +53,17 @@ const clips = clipsFor(build.id);
       </a>
       <span id="build-live-note" class="build-demo__note">
         {live.note}
+      </span>
+    </p>
+  )}
+  {/* D100: the build's public source, after the demos. */}
+  {code && (
+    <p class="build-demo">
+      <a class="button" href={code.href} aria-describedby="build-code-note">
+        {code.label}
+      </a>
+      <span id="build-code-note" class="build-demo__note">
+        {code.note}
       </span>
     </p>
   )}

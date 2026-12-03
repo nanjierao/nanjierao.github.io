@@ -216,7 +216,9 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   Demo pages may exceed the JS budget but must lazy-load it. /demos/locivision/ (D92) is a build
   made elsewhere, served unchanged and pinned file by file by `tests/unit/locivision-demo.test.ts`;
   a new build of it means a new review. /builds/locivision/ also links the live version Jimmy
-  runs on a Cloudflare Worker (D93), the one `workers.dev` address the repository may hold. The home page carries all eleven
+  runs on a Cloudflare Worker (D93), the one `workers.dev` address the repository may hold, and his
+  public repository of its AWS backend, `JimmyRaoUF/locivision-aws-bedrock` (D100); the app's
+  private source is still never linked or named. The home page carries all eleven
   sketch scenes and may go over the LCP budget (D76: Jimmy accepted a slower home page).
 - Backgrounds (D80, D84): Plain, Sea life and Memory pieces. The head script (BaseHead) picks one
   before first paint: the visitor's stored choice, else one at random for the visit; Plain under

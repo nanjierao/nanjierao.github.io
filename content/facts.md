@@ -930,7 +930,7 @@ Optional (on Google Scholar, omitted from recent CVs — ask Jimmy): 饶正寿, 
 | Build | When | Facts | Media |
 |---|---|---|---|
 | CS-UDT flood digital twin (demo files on this site; the talk's version: 5.3) | 2026 | See 5.3 | demo files; `TODO` screenshots |
-| LociVision (demo on this site, D92; live version, D93) | 2026 | See "LociVision" below | demo files; `TODO` screenshots |
+| LociVision (demo on this site, D92; live version, D93; AWS backend, D100) | 2026 | See "LociVision" below | demo files; `TODO` screenshots |
 | Lucky's Purple Adventure (D96) | Dec 2, 2026 | See "Lucky's Purple Adventure" below | the game's own page |
 | LLM interest-extraction pipeline | ICALT 2026 study | Qualtrics front end, JavaScript backend, OpenAI API, five-step extraction prompt, no cross-call retention; used by 77 participants | `TODO` diagram |
 | Gaze + interaction-log study platform | ICIDS 2026 study (`TODO` build year) | WebGazer.js gaze stream synchronized with time-stamped scrubbing and keystrokes; each inferred episode anchored to a logged event to offset webcam gaze noise; N = 24 | `TODO` |
@@ -960,6 +960,7 @@ the words the site uses:
   say so. The first visit downloads about 20 MB.
 - The app's source is private, and so is its history; the site links neither. The demo files are
   served as they were built (built from that source at commit 60a8746) and are not edited here.
+  (The AWS backend is a separate, public repository: see below.)
 - Not on the site: numbers from the owner's log, study plans, results or hypotheses, commit
   counts, build time, real floor plans, family names and the city.
 - The live version (Jimmy, Dec 1, 2026; D93), in his words: it "calls `claude-sonnet-5-5`
@@ -995,6 +996,14 @@ the words the site uses:
   find (a drill battery behind an orange box, spare light bulbs in a blue bin, a missing bike
   pump) are made up for the scene.
 - Built: 2026 (Jimmy, Dec 1, 2026), shown on /builds as the build's year.
+- The AWS backend (Jimmy, Dec 3, 2026; D100): his public repository
+  https://github.com/JimmyRaoUF/locivision-aws-bedrock, linked on the build page as "AWS Enterprise Backend (Code & Kiro Specs)", beside the live version, which stays as it is.
+  In his words, beside the browser and edge prototypes the project has "基于 Python FastAPI、
+  Amazon Bedrock (Claude Sonnet 4.6)、Bedrock Guardrails (PII 护栏)、CloudWatch 可观测性与 Qdrant
+  向量检索的企业级后端（仅使用合成演示数据）". The page says it in one sentence: "Beside the browser and edge demos, LociVision has an enterprise backend built with Python FastAPI, Amazon Bedrock (Claude Sonnet 4.6), Bedrock Guardrails for personal data (PII), CloudWatch observability and Qdrant vector search, on synthetic demo data only."
+  Read on Dec 3, 2026: the repository is public and its README says the same. Its files in both
+  commits were scanned with the private list of household strings: none of the data appears;
+  the README names the private repository once, to say that it stays private.
 
 Lucky's Purple Adventure (D96). Source: Jimmy's request of Dec 3, 2026, relayed from another of
 his sessions, and his answer the same day.

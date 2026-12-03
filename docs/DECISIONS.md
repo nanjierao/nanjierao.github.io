@@ -3,6 +3,12 @@
 Newest first. Status: **proposed** (drafted for Jimmy, in effect unless he objects) ·
 **needs Jimmy** (blocked on his choice) · **accepted** · **superseded**.
 
+## 2026-12-03 — LociVision's AWS backend repository
+
+| ID | Decision | Why | Status |
+|---|---|---|---|
+| D100 | **/builds/locivision/ links Jimmy's public repository of the AWS backend, beside the live version; amends D92's "the site links neither [the source nor its repository]" for this one repository.** **Link:** a third button after "Try it" and "Try the live version", labeled "AWS Enterprise Backend (Code & Kiro Specs)", to https://github.com/JimmyRaoUF/locivision-aws-bedrock; a build's new optional `code` field draws it. The Cloudflare live link is unchanged. **One sentence**, from his words, as the button's description: "Beside the browser and edge demos, LociVision has an enterprise backend built with Python FastAPI, Amazon Bedrock (Claude Sonnet 4.6), Bedrock Guardrails for personal data (PII), CloudWatch observability and Qdrant vector search, on synthetic demo data only." **Still never linked or named:** the app's main source, which is private, and its history. **Checked on Dec 3, 2026:** the repository is public; its README says what the sentence says and that all fixtures are synthetic; a scan of every file in both of its commits with the private list of household strings found none of the data, and one mention of the private repository's name in the README, where it says that repository stays private. **Tests:** `tests/e2e/locivision.spec.ts` pins the three buttons, the link and its description, and that no other repository of the account is linked. | Jimmy, Dec 3, 2026, relayed from another of his sessions: "保持原有的 Cloudflare 线上交互式 [Live Demo] 链接不变。在旁边新增一个公开代码仓库入口按钮/链接：[AWS Enterprise Backend (Code & Kiro Specs)]，指向 https://github.com/JimmyRaoUF/locivision-aws-bedrock。用一句话补充技术亮点说明（保持与我网站现有精炼文风一致）：说明该项目除浏览器端/边缘端交互原型外，配套实现了基于 Python FastAPI、Amazon Bedrock (Claude Sonnet 4.6)、Bedrock Guardrails (PII 护栏)、CloudWatch 可观测性与 Qdrant 向量检索的企业级后端（仅使用合成演示数据）。" | **accepted** (Jimmy's instruction). **For Jimmy:** the public README names the private repository; say if the sentence's wording should change. |
+
 ## 2026-12-03 — The first note and post in Chinese and English
 
 | ID | Decision | Why | Status |
