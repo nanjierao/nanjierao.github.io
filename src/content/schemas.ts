@@ -228,56 +228,132 @@ export const NOTE_LINE_MAX = 1000;
  */
 export const NOTE_CARD_MAX = 300;
 
-/**
- * Daily notes (D71): one file per day, src/content/notes/<YYYY-MM-DD>.yaml, in Jimmy's words.
- * The file name is the date.
- */
-export const noteSchema = z.object({
-  /**
-   * About three items, one per line, as he numbers them: a short sentence, or a bold lead
-   * (**like this**) and a short paragraph, on what he did that day and what he learned.
-   */
-  lines: z
-    .array(
-      z
-        .string()
-        .min(1)
-        .max(NOTE_LINE_MAX)
-        .refine((line) => line === line.trim(), {
-          error: 'No space at the start or end of a line',
-        })
-        .refine((line) => !/[\r\n\u2028\u2029]/.test(line), {
-          error: 'One item per line, without line breaks inside it',
-        })
-        .refine((line) => !hasLoneBoldMarker(line), {
-          error:
-            'Bold comes in pairs, **like this**: a ** that does not pair up would show as asterisks',
-        })
-        .refine((line) => (noteLead(line) ?? noteText(line)).length <= NOTE_CARD_MAX, {
-          error: `An item without a bold lead, and a lead, are at most ${NOTE_CARD_MAX} characters: the home card shows them`,
-        })
-        .refine((line) => !/\p{Cc}/u.test(line), {
-          // "\t" in double quotes becomes a tab: such a line belongs in single quotes.
-          error: 'No tabs or other control characters (a backslash escape inside double quotes?)',
-        }),
-    )
-    .min(1)
-    .max(5),
-});
+/** What every line of a note is: his words on one line, bold in pairs, nothing a quote would eat. */
+const noteWords = z
+  .string()
+  .min(1)
+  .max(NOTE_LINE_MAX)
+  .refine((line) => line === line.trim(), {
+    error: 'No space at the start or end of a line',
+  })
+  .refine((line) => !/[\r\n\u2028\u2029]/.test(line), {
+    error: 'One item per line, without line breaks inside it',
+  })
+  .refine((line) => !hasLoneBoldMarker(line), {
+    error: 'Bold comes in pairs, **like this**: a ** that does not pair up would show as asterisks',
+  })
+  .refine((line) => !/\p{Cc}/u.test(line), {
+    // "\t" in double quotes becomes a tab: such a line belongs in single quotes.
+    error: 'No tabs or other control characters (a backslash escape inside double quotes?)',
+  });
 
-/** Blog posts (D41): Jimmy's Zhihu answers in Chinese, with English title and summary. */
-export const blogSchema = z.object({
-  title: z.string().min(1),
-  title_en: z.string().min(1),
-  summary_en: z.string().min(40).max(600),
-  date: z.coerce.date(),
-  lang: z.enum(['zh-CN']).default('zh-CN'),
-  zhihu_url: z.url().refine((url) => /^https:\/\/(?:www\.|zhuanlan\.)?zhihu\.com\//.test(url), {
-    error: 'zhihu_url must point to zhihu.com',
-  }),
-  tags: z.array(z.string()).min(1).max(5),
-  draft: z.boolean().default(false),
-});
+/** An item of a note in the first format: the home card shows its lead, or all of it. */
+const noteItem = noteWords.refine(
+  (line) => (noteLead(line) ?? noteText(line)).length <= NOTE_CARD_MAX,
+  {
+    error: `An item without a bold lead, and a lead, are at most ${NOTE_CARD_MAX} characters: the home card shows them`,
+  },
+);
+
+/** Most paragraph pairs a note has: a note is one short story, and the blog holds the long one. */
+export const NOTE_PAIRS_MAX = 8;
+
+/**
+ * Daily notes: one file per day, src/content/notes/<YYYY-MM-DD>.yaml, in Jimmy's words. The file
+ * name is the date. Two formats. Until Dec 2026 (D71): `lines`, about three items. Since D98:
+ * `pairs`, one story told paragraph by paragraph in Chinese and in English, shown side by side,
+ * with one drawing made from it and, when the blog has it, the address of its full version.
+ */
+export const noteSchemaWith = <T extends z.ZodType>(image: ImageValidator<T>) =>
+  z
+    .object({
+      /**
+       * D71: about three items, one per line, as he numbers them: a short sentence, or a bold
+       * lead (**like this**) and a short paragraph, on what he did that day and what he learned.
+       */
+      lines: z.array(noteItem).min(1).max(5).optional(),
+      /**
+       * D98: the day's one note, paragraph by paragraph. Each pair says the same thing in
+       * Chinese and in English. The first pair is the note's opening sentence: the home card
+       * shows it, so it stays short.
+       */
+      pairs: z
+        .array(z.object({ zh: noteWords, en: noteWords }).strict())
+        .min(1)
+        .max(NOTE_PAIRS_MAX)
+        .refine(
+          (pairs) =>
+            [pairs[0]?.zh ?? '', pairs[0]?.en ?? ''].every(
+              (line) => noteText(line).length <= NOTE_CARD_MAX,
+            ),
+          {
+            error: `The first pair is at most ${NOTE_CARD_MAX} characters in each language: the home card shows it`,
+          },
+        )
+        .refine((pairs) => pairs.every((pair) => /\p{Script=Han}/u.test(pair.zh)), {
+          error: 'zh is the Chinese paragraph of a pair',
+        })
+        .optional(),
+      /** D98: the note's drawing, a file beside the note, with what it shows in both languages. */
+      picture: z
+        .object({
+          src: image(),
+          alt: z.string().min(10).max(500),
+          alt_zh: z.string().min(2).max(200),
+        })
+        .strict()
+        .optional(),
+      /** D98: the blog post that tells this note in full, by its folder name. */
+      full: z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$/, {
+          error: 'full is a blog post\u2019s folder name, such as 2026-12-03-short-english-slug',
+        })
+        .optional(),
+    })
+    .strict()
+    .refine((note) => Boolean(note.lines) !== Boolean(note.pairs), {
+      error: 'A note has either lines (three items, D71) or pairs (Chinese and English, D98)',
+    })
+    .refine((note) => Boolean(note.pairs) || (!note.picture && !note.full), {
+      error: 'A drawing and a full version belong to a note written in pairs',
+    });
+
+/** The schema with a plain string for the drawing's path, for the unit tests. */
+export const noteSchema = noteSchemaWith(() => z.string().regex(/^\.\/[\w.-]+\.svg$/));
+
+/**
+ * Blog posts. Since D98 the blog holds, for now, the full versions of daily notes: `bilingual`
+ * posts, written for this site in Chinese and English side by side (index.mdx, with the Pair,
+ * Zh, En, Wide and Picture components), each naming its daily note. Jimmy's Zhihu answers (D41),
+ * in Chinese with an English title and summary, carry `zhihu_url`. A post is one or the other.
+ */
+export const blogSchema = z
+  .object({
+    title: z.string().min(1),
+    title_en: z.string().min(1),
+    summary_en: z.string().min(40).max(600),
+    date: z.coerce.date(),
+    lang: z.enum(['zh-CN']).default('zh-CN'),
+    zhihu_url: z
+      .url()
+      .refine((url) => /^https:\/\/(?:www\.|zhuanlan\.)?zhihu\.com\//.test(url), {
+        error: 'zhihu_url must point to zhihu.com',
+      })
+      .optional(),
+    /** D98: written for this site in Chinese and English, paragraph by paragraph. */
+    bilingual: z.boolean().default(false),
+    /** D98: the daily note this post is the full version of, by its date. */
+    note: isoDay.optional(),
+    tags: z.array(z.string()).min(1).max(5),
+    draft: z.boolean().default(false),
+  })
+  .refine((post) => post.bilingual !== Boolean(post.zhihu_url), {
+    error: 'A post is a Zhihu answer (zhihu_url) or written for this site (bilingual: true)',
+  })
+  .refine((post) => post.bilingual || !post.note, {
+    error: 'Only a post written for this site is the full version of a daily note',
+  });
 
 /** Homepage word-cloud groups, named after the planned portals (SITE_PLAN §4). */
 export const WORD_GROUPS = ['ask', 'hands', 'life'] as const;

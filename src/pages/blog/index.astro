@@ -1,6 +1,8 @@
 ---
-// Blog & notes (D90): the newest daily notes in full, then the Zhihu answers. The notes' archive
-// stays at /notes/, so the home card, the footer link and each day's address keep working.
+// Blog & notes (D90, D98): the newest daily notes in full, then the posts. A post is, for now,
+// the full version of a daily note, in Chinese and English side by side; Jimmy's Zhihu answers
+// will join them when he ports them. The notes' archive stays at /notes/, so the home card, the
+// footer link and each day's address keep working.
 import NoteDay from '../../components/NoteDay.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { ELSEWHERE } from '../../data/site.ts';
@@ -11,31 +13,17 @@ import { newestNotes } from '../../lib/notes.ts';
 const notes = newestNotes(await getNotes());
 const posts = await getPosts();
 const zhihu = ELSEWHERE.find((link) => link.id === 'zhihu')!;
-// Until the first answer is published, the lede and the description say the answers will come
-// here, so they never claim the page holds answers it does not show.
 const description =
-  posts.length > 0
-    ? 'Nanjie (Jimmy) Rao’s daily notes on what he did and what he learned, and his answers on Zhihu, in Chinese, each with an English title and summary.'
-    : 'Nanjie (Jimmy) Rao’s daily notes on what he did and what he learned. His answers on Zhihu, in Chinese, each with an English title and summary, will come here too.';
+  'Nanjie (Jimmy) Rao’s daily notes, one a day in Chinese and English, and the posts that tell them in full.';
 ---
 
 <BaseLayout title="Blog & notes" description={description}>
   <h1>Blog &amp; notes</h1>
   <p class="lede">
-    {posts.length > 0 ? (
-      <>
-        This page has my daily notes, on what I did each day and what I learned, and my answers on{' '}
-        <a href={zhihu.href}>Zhihu</a>. The answers are in Chinese; each has an English title and a
-        short English summary, so you can see what it is about without reading Chinese.
-      </>
-    ) : (
-      <>
-        This page has my daily notes, on what I did each day and what I learned. My answers on{' '}
-        <a href={zhihu.href}>Zhihu</a> will come here too, in Chinese, each with an English title
-        and a short English summary, so you can see what it is about without reading Chinese.
-      </>
-    )}{' '}
-    Discussion stays on Zhihu. <a href="/rss.xml">RSS feed of the answers</a>.
+    This page has my daily notes and my posts. A note is one thing from the day, in Chinese and
+    English side by side, with a drawing. A post is the full version of a note: the same story with
+    more context and more pictures. My answers on <a href={zhihu.href}>Zhihu</a>, in Chinese, stay
+    there for now. <a href="/rss.xml">RSS feed of the posts</a>.
   </p>
 
   <section class="blog-part" aria-labelledby="daily-notes">
@@ -50,12 +38,10 @@ const description =
     </p>
   </section>
 
-  <section class="blog-part" aria-labelledby="zhihu-answers">
-    <h2 id="zhihu-answers">Zhihu answers</h2>
+  <section class="blog-part" aria-labelledby="posts">
+    <h2 id="posts">Posts</h2>
     {posts.length === 0 ? (
-      <p class="zhihu-elsewhere">
-        For now they are on <a href={zhihu.href}>my Zhihu profile</a>, in Chinese.
-      </p>
+      <p class="posts-empty">No posts yet.</p>
     ) : (
       <ol class="post-list plain-list">
         {posts.map((post) => (
@@ -68,6 +54,8 @@ const description =
                 <time datetime={isoDay(post.data.date)}>{formatDay(post.data.date)}</time>
                 {' · '}
                 <span lang="zh-CN">{post.data.title}</span>
+                {' · '}
+                {post.data.bilingual ? 'Chinese and English' : 'Chinese, from Zhihu'}
               </p>
               <p>{post.data.summary_en}</p>
             </article>
@@ -79,8 +67,13 @@ const description =
 </BaseLayout>
 
 <style>
-  .blog-part {
+  /* The notes set their own width (NoteDay); everything else keeps the reading measure. */
+  .blog-part > :where(h2, p, ol) {
     max-width: var(--measure);
+  }
+
+  .blog-part + .blog-part {
+    margin-top: var(--space-6);
   }
 
   .blog-part__more {

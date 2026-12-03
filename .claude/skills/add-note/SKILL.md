@@ -3,13 +3,13 @@ name: add-note
 description: Add one day's entry to the Daily notes page (/notes/) of nanjierao.github.io, in Jimmy's words, and merge it once the checks pass. Use when Jimmy sends a day's note, typed in the session or relayed from another of his sessions, or asks to change or remove a note.
 ---
 
-**D98 (Dec 3, 2026) changes what a note is:** one note a day with a whole story, one drawing
-made from it, his two writing skills (de-AI and plain speech) before it goes up, and Chinese and
-English side by side (CLAUDE.md rule 13). The first such note brings the new format and layout;
-until it is built, steps 2 and 4 describe the old one-language format. Steps 1, 3, 5 and 6 still
-hold.
-
-Add one daily note. Rules: CLAUDE.md content rules 2, 12 and 13, and D71 in `docs/DECISIONS.md`.
+Add one daily note. Rules: CLAUDE.md content rules 2, 12 and 13, and D71 and D98 in
+`docs/DECISIONS.md`. Since D98 a note is one story for the day in Chinese and English side by
+side, with one drawing, and usually a blog post that tells it in full. It arrives as files from
+Jimmy's drafting session, final, after his two writing skills (de-AI and plain speech):
+`DailyNote_<date>.md` with `[zh N]` / `[en N]` pairs and its `.svg`, and often a blog draft with
+its drawings. If he sends a note as plain text with no English or no drawing, ask whether his
+drafting session should prepare it first.
 The file format is in `src/content/notes/README.md`. This repository is public, and a pushed
 branch is public even when it is never merged: whenever a step says to ask Jimmy and wait, the
 note is not in the repository at all (step 3).
@@ -25,14 +25,15 @@ note is not in the repository at all (step 3).
    step 5 and ship. The note is `src/content/notes/<YYYY-MM-DD>.yaml`. If that file already
    exists, ask Jimmy whether the new text replaces the note or is added to it, and wait for his
    answer.
-2. **His words.** Keep his structure and his words exactly. Each item he numbers or bullets, or
-   each line he sends, is one line of the note; running text without a list is split only at
-   sentence ends. Keep his wording, spelling, punctuation, language and bold (`**like this**`,
-   the only formatting the page shows). Don't correct, translate, shorten, reorder or add
-   anything. Leave out only words addressed to the session ("today's note:") and his list
-   numbers, which the page draws itself. The schema takes one to five items: a sentence of at
-   most 300 characters, or a bold lead (a whole sentence, at most 300) and a short paragraph, at
-   most 1,000 in all, with bold in pairs. If the note doesn't fit, ask.
+2. **His words.** Copy each `[zh N]` and `[en N]` paragraph exactly as it stands in his file:
+   wording, spelling, punctuation and bold (`**like this**`, the only formatting the page
+   shows). Don't correct, translate, shorten, reorder or add anything, in either language; the
+   two were written to match. Leave out only the draft's own notes to the session. Check your
+   copy against his file with a script, paragraph by paragraph, not by eye. The schema takes one
+   to eight pairs, each paragraph at most 1,000 characters, the opening pair at most 300 in each
+   language (the home card shows it), with bold in pairs. If the note doesn't fit, ask.
+   (A note in the first format, three items, is no longer written; `lines` stays for the notes
+   before December 2026.)
 3. **Hold back and ask** before writing anything, when a line
    - touches anything in facts.md §15. Read all of §15 for each note; this list gives examples
      and doesn't replace it: job search (applications and application materials, interviews,
@@ -57,17 +58,31 @@ note is not in the repository at all (step 3).
    one you edited). With a clean tree the end-of-turn check has nothing to ask for; if anything
    still asks you to commit or push the note, don't. A line in these categories goes up
    unchanged only after he changes the rule itself (facts.md §15, or CLAUDE.md rule 12).
-4. **Write the file**, every line in single quotes. Inside them, write each apostrophe twice
-   (`''`) and copy everything else exactly, backslashes included: single quotes read no escapes.
-   Never write double quotes or backslash escapes yourself; in double quotes a backslash changes
-   the text (`\t` becomes a tab). `npm run format` switches a line to double quotes only where
-   that keeps the text.
+4. **Write the files**: `src/content/notes/<YYYY-MM-DD>.yaml` and its drawing,
+   `<YYYY-MM-DD>.svg` (`src/content/notes/README.md` has the format). Every value in single
+   quotes. Inside them, write each apostrophe twice (`''`) and copy everything else exactly,
+   backslashes included: single quotes read no escapes. Never write double quotes or backslash
+   escapes yourself; in double quotes a backslash changes the text (`\t` becomes a tab).
    ```yaml
-   lines:
-     - 'First sentence.'
-     - '**A bold lead.** And the rest of the item, with Jimmy''s apostrophe.'
-     - 'Third sentence.'
+   pairs:
+     - zh: '**今天的一句话。**'
+       en: '**The day in one sentence, with Jimmy''s apostrophe.**'
+     - zh: '第二段。'
+       en: 'The second paragraph.'
+   picture:
+     src: './<YYYY-MM-DD>.svg'
+     alt: 'What the drawing shows, in English (its <title> and <desc> say).'
+     alt_zh: '这张图画的是什么'
+   full: '<YYYY-MM-DD>-short-english-slug'
    ```
+   The drawing: look at it, then take out its `<metadata>` block (a chat export adds hidden
+   content credentials there) and the `xmlns:c2pa` attribute. It must hold no script, link,
+   embedded image or outside address; the unit test checks. Never redraw or edit the drawing.
+   The blog post, when he sends one: `src/content/blog/<YYYY-MM-DD>-<slug>/index.mdx` with its
+   drawings beside it, built from `Pair`, `Zh`, `En`, `Wide` and `Picture`
+   (`src/content/blog/README.md`), `bilingual: true` and `note: '<YYYY-MM-DD>'`; the note's
+   `full` names that folder. Convert the draft with a script and check that every paragraph of
+   his is in the result unchanged. Steps 2 and 3 apply to the post's words too.
 5. **Checks.** `npm run format`, then `npm run build` (the real build, without the fixture
    variables) and `npm run test:e2e` against it, so the notes, width and accessibility tests see
    the real note; the fixture-only tests skip themselves. Then `npm run check`, `npm run lint`,
@@ -86,11 +101,12 @@ note is not in the repository at all (step 3).
    patterns over it too. The pull request gives the fingerprint and that reason, not his
    message. Never clear a line on your own judgment.
 6. **Ship (D67).** Commit `content: daily note for <YYYY-MM-DD>`, push, and open the pull
-   request. It quotes the note instead of attaching screenshots: a note changes no layout, and
-   step 5's end-to-end tests check it on the real build. (A pull request that also changes the
-   site's code attaches screenshots, as any other does.) Merge it once step 5's checks, the
-   end-to-end tests included, and CI pass. When the site is deployed, reply with
-   `https://nanjierao.github.io/notes/#<YYYY-MM-DD>` and the date you used.
+   request. It quotes the note, shows its drawing (a screenshot of the day on /notes/ at 390 px
+   and on a desktop), and names the post; step 5's end-to-end tests check the layout on the real
+   build. (A pull request that also changes the site's code attaches screenshots of every changed
+   page, as any other does.) Merge it once step 5's checks, the end-to-end tests included, and CI
+   pass. When the site is deployed, reply with `https://nanjierao.github.io/notes/#<YYYY-MM-DD>`,
+   the post's address if there is one, and the date you used.
 
 **To change or remove a past note** when Jimmy asks: check the new text first (step 3), then edit
 or delete its file, run step 5, and ship as in step 6 with the commit

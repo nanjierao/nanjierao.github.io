@@ -1,0 +1,22 @@
+---
+// A drawing that spans both columns of a bilingual page (D98): a file beside the note or the
+// post, served by Astro's image pipeline. What it shows is said in English (alt) and in Chinese
+// (a caption for screen readers, marked lang="zh-CN").
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  altZh: string;
+}
+
+const { src, alt, altZh } = Astro.props;
+---
+
+<figure class="pair-picture">
+  <Image src={src} alt={alt} loading="lazy" />
+  <figcaption class="visually-hidden" lang="zh-CN">
+    {altZh}
+  </figcaption>
+</figure>

@@ -537,6 +537,40 @@ describe('blog schema (D41)', () => {
     );
     expect(schema.parse(data).lang).toBe('zh-CN');
   });
+
+  // D98: a post written for this site, in Chinese and English, has no Zhihu original.
+  const own = Object.fromEntries(Object.entries(valid).filter(([key]) => key !== 'zhihu_url'));
+
+  it('takes a post written for this site, in two languages, with the note it tells in full', () => {
+    expect(schema.parse({ ...own, bilingual: true })).toMatchObject({ bilingual: true });
+    expect(schema.parse({ ...own, bilingual: true, note: '2026-12-03' }).note).toBe('2026-12-03');
+    expect(schema.parse(valid).bilingual).toBe(false);
+  });
+
+  it('wants a post to be a Zhihu answer or written for this site, not both and not neither', () => {
+    expect(() => schema.parse(own)).toThrow();
+    expect(() => schema.parse({ ...valid, bilingual: true })).toThrow();
+    expect(() => schema.parse({ ...valid, note: '2026-12-03' })).toThrow();
+    expect(() => schema.parse({ ...own, bilingual: true, note: 'Dec 3' })).toThrow();
+  });
+
+  it('accepts the synthetic post in two languages, and every post on the site', () => {
+    const fixture = join(ROOT, 'tests', 'fixtures', 'blog', '2026-10-02-fixture-bilingual');
+    expect(schema.parse(readMarkdown(join(fixture, 'index.mdx')).data).bilingual).toBe(true);
+    const blog = join(CONTENT, 'blog');
+    for (const entry of readdirSync(blog, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const file = ['index.mdx', 'index.md']
+        .map((name) => join(blog, entry.name, name))
+        .find((path) => existsSync(path));
+      expect(file, `${entry.name} has an index.md or index.mdx`).toBeDefined();
+      expect(() => schema.parse(readMarkdown(file!).data), entry.name).not.toThrow();
+      // The folder's date is the post's.
+      expect(entry.name.slice(0, 10)).toBe(
+        schema.parse(readMarkdown(file!).data).date.toISOString().slice(0, 10),
+      );
+    }
+  });
 });
 
 describe('visible text', () => {
@@ -603,8 +637,11 @@ describe('blog posts (CLAUDE.md: alt text for every meaningful image; one h1)', 
     .filter((entry) => entry.isDirectory())
     .map((entry) => postFile(join(blogDir, entry.name)))
     .filter((path): path is string => Boolean(path));
-  const fixture = join(ROOT, 'tests', 'fixtures', 'blog', '2026-10-01-fixture-post', 'index.md');
-  const bodies = [...posts, fixture].map((path) => ({
+  const fixtures = [
+    join(ROOT, 'tests', 'fixtures', 'blog', '2026-10-01-fixture-post', 'index.md'),
+    join(ROOT, 'tests', 'fixtures', 'blog', '2026-10-02-fixture-bilingual', 'index.mdx'),
+  ];
+  const bodies = [...posts, ...fixtures].map((path) => ({
     path,
     body: readMarkdown(path).body,
   }));
@@ -613,6 +650,23 @@ describe('blog posts (CLAUDE.md: alt text for every meaningful image; one h1)', 
     for (const { path, body } of bodies) {
       expect(body, path).not.toMatch(/!\[[\s\p{P}]*\]\s*[([]/u); // ![](x), ![ ][ref], ![.](x)
       expect(body, path).not.toMatch(/<img\b(?![^>]*\balt\s*=\s*"[^"]*[^\s"][^"]*")[^>]*>/i);
+    }
+  });
+
+  it('says what every drawing shows, in English and in Chinese (D98)', () => {
+    for (const { path, body } of bodies) {
+      const pictures = body.match(/<Picture\b[\s\S]*?\/>/g) ?? [];
+      for (const picture of pictures) {
+        expect(picture, path).toMatch(/\balt="[^"]{10,}"/);
+        expect(picture, path).toMatch(/\baltZh="[^"]*\p{Script=Han}[^"]*"/u);
+      }
+      // A post in two languages is built from pairs: each has its Chinese and its English.
+      const pairs = body.match(/<Pair>[\s\S]*?<\/Pair>/g) ?? [];
+      for (const pair of pairs) {
+        expect(pair.match(/<Zh>/g)?.length ?? 0, path).toBe(1);
+        expect(pair.match(/<En>/g)?.length ?? 0, path).toBe(1);
+        expect(pair.indexOf('<Zh>'), path).toBeLessThan(pair.indexOf('<En>'));
+      }
     }
   });
 
