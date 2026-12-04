@@ -299,6 +299,14 @@ hr {
   overflow-x: auto;
 }
 
+/* A caption says what a table holds, above it, in the text's own alignment. */
+.table-wrap caption {
+  caption-side: top;
+  padding-bottom: var(--space-2);
+  text-align: left;
+  font-weight: 600;
+}
+
 .table-wrap table,
 .data-table {
   width: 100%;
