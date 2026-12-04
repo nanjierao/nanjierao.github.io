@@ -53,7 +53,7 @@ test.describe('the LociVision build page (D92)', () => {
       'Claude Code',
       'FastAPI and React. In the public demo, the FastAPI and SQLite backend runs in your browser via Pyodide; only the live photo readings and spatial readings stream through a Cloudflare Worker',
       'claude-sonnet-5-5, for the live photo readings and spatial readings, and for the sample records and readings made in advance',
-      'System built; evaluation not started',
+      'System built; no user study yet',
       'The household and its floor plan are made up. Its sample pictures are four real photos of everyday spaces, with their metadata removed, and six illustrations or placeholders; its records and readings, in Chinese and English, are real model output made in advance. The spatial reading pairs classical Chinese texts on the home (feng shui) with environmental psychology and HCI research. Photo readings and spatial readings together are limited to 10 per hour per IP address; past the limit, or if you choose "Not now" instead of sending a photo, the demo shows a sample result. It follows your browser\'s language: Chinese, or else English',
       "Before your first photo, the demo asks once whether to send it. A photo you send goes through the Cloudflare Worker to Claude's API. The Worker and its store (Cloudflare KV) keep no photos and no readings, only a hashed count per IP address for the hourly limit, which expires after an hour. Anthropic then handles the photos under its API terms: it does not train its models on them, and by default it deletes them within 30 days",
     ]);
@@ -93,6 +93,97 @@ test.describe('the LociVision build page (D92)', () => {
       expect(href).not.toMatch(/github\.com\/JimmyRaoUF\/(?!$)/i);
     }
     expect(hrefs.filter((href) => href === AWS_BACKEND)).toHaveLength(1);
+  });
+
+  test('explains how the spatial reading is built and tested, and the AWS variant (D102)', async ({
+    page,
+  }) => {
+    await page.goto('/builds/locivision/');
+    const body = page.locator('main .prose');
+    await expect(body.locator('h2')).toHaveText([
+      'How the spatial reading works',
+      'Checking quotations: a local MCP server',
+      'The public demo: what the Worker accepts',
+      'Tests',
+      'The AWS Bedrock variant',
+      'Limits',
+    ]);
+    await expect(body.locator('h3')).toHaveText([
+      'Built once, on my machine',
+      'Tested offline',
+      'At run time: one cached prompt',
+    ]);
+    // The retrieval test (facts.md §7): held-out, with and without the situating sentences.
+    const recall = page.getByRole('table', {
+      name: 'The held-out queries with an answer (24), with and without the situating sentences',
+    });
+    await expect(recall.locator('tbody tr')).toHaveText([
+      /^With the situating sentences\s*0\.96\s*0\.75$/,
+      /^Without them\s*0\.71\s*0\.56$/,
+    ]);
+    // The app's CI and the demo's own tests, counted apart and never added up (Jimmy, Dec 4).
+    const tests = page.getByRole('table', {
+      name: "LociVision's automated tests, by where they run",
+    });
+    await expect(tests.locator('tbody td:last-child')).toHaveText([
+      '411 tests',
+      '171 tests',
+      '555 checks',
+      '18 tests',
+      '188 tests',
+      '8 page checks, 2 photo flows',
+      '2 runs',
+    ]);
+    await expect(tests.locator('tbody th')).toHaveText([
+      'The app, in GitHub Actions',
+      'The public demo, on my machine',
+      'The deployed demo',
+    ]);
+    // The two versions side by side, in a frame that takes focus where it scrolls.
+    const compare = page.getByRole('region', {
+      name: 'The public demo and the AWS Bedrock variant, side by side',
+    });
+    await expect(compare).toHaveAttribute('tabindex', '0');
+    await expect(compare.locator('thead th')).toHaveText([
+      'Aspect',
+      'Public demo (Cloudflare Worker and Pyodide)',
+      'AWS Bedrock variant',
+    ]);
+    await expect(compare.locator('tbody th')).toHaveText([
+      'Where it runs',
+      'Model',
+      'Structured output',
+      'Personal data',
+      'What it keeps and measures',
+      'Search',
+      'Data',
+      'Spec and tests',
+    ]);
+    const aws = compare.locator('tbody td:nth-child(3)');
+    await expect(aws.nth(1)).toContainText('Claude Sonnet 4.6');
+    await expect(aws.nth(5)).toHaveText(
+      'Qdrant top-K cosine search over sentence-transformers embeddings, with category filters',
+    );
+    await expect(aws.nth(7)).toContainText('12 tests, 10 offline and 2 that need live AWS');
+    // The real photos are never called made up (D101).
+    await expect(compare.locator('tbody td:nth-child(2)').nth(6)).toHaveText(
+      'A made-up household and floor plan; four of its ten sample pictures are real photos, with their metadata removed',
+    );
+    // What the code shows, not what was hoped: no hybrid search, no tool outside the Fact Sheet,
+    // no hash or version id. (No other repository is linked: the test above checks the links.)
+    await expect(page.locator('main')).not.toContainText(/hybrid|voyage|5fecd4b6098e|98ef7e1a/i);
+    // Code names stay code, for readers and for the translation widget.
+    await expect(body.locator('code')).toContainText([
+      'not_assessable',
+      'search_corpus',
+      'read_chunk',
+      'verify_quote',
+      'lookup_hci_evidence',
+      '/api/reading',
+      '/api/vision',
+      'toolConfig',
+      'toolChoice',
+    ]);
   });
 
   test('carries the AI, sensing and web marks on /builds, and no other (D93)', async ({ page }) => {

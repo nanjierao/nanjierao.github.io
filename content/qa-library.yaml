@@ -254,8 +254,8 @@ items:
     q: "What research methods does he use?"
     a: >-
       Within-subjects and mixed-methods designs; two-coder qualitative analysis with written
-      decision rules; generalized estimating equations, bootstrap and jackknife resampling, and
-      multiple-comparison control; IRB protocols with privacy safeguards.
+      decision rules; ANCOVA, paired t-tests with Wilcoxon signed-rank checks, and ANOVAs, with
+      multiple-comparison control (Benjamini–Hochberg); IRB protocols with privacy safeguards.
     sources: [/research/]
     audience: [faculty, industry]
     status: ready
