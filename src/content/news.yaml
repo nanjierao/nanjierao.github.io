@@ -3,7 +3,7 @@
 
 - id: locivision
   date: '2026-11-30'
-  text: 'Put LociVision online, a home memory for where things are: browse the sample records of a made-up home, or send a photo for Claude to read.'
+  text: 'Put LociVision online, a home memory for where things are: browse real photos of everyday spaces with readings Claude made in advance, or send a photo for Claude to read.'
   link: { href: /builds/locivision/, label: LociVision }
   also: { href: 'https://locivision-demo.raon-3fc.workers.dev', label: Try the demo }
   facts: ['7']

@@ -835,7 +835,7 @@ export const SCENES: Scene[] = [
       },
       {
         big: '10 photos an hour',
-        text: 'per IP address in the public demo, where Claude reads the photos you send. Its made-up home also comes with sample records, real model output made in advance.',
+        text: 'per IP address in the public demo, where Claude reads the photos you send. The demo opens with real photos of everyday spaces and readings Claude made from them in advance.',
       },
     ],
     locked: 'Pick something to find and review the proposals to see more.',

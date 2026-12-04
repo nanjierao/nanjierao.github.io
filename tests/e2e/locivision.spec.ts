@@ -33,31 +33,35 @@ test.describe('the LociVision build page (D92)', () => {
     await expect(page.locator('.lede')).toHaveText(
       'LociVision is a home memory for where things are. Pins on a floor plan keep dated photo layers; Claude reads each photo and proposes what is there, and nothing is saved until the owner confirms.',
     );
-    // D101: one entry, the public demo on the Worker, in plain words from Jimmy's message of
-    // Dec 4, 2026 (facts.md §7).
+    // D101: one entry, the public demo on the Worker, in plain words from Jimmy's two messages of
+    // Dec 4, 2026 (facts.md §7). Its four sample photos are his own, of real everyday spaces.
     const tryIt = page.getByRole('link', { name: 'Try it' });
     await expect(tryIt).toHaveAttribute('href', LIVE);
     await expect(tryIt).toHaveAccessibleDescription(
-      'Opens the public demo. It loads a made-up household in your browser, with sample records from real model output that you can browse right away. Through a Cloudflare Worker, Claude reads photos you send and gives a controlled spatial reading, up to 10 photos per hour per IP address. In English and Chinese.',
+      'Opens the public demo: a demo workspace preloaded with four real photos of everyday spaces that I took, demo records, and readings Claude made from the photos in advance, ready to browse. Send a photo of your own and Claude reads it, or gives a controlled spatial reading, through a Cloudflare Worker: up to 10 per hour per IP address. In English and Chinese.',
     );
     const rows = page.locator('.datasheet');
     await expect(rows.locator('dt')).toHaveText([
       'Built with',
       'Stack',
+      'Model',
       'Status',
       'Demo',
       'Privacy',
     ]);
     await expect(rows.locator('dd')).toHaveText([
       'Claude Code',
-      'FastAPI and React',
+      'FastAPI and React. In the public demo, the FastAPI and SQLite backend runs in your browser via Pyodide, and photo readings and spatial readings go through a Cloudflare Worker',
+      'claude-sonnet-5-5, for photo readings and spatial readings: live in the demo, and the sample readings made in advance',
       'System built; evaluation not started',
-      "The sample records and readings are real model output, made in advance. The spatial reading pairs classical Chinese texts on the home (feng shui) with environmental psychology and HCI research. The demo follows your browser's language: Chinese, or else English",
-      'The demo uses a made-up household. The photos you send go to a Cloudflare Worker and to Claude. The Worker stores no photos, only a hashed count per IP address for the hourly limit, kept for an hour. Anthropic does not train its models on these photos, and by default it deletes them within 30 days',
+      'Four real photos of everyday spaces that I took and share for the demo, with demo records and readings in Chinese and English that the model made from them in advance. The spatial reading pairs classical Chinese texts on the home (feng shui) with environmental psychology and HCI research. Photo readings and spatial readings together are limited to 10 per hour per IP address; past the limit, or if you choose "Not now" when the demo first asks to send a photo, it shows a sample result instead. The demo follows your browser\'s language: Chinese, or else English',
+      "The demo sends a photo only when you choose to: through the Cloudflare Worker, over encrypted connections, to Claude's API. The Worker passes requests on as they stream and keeps no photos and no readings; its store (Cloudflare KV) holds only a hashed count per IP address for the hourly limit, which expires after an hour. Anthropic then handles the photos under its API data terms: it does not train its models on them, and by default it deletes them within 30 days",
     ]);
     // Nothing of the retired static demo: no link to its address, no word of it.
     await expect(page.locator('a[href*="/demos/locivision"]')).toHaveCount(0);
-    await expect(page.locator('main')).not.toContainText(/mock|pyodide|live version|on this site/i);
+    await expect(page.locator('main')).not.toContainText(/mock|live version|on this site/i);
+    // The demo's photos are real (Jimmy, Dec 4, 2026): the page does not call it made up.
+    await expect(page.locator('main')).not.toContainText(/made-up/i);
     // D100: his public repository of the AWS backend, second, with one sentence from his words.
     const code = page.getByRole('link', { name: 'AWS Enterprise Backend (Code & Kiro Specs)' });
     await expect(code).toHaveAttribute('href', AWS_BACKEND);
@@ -123,7 +127,7 @@ test.describe('the LociVision build page (D92)', () => {
     const first = page.locator('.news__item').first();
     await expect(first.locator('time')).toHaveAttribute('datetime', '2026-11-30');
     await expect(first.locator('.news__text')).toHaveText(
-      'Put LociVision online, a home memory for where things are: browse the sample records of a made-up home, or send a photo for Claude to read. LociVision · Try the demo',
+      'Put LociVision online, a home memory for where things are: browse real photos of everyday spaces with readings Claude made in advance, or send a photo for Claude to read. LociVision · Try the demo',
     );
     await expect(first.getByRole('link', { name: 'LociVision' })).toHaveAttribute(
       'href',
