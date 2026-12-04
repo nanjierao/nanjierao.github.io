@@ -148,21 +148,19 @@ export const buildSchema = <T extends z.ZodType>(image: ImageValidator<T>) =>
     /** D29: optional "Hardest bug & fix", only from facts.md §7. */
     hardestBug: z.string().optional(),
     links: z.array(z.object({ label: z.string(), href: z.string() })).default([]),
-    /** D92: a "Try it" button under the lede for a demo on this site, with a line on what it loads. */
-    demo: z
-      .object({ href: z.string().regex(/^\/demos\/[a-z0-9-]+\/$/), note: z.string().min(1) })
-      .optional(),
-    /** D93: a live version run elsewhere, as a second button under the demo's, with what it does. */
+    /**
+     * D93, D101: the build's demo, run elsewhere, as the page's primary button, with what it does.
+     * The button reads "Try it" unless `label` says otherwise (D96: "Play the game").
+     */
     live: z
       .object({
         href: z.string().regex(/^https:\/\/[a-z0-9.-]+(?:\/\S*)?$/),
-        /** The button's words, when "Try the live version" does not fit (D96: "Play the game"). */
         label: z.string().min(1).optional(),
         note: z.string().min(1),
       })
       .optional(),
     /**
-     * D100: the build's public source on GitHub, as a button after the demos, with one sentence
+     * D100: the build's public source on GitHub, as a button after the demo, with one sentence
      * on what the repository holds.
      */
     code: z

@@ -1,18 +1,27 @@
 <!doctype html>
-<html lang="zh-CN">
+<!--
+  D101 (Jimmy, Dec 4, 2026): the static LociVision build that this folder held (D92) is retired.
+  Its old address goes straight to the public demo Jimmy runs on a Cloudflare Worker (D93), the
+  address /builds/locivision/ links. No page body to flash: the script and the refresh both act
+  in the head, before anything is drawn; the link is for a browser that does neither.
+-->
+<html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/demos/locivision/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0c0a09" media="(prefers-color-scheme: dark)" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="description" content="LociVision 记忆宫殿 — a spatial memory palace for the things in your home." />
-    <title>LociVision · 记忆宫殿</title>
-    <script type="module" crossorigin src="/demos/locivision/assets/index-p27PM0Jz.js"></script>
-    <link rel="stylesheet" crossorigin href="/demos/locivision/assets/index-COE98KLL.css">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex" />
+    <title>LociVision demo</title>
+    <link rel="canonical" href="https://locivision-demo.raon-3fc.workers.dev" />
+    <script>
+      window.location.replace('https://locivision-demo.raon-3fc.workers.dev');
+    </script>
+    <meta http-equiv="refresh" content="0; url=https://locivision-demo.raon-3fc.workers.dev" />
   </head>
   <body>
-    <div id="root"></div>
+    <p>
+      The LociVision demo is at
+      <a href="https://locivision-demo.raon-3fc.workers.dev">locivision-demo.raon-3fc.workers.dev</a>.
+    </p>
   </body>
 </html>

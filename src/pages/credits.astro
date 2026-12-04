@@ -2,13 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import {
-  DEMO_CREDITS,
-  LOCIVISION_CREDITS,
-  SITE_CREDITS,
-  TOOL_CREDITS,
-  type Credit,
-} from '../data/credits.ts';
+import { DEMO_CREDITS, SITE_CREDITS, TOOL_CREDITS, type Credit } from '../data/credits.ts';
 
 /** The version actually installed for this build. */
 function installedVersion(pkg?: string): string | null {
@@ -41,13 +35,6 @@ const groups: Array<{ id: string; title: string; intro: string; credits: Credit[
     title: 'Loaded by the CS-UDT demo',
     intro: 'The demo files load these from public services.',
     credits: DEMO_CREDITS,
-  },
-  {
-    id: 'credits-locivision',
-    title: 'Inside the LociVision demo',
-    intro:
-      'Served unchanged from this site, and loaded only when you open the demo. Its Python packages are unmodified releases.',
-    credits: LOCIVISION_CREDITS,
   },
 ];
 ---

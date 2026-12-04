@@ -2702,7 +2702,7 @@ test.describe('the LociVision scene, a made-up garage shelf (D94)', () => {
     await expect(active.locator('.sk__results')).toBeVisible();
     const tryIt = active.locator('[data-scene-build]');
     await expect(tryIt).toHaveText(
-      'Try it: LociVision, with a demo of a made-up home that runs in your browser.',
+      'Try it: LociVision, with a public demo where Claude reads the photos you send.',
     );
     await expect(tryIt.getByRole('link', { name: 'LociVision' })).toHaveAttribute(
       'href',

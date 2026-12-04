@@ -1,26 +1,31 @@
-// LociVision (D92): its build page, and the demo served unchanged from /demos/locivision/. The
-// demo runs the app's backend in the browser (Pyodide in a Web Worker) on a made-up home: it
-// must open from the site's own build, with no request to another host, show its banner and the
-// floor plan, and keep the home page free of it.
+// LociVision (D92, D93, D101): its build page, its one demo, and its old demo address. The demo
+// is the one Jimmy runs on a Cloudflare Worker; the static build this site served is retired,
+// and /demos/locivision/ only sends visitors on to the Worker. The tests never reach the Worker:
+// a stand-in answers for it.
 import { expect, test, type Page } from '@playwright/test';
 
-/** The live version Jimmy runs on a Cloudflare Worker (D93). */
+/** The public demo Jimmy runs on a Cloudflare Worker (D93, D101). */
 const LIVE = 'https://locivision-demo.raon-3fc.workers.dev';
 /** His public repository of the AWS backend (D100). The app's main source stays private. */
 const AWS_BACKEND = 'https://github.com/JimmyRaoUF/locivision-aws-bedrock';
 
-/** Only the local preview server answers; every other host is refused and recorded. */
-async function isolate(page: Page): Promise<string[]> {
-  const external: string[] = [];
-  await page.route(/^https?:\/\/(?!localhost[:/])/, async (route) => {
-    external.push(new URL(route.request().url()).host);
-    await route.abort();
+/** A stand-in for the Worker: the tests see where a visitor would land, and never reach it. */
+async function standIn(page: Page): Promise<string[]> {
+  const reached: string[] = [];
+  await page.route(`${LIVE}/**`, async (route) => {
+    reached.push(route.request().url());
+    await route.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><html lang="en"><title>Stand-in</title><p>Stand-in for the demo</p></html>',
+    });
   });
-  return external;
+  return reached;
 }
 
 test.describe('the LociVision build page (D92)', () => {
-  test('says what it is, with "Try it" to the demo and what opening it loads', async ({ page }) => {
+  test('says what it is, with one "Try it" to the demo and what the demo does (D101)', async ({
+    page,
+  }) => {
     await page.goto('/builds/locivision/');
     await expect(page.locator('h1')).toHaveText('LociVision');
     // The year Jimmy gave on Dec 1, 2026 (facts.md §7).
@@ -28,48 +33,55 @@ test.describe('the LociVision build page (D92)', () => {
     await expect(page.locator('.lede')).toHaveText(
       'LociVision is a home memory for where things are. Pins on a floor plan keep dated photo layers; Claude reads each photo and proposes what is there, and nothing is saved until the owner confirms.',
     );
+    // D101: one entry, the public demo on the Worker, in plain words from Jimmy's messages of
+    // Dec 4, 2026 (facts.md §7): a made-up household and floor plan, with some real photos.
     const tryIt = page.getByRole('link', { name: 'Try it' });
-    await expect(tryIt).toHaveAttribute('href', '/demos/locivision/');
+    await expect(tryIt).toHaveAttribute('href', LIVE);
     await expect(tryIt).toHaveAccessibleDescription(
-      'Opens a made-up home. The first visit downloads about 20 MB; it runs entirely in your browser.',
+      'Opens the public demo: a made-up household and floor plan, preloaded with sample pictures (four real photos of everyday spaces and six illustrations) and records and readings that Claude made in advance, ready to browse. Send a photo of your own and Claude reads it, or gives a controlled spatial reading, through a Cloudflare Worker: up to 10 per hour per IP address. In English and Chinese.',
     );
     const rows = page.locator('.datasheet');
     await expect(rows.locator('dt')).toHaveText([
       'Built with',
       'Stack',
+      'Model',
       'Status',
       'Demo',
       'Privacy',
     ]);
     await expect(rows.locator('dd')).toHaveText([
       'Claude Code',
-      'FastAPI and React (in the demo on this site, the backend runs in your browser via Pyodide)',
+      'FastAPI and React. In the public demo, the FastAPI and SQLite backend runs in your browser via Pyodide; only the live photo readings and spatial readings stream through a Cloudflare Worker',
+      'claude-sonnet-5-5, for the live photo readings and spatial readings, and for the sample records and readings made in advance',
       'System built; evaluation not started',
-      'In the demo on this site, the photo answers are fixed samples for placeholder photos, and Claude is not called',
-      'Both demos use a made-up home. In the demo on this site, anything you change stays in your browser, and nothing is sent to a server. The live version sends the photos you analyze to a Cloudflare Worker and to Claude. The Worker stores no photos, only a hashed count per IP address for the hourly limit, kept for an hour. Anthropic does not train its models on these photos, and by default it deletes them within 30 days',
+      'The household and its floor plan are made up. Its sample pictures are four real photos of everyday spaces, with their metadata removed, and six illustrations or placeholders; its records and readings, in Chinese and English, are real model output made in advance. The spatial reading pairs classical Chinese texts on the home (feng shui) with environmental psychology and HCI research. Photo readings and spatial readings together are limited to 10 per hour per IP address; past the limit, or if you choose "Not now" instead of sending a photo, the demo shows a sample result. It follows your browser\'s language: Chinese, or else English',
+      "Before your first photo, the demo asks once whether to send it. A photo you send goes through the Cloudflare Worker to Claude's API. The Worker and its store (Cloudflare KV) keep no photos and no readings, only a hashed count per IP address for the hourly limit, which expires after an hour. Anthropic then handles the photos under its API terms: it does not train its models on them, and by default it deletes them within 30 days",
     ]);
-    // D93: the live version Jimmy runs, second to the demo on this site, in his words.
-    const live = page.getByRole('link', { name: 'Try the live version' });
-    await expect(live).toHaveAttribute('href', LIVE);
-    await expect(live).toHaveAccessibleDescription(
-      'The live version calls claude-sonnet-5-5 through a Cloudflare Worker to extract the items in each photo of the made-up home, with Set-of-Mark coordinates and stacking relations. It allows 10 photo analyses per hour per IP address, then falls back to mock drafts on its own.',
+    // Nothing of the retired static demo: no link to its address, no word of it.
+    await expect(page.locator('a[href*="/demos/locivision"]')).toHaveCount(0);
+    await expect(page.locator('main')).not.toContainText(/mock|live version|on this site/i);
+    // Some of the demo's sample pictures are real photos (Jimmy, Dec 4, 2026): what is made up
+    // is the household and its floor plan, and the page says so.
+    await expect(page.locator('main')).toContainText('four real photos of everyday spaces');
+    await expect(page.locator('main')).toContainText(
+      'The household and its floor plan are made up.',
     );
-    // D100: his public repository of the AWS backend, third, with one sentence from his words.
+    // D100: his public repository of the AWS backend, second, with one sentence from his words.
     const code = page.getByRole('link', { name: 'AWS Enterprise Backend (Code & Kiro Specs)' });
     await expect(code).toHaveAttribute('href', AWS_BACKEND);
     await expect(code).toHaveAccessibleDescription(
       'Beside the browser and edge demos, LociVision has an enterprise backend built with Python FastAPI, Amazon Bedrock (Claude Sonnet 4.6), Bedrock Guardrails for personal data (PII), CloudWatch observability and Qdrant vector search, on synthetic demo data only.',
     );
     const buttons = page.locator('.build-demo a');
-    await expect(buttons).toHaveText([
-      'Try it',
-      'Try the live version',
-      'AWS Enterprise Backend (Code & Kiro Specs)',
-    ]);
+    await expect(buttons).toHaveText(['Try it', 'AWS Enterprise Backend (Code & Kiro Specs)']);
     await expect(buttons.first()).toHaveClass(/button--primary/);
     await expect(buttons.nth(1)).not.toHaveClass(/button--primary/);
-    await expect(buttons.nth(2)).not.toHaveClass(/button--primary/);
-    // Plain words: no em dash in what the page says about either demo.
+    // The demo's address once on the page: no second entry to the same place.
+    expect(
+      await page.locator(`a[href^="${LIVE}"]`).count(),
+      'links to the demo on the build page',
+    ).toBe(1);
+    // Plain words: no em dash in what the page says about the demo.
     await expect(page.locator('main')).not.toContainText('\u2014');
     // Nothing points at the private source: of the account's repositories, only the public AWS
     // backend (D100) is linked, once.
@@ -109,7 +121,7 @@ test.describe('the LociVision build page (D92)', () => {
     expect(firstSeen.slice(0, 2)).toEqual(['/builds/cs-udt/', '/builds/locivision/']);
   });
 
-  test('opens Recent on the home page, with its page and the live version, never the demo files (D93)', async ({
+  test('opens Recent on the home page, with its page and the demo, loading nothing from it (D93, D101)', async ({
     page,
   }) => {
     const requested: string[] = [];
@@ -119,41 +131,39 @@ test.describe('the LociVision build page (D92)', () => {
     const first = page.locator('.news__item').first();
     await expect(first.locator('time')).toHaveAttribute('datetime', '2026-11-30');
     await expect(first.locator('.news__text')).toHaveText(
-      'Put LociVision online, a home memory for where things are: try a made-up home in your browser, or the live version, where Claude reads the photos you send. LociVision · Live version',
+      'Put LociVision online, a home memory for where things are: browse a made-up household with sample photos and readings Claude made in advance, or send a photo for Claude to read. LociVision · Try the demo',
     );
     await expect(first.getByRole('link', { name: 'LociVision' })).toHaveAttribute(
       'href',
       '/builds/locivision/',
     );
-    await expect(first.getByRole('link', { name: 'Live version' })).toHaveAttribute('href', LIVE);
+    await expect(first.getByRole('link', { name: 'Try the demo' })).toHaveAttribute('href', LIVE);
     await expect(first).not.toContainText('\u2014');
-    // The home page links the live version but loads nothing from it, nor the demo's files.
-    expect(requested.filter((url) => url.includes('/demos/locivision/'))).toEqual([]);
+    // The home page links the demo but loads nothing from it, and never names the old address.
+    expect(requested.filter((url) => url.includes('/demos/locivision'))).toEqual([]);
     expect(requested.filter((url) => url.startsWith(LIVE))).toEqual([]);
-    expect(await page.content()).not.toContain('/demos/locivision/');
+    expect(await page.content()).not.toContain('/demos/locivision');
   });
 });
 
-test.describe('the LociVision demo (D92)', () => {
-  // The first visit loads Pyodide and the packages (about 20 MB) from the preview server.
-  test.setTimeout(180_000);
-
-  test('opens from the build: its banner, then the floor plan, with no other host', async ({
-    page,
-  }) => {
-    const external = await isolate(page);
-    const errors: string[] = [];
-    page.on('pageerror', (error) => errors.push(String(error)));
-    await page.goto('/demos/locivision/');
-    const banner = page.getByTestId('demo-banner');
-    await expect(banner).toBeVisible();
-    // The app picks Chinese or English; the banner says the same in either.
-    await expect(banner).toContainText(/Demo: a made-up home|演示版：一个虚构的家/);
-    // Ready once the backend answers: the reset button is enabled and the plan is drawn.
-    await expect(page.getByTestId('demo-reset')).toBeEnabled({ timeout: 150_000 });
-    await expect(page.getByTestId('canvas-svg')).toBeVisible({ timeout: 30_000 });
-    await expect(page.locator('[data-testid^="zone-"]').first()).toBeVisible();
-    expect(errors).toEqual([]);
-    expect(external).toEqual([]);
-  });
+test.describe('the old demo address (D101)', () => {
+  for (const javaScriptEnabled of [true, false]) {
+    test(`lands on the demo on the Worker, ${javaScriptEnabled ? 'by script' : 'by refresh, without JavaScript'}`, async ({
+      browser,
+    }) => {
+      const context = await browser.newContext({ javaScriptEnabled });
+      const page = await context.newPage();
+      const reached = await standIn(page);
+      const errors: string[] = [];
+      page.on('pageerror', (error) => errors.push(String(error)));
+      // The page leaves for the demo while it loads: wait for the response, then for the URL.
+      await page.goto('/demos/locivision/', { waitUntil: 'commit' });
+      await page.waitForURL(`${LIVE}/`);
+      await expect(page.getByText('Stand-in for the demo')).toBeVisible();
+      // The script and the refresh may both start; either way the visitor lands on the demo.
+      expect([...new Set(reached)]).toEqual([`${LIVE}/`]);
+      expect(errors).toEqual([]);
+      await context.close();
+    });
+  }
 });

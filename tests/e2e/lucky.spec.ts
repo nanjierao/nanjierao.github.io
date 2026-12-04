@@ -27,6 +27,8 @@ test.describe("the Lucky's Purple Adventure build page (D96)", () => {
     );
     const play = page.getByRole('link', { name: 'Play the game' });
     await expect(play).toHaveAttribute('href', GAME);
+    // D101: a build's demo is its page's primary button, now that no demo is served from here.
+    await expect(play).toHaveClass(/button--primary/);
     await expect(play).toHaveAccessibleDescription(
       'Opens the game on Google AI Studio, where it is hosted. It loads its fonts from Google.',
     );
