@@ -18,7 +18,7 @@ interface Props {
 }
 
 const { build } = Astro.props;
-const { title, when, summary, datasheet, video, images, hardestBug, links, demo, live, code } =
+const { title, when, summary, datasheet, video, images, hardestBug, links, live, code } =
   build.data;
 const { Content } = await render(build);
 const themes = (await getThemes()).filter((theme) => build.data.themes.includes(theme.id));
@@ -34,22 +34,14 @@ const clips = clipsFor(build.id);
   {when && <p class="muted">{when}</p>}
   <p class="lede">{summary}</p>
 
-  {/* D92: the demo on this site, with what opening it loads, before anything else on the page. */}
-  {demo && (
-    <p class="build-demo">
-      <a class="button button--primary" href={demo.href} aria-describedby="build-demo-note">
-        Try it
-      </a>
-      <span id="build-demo-note" class="build-demo__note">
-        {demo.note}
-      </span>
-    </p>
-  )}
-  {/* D93: a live version run elsewhere, second to the demo on this site. */}
+  {/*
+    D93, D101: the build's demo, run elsewhere, as the page's one primary button, with what it
+    does. (D92's demo served from this site is retired.)
+  */}
   {live && (
     <p class="build-demo">
-      <a class="button" href={live.href} aria-describedby="build-live-note">
-        {live.label ?? 'Try the live version'}
+      <a class="button button--primary" href={live.href} aria-describedby="build-live-note">
+        {live.label ?? 'Try it'}
       </a>
       <span id="build-live-note" class="build-demo__note">
         {live.note}
