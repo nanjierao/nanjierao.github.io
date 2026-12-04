@@ -264,7 +264,7 @@ export const SKILLS: Array<{ area: string; items: string }> = [
   {
     area: 'Data and study design',
     items:
-      'Python (pandas, statsmodels), R, SQL; GEE, multilevel models, ANCOVA, bootstrap/jackknife, Holm and Benjamini–Hochberg control; inter-rater reliability; MAXQDA, Taguette; Qualtrics, MTurk; IRB protocols',
+      'Python (pandas, statsmodels), R, SQL; multilevel models, ANCOVA, paired t-tests with Wilcoxon signed-rank checks, mixed and repeated-measures MANOVA, bootstrap, Holm and Benjamini–Hochberg (FDR) control; inter-rater reliability; MAXQDA, Taguette; Qualtrics, MTurk; IRB protocols',
   },
   {
     area: 'Software and hardware',
