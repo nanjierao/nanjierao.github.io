@@ -844,10 +844,11 @@ describe('the LociVision scene, a made-up garage shelf (D94)', () => {
     // D101: the public demo of Dec 4, 2026, in the words the site uses (facts.md §7).
     expect(LOCI).toContain('10 photos per hour per IP address');
     expect(words).toContain('10 photos an hour per IP address in the public demo');
+    expect(LOCI).toContain('a made-up household and floor plan');
     expect(LOCI).toContain('four real photos of everyday spaces');
-    expect(LOCI).toContain('readings Claude made from them in advance');
+    expect(LOCI).toContain('readings Claude made in advance');
     expect(words).toContain(
-      'The demo opens with real photos of everyday spaces and readings Claude made from them in advance.',
+      'Its household is made up; it opens with sample photos, four of them real, and readings Claude made in advance.',
     );
     // The static demo is retired: the scene says nothing of a demo that calls no model.
     expect(words).not.toMatch(/calls no model|runs in your browser|live version/);
