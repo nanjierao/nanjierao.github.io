@@ -930,7 +930,7 @@ Optional (on Google Scholar, omitted from recent CVs — ask Jimmy): 饶正寿, 
 | Build | When | Facts | Media |
 |---|---|---|---|
 | CS-UDT flood digital twin (demo files on this site; the talk's version: 5.3) | 2026 | See 5.3 | demo files; `TODO` screenshots |
-| LociVision (demo on this site, D92; live version, D93; AWS backend, D100) | 2026 | See "LociVision" below | demo files; `TODO` screenshots |
+| LociVision (public demo on Jimmy's Cloudflare Worker, D93, D101; AWS backend, D100; the static demo this site served, D92, retired by D101) | 2026 | See "LociVision" below | the public demo; `TODO` screenshots |
 | Lucky's Purple Adventure (D96) | Dec 2, 2026 | See "Lucky's Purple Adventure" below | the game's own page |
 | LLM interest-extraction pipeline | ICALT 2026 study | Qualtrics front end, JavaScript backend, OpenAI API, five-step extraction prompt, no cross-call retention; used by 77 participants | `TODO` diagram |
 | Gaze + interaction-log study platform | ICIDS 2026 study (`TODO` build year) | WebGazer.js gaze stream synchronized with time-stamped scrubbing and keystrokes; each inferred episode anchored to a logged event to offset webcam gaze noise; N = 24 | `TODO` |
@@ -951,19 +951,41 @@ the words the site uses:
 - What it is: "LociVision is a home memory for where things are. Pins on a floor plan keep dated
   photo layers; Claude reads each photo and proposes what is there, and nothing is saved until
   the owner confirms."
-- Built with: Claude Code. Stack: FastAPI and React (in the demo, the backend runs in the
-  browser via Pyodide). Status: system built; evaluation not started.
-- The demo (/demos/locivision/): a static build. The app's real backend runs inside the
-  visitor's browser (Pyodide in a Web Worker) on a made-up home; there is no server and no
-  Claude call, and each visitor's changes stay in their own browser. The sample photos are
-  placeholders, and their answers were written by hand; the app's banner and its review screen
-  say so. The first visit downloads about 20 MB.
-- The app's source is private, and so is its history; the site links neither. The demo files are
-  served as they were built (built from that source at commit 60a8746) and are not edited here.
+- Built with: Claude Code. Stack: FastAPI and React. Status: system built; evaluation not
+  started. (Until D101 the Stack line added "in the demo, the backend runs in the browser via
+  Pyodide", which was said of the static demo below.)
+- The public demo since Dec 4, 2026 (D101), in Jimmy's words of that day: the new version,
+  deployed to the same Cloudflare Worker address, is bilingual ("中英双语（默认按浏览器语言，非中文
+  环境默认英文 `EN`）"), with "「预存真实示例 + 实时 AI」双轨模式（顶栏显示 `Demo Household · Live
+  AI`）"; "它不仅同样在浏览器内秒开加载虚构住户和真实预生成解读（零等待），还支持访客直接上传照片跑实时
+  Claude 识图与新增的「风水 × HCI（古典居室文本 × 环境心理学/HCI 文献）」受控空间解读（单 IP 每小时限
+  10 次）". What the site should say, in his words: "公开演示在浏览器内预载了一户虚构住户与真实模型生成
+  的示例记录（可直接浏览交互），同时接入了线上代理支持实时照片识图与受控空间解读（每 IP 每小时限 10 张
+  照片，支持中英双语）", in the site's plain style. In the words the site uses: it loads a made-up
+  household in the browser, with sample records from real model output, made in advance, to
+  browse at once; through a Cloudflare Worker, Claude reads photos a visitor sends and gives a
+  controlled spatial reading that pairs classical Chinese texts on the home (feng shui) with
+  environmental psychology and HCI research; 10 photos per hour per IP address; in English and
+  Chinese, following the browser's language (Chinese, or else English). The site does not name
+  the model the new version calls, or say what it does after the hourly limit or whether it
+  still runs Pyodide: his message of Dec 4 does not say.
+- The static demo (/demos/locivision/, D92), retired on Dec 4, 2026 (D101): Jimmy asked to
+  delete it, since its "Mock AI" badge, its "Claude not configured / mock mode" setting and
+  its "Mock ..." fallbacks made it look like a shell around fake data ("删除本仓库里 11 月 30 日那
+  套带 `Mock AI` 的旧静态构建产物，避免任何访客再看到旧界面（同时给仓库瘦身）"), and to put at its
+  address a minimal page that goes straight to the Worker, with a link as a fallback, so that
+  anyone with the old address reaches the new demo. What it was: a static build in which the
+  app's real backend ran inside the visitor's browser (Pyodide in a Web Worker) on a made-up
+  home; there was no server and no Claude call, and each visitor's changes stayed in their own
+  browser. The sample photos were placeholders, and their answers were written by hand; the
+  app's banner and its review screen said so. The first visit downloaded about 20 MB.
+- The app's source is private, and so is its history; the site links neither. The static demo's
+  files were served as they were built (built from that source at commit 60a8746) and were not
+  edited here; since D101 the repository holds none of them (they stay in its history).
   (The AWS backend is a separate, public repository: see below.)
 - Not on the site: numbers from the owner's log, study plans, results or hypotheses, commit
   counts, build time, real floor plans, family names and the city.
-- The live version (Jimmy, Dec 1, 2026; D93), in his words: it "calls `claude-sonnet-5-5`
+- The live version as of Dec 1, 2026 (Jimmy; D93), in his words: it "calls `claude-sonnet-5-5`
   through a Cloudflare Worker to extract items with Set-of-Mark coordinates and stacking
   relations on the made-up home, rate-limited to 10 photo analyses per hour per IP with
   automatic fallback to mock drafts". Address: https://locivision-demo.raon-3fc.workers.dev (it
@@ -979,17 +1001,19 @@ the words the site uses:
   inputs and outputs within 30 days of receipt (longer for inputs flagged under its Usage
   Policy). The build page's Privacy line says this in plain words; /privacy covers this site
   only, and the live version runs elsewhere.
+- `TODO(jimmy)`: whether the statement above still holds for the version of Dec 4, 2026 (D101),
+  with its spatial reading. The build page's Privacy line still says it.
 - The marks on /builds (Jimmy, Dec 1, 2026; D93): AI and LLMs, Web and dashboards, and Sensing
   and tracking (pins on the floor plan, Set-of-Mark grid localization, what is stacked on
   what); not 3D, XR and robots, Hardware or User study.
 - Recent on the home page (D93): an item dated Nov 30, 2026, linking the build page and the
-  live version.
+  demo (D101: "Try the demo").
 - Confirmed by Jimmy on Dec 1, 2026 (D92's open questions): the made-up household of the demo
   (a partner, a young child, grandparents nearby) may stay as it is; Pyodide's MPL-2.0 is
   accepted; the accessibility issues inside the demo app are fixed later, in its own build;
-  the 23 MB the demo adds to the repository is accepted.
+  the 23 MB the demo adds to the repository is accepted (moot since D101: the files left).
 - The home page's scene (Jimmy, Dec 1, 2026; D94; §5.8): LociVision on a made-up garage shelf.
-  Besides the lines above, it uses two things the demo on this site shows: its photos carry a
+  Besides the lines above, it uses two things the static demo showed (D92): its photos carry a
   4 × 4 grid (columns A to D, rows 1 to 4), and a thing that a newer photo covers is kept on
   record as buried, not gone (the demo marks such things "Buried"). The shelf, its things, the
   proposals (paint cans, an old rag proposed as work gloves, an extension cord) and the things to
