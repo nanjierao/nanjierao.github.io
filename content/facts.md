@@ -962,31 +962,36 @@ the words the site uses:
   10 次）". What the site should say, in his words: "公开演示在浏览器内预载了一户虚构住户与真实模型生成
   的示例记录（可直接浏览交互），同时接入了线上代理支持实时照片识图与受控空间解读（每 IP 每小时限 10 张
   照片，支持中英双语）", in the site's plain style.
-- The public demo as deployed (Jimmy, Dec 4, 2026, after he rebuilt it with real model output
-  and put it online; D101), in his words:
-  - The sample photos: "这次 `--real` 重建打包进公开 Demo 的 4 张示例照片是我自己实拍并公开授权使用的
-    真实生活/空间照片（搭配演示用的示例条目结构与 `claude-sonnet-5-5` 预先生成的真实中英双语解读），
-    而不是纯虚构合成图", so the site does not call the demo "a made-up home" (that stays for the
-    home page's drawing, which is made up).
-  - Pyodide: "公开 Demo 的 FastAPI + SQLite 后端依然通过 Pyodide 在访客浏览器本地运行（实时识图与空间
-    解读走 Cloudflare Worker 代理）".
-  - The model: "实时识图与受控空间解读在 Worker 白名单里锁定的模型均为 `claude-sonnet-5-5`".
-  - The limit and the fallback: the photo reading and the spatial reading share one rate limiter
-    ("识图与空间解读合计每 IP 每小时 10 次"); "超过每小时 10 次限流或访客在首次上传提示点「Not now」时，
-    回退到本地示例结果（Sample result）".
-  - What it keeps: "Cloudflare Worker 与 KV 依然不保存任何照片或解读内容（仅流式转发请求并保存 1 小时
-    到期的哈希 IP 计数）；当访客选择发送照片时，照片经加密代理发往 Claude API，本站服务器不留存，后续由
-    Anthropic 按其 API 数据条款处理". This confirms for the new version the statement of Dec 1 below.
-- In the words the site uses: a demo workspace preloaded with four real photos of everyday
-  spaces that Jimmy took (on the build page, "that I took"), demo records, and readings Claude
-  made from them in advance, to browse at once; through a Cloudflare Worker, Claude reads photos
-  a visitor sends and gives a controlled spatial reading that pairs classical Chinese texts on
-  the home (feng shui) with environmental psychology and HCI research; photo readings and
-  spatial readings together, 10 per hour per IP address (on the home page, 10 photos per hour
-  per IP address); past the limit, or after "Not now", a sample result; the model,
+- The public demo as deployed (Jimmy, Dec 4, 2026, in two messages after he rebuilt it with real
+  model output, put it online and checked it there; D101). The later message is the final word;
+  in his words:
+  - The sample: "线上 Worker 演示在虚构住户（`Demo Household · Live AI`）框架下，预载了 4 张去除了
+    EXIF 的日常空间实拍示例照片与 6 张插画/占位图，以及 `claude-sonnet-5-5` 预先生成的真实中英双语
+    记录与空间解读", and the site should say "住户与平面图是虚构的，里面预载了示例照片和真实模型预先
+    生成的记录与解读", without calling the real photos made up. (The earlier message: the four
+    photos are his own, "我自己实拍并公开授权使用的真实生活/空间照片".) This repository holds none of
+    them (D101).
+  - Pyodide: "公开 Demo 的 FastAPI + SQLite 后端依然通过 Pyodide 在访客浏览器本地运行，仅实时识图与
+    空间解读走 Cloudflare Worker 流式代理".
+  - The model: "实时识图与受控空间解读锁定的模型均为 `claude-sonnet-5-5`".
+  - The limit and the fallback: the photo reading and the spatial reading share one KV rate
+    limiter ("实时识图与受控空间解读合计每 IP 每小时 10 次"); "超过每小时 10 次限流或访客在知情弹窗点
+    「Not now」不发送照片时，自动回退到本地示例结果（Sample result）".
+  - What it keeps: "Cloudflare Worker 与 KV 依然不保存任何照片或解读内容，仅保存 1 小时到期的哈希
+    IP 计数；访客首次发送照片前会看到单次知情提示，照片经 Worker 转发给 Claude API，本站服务器不留存，
+    后续由 Anthropic 按其 API 条款处理". This confirms for the new version the statement of Dec 1
+    below.
+- In the words the site uses: a made-up household and floor plan, preloaded with sample pictures
+  (four real photos of everyday spaces, with their metadata removed, and six illustrations or
+  placeholders) and records and readings Claude made in advance, in Chinese and English, to
+  browse at once; through a Cloudflare Worker, Claude reads photos a visitor sends and gives a
+  controlled spatial reading that pairs classical Chinese texts on the home (feng shui) with
+  environmental psychology and HCI research; photo readings and spatial readings together, 10
+  per hour per IP address (on the home page, 10 photos per hour per IP address); past the limit,
+  or after "Not now", a sample result; before the first photo, a one-time notice; the model,
   claude-sonnet-5-5, for live readings and those made in advance; the FastAPI and SQLite backend
-  in the browser via Pyodide; in English and Chinese, following the browser's language (Chinese,
-  or else English).
+  in the browser via Pyodide, with only the live readings through the Worker; in English and
+  Chinese, following the browser's language (Chinese, or else English).
 - The static demo (/demos/locivision/, D92), retired on Dec 4, 2026 (D101): Jimmy asked to
   delete it, since its "Mock AI" badge, its "Claude not configured / mock mode" setting and
   its "Mock ..." fallbacks made it look like a shell around fake data ("删除本仓库里 11 月 30 日那
@@ -1020,10 +1025,9 @@ the words the site uses:
   Policy). The build page's Privacy line says this in plain words; /privacy covers this site
   only, and the live version runs elsewhere.
 - Confirmed for the version of Dec 4, 2026 (Jimmy, that day; D101): the Worker and KV keep no
-  photos and no readings, only the hashed counts for an hour; a photo goes out only when the
-  visitor chooses to send one, through the Worker over encrypted connections to the Claude API;
-  Anthropic then handles it under its API data terms (his words are in the bullet on the public
-  demo above).
+  photos and no readings, only the hashed counts for an hour; before the first photo the visitor
+  sees a one-time notice; a photo goes through the Worker to the Claude API; Anthropic then
+  handles it under its API terms (his words are in the bullet on the public demo above).
 - The marks on /builds (Jimmy, Dec 1, 2026; D93): AI and LLMs, Web and dashboards, and Sensing
   and tracking (pins on the floor plan, Set-of-Mark grid localization, what is stacked on
   what); not 3D, XR and robots, Hardware or User study.
