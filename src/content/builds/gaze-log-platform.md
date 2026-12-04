@@ -1,7 +1,7 @@
 ---
 title: Gaze and interaction-log study platform
 when: ICIDS 2026 study
-order: 5
+order: 6
 summary: A remote study platform that synchronizes a webcam gaze stream with time-stamped video scrubbing and keystrokes.
 datasheet:
   - { label: Gaze, value: WebGazer.js gaze stream }
