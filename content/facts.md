@@ -961,14 +961,32 @@ the words the site uses:
   Claude 识图与新增的「风水 × HCI（古典居室文本 × 环境心理学/HCI 文献）」受控空间解读（单 IP 每小时限
   10 次）". What the site should say, in his words: "公开演示在浏览器内预载了一户虚构住户与真实模型生成
   的示例记录（可直接浏览交互），同时接入了线上代理支持实时照片识图与受控空间解读（每 IP 每小时限 10 张
-  照片，支持中英双语）", in the site's plain style. In the words the site uses: it loads a made-up
-  household in the browser, with sample records from real model output, made in advance, to
-  browse at once; through a Cloudflare Worker, Claude reads photos a visitor sends and gives a
-  controlled spatial reading that pairs classical Chinese texts on the home (feng shui) with
-  environmental psychology and HCI research; 10 photos per hour per IP address; in English and
-  Chinese, following the browser's language (Chinese, or else English). The site does not name
-  the model the new version calls, or say what it does after the hourly limit or whether it
-  still runs Pyodide: his message of Dec 4 does not say.
+  照片，支持中英双语）", in the site's plain style.
+- The public demo as deployed (Jimmy, Dec 4, 2026, after he rebuilt it with real model output
+  and put it online; D101), in his words:
+  - The sample photos: "这次 `--real` 重建打包进公开 Demo 的 4 张示例照片是我自己实拍并公开授权使用的
+    真实生活/空间照片（搭配演示用的示例条目结构与 `claude-sonnet-5-5` 预先生成的真实中英双语解读），
+    而不是纯虚构合成图", so the site does not call the demo "a made-up home" (that stays for the
+    home page's drawing, which is made up).
+  - Pyodide: "公开 Demo 的 FastAPI + SQLite 后端依然通过 Pyodide 在访客浏览器本地运行（实时识图与空间
+    解读走 Cloudflare Worker 代理）".
+  - The model: "实时识图与受控空间解读在 Worker 白名单里锁定的模型均为 `claude-sonnet-5-5`".
+  - The limit and the fallback: the photo reading and the spatial reading share one rate limiter
+    ("识图与空间解读合计每 IP 每小时 10 次"); "超过每小时 10 次限流或访客在首次上传提示点「Not now」时，
+    回退到本地示例结果（Sample result）".
+  - What it keeps: "Cloudflare Worker 与 KV 依然不保存任何照片或解读内容（仅流式转发请求并保存 1 小时
+    到期的哈希 IP 计数）；当访客选择发送照片时，照片经加密代理发往 Claude API，本站服务器不留存，后续由
+    Anthropic 按其 API 数据条款处理". This confirms for the new version the statement of Dec 1 below.
+- In the words the site uses: a demo workspace preloaded with four real photos of everyday
+  spaces that Jimmy took (on the build page, "that I took"), demo records, and readings Claude
+  made from them in advance, to browse at once; through a Cloudflare Worker, Claude reads photos
+  a visitor sends and gives a controlled spatial reading that pairs classical Chinese texts on
+  the home (feng shui) with environmental psychology and HCI research; photo readings and
+  spatial readings together, 10 per hour per IP address (on the home page, 10 photos per hour
+  per IP address); past the limit, or after "Not now", a sample result; the model,
+  claude-sonnet-5-5, for live readings and those made in advance; the FastAPI and SQLite backend
+  in the browser via Pyodide; in English and Chinese, following the browser's language (Chinese,
+  or else English).
 - The static demo (/demos/locivision/, D92), retired on Dec 4, 2026 (D101): Jimmy asked to
   delete it, since its "Mock AI" badge, its "Claude not configured / mock mode" setting and
   its "Mock ..." fallbacks made it look like a shell around fake data ("删除本仓库里 11 月 30 日那
@@ -1001,8 +1019,11 @@ the words the site uses:
   inputs and outputs within 30 days of receipt (longer for inputs flagged under its Usage
   Policy). The build page's Privacy line says this in plain words; /privacy covers this site
   only, and the live version runs elsewhere.
-- `TODO(jimmy)`: whether the statement above still holds for the version of Dec 4, 2026 (D101),
-  with its spatial reading. The build page's Privacy line still says it.
+- Confirmed for the version of Dec 4, 2026 (Jimmy, that day; D101): the Worker and KV keep no
+  photos and no readings, only the hashed counts for an hour; a photo goes out only when the
+  visitor chooses to send one, through the Worker over encrypted connections to the Claude API;
+  Anthropic then handles it under its API data terms (his words are in the bullet on the public
+  demo above).
 - The marks on /builds (Jimmy, Dec 1, 2026; D93): AI and LLMs, Web and dashboards, and Sensing
   and tracking (pins on the floor plan, Set-of-Mark grid localization, what is stacked on
   what); not 3D, XR and robots, Hardware or User study.
