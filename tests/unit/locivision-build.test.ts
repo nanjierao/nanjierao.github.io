@@ -122,7 +122,7 @@ describe('the home page Topics (D102)', () => {
     ).items.find((item) => item.id === 'methods')!;
     for (const text of [mixed.blurb!, methods.a])
       expect(text).not.toMatch(/\bGEE\b|jackknife|bootstrap|estimating equations/i);
-    // The skills list (facts.md §12, on /cv) keeps them until Jimmy says otherwise.
+    // On /cv, Jimmy dropped GEE and jackknife and kept bootstrap (D103; tests/unit/content.test.ts).
     expect(FACTS).toContain('So the site no longer names them as his research');
   });
 });

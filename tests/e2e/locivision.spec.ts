@@ -186,6 +186,75 @@ test.describe('the LociVision build page (D92)', () => {
     ]);
   });
 
+  test('keeps its three tables inside a 375 px phone, light and dark, and readable (D103)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      await page.goto('/builds/locivision/');
+      // The page never scrolls sideways; each table sits in a frame that scrolls on its own.
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), colorScheme).toBe(
+        375,
+      );
+      const frames = page.locator('main .table-wrap');
+      await expect(frames).toHaveCount(3);
+      for (const frame of await frames.all()) {
+        const box = await frame.evaluate((el) => {
+          const { left, right } = el.getBoundingClientRect();
+          return { left, right, overflowX: getComputedStyle(el).overflowX };
+        });
+        expect(box.left, colorScheme).toBeGreaterThanOrEqual(16);
+        expect(box.right, colorScheme).toBeLessThanOrEqual(375 - 16);
+        expect(box.overflowX, colorScheme).toBe('auto');
+      }
+      // Only the comparison is wider than a phone; it scrolls inside its frame.
+      expect(await frames.nth(2).evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+      // Under a header that spans rows, every "What" cell starts at the same place, in the same
+      // weight: the rows that continue a group do not take the first column's style.
+      const what = await frames
+        .nth(1)
+        .locator('tbody td:not(:last-child)')
+        .evaluateAll((cells) =>
+          cells.map((td) => [
+            Math.round(td.getBoundingClientRect().left),
+            getComputedStyle(td).fontWeight,
+          ]),
+        );
+      expect(what).toHaveLength(7);
+      expect(new Set(what.map(([left, weight]) => `${left} ${weight}`)).size, colorScheme).toBe(1);
+      // Every header, caption and cell against the page behind it, at 4.5:1 or more. (axe cannot
+      // judge the comparison's cells: its frame paints edge shadows with gradients.)
+      const low = await frames.evaluateAll((all) => {
+        const rgb = (color: string) => color.match(/[\d.]+/g)!.map(Number);
+        const luminance = ([r, g, b]: number[]) => {
+          const f = (v: number) =>
+            (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+          return 0.2126 * f(r!) + 0.7152 * f(g!) + 0.0722 * f(b!);
+        };
+        const behind = (el: Element) => {
+          for (let e: Element | null = el; e; e = e.parentElement) {
+            const color = rgb(getComputedStyle(e).backgroundColor);
+            if ((color[3] ?? 1) === 1) return color;
+          }
+          return [255, 255, 255];
+        };
+        return all
+          .flatMap((frame) => [...frame.querySelectorAll('caption, th, td')])
+          .filter((cell) => cell.textContent!.trim())
+          .map((cell) => {
+            const [a, b] = [rgb(getComputedStyle(cell).color), behind(cell)].map(luminance);
+            return {
+              text: cell.textContent!.trim().slice(0, 40),
+              ratio: (Math.max(a!, b!) + 0.05) / (Math.min(a!, b!) + 0.05),
+            };
+          })
+          .filter(({ ratio }) => ratio < 4.5);
+      });
+      expect(low, colorScheme).toEqual([]);
+    }
+  });
+
   test('carries the AI, sensing and web marks on /builds, and no other (D93)', async ({ page }) => {
     await page.goto('/builds/');
     const areas = (await page.locator('.matrix thead th.matrix__area').allTextContents()).map(
