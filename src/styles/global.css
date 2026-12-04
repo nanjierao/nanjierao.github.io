@@ -345,6 +345,13 @@ hr {
   font-weight: 600;
 }
 
+/* Under a row header that spans rows, the next rows begin with a data cell in the second column:
+   it keeps that column's padding and weight, not the first column's (D103). */
+.table-wrap tr:has(> th[rowspan]) ~ tr > td:first-child {
+  padding-left: var(--space-3);
+  font-weight: normal;
+}
+
 /* A table with long cells: on a narrow screen it keeps readable columns and scrolls sideways
    inside its own frame, which can take keyboard focus. The page itself never scrolls sideways. */
 .table-wrap--wide table {

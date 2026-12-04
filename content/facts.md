@@ -1336,17 +1336,22 @@ outside review.
   Kinect; motion-capture teleoperation (NVIDIA Jetson); Tobii Pro Glasses 3; WebGazer.js.
 - AI/ML: PyTorch, TensorFlow, scikit-learn, OpenCV; LLM pipelines (OpenAI, Claude, Gemini) with
   structured outputs, retrieval, tool use; sentence-transformer embeddings; grounding audits.
-- Data & study design: Python (pandas, statsmodels), R, SQL; GEE, multilevel models, ANCOVA,
-  bootstrap/jackknife, Holm and Benjamini–Hochberg control; inter-rater reliability; MAXQDA,
-  Taguette; Qualtrics, MTurk; IRB protocols.
-  - GEE and bootstrap/jackknife (checked Dec 4, 2026, D102, at Jimmy's request): this skills
-    line, from his first upload of this file (Oct 27, 2026), is their only source here. No study
-    in §5, its tables of designs and analyses included, used them: the dissertation's Study 1
-    used ANCOVA with Benjamini–Hochberg adjustment, Study 2 paired t-tests with Wilcoxon
-    signed-rank checks, and the papers t-tests and ANOVAs. So the site no longer names them as his research's methods
-    (the home page's "mixed methods" word and /ask's answer on methods), and keeps them only in
-    this skills list, on /cv. `TODO(jimmy)`: keep GEE and bootstrap/jackknife in the skills list
-    (from other work, such as a draft analysis or a course), or drop them?
+- Data & study design: Python (pandas, statsmodels), R, SQL; multilevel models, ANCOVA, paired
+  t-tests with Wilcoxon signed-rank checks, mixed and repeated-measures MANOVA, bootstrap, Holm and
+  Benjamini–Hochberg (FDR) control; inter-rater reliability; MAXQDA, Taguette; Qualtrics, MTurk;
+  IRB protocols.
+  - GEE, jackknife and bootstrap (checked Dec 4, 2026, D102, at Jimmy's request): this line, from
+    his first upload of this file (Oct 27, 2026), was their only source here. No study in §5, its
+    tables of designs and analyses included, used them: the dissertation's Study 1 used ANCOVA
+    with Benjamini–Hochberg adjustment, Study 2 paired t-tests with Wilcoxon signed-rank checks,
+    and the papers t-tests and ANOVAs. So the site no longer names them as his research's methods
+    (the home page's "mixed methods" word, and the Q&A library's answer on methods, which no page
+    shows yet).
+  - Jimmy's word on this line (Dec 4, 2026, D103): drop GEE and jackknife, keep bootstrap, and list
+    what his final dissertation uses: ANCOVA, paired t-tests with Wilcoxon checks, mixed and
+    repeated-measures MANOVA, and Benjamini–Hochberg FDR control. The line above reads so, and
+    /cv shows it. MANOVA rests on his word: §5's tables of designs and analyses do not name it, so
+    no study's analysis on the site does either. Multilevel models and Holm stay as they were.
 - Software & hardware: TypeScript/JavaScript (React), Node.js, Flask, Java/Android, C/C++, C#;
   Docker Compose, Git; microcontrollers (TI, micro:bit, Jetson), PCB CAD, FPGA, soldering,
   3D printing.

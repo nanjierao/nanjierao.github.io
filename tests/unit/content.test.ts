@@ -21,7 +21,7 @@ import {
 } from '../../src/lib/visibility.ts';
 import { isSelf } from '../../src/lib/format.ts';
 import { FLAGS, PERSON, POSITIONING } from '../../src/data/site.ts';
-import { STATUS } from '../../src/data/cv.ts';
+import { SKILLS, STATUS } from '../../src/data/cv.ts';
 import { CLASS_STUDY_FORBIDDEN, VENUE_YEAR } from './class-study-patterns.ts';
 
 const ROOT = join(import.meta.dirname, '..', '..');
@@ -735,5 +735,37 @@ describe('the background art credit on /credits (facts.md §17, D81)', () => {
   it('says only what Jimmy said about the photos: where, not who took them', () => {
     expect(art).not.toMatch(/\bI (?:photographed|took)\b|\bmy photos?\b/);
     expect(section).toMatch(/Who took them is not said/);
+  });
+});
+
+describe("the CV's skills list (facts.md §12; D103)", () => {
+  const facts = readFileSync(join(ROOT, 'content', 'facts.md'), 'utf8');
+  const section = facts.slice(facts.indexOf('## 12. Skills'), facts.indexOf('## 13. Links'));
+  /** Each top-level bullet of §12 as area and items, on one line, without the final period. */
+  const lines = [
+    ...section.matchAll(/^- ([^:\n]+): ([\s\S]*?)(?=\n {2}- |\n- |\s*(?![\s\S]))/gm),
+  ].map(([, area, items]) => ({
+    area: area!.replace(/ & /g, ' and '),
+    items: items!.replace(/\s+/g, ' ').replace(/\.$/, ''),
+  }));
+
+  it('shows on /cv each area of facts.md §12 as it stands there', () => {
+    expect(SKILLS).toEqual(lines.filter(({ area }) => area !== 'Not a skill to list'));
+  });
+
+  it('lists the methods Jimmy named on Dec 4, 2026, and not GEE or jackknife', () => {
+    const data = SKILLS.find(({ area }) => area === 'Data and study design')!.items;
+    expect(data).not.toMatch(/\bGEE\b|jackknife|estimating equations/i);
+    for (const method of [
+      'ANCOVA',
+      'paired t-tests with Wilcoxon signed-rank checks',
+      'mixed and repeated-measures MANOVA',
+      'bootstrap',
+      'Benjamini–Hochberg (FDR) control',
+    ])
+      expect(data).toContain(method);
+    expect(section.replace(/\s+/g, ' ')).toContain(
+      "Jimmy's word on this line (Dec 4, 2026, D103): drop GEE and jackknife, keep bootstrap",
+    );
   });
 });
