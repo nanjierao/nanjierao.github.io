@@ -1,8 +1,9 @@
 // LociVision's old demo address (D101). The static build that public/demos/locivision/ held
 // (D92) is retired: its "Mock AI" copy is gone, and the folder holds one small page that sends
 // anyone with the old address to the public demo Jimmy runs on a Cloudflare Worker, the address
-// the build page links (D93). The page must go there before it draws anything, with a script and
-// a refresh, and keep a plain link for a browser that does neither.
+// the build page links (D93): LociVision's own path there, not the spatial reading's (D104). The
+// page must go there before it draws anything, with a script and a refresh, and keep a plain link
+// for a browser that does neither.
 //
 // With LOCIVISION_FORBIDDEN_STRINGS set to a local copy of the private list of household strings
 // (one per line, "#" for comments; never committed here), the folder is scanned for them. It
@@ -31,8 +32,8 @@ function files(dir: string): string[] {
 }
 
 describe('the old LociVision demo address (D101)', () => {
-  it('sends visitors to the demo the build page links, on the Worker Jimmy runs (D93)', () => {
-    expect(TARGET).toBe('https://locivision-demo.raon-3fc.workers.dev');
+  it('sends visitors to the demo the build page links, on the Worker Jimmy runs (D93, D104)', () => {
+    expect(TARGET).toBe('https://locivision-demo.raon-3fc.workers.dev/demos/locivision/');
   });
 
   it('holds the redirect page alone: none of the static build is left', () => {
@@ -65,7 +66,7 @@ describe('the old LociVision demo address (D101)', () => {
         .replace(/<[^>]+>/g, ' ')
         .replace(/\s+/g, ' ')
         .trim(),
-    ).toBe('The LociVision demo is at locivision-demo.raon-3fc.workers.dev .');
+    ).toBe('The LociVision demo is at locivision-demo.raon-3fc.workers.dev/demos/locivision/ .');
   });
 
   it('names no other address, and nothing of the old copy', () => {

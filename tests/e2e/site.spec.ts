@@ -23,6 +23,7 @@ const PAGES = [
   '/builds/',
   '/builds/cs-udt/',
   '/builds/locivision/',
+  '/builds/fengshui-hci/',
   '/builds/lucky-purple-adventure/',
   '/builds/interest-extraction-pipeline/',
   '/builds/gaze-log-platform/',

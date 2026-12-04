@@ -1,7 +1,7 @@
 ---
 title: Lucky's Purple Adventure
 when: Dec 2, 2026
-order: 3
+order: 4
 summary: A small game I built in Google AI Studio with Gemini so my young daughter could rehearse joining play, taking turns and being okay on her own.
 datasheet:
   - { label: Built with, value: 'Google AI Studio (Gemini), on Dec 2, 2026' }

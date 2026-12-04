@@ -70,8 +70,9 @@ teaching (teaching assistant for eight courses at UF, Fall 2021 to Fall 2026, D8
                        the full archive, under the same tab (D90)
 /demos/csudt           CS-UDT flood digital twin (existing demo files)
 /demos/locivision      A redirect to LociVision's public demo on Jimmy's Cloudflare Worker (D101;
-                       the static build of D92 is retired); /builds/locivision has one "Try it"
-                       to that demo (D93, D101)
+                       the static build of D92 is retired), at its own path there (D104);
+                       /builds/locivision has one "Try it" to that demo (D93, D101), and
+                       /builds/fengshui-hci one to the spatial reading's, on the same Worker
 /talks/dtrue-2026      Talk page (the talk's QR codes open the talk's version of the demo, D87)
 /teaching · /cv (HTML + PDF) · /about · /privacy · /credits · /404
 /ambience/findings.json Built data, not a page: the backgrounds' findings (D80)
@@ -242,9 +243,9 @@ Full spec and copy: `content/life-portal.md`. Five acts:
   puppet system's page lists five "Development clips" as plain links with their lengths, and the
   home page's Kinect scene two clips of an early in-person classroom prototype (D85,
   `src/data/clips.ts`): no thumbnail, no player, no script. A build's page may go deeper in its
-  Markdown body, under the datasheet: LociVision's explains how its spatial reading is built and
-  tested and sets its public demo beside the AWS variant (D102), with tables that may run wider
-  than the text.
+  Markdown body, under the datasheet: LociVision's sets its public demo beside the AWS variant
+  (D102), and the spatial reading's own page (/builds/fengshui-hci/, D104) explains how it is
+  built and tested, with tables that may run wider than the text.
 - **Teaching**: the intro line, then the UF courses Jimmy assisted in as a table (Term, Course,
   Instructor, Notes; newest first) with one line below it, a Mentoring section, Before UF and
   Teaching interests; facts.md §8 and §9. The page uses no em dash, its title included (D88).
