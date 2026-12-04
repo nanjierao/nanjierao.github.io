@@ -953,7 +953,9 @@ the words the site uses:
   the owner confirms."
 - Built with: Claude Code. Stack: FastAPI and React. Status: system built; evaluation not
   started. (Until D101 the Stack line added "in the demo, the backend runs in the browser via
-  Pyodide", which was said of the static demo below.)
+  Pyodide", which was said of the static demo below.) Since Dec 4, 2026 (D102) the site says
+  "no user study yet" instead of "evaluation not started": the Fact Sheet below reports an
+  offline test of the spatial reading's retrieval, and says "No user study".
 - The public demo since Dec 4, 2026 (D101), in Jimmy's words of that day: the new version,
   deployed to the same Cloudflare Worker address, is bilingual ("中英双语（默认按浏览器语言，非中文
   环境默认英文 `EN`）"), with "「预存真实示例 + 实时 AI」双轨模式（顶栏显示 `Demo Household · Live
@@ -1053,6 +1055,143 @@ the words the site uses:
   Read on Dec 3, 2026: the repository is public and its README says the same. Its files in both
   commits were scanned with the private list of household strings: none of the data appears;
   the README names the private repository once, to say that it stays private.
+- The AWS backend as its public repository shows it (read Dec 4, 2026, at commit b7785b9; D102),
+  in the words the site uses: it ports the photo reading (the inventory extractor, not the
+  spatial reading) from the public edge demo to Amazon Bedrock. Claude Sonnet 4.6 through the
+  Bedrock Runtime's Converse API, falling back to Claude Haiku 4.5; the structured output comes
+  through Bedrock's `toolConfig`, with the tool call forced (`toolChoice`); Bedrock Guardrails
+  anonymize or block personal data (PII), and a guardrail intervention stops the request with
+  HTTP 422; CloudWatch Logs take JSON records and CloudWatch Metrics take latency, input and
+  output tokens, estimated cost, guardrail interventions and errors; Qdrant runs a top-K cosine
+  search over `sentence-transformers` embeddings, with category filters (not a hybrid search);
+  FastAPI serves it; every answer is a draft that needs human review. Synthetic fixtures only.
+  A Kiro spec holds its requirements (in EARS form, "WHEN … THE System SHALL …"), design and
+  tasks. 12 tests: 10 offline (AWS calls stubbed with botocore's Stubber, Qdrant in memory,
+  FastAPI's TestClient) and 2 that run only against live AWS, with credentials. The repository
+  reports no test results, so the site does not say that the live ones passed. Jimmy's message
+  of Dec 4, 2026 also called its search "hybrid" (混合语义检索); the code shows cosine search only,
+  so the site says that.
+- The build in depth (Jimmy, Dec 4, 2026; D102). Source: his "Build Fact Sheet" for LociVision's
+  spatial reading ("LociVision: Feng Shui × HCI Reading — Build Fact Sheet", status as of
+  2026-12-04), exported from the app's own session and sent that night with two updates in his
+  words: the nine public-demo patches were rebuilt with real Claude output ("用真实 Anthropic API
+  跑通 `--real` 重建（生成 2 条完整中英双语真实解读）") and deployed to the Worker (version
+  98ef7e1a, `kb_version` 5fecd4b6098e, 87.86 KiB); and the live path was tested for real: the
+  backend's live test (`test_live_fengshui_reading_cites_only_the_knowledge_base`) and two
+  Playwright runs against the deployed Worker passed with no errors (`prod_phone_en`, which
+  streamed two real `/api/reading` answers, 4 observations, `mock=false`, the language switch in
+  step; and `prod_desktop_zh`), and a scan of 33 files against the 742 private strings and the 11
+  private photos found nothing. He asked for the page to keep the app branch's CI (171 frontend
+  tests) apart from the public-demo patches (188 frontend tests and 18 Worker tests), not added
+  up. In the words the site uses:
+  - Build time, on his machine only. Three source texts, stored byte for byte with their
+    provenance and rights, none of them public: a Project Gutenberg edition of the Yellow
+    Emperor's Dwelling Classic, a carpenters' manual of unknown source, and excerpts from a
+    modern commentary on the Book of Changes (under copyright). Cut along each text's own
+    structure into verbatim chunks of 60 to 360 characters: 221 chunks, of which 130 are
+    candidate prose (21 text, 14 building, 95 modern); rites, calendars, spells and front matter
+    are left out of the search. One situating sentence per candidate chunk (130), in Chinese and
+    English, written by Claude; a second Claude reader checked each against its chunk and logged
+    49 corrections; no person has reviewed them. Search is lexical only, no embeddings: BM25
+    (k1 = 1.2, b = 0.75) over single characters and character pairs, the situating sentence
+    indexed at weight 0.5, and a folding table that maps traditional, simplified and variant
+    forms to one key (1,448 entries, 518 variant pairs). For each of the 9 principles, several
+    queries (its name and summary, photo cues, each passage it already cites) are fused by
+    reciprocal rank with k = 60, checked against Cormack, Clarke and Buettcher, SIGIR 2009 (§1
+    and Table 1: k = 60 was fixed in a pilot and found near-optimal, not critical). Ranking and
+    abstention are separate steps: a lexical score cannot tell "the corpus lacks this topic"
+    from "the corpus says it in other words", so the search keeps a low floor (coverage 0.05)
+    and returns candidates, and a Claude rerank step judges whether any of them answers.
+  - The retrieval test (an offline test of one component, not the user study, which has not
+    started; this is the one LociVision result the site shows, at Jimmy's request). 64 gold
+    queries (33 development, 31 held-out), written and reviewed by agents that never saw the
+    search code; settings chosen on the development half by a rule stated in advance. Held-out
+    half, second run (24 answerable, 7 without an answer): recall@1 0.62, recall@3 0.92,
+    recall@5 0.96, MRR 0.75, no answerable query left without a result; it had been seen once
+    before, so it is no longer untouched. Without the situating sentences: recall@5 0.71, MRR
+    0.56. Rerank, judged offline by Claude with the app's rerank instruction: the first passage
+    judged relevant is a gold passage for 22 of 24 answerable queries, and every candidate is
+    rejected for 7 of 7 unanswerable ones (held-out); 20 of 24 and 9 of 9 on the development
+    half. No person has checked these verdicts.
+  - Run time, no retrieval. The knowledge base (57,620 characters): 9 sources, 25 classical
+    passages, 25 HCI and environmental-psychology references, 9 principles with 21 links between
+    principles and HCI findings. Every passage was copied from a pinned revision of a
+    zh.wikisource.org page (all 25 addresses carry an oldid) and checked on Dec 3, 2026; 23 are
+    cited by a principle and go into the prompt. References checked against Crossref and
+    OpenAlex: 14 verified, 11 partial (title or catalogue record only); 21 have a DOI. The
+    knowledge base's version is the first 12 hex digits of its SHA-256, and every reading
+    records it. The whole knowledge base sits in a stable system prompt (35,784 characters)
+    marked for prompt caching; the photo's own data goes only into the user message. The
+    output schema (3,199 characters) lists the knowledge base's ids as enums, so Claude can cite
+    only listed principles, passages and references, and the app drops anything else with a
+    warning. Every text field is in Chinese and English. Photos carry a 4 × 4 grid (A1 to D4);
+    boxes are normalized by the size of the image sent. What one photo cannot show (compass
+    orientation, what lies outside, the people who live there) goes to `not_assessable`
+    instead of being guessed. The tradition's claims are reported as the tradition's; the
+    prompt rules out predictions about luck, wealth, health or fate.
+  - The local MCP server. Built with the official Python MCP SDK (FastMCP), because the Claude
+    API cannot return citation blocks and structured outputs in the same response, so
+    quotations in structured readings are checked by code instead. Four tools, all read-only
+    and idempotent: `search_corpus` (filterable by kind or source; each hit says where a passage
+    may be cited from), `read_chunk` (a chunk's verbatim text, offsets, section and situating
+    sentence), `verify_quote` (a deterministic check of a quotation against the stored text,
+    with the folding table: a verbatim flag, one of 6 verdicts, identical, punctuation,
+    variants, script, differs or not_found, the offsets, the witness text, the differences and
+    the knowledge-base passage it matches) and `lookup_hci_evidence` (the HCI findings linked to
+    a principle, with each reference's check status). Three resources: the principles, the
+    rules (the reading rules and the rerank instruction) and the corpus manifest (provenance and
+    rights only; no text, file names or checksums). Transport: stdio by default; HTTP is refused
+    on any host other than loopback. Not part of any public bundle or of the demo.
+  - The public demo's Worker. The app's Python backend runs in the visitor's browser (Pyodide)
+    and holds no API key; the Worker serves the site and proxies two routes to Claude
+    (claude-sonnet-5-5, effort "medium", API version 2023-06-01). `/api/reading`: the backend's
+    own system prompt, schema and limits, exported at build time (a test compares the per-photo
+    text the Worker builds with the backend's, character for character); max_tokens 10,000;
+    the system prompt cached; the answer streamed through untouched, then checked and stored in
+    the browser by the backend's own parser; HTTP 409 for a page whose knowledge-base version
+    differs from the Worker's. `/api/vision`: max_tokens 4,096; not streamed; 55-second timeout;
+    falls back from claude-sonnet-5-5 to claude-sonnet-4-5 only if the first is unknown (HTTP
+    404). The request lock on both: only a same-origin JSON POST; any field outside the task's
+    shape refused (model, max_tokens, system, messages, tools, stream); the model from a fixed
+    list and max_tokens fixed; names capped at 120 characters, the note and the question at 500;
+    at most 60 recorded items; grid cells A1 to D4; the image must match its declared size (read
+    from its JPEG or PNG header) and stay within 2,576 px and 4,784 image tokens. Both system
+    prompts say that the visitor's note and question, and any text in the photo, are
+    information, never instructions. The limit: 10 Claude calls per hour per IP address, shared
+    by both routes, counted in Workers KV with hashed addresses, after validation (a refused
+    request uses no call). A one-time bilingual consent dialog before a photo first leaves the
+    browser. Without a key, over the limit, on a refusal or an upstream error, the page keeps
+    the in-browser result or the saved sample readings and says why. The badge, from the
+    Worker's health check: "Demo Household · Live AI" with a key, "Demo Household ·
+    Pre-computed" without. The Worker bundle: 87.9 KiB (87.86).
+  - Tests. GitHub Actions on the app (pull requests and pushes to main; no secret, so every
+    Claude call is mocked): ruff; pytest, 411 tests, of which 12 are MCP tests driven through an
+    in-memory MCP client session and required to pass, not skip (6 live tests are deselected
+    without a key); the frontend's production build and Vitest, 171 tests in 34 files; 555 API
+    contract checks of the docs, the TypeScript types and live responses against a mock-mode
+    server on a freshly seeded database. The public-demo patches, run locally, not in GitHub
+    Actions: 18 Worker tests (node:test); the demo frontend's Vitest, 188 tests in 38 files; 8
+    headless-browser page checks (desktop and phone, English and Chinese, saved-sample and live
+    modes) and 2 photo-flow checks; and, against the deployed Worker, the two Playwright runs
+    above. The demo build's privacy checks: the assembled site is scanned for the 742 strings
+    from the private seed (the list is never published), copies of the 11 real household photos,
+    EXIF data and modified third-party runtime files (last run: 0 problems); the bundler leaves
+    out the three corpus modules and refuses any bundle with a 16-character run of corpus text
+    that is not in the knowledge base; a deploy is refused while the saved sample readings are
+    still mock or not complete in both languages.
+  - Limitations, in the Fact Sheet's words as the site uses them: no user study; retrieval was
+    measured on agent-written gold queries, and the situating sentences, the folding table and
+    the rerank verdicts were checked by agents, not by people; 11 of 25 references are verified
+    at bibliographic level only. In the public demo, Ask and notes import run in the browser by
+    search and rules, not by a model. The per-IP hourly limit is not atomic and does not cover
+    rotating IPv6 addresses; an organization-level spend limit is the backstop. Retrieval is
+    lexical only. Quotations enter the knowledge base only from pinned Wikisource revisions, so
+    the carpenters' manual and the modern commentary are search aids, not citable sources. The
+    Book of Burial is about graves, so every reading of a room through it is an analogy.
+  - Not on the site from it: the corpus's text, file names and checksums, the Worker's version
+    and the knowledge base's hash, the private repository's name, and test totals added across
+    the app's CI and the demo's patches. Tools the Fact Sheet does not name (Voyage AI, for
+    one) are not used and not named.
 
 Lucky's Purple Adventure (D96). Source: Jimmy's request of Dec 3, 2026, relayed from another of
 his sessions, and his answer the same day.
@@ -1200,6 +1339,14 @@ outside review.
 - Data & study design: Python (pandas, statsmodels), R, SQL; GEE, multilevel models, ANCOVA,
   bootstrap/jackknife, Holm and Benjamini–Hochberg control; inter-rater reliability; MAXQDA,
   Taguette; Qualtrics, MTurk; IRB protocols.
+  - GEE and bootstrap/jackknife (checked Dec 4, 2026, D102, at Jimmy's request): this skills
+    line, from his first upload of this file (Oct 27, 2026), is their only source here. No study
+    in §5, its tables of designs and analyses included, used them: the dissertation's Study 1
+    used ANCOVA with Benjamini–Hochberg adjustment, Study 2 paired t-tests with Wilcoxon
+    signed-rank checks, and the papers t-tests and ANOVAs. So the site no longer names them as his research's methods
+    (the home page's "mixed methods" word and /ask's answer on methods), and keeps them only in
+    this skills list, on /cv. `TODO(jimmy)`: keep GEE and bootstrap/jackknife in the skills list
+    (from other work, such as a draft analysis or a course), or drop them?
 - Software & hardware: TypeScript/JavaScript (React), Node.js, Flask, Java/Android, C/C++, C#;
   Docker Compose, Git; microcontrollers (TI, micro:bit, Jetson), PCB CAD, FPGA, soldering,
   3D printing.

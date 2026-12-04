@@ -831,7 +831,7 @@ export const SCENES: Scene[] = [
       },
       {
         big: 'No study yet',
-        text: 'LociVision is built; its evaluation has not started, so this scene shows how it works, not how well.',
+        text: 'LociVision is built; no user study has started, so this scene shows how it works, not how well.',
       },
       {
         big: '10 photos an hour',
@@ -846,7 +846,7 @@ export const SCENES: Scene[] = [
       checkedBy: 'The owner: a proposal is saved only once they confirm it',
     },
     source:
-      'LociVision, a home memory for where things are, built with Claude Code. The system is built; its evaluation has not started.',
+      'LociVision, a home memory for where things are, built with Claude Code. The system is built; no user study has started.',
     note: 'The home, its shelf and its things are made up, and the drawing is an illustration.',
     build: 'locivision',
   },

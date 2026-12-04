@@ -83,7 +83,8 @@ const clips = clipsFor(build.id);
     </dl>
   </section>
 
-  <div class="prose">
+  {/* D102: text keeps its reading measure; a table in the body may run wider. */}
+  <div class="prose prose--wide">
     <Content />
   </div>
 

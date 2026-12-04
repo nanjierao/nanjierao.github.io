@@ -23,7 +23,7 @@ words:
   - { text: 'teacher support tools', weight: 2, portal: ask, link: /research/teacher-support/, blurb: 'Three teacher-facing papers: IEEE ICALT 2021, HCII 2022, IEEE ICALT 2023.' }
   - { text: 'recommender explanations', weight: 1, portal: ask, link: /publications/, blurb: 'How explanation types and user motivations shape recommender use (AAAI HCOMP 2020).' }
   - { text: 'HCI', weight: 5, portal: ask, link: /research/, blurb: 'Ph.D., Human-Centered Computing, University of Florida, December 2026.' }
-  - { text: 'mixed methods', weight: 2, portal: ask, link: /research/, blurb: 'Qualitative coding with a second coder, plus GEE, bootstrap and jackknife.' }
+  - { text: 'mixed methods', weight: 2, portal: ask, link: /research/, blurb: 'Qualitative coding with a second coder, plus ANCOVA, t-tests and multiple-comparison control.' }
   - { text: 'coding schemes', weight: 2, portal: ask, link: /research/interest-identification/, blurb: '28 codes in four categories measure what a tutor learns about an interest.' }
   - { text: 'interest phases', weight: 2, portal: ask, link: /research/interest-identification/, blurb: 'My Phase construct: where an interest is in its development, situational or individual.' }
   - { text: 'collaborative autoethnography', weight: 2, portal: ask, link: /research/data-analysis-through-ai/, blurb: 'Ongoing: a first-person study of one course where students analyze data through an AI assistant.' }
@@ -37,6 +37,12 @@ words:
   - { text: 'AR smart glasses', weight: 3, portal: hands, link: /builds/ar-smart-glasses/, blurb: 'Two Vuzix Blade apps, compared in a 25-person study (IEEE VR 2020).' }
   - { text: 'telepresence robot', weight: 3, portal: hands, link: /builds/xprize-avatar-robot/, blurb: 'On-site leader of Team Limitless, ANA Avatar XPRIZE semifinalist (2021).' }
   - { text: 'activity recognition', weight: 2, portal: hands, link: /builds/cte-activity-recognition/, blurb: 'Breadboarding and soldering filmed with Tobii glasses; GPT-4o summarized activities from frames.' }
+  # LociVision (facts.md §7; D102): the photo reading, the spatial reading's knowledge base and
+  # its quotation checks, and the AWS variant.
+  - { text: 'vision LLMs', weight: 2, portal: hands, link: /builds/locivision/, blurb: 'LociVision: Claude reads each photo of a home and proposes what is there.' }
+  - { text: 'grounded retrieval', weight: 2, portal: hands, link: /builds/locivision/, blurb: 'LociVision’s spatial readings may cite only passages and references in a checked knowledge base.' }
+  - { text: 'MCP', weight: 1, portal: hands, link: /builds/locivision/, blurb: 'A local, read-only MCP server that checks quotations against the stored texts.' }
+  - { text: 'Amazon Bedrock', weight: 1, portal: hands, link: /builds/locivision/, blurb: 'LociVision’s photo reading, ported to Bedrock with Guardrails, CloudWatch and Qdrant.' }
   - { text: 'Unity 3D', weight: 2, portal: hands, link: /builds/puppet-system/, blurb: 'Real-time puppet animation driven by external tracking.' }
   - { text: 'Kinect', weight: 1, portal: hands, link: /builds/robot-imitation-thesis/, blurb: 'Undergraduate thesis: a humanoid robot imitating human actions.' }
   - { text: 'FPGA', weight: 1, portal: hands, link: /cv/, blurb: 'Part of my hardware toolkit, with PCB CAD and microcontrollers.' }
