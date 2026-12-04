@@ -837,7 +837,10 @@ describe('the LociVision scene, a made-up garage shelf (D94)', () => {
 
   it('says about LociVision only what facts.md §7 says', () => {
     expect(LOCI).toContain('Status: system built; evaluation not started');
-    expect(words).toContain('its evaluation has not started');
+    // D102: the offline retrieval test is not a study with people, which has not started.
+    expect(LOCI).toContain('the site says "no user study yet" instead of "evaluation not started"');
+    expect(words).toContain('no user study has started');
+    expect(words).not.toContain('evaluation has not started');
     expect(LOCI).toContain('nothing is saved until the owner confirms');
     expect(words).toContain('Nothing is saved until the owner confirms it.');
     expect(LOCI).toContain('rate-limited to 10 photo analyses per hour per IP');
