@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" role="img" aria-labelledby="t d">
+  <title id="t">Beat the clock / 赶在 12 点前</title>
+  <desc id="d">A big wall clock with its hands at 11:26 and a red mark at 12:00. A stick figure at a laptop presses a big submit button. A thin paper labeled Monday draft floats away, while a fat paper labeled this week, with a small gator and a steaming cup on it, goes into an envelope.</desc>
+  <style>
+    .ink{fill:none;stroke:#2d2a26;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+    .thin{fill:none;stroke:#2d2a26;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .blue{fill:none;stroke:#3b6fb6;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+    .orng{fill:none;stroke:#e07b39;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+    .red{fill:none;stroke:#c8453a;stroke-width:4;stroke-linecap:round}
+    text{font-family:"Chalkboard SE","Comic Sans MS","Segoe Print","PingFang SC","Noto Sans CJK SC","WenQuanYi Zen Hei","Microsoft YaHei",sans-serif;fill:#2d2a26}
+    .big{font-size:27px}.mid{font-size:19px}.sm{font-size:15px}
+  </style>
+  <rect width="800" height="460" fill="#fbf7ee"/>
+  <text class="big" x="40" y="50">赶在 12 点前 · Beat the clock</text>
+  <circle class="ink" cx="170" cy="210" r="95"/>
+  <g class="thin">
+    <line x1="170" y1="122" x2="170" y2="134"/><line x1="258" y1="210" x2="246" y2="210"/>
+    <line x1="170" y1="298" x2="170" y2="286"/><line x1="82" y1="210" x2="94" y2="210"/>
+  </g>
+  <line class="red" x1="170" y1="118" x2="170" y2="140"/>
+  <text class="sm" x="150" y="112" style="fill:#c8453a">12:00</text>
+  <line class="ink" x1="170" y1="210" x2="148" y2="160"/>
+  <line class="blue" x1="170" y1="210" x2="200" y2="283"/>
+  <circle cx="170" cy="210" r="5" fill="#2d2a26"/>
+  <text class="mid" x="120" y="340">11:26 ✓</text>
+  <text class="sm" x="92" y="364">34 分钟余量 · 34 min to spare</text>
+  <circle class="ink" cx="400" cy="190" r="20"/>
+  <path class="ink" d="M400 210 L400 270 M400 230 L440 250 M400 270 L385 315 M400 270 L415 315"/>
+  <path class="ink" d="M440 262 L520 262 L510 232 L452 232 Z"/>
+  <rect class="orng" x="455" y="275" width="70" height="30" rx="8"/>
+  <text class="sm" x="462" y="295">submit</text>
+  <path class="orng" d="M440 250 Q455 268 470 278"/>
+  <text class="sm" x="330" y="345">又完成一件，下一个</text>
+  <text class="sm" x="330" y="365">another task finished, onto the next one</text>
+  <rect class="thin" x="600" y="80" width="80" height="100" transform="rotate(-12 640 130)" stroke-dasharray="6 6"/>
+  <text class="sm" x="590" y="205">周一草稿 · Monday draft</text>
+  <path class="thin" d="M650 80 q20 -20 40 -10 q20 10 40 -8" stroke-dasharray="4 6"/>
+  <rect class="ink" x="600" y="250" width="110" height="120"/>
+  <text class="sm" x="610" y="272">这一周 · this week</text>
+  <path class="blue" d="M612 300 l30 -8 l20 6 l25 -4"/>
+  <path class="thin" d="M640 330 h24 v24 h-24 z M664 336 q10 0 10 8 q0 8 -10 8"/>
+  <path class="orng" d="M646 322 q-4 -6 0 -12 M656 322 q-4 -6 0 -12"/>
+  <path class="ink" d="M590 395 L720 395 L720 440 L590 440 Z M590 395 L655 420 L720 395"/>
+  <path class="ink" d="M655 372 L655 390 M648 383 L655 391 L662 383"/>
+</svg>
