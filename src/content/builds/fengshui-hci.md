@@ -10,8 +10,8 @@ datasheet:
   - { label: Demo, value: 'It opens on a sample photo with its 4 × 4 grid and a reading Claude made in advance, in Chinese and English: classical passages, quoted word for word from Chinese Wikisource, beside environmental-psychology and HCI evidence. What one photo cannot show is marked not assessable, and the reading makes no predictions about luck, wealth, health or fate. You can switch sample photos, or send a photo of your own room for a live reading. Live readings share LociVision''s limit of 10 Claude calls per hour per IP address; past the limit, or after an error, the page keeps the sample readings and says why' }
   - { label: Privacy, value: 'Before your first photo, the demo asks once, in English and Chinese, whether to send it. A photo you send goes through the Cloudflare Worker to Claude''s API. The Worker and its store (Cloudflare KV) keep no photos and no readings, only a hashed count per IP address for the hourly limit, which expires after an hour. Anthropic then handles the photos under its API terms: it does not train its models on them, and by default it deletes them within 30 days' }
 tags: [spatial reading, feng shui, retrieval, BM25, MCP, prompt caching, web]
-# The marks (D104): AI (Claude reads the photo and writes the reading) and web. The session's
-# choice, for Jimmy to check (facts.md §7).
+# The marks (D104, D105): AI (Claude reads the photo and writes the reading) and web. No sensing
+# and tracking: the reading records nothing over time. The session's choice, left to it by Jimmy.
 areas: [ai, web]
 # D104 (Jimmy, Dec 4, 2026; facts.md §7): the spatial reading left LociVision's demo for a demo of
 # its own on the same Worker, with the same backend and the same hourly limit. This page has the
