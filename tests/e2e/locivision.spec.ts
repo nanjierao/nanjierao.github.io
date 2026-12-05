@@ -437,9 +437,12 @@ test.describe("the spatial reading's build page (D104)", () => {
     });
   });
 
-  test('carries the AI and web marks on /builds, and no other', async ({ page }) => {
+  test('carries the AI, sensing and web marks on /builds, and no other (D105)', async ({
+    page,
+  }) => {
     expect(await marks(page, 'Feng Shui × HCI: Spatial Reading')).toEqual([
       'AI and LLMs',
+      'Sensing and tracking',
       'Web and dashboards',
     ]);
   });
