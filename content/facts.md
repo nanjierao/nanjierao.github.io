@@ -931,6 +931,7 @@ Optional (on Google Scholar, omitted from recent CVs — ask Jimmy): 饶正寿, 
 |---|---|---|---|
 | CS-UDT flood digital twin (demo files on this site; the talk's version: 5.3) | 2026 | See 5.3 | demo files; `TODO` screenshots |
 | LociVision (public demo on Jimmy's Cloudflare Worker, D93, D101; AWS backend, D100; the static demo this site served, D92, retired by D101) | 2026 | See "LociVision" below | the public demo; `TODO` screenshots |
+| Feng Shui × HCI: Spatial Reading (LociVision's spatial reading, a demo of its own on the same Worker since Dec 4, 2026, D104) | 2026 | See "LociVision" below: the build in depth (D102) and the split (D104) | the public demo |
 | Lucky's Purple Adventure (D96) | Dec 2, 2026 | See "Lucky's Purple Adventure" below | the game's own page |
 | LLM interest-extraction pipeline | ICALT 2026 study | Qualtrics front end, JavaScript backend, OpenAI API, five-step extraction prompt, no cross-call retention; used by 77 participants | `TODO` diagram |
 | Gaze + interaction-log study platform | ICIDS 2026 study (`TODO` build year) | WebGazer.js gaze stream synchronized with time-stamped scrubbing and keystrokes; each inferred episode anchored to a logged event to offset webcam gaze noise; N = 24 | `TODO` |
@@ -1192,6 +1193,41 @@ the words the site uses:
     and the knowledge base's hash, the private repository's name, and test totals added across
     the app's CI and the demo's patches. Tools the Fact Sheet does not name (Voyage AI, for
     one) are not used and not named.
+- The demo split in two (Jimmy, Dec 4, 2026, later that day; D104), after he checked both online
+  on real devices ("完成线上真机验收"). In his words, the Worker now serves "两个独立网址" that share
+  one backend ("共用同一个 Worker 后端、KV 单 IP 每小时 10 次限流与 `claude-sonnet-5-5` 实时代理，但前端
+  界面与功能完全隔离"):
+  - LociVision, https://locivision-demo.raon-3fc.workers.dev/demos/locivision/ : "仅保留平面图、
+    图钉、照片层 4×4 网格物品草稿确认、找东西搜索与笔记导入；已彻底隐藏空间解读面板与按钮".
+  - The spatial reading, https://locivision-demo.raon-3fc.workers.dev/demos/fengshui/ ("访问
+    `/demos/fengshui` 会自动 302 跳过去"), with its own header, "Feng Shui × HCI · Spatial Reading"
+    and "风水 × HCI · 空间解读": "打开首屏即直接展开带网格的示例照片与预先生成的真实中英双语解读（并列
+    呈现逐字核对的维基文库古籍段落与环境心理学/HCI 文献证据，不测吉凶财运，不可见项归入
+    `not_assessable`），支持切换示例照片或上传自有房间照片跑实时流式 `/api/reading` 解读（弹单次双语
+    知情提示）；已隐藏所有物品库存管理杂项控件".
+  - On the site (D104), at his request: the spatial reading has its own build page,
+    /builds/fengshui-hci/, titled "Feng Shui × HCI: Spatial Reading", whose "Try it" opens
+    /demos/fengshui/ on the Worker; the D102 sections on the spatial reading (how it is built, the
+    offline test, the cached prompt, the MCP server, the Worker's request lock, the tests and the
+    limits) moved there, and it says that it runs on LociVision's code and the same Worker, with
+    the same hourly limit. /builds/locivision/ keeps the home inventory and the AWS variant, links
+    /demos/locivision/ on the Worker as its "Try it" (so does the old address on this site, and
+    the Nov 30 item in Recent), and points to the new page in one sentence. In the words the
+    site uses: on LociVision's page, pins on a floor plan keep dated photo layers; Claude proposes
+    the things in a photo as drafts, with the cells they cover on the 4 × 4 grid and what is
+    stacked on what; a thing a newer photo covers stays on record as buried; nothing is saved
+    until the owner confirms; Ask and the notes import run in the browser by search and rules.
+    On the new page: the demo opens on a sample photo with its grid and a reading Claude made in
+    advance, in Chinese and English, the classical passages (quoted word for word from Chinese
+    Wikisource) beside the environmental-psychology and HCI evidence; what one photo cannot show
+    goes to `not_assessable`; no predictions about luck, wealth, health or fate; the visitor can
+    switch sample photos or send a photo of a room for a live, streamed reading, after a one-time
+    notice in both languages. The test counts on that page (D102) are from the Fact Sheet of
+    Dec 4, 2026, before the split.
+  - The new page's marks on /builds: AI and LLMs, and Web and dashboards (the session's choice,
+    for Jimmy to check). Built: 2026, as LociVision.
+  - The easter egg's idea card "Feng shui × HCI × AI" (`content/ideas.yaml`, D13) now reads
+    "piloting" and links the new page (Jimmy, the same message). No page shows the easter egg yet.
 
 Lucky's Purple Adventure (D96). Source: Jimmy's request of Dec 3, 2026, relayed from another of
 his sessions, and his answer the same day.

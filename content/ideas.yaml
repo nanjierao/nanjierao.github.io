@@ -7,7 +7,8 @@ trigger:
   label_for_screen_readers: "Things I want to try next"
 ideas:
   - id: fengshui-hci-ai
-    status: idea
+    # D104 (Jimmy, Dec 4, 2026): a prototype is online; see /builds/fengshui-hci/.
+    status: piloting
     title_en: "Feng shui × HCI × AI: one room, three readings"
     title_zh: "风水 × 人机交互 × AI：一个空间，三种解读"
     why_en: >-
@@ -28,7 +29,7 @@ ideas:
       - "Collect room-level feng shui heuristics and tag each with an environmental-psychology counterpart, or none."
       - "Build a demo that reads a floor plan both ways and marks where they agree, using this site's grounded/inferred convention for what each claim rests on."
       - "Run a small study of how cultural background shapes trust in AI advice about one's own space."
-    links: [/research/grounding/]
+    links: [/builds/fengshui-hci/, /research/grounding/]
     teaser: "Luopan widget: on phones (after permission), the needle turns to north using the device compass; on desktop, it follows the cursor. Respects reduced motion."
   - id: kids-and-ai
     status: idea
