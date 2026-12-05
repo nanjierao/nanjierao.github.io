@@ -1,0 +1,21 @@
+pairs:
+  - zh: '**用 150 个词收尾一个博士，提前 34 分钟交上**'
+    en: '**150 words for a whole PhD, sent 34 minutes early**'
+  - zh: '研究生院向 12 月毕业的学生征集毕业故事。几个问题，每题 150 词以内，再配一到三张照片，选中的会发在学院的 Instagram 和 LinkedIn 上。截止时间：周五中午 12 点。'
+    en: "The graduate school asked December graduates for their stories. A few prompts, 150 words or less each, one to three photos, and the chosen ones go up on the school's Instagram and LinkedIn. Deadline: Friday, 12:00 noon."
+  - zh: '周一我就和 Claude 一起写好了一版。挺工整的：一个转了行的工程师，一个什么都记下来的习惯，一条从旧笔记里找到的研究路，再借一句乔布斯的「connecting the dots」。到周五早上，第二版也写好了。'
+    en: 'I had a draft by Monday, written with Claude. It was tidy: an engineer who changed fields, a habit of writing everything down, a research path found in old notes, and a borrowed Steve Jobs line about connecting the dots. By Friday morning a second version was ready too.'
+  - zh: '周五早上我看了一眼日历。我给自己留的收尾时段，从 12:00 开始。正好是表单关闭的那一分钟。'
+    en: 'Friday morning I looked at my calendar. The slot I had set aside to finish it started at 12:00. The exact minute the form closed.'
+  - zh: '10:13，我在聊天里打了一句「稍等」。那会儿我正把原始笔记倒进笔记本电脑上的 Claude，做另一个项目，同时也在为这张表做准备。'
+    en: 'At 10:13 I typed "hold on" in my chat. I was pouring raw notes into Claude on my laptop for another project, and getting ready for this form at the same time.'
+  - zh: '11:26，我点了提交。心里就一句：又完成一件，下一个。交上去的版本和周一那版几乎没有共同之处，只留下了「一点一点」这几个字。其余都来自这一周。答辩前 48 小时，几个尖锐的问题让我看清自己的论证是乱的，我花了 24 小时把每条弯路都剪掉，只剩一个诚实的核心。还有周四晚上，校园里的节日点灯，乐麒捧着热巧克力，知道要先等它凉一凉。'
+    en: 'At 11:26 I hit submit. What I felt: another task finished, onto the next one. What I sent shares almost nothing with Monday''s draft, just the phrase "bit by bit." The rest came from this week. Forty-eight hours before my defense, a few hard questions showed me my argument was tangled, and I spent 24 hours cutting every detour until only an honest core was left. And Thursday night, the holiday lighting on campus, where Lucky held her hot chocolate and knew to wait for it to cool.'
+  - zh: '在建议那一栏我写的是：别把家庭生活当成一场对照实验来跑。看看那已经在好好运转的 90%，让肩膀松下来。'
+    en: "In the advice box I wrote: don't run family life like a controlled lab experiment. Notice the 90% that is already going right, and let your shoulders drop."
+  - zh: '他们周一开始发。我的会不会是其中一篇，现在还不知道。'
+    en: "They start posting Monday. I don't know yet if mine will be one of them."
+picture:
+  src: './2026-12-04.svg'
+  alt: 'Line drawing, "Beat the clock". A big wall clock with its hands at 11:26 and a red mark at 12:00. A stick figure at a laptop presses a big submit button. A thin paper labeled Monday draft floats away, while a fat paper labeled this week, with a small gator and a steaming cup on it, goes into an envelope.'
+  alt_zh: '赶在 12 点前'
