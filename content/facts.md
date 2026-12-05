@@ -1225,7 +1225,7 @@ the words the site uses:
     notice in both languages. The test counts on that page (D102) are from the Fact Sheet of
     Dec 4, 2026, before the split.
   - The new page's marks on /builds: AI and LLMs, and Web and dashboards (the session's choice,
-    for Jimmy to check). Built: 2026, as LociVision.
+    which Jimmy left to it on Dec 5, 2026; D105). Built: 2026, as LociVision.
   - The easter egg's idea card "Feng shui × HCI × AI" (`content/ideas.yaml`, D13) now reads
     "piloting" and links the new page (Jimmy, the same message). No page shows the easter egg yet.
 
