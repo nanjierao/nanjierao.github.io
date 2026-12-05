@@ -1,7 +1,7 @@
 ---
 title: Academic revision checklist
 when: Oct 2026
-order: 6
+order: 7
 summary: An open checklist for revising academic English for a first-time reader, drawn from five weeks and more than 60 revision rounds of my dissertation. It also installs as a Claude Code skill.
 datasheet:
   - { label: Contents, value: '66 rules, a 16-item quick list, reading protocols, and a script' }

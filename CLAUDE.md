@@ -214,10 +214,12 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
 - Performance budgets on content pages (mobile Lighthouse): Performance ≥ 95,
   Accessibility 100, Best Practices ≥ 95, SEO 100; ≤ 50 KB gzipped JS; LCP < 2.0 s; CLS < 0.05.
   Demo pages may exceed the JS budget but must lazy-load it. LociVision's demo is the one Jimmy
-  runs on a Cloudflare Worker (D93, D101), the one `workers.dev` address the repository may hold:
-  /builds/locivision/ links it once, as its "Try it", beside his public repository of its AWS
-  backend, `JimmyRaoUF/locivision-aws-bedrock` (D100), and /demos/locivision/ only redirects to it
-  (the static build of D92 is retired; `tests/unit/locivision-demo.test.ts` pins the redirect).
+  runs on a Cloudflare Worker (D93, D101), the one `workers.dev` host the repository may hold, at
+  two paths since D104: /builds/locivision/ links its `/demos/locivision/` once, as its "Try it",
+  beside his public repository of its AWS backend, `JimmyRaoUF/locivision-aws-bedrock` (D100);
+  /builds/fengshui-hci/, the spatial reading (same code, same Worker and hourly limit), links its
+  `/demos/fengshui/`; and this site's /demos/locivision/ only redirects to the first (the static
+  build of D92 is retired; `tests/unit/locivision-demo.test.ts` pins the redirect).
   The repository holds no copy of the app, and its private source is still never linked or
   named. The home page carries all eleven sketch scenes and may go over the LCP budget (D76:
   Jimmy accepted a slower home page).

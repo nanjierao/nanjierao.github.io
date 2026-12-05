@@ -2,8 +2,9 @@
 <!--
   D101 (Jimmy, Dec 4, 2026): the static LociVision build that this folder held (D92) is retired.
   Its old address goes straight to the public demo Jimmy runs on a Cloudflare Worker (D93), the
-  address /builds/locivision/ links. No page body to flash: the script and the refresh both act
-  in the head, before anything is drawn; the link is for a browser that does neither.
+  address /builds/locivision/ links: LociVision's own path there since D104, not the spatial
+  reading's. No page body to flash: the script and the refresh both act in the head, before
+  anything is drawn; the link is for a browser that does neither.
 -->
 <html lang="en">
   <head>
@@ -12,16 +13,16 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="robots" content="noindex" />
     <title>LociVision demo</title>
-    <link rel="canonical" href="https://locivision-demo.raon-3fc.workers.dev" />
+    <link rel="canonical" href="https://locivision-demo.raon-3fc.workers.dev/demos/locivision/" />
     <script>
-      window.location.replace('https://locivision-demo.raon-3fc.workers.dev');
+      window.location.replace('https://locivision-demo.raon-3fc.workers.dev/demos/locivision/');
     </script>
-    <meta http-equiv="refresh" content="0; url=https://locivision-demo.raon-3fc.workers.dev" />
+    <meta http-equiv="refresh" content="0; url=https://locivision-demo.raon-3fc.workers.dev/demos/locivision/" />
   </head>
   <body>
     <p>
       The LociVision demo is at
-      <a href="https://locivision-demo.raon-3fc.workers.dev">locivision-demo.raon-3fc.workers.dev</a>.
+      <a href="https://locivision-demo.raon-3fc.workers.dev/demos/locivision/">locivision-demo.raon-3fc.workers.dev/demos/locivision/</a>.
     </p>
   </body>
 </html>
