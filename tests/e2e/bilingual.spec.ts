@@ -261,10 +261,12 @@ test.describe('the note and the post of Dec 3, 2026, in Jimmy’s words (D98)', 
       'href',
       REAL.post,
     );
-    // The same day on /blog/, drawn by the same component.
+    // The same day on /blog/, drawn by the same component; later notes in pairs sit beside it.
     await page.goto('/blog/');
     await expect(
-      page.locator('section[aria-labelledby="daily-notes"] article.note--pairs .pair'),
+      page.locator(
+        `section[aria-labelledby="daily-notes"] article.note--pairs[aria-labelledby="recent-day-${REAL.note}"] .pair`,
+      ),
     ).toHaveCount(5);
   });
 
