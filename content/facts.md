@@ -1224,8 +1224,9 @@ the words the site uses:
     switch sample photos or send a photo of a room for a live, streamed reading, after a one-time
     notice in both languages. The test counts on that page (D102) are from the Fact Sheet of
     Dec 4, 2026, before the split.
-  - The new page's marks on /builds: AI and LLMs, and Web and dashboards (the session's choice,
-    which Jimmy left to it on Dec 5, 2026; D105). Built: 2026, as LociVision.
+  - The new page's marks on /builds: AI and LLMs, Sensing and tracking, and Web and dashboards,
+    as LociVision's (Jimmy, Dec 5, 2026, on Sensing and tracking: "I do believe should have
+    sensing and tracking"; D105). Built: 2026, as LociVision.
   - The easter egg's idea card "Feng shui × HCI × AI" (`content/ideas.yaml`, D13) now reads
     "piloting" and links the new page (Jimmy, the same message). No page shows the easter egg yet.
 
