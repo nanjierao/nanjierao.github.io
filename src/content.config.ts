@@ -19,7 +19,7 @@ const themes = defineCollection({
 });
 
 const builds = defineCollection({
-  loader: glob({ base: './src/content/builds', pattern: '*.md' }),
+  loader: glob({ base: './src/content/builds', pattern: '*.{md,mdx}' }),
   schema: ({ image }) => buildSchema(image),
 });
 

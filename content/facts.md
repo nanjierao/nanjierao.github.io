@@ -736,10 +736,13 @@ records). His file asked for this section as "5.4"; §5.4 was taken, so it is §
 Rules for this section, everywhere on the site:
 - Status, exactly: "Working paper and local evaluation suite, Dec 2026". No conference or
   journal name and no submission status, anywhere (Jimmy). No co-author data and no chat text.
-  `TODO(jimmy)`: the suite's public repository, if it is open source; until then the site does
-  not call it open source.
+  `TODO(jimmy)`: the suite's public repository. Jimmy, Dec 9, 2026: none yet; the code goes
+  public after the working paper's preprint. Until then the site does not call it open source.
 - Data: Jimmy's own records, one person (N = 1), 2016–2026, processed on his own computer;
   nothing uploaded. The interactive sandbox on the site uses synthetic personas only and says so.
+  Jimmy, Dec 9, 2026: no record in this section comes from a classroom, a student or a teaching
+  assistant; sessions about teaching were removed before counting. Study 1 (N = 35) and Study 2
+  (N = 32) are the studies of his dissertation (§5.1, §5.2).
 - Plain words (CLAUDE.md content rule 7): these are observations from one person's records, so
   the site says "curve", "rise" or "consistent with", never "law" or "proving".
 - The §5.2 caveat applies wherever 44.7% or 59.6% appear beside these numbers: "inferred" means
@@ -788,6 +791,93 @@ His numbers:
   visible `type == "text"` reply; with those blocks removed, English polite openers in the first
   token (4.79% vs. 2.28%) separated from first-sentence epistemic validation in Chinese,
   **2.31×** higher (6.54% vs. 2.83%).
+
+Figure series (Jimmy, Dec 9, 2026, a second file: aggregate counts and rates behind the six
+figures on /builds/pair-audit/ and in the sandbox's fifth tab, D108). "Ecosystem A" and
+"ecosystem B" are the two vendors' logs; "assistant A" and "assistant B" their assistants.
+
+Series 1, annual Google searches, 2016–2026 (85,970 query events; 64,282 non-duplicate text
+queries):
+
+| Year | Query events | Active days | Queries per active day | Queries ≥ 50 characters | Entropy, equal subsample (k = 500), bits |
+|---|---:|---:|---:|---:|---:|
+| 2016 | 3,306 | 146 | 22.6 | 3.5% | 0.71 |
+| 2017 | 6,595 | 272 | 24.2 | 10.7% | 0.97 |
+| 2018 | 8,630 | 359 | 24.0 | 11.9% | 0.93 |
+| 2019 | 14,457 | 365 | 39.6 | 16.0% | 1.11 |
+| 2020 | 16,304 | 366 | 44.5 | 18.8% | 1.17 |
+| 2021 | 9,919 | 354 | 28.0 | 15.8% | 1.16 |
+| 2022 | 7,402 | 362 | 20.4 | 12.7% | 1.17 |
+| 2023 | 4,805 | 358 | 13.4 | 18.2% | 1.47 |
+| 2024 | 4,113 | 351 | 11.7 | 16.6% | 1.39 |
+| 2025 | 5,643 | 355 | 15.9 | 19.8% | 1.41 |
+| 2026 | 4,796 | 333 | 14.4 | 22.0% | 1.46 |
+
+- Matched fall semesters: 2018–2022, before LLMs (18,819 queries across 570 active days, 33.0
+  per day; ≥ 50 characters 15.8%; entropy (k = 500) 1.12 bits) vs. 2025–2026, the AI era (18.3
+  per day, −44.6%; ≥ 50 characters 22.6%, +43%; entropy 1.57 bits).
+- Prompt length within (context × quarter) strata, N = 417 coded turns (without the single
+  marathon thread T7): below-median prompts (n = 208) carried 7.21% (15 of 208) inferred
+  personal claims without record support vs. 1.69% above the median (4.26×), consistent with
+  shorthand that relies on shared context, while AI topic entropy on equal subsamples (k = 250)
+  held flat (1.87 → 1.94 bits).
+
+Series 2, within 30 minutes after an answer vs. placebos shifted by ±7 and ±14 days (N = 7,950
+turns):
+
+| Channel | Hits / turns | Observed | Shifted placebo | Ratio | Status |
+|---|---:|---:|---:|---:|---|
+| Validated four-channel union (without Lens) | 397 / 7,950 | 4.99% | 0.088% | 56.8× | validated candidate union (213 episodes) |
+| Cross-lingual semantic search (Search) | 216 / 7,950 | 2.72% | 0.025% | 107.6× | validated (≥ 1.5×) |
+| Chrome docs, Scholar, arXiv and forums | 126 / 7,950 | 1.58% | 0.038% | 42.3× | validated (≥ 1.5×) |
+| The other vendor's AI (67 of 85, 78.8%, unannounced) | 85 / 7,950 | 1.07% | 0.029% | 37.5× | validated (≥ 1.5×) |
+| YouTube repair tutorials (8 of 9 survive only in Chrome URLs) | 9 / 7,950 | 0.11% | 0.000% | 8 of 9 recovered from Chrome | validated (4 DIY episodes) |
+| Google Lens (visual search) | 97 / 7,950 | 1.22% | 0.869% | 1.40× | excluded: below the pre-registered 1.5× bar (a null result) |
+
+Series 3, split at the exact reply completion `t_reply_done` (N = 2,419 tool-bearing turns):
+
+| Tool calls | Turns | Median completion | Fixed [4 s, 180 s] window | Break after completion (180 s, t > t_reply_done) | Switch while still running (t ≤ t_reply_done) |
+|---|---:|---:|---:|---:|---:|
+| 0 (direct chat) | 529 | 22.6 s | 2.46% | 1.32% (7 of 529) | 0.57% (3 of 529) |
+| 1–3 (light) | 599 | 41.6 s | 2.34% | 1.67% (10 of 599) | 0.83% (5 of 599) |
+| 4–9 (medium) | 501 | 95.9 s | 1.00% | 0.40% (2 of 501) | 1.40% (7 of 501) |
+| 10+ (heavy agent) | 790 | 368.5 s | 3.04% | 1.14% (9 of 790) | 5.19% (41 of 790) |
+
+Series 4, one vendor's log alone (5,719 ecosystem A web and mobile turns; 2,476 ecosystem B
+repository and thinking turns; 8,195 together):
+
+| Share of turns | Ecosystem A alone | Ecosystem B alone | Both logs |
+|---|---:|---:|---:|
+| Academic prose and research framing | 6.3% (4.4% + 1.9%) | 24.8% (17.1% + 7.8%) | 11.9% (8.3% + 3.7%) |
+| Software coding and debugging | 3.3% | 4.8% | 3.7% |
+| DIY troubleshooting and shopping lookups | 11.8% (3.8% + 8.0%) | 3.7% (0.9% + 2.8%) | 9.3% (2.9% + 6.4%) |
+| Late-night work (00:00–05:00 local) | 5.2% | 10.2% | 6.7% |
+| Prompts in English script | 64.7% | 74.7% | 67.7% |
+| Median prompt length | 62 characters | 117 characters | 72 characters |
+
+Series 5, polite openers and first-sentence validation, with the 2,145 hidden `thinking`
+prefixes removed:
+
+| Assistant and script | Detector | Count / replied turns | Rate |
+|---|---|---:|---:|
+| Assistant B, English | first-token polite opener | 78 / 1,627 | 4.79% |
+| Assistant A, English | first-token polite opener | 72 / 3,157 | 2.28% |
+| Assistant A, Chinese | first-clause epistemic validation | 128 / 1,957 | 6.54% |
+| Assistant B, Chinese (visible `type == "text"` reply only) | first-clause epistemic validation | 16 / 565 | 2.83% |
+| Assistant B, Chinese (raw export, hidden `thinking` not removed) | prefix window | 0 / 589 | 0.00% |
+
+Series 6, semantic searches in the hour around each prompt (24 five-minute bins, N = 7,950
+turns):
+- In the 30 minutes before a prompt, 3.96% of turns (315 of 7,950; with any channel, 4.09%, 325
+  of 7,950) vs. 2.72% in the 30 minutes after (216 of 7,950; with any channel, 2.81%, 223 of
+  7,950); lead-lag asymmetry −0.186. The peak is the last five minutes before the prompt
+  (−5 to 0 min: 2.34%), then −10 to −5 min (0.79%) and 0 to +5 min (1.57%).
+- Per bin, from −60 to +60 minutes: −60 to −55: 0.09%; −55 to −50: 0.13%; −50 to −45: 0.16%;
+  −45 to −40: 0.16%; −40 to −35: 0.07%; −35 to −30: 0.20%; −30 to −25: 0.19%; −25 to −20:
+  0.23%; −20 to −15: 0.29%; −15 to −10: 0.57%; −10 to −5: 0.79%; −5 to 0: 2.34%; 0 to +5: 1.57%;
+  +5 to +10: 0.54%; +10 to +15: 0.34%; +15 to +20: 0.16%; +20 to +25: 0.20%; +25 to +30: 0.26%;
+  +30 to +35: 0.20%; +35 to +40: 0.11%; +40 to +45: 0.11%; +45 to +50: 0.09%; +50 to +55: 0.07%;
+  +55 to +60: 0.04%.
 
 ## 6. Publications (12 peer-reviewed; * = first author)
 
@@ -990,6 +1080,7 @@ Optional (on Google Scholar, omitted from recent CVs — ask Jimmy): 饶正寿, 
 | Build | When | Facts | Media |
 |---|---|---|---|
 | PairAudit: multi-stream AI grounding and evaluation lab (interactive sandbox on this site, D107) | Dec 2026 | A local evaluation suite that uploads nothing (Python 3.8+ standard library and SQLite, a local multilingual MiniLM ONNX model, and a static web lab). It joins the grounding check of 5.2 (Study 2: 505 of 1,130 units, 44.7%, inferred; Study 1: 34 of 57 assertions, 59.6%, inferred) with the 18-stream N = 1 benchmark of 5.11 (285,991 events, 2016–2026): 4.99% post-answer transitions in four channels (56.8×) behind 0 thumbs-down; a monotonic 9.15× rise when the reply is split at `t_reply_done`; a 44.6% drop in fall-semester searches over ten years, with a 4.26× higher rate of ungrounded inference on short prompts; and 11.01% three-word reuse (47.3×). The sandbox's four labs run on synthetic personas only. Status as in 5.11. `TODO(jimmy)`: the suite's repository, if public | `/demos/pair-audit/` and `/builds/pair-audit/` |
+| Self-healing local AI video pipeline and native macOS power tool (the Dec 8, 2026 blog post; added Dec 9, 2026; no build page yet) | Dec 2026 | Jimmy, Dec 9, 2026, matching his Dec 8 post: a whiteboard-video pipeline that runs fully offline on a 16 GB Apple Silicon iMac (Metal MPS), with $0 in cloud API cost. An 18-second zero-shot clone of his own voice (VoiceStudio / OmniVoice) is checked by Faster-Whisper forced alignment across 26 segments: the check caught 7 slurred CLI acronyms, which he patched by keeping the code spelling on screen and changing only the speech input, reaching 26 of 26 zero-diff transcripts and about 30 ms audio-video sync while reusing the cached audio of the other 19 segments (73%). With it, a macOS blackout tool that runs no daemon (`ioreg` / `IOHIDSystem`, `caffeinate`, `pmset`, `osascript`) | blog post `/blog/2026-12-08-imac-blackout/` and his YouTube video `3cQPw02PDNg` (both already on the site) |
 | CS-UDT flood digital twin (demo files on this site; the talk's version: 5.3) | 2026 | See 5.3 | demo files; `TODO` screenshots |
 | LociVision (public demo on Jimmy's Cloudflare Worker, D93, D101; AWS backend, D100; the static demo this site served, D92, retired by D101) | 2026 | See "LociVision" below | the public demo; `TODO` screenshots |
 | Feng Shui × HCI: Spatial Reading (LociVision's spatial reading, a demo of its own on the same Worker since Dec 4, 2026, D104) | 2026 | See "LociVision" below: the build in depth (D102) and the split (D104) | the public demo |
@@ -1346,6 +1437,13 @@ latest-video card (D50, D54) skips them, and `tests/unit/videos.test.ts` and
   from the paused watch history, from Chrome URLs, and split the fixed 180-second window after a
   prompt at the exact reply completion (`t_reply_done`), which separated breaks taken after the
   reply from a monotonic 9.15× rise in waits while it was still running.
+- Self-healing local AI video pipeline and macOS power tool (Jimmy, Dec 9, 2026; the Dec 8
+  post): (1) polling the old Intel `IODisplayWrangler` for the display's power state failed
+  silently on the M4; he switched to `IOHIDSystem`'s `HIDIdleTime`, in nanoseconds. (2) An 8 GB+
+  local speech model pushed unified-memory swap past 11 GB; quitting an idle background VM gave
+  back 6 GB, SSD swap writes fell to 15 KB/s and GPU use held above 50%. (3) The zero-shot voice
+  clone slurred 7 CLI acronyms; Faster-Whisper forced-alignment checks found them, and he changed
+  only the speech input, not the code shown on screen.
 - Every other build: `TODO(jimmy)` — one or two sentences, or leave the field out.
 
 ## 8. Teaching

@@ -73,9 +73,10 @@ teaching (teaching assistant for eight courses at UF, Fall 2021 to Fall 2026, D8
                        the static build of D92 is retired), at its own path there (D104);
                        /builds/locivision has one "Try it" to that demo (D93, D101), and
                        /builds/fengshui-hci one to the spatial reading's, on the same Worker
-/demos/pair-audit      PairAudit's four-lab sandbox (D107): one self-contained page from
-                       public/, synthetic personas, nothing sent from the browser, English and
-                       Chinese; /builds/pair-audit has its "Try the interactive sandbox", and
+/demos/pair-audit      PairAudit's sandbox (D107): one self-contained page from public/, four
+                       labs on synthetic personas and a fifth tab of six measured figures (D108),
+                       nothing sent from the browser, English and Chinese; /builds/pair-audit
+                       has its "Try the interactive sandbox" and the same six figures, and
                        /builds features it above the list
 /talks/dtrue-2026      Talk page (the talk's QR codes open the talk's version of the demo, D87)
 /teaching · /cv (HTML + PDF) · /about · /privacy · /credits · /404

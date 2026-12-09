@@ -1,0 +1,398 @@
+---
+// One of PairAudit's six figures (D108), drawn at build time from src/data/pair-audit-figures.ts:
+// columns over time, or panels of labeled bars, then the note and a "Figure data" table. HTML and
+// CSS only (D59), so it ships no JavaScript, reflows on a phone and follows the light/dark tokens.
+// Every bar carries its label and value as text; the second series is hatched and the third
+// outlined in dots, so color never carries the meaning alone. The sandbox's fifth tab draws the
+// same data with the same structure (public/demos/pair-audit/index.html).
+import type { PairAuditFigure, Text } from '../../data/pair-audit-figures.ts';
+
+interface Props {
+  figure: PairAuditFigure;
+  number: number;
+}
+
+const { figure, number } = Astro.props;
+const en = (text: string | Text) => (typeof text === 'string' ? text : text.en);
+const share = (value: number, max: number) => `${Math.min(100, (value / max) * 100).toFixed(2)}%`;
+const across = (at: number, count: number) => `${((at / count) * 100).toFixed(3)}%`;
+const edge = (at: number, count: number) => (at <= 0 ? 'start' : at >= count ? 'end' : 'mid');
+---
+
+<figure class="paf" id={`figure-${figure.id}`}>
+  <figcaption class="paf__title">
+    Figure {number}. {figure.title.en}
+  </figcaption>
+  {figure.kind === 'columns' ? (
+    <div class="paf__columns" role="img" aria-label={figure.summary.en}>
+      {figure.panels.map((panel) => {
+        const count = panel.columns.length;
+        return (
+          <div class="paf__cpanel">
+            <p class="paf__plabel">{panel.label.en}</p>
+            <div class="paf__plot" style={`--count: ${count}`}>
+              {panel.columns.map((column) => (
+                <span class="paf__col">
+                  <span
+                    class={`paf__cbar paf--${column.tone}`}
+                    style={`height: ${share(column.value, panel.max)}`}
+                  >
+                    {column.showValue && (
+                      <span class={`paf__cval paf__cval--${column.showValue}`}>
+                        {column.display}
+                      </span>
+                    )}
+                  </span>
+                </span>
+              ))}
+              {panel.marker && (
+                <span class="paf__marker" style={`left: ${across(panel.marker.at, count)}`}>
+                  <span class="paf__marker-label">{panel.marker.label.en}</span>
+                </span>
+              )}
+            </div>
+            <div class="paf__axis">
+              {panel.axis.map((tick) => (
+                <span
+                  class={`paf__tick paf__tick--${edge(tick.at, count)}`}
+                  style={`left: ${across(tick.at, count)}`}
+                >
+                  {tick.label}
+                </span>
+              ))}
+            </div>
+            {panel.axisTitle && <p class="paf__axis-title">{panel.axisTitle.en}</p>}
+            {panel.groups && (
+              <div class="paf__groups">
+                {panel.groups.map((group) => (
+                  <span
+                    class={`paf__group paf__group--${group.from <= 0 ? 'start' : group.to >= count ? 'end' : 'mid'}`}
+                    style={`left: ${across(group.from, count)}; width: ${across(group.to - group.from, count)}`}
+                  >
+                    <span>{group.label.en}</span>
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  ) : (
+    <div class="paf__bars">
+      {figure.panels.map((panel) => (
+        <div class="paf__bpanel">
+          <p class="paf__plabel">{panel.label.en}</p>
+          <ul class="paf__rows">
+            {panel.bars.map((bar) => (
+              <li class="paf__row">
+                <span class="paf__rlabel">{bar.label.en}</span>
+                <span class="paf__rvalue">{bar.display}</span>
+                <span class="paf__track" aria-hidden="true">
+                  <span
+                    class={`paf__bar paf--${bar.tone}`}
+                    style={`width: ${share(bar.value, panel.max)}`}
+                  />
+                </span>
+              </li>
+            ))}
+          </ul>
+          {panel.note && <p class="paf__pnote">{panel.note.en}</p>}
+        </div>
+      ))}
+    </div>
+  )}
+  <p class="paf__note">{figure.note.en}</p>
+  <details class="paf__data">
+    <summary>Figure data</summary>
+    {/* eslint-disable-next-line astro/jsx-a11y/no-noninteractive-tabindex -- a table that scrolls sideways must be reachable by keyboard (axe: scrollable-region-focusable), like src/lib/bilingual.ts's tables */}
+    <div class="paf__scroll" tabindex="0" role="region" aria-label={`Figure ${number} data`}>
+      <table>
+        <thead>
+          <tr>
+            {figure.table.head.map((cell) => (
+              <th scope="col">{cell.en}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {figure.table.rows.map((row) => (
+            <tr>
+              {row.map((cell, index) =>
+                index === 0 ? <th scope="row">{en(cell)}</th> : <td>{en(cell)}</td>,
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</figure>
+
+<style>
+  .paf {
+    margin: var(--space-5) 0 var(--space-6);
+    padding: var(--space-4) var(--space-4) var(--space-3);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+  }
+
+  @media (min-width: 36rem) {
+    .paf {
+      padding: var(--space-4) var(--space-5) var(--space-3);
+    }
+  }
+
+  .paf__title {
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    font-weight: 650;
+    letter-spacing: 0.02em;
+    color: var(--color-text);
+  }
+
+  .paf__plabel {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  /* Tones: a solid, b hatched, c outlined in dots, base muted. */
+  .paf--a {
+    background: var(--color-series-a);
+  }
+
+  .paf--b {
+    background: repeating-linear-gradient(135deg, var(--color-series-b) 0 2px, transparent 2px 5px);
+    box-shadow: inset 0 0 0 2px var(--color-series-b);
+  }
+
+  .paf--c {
+    background: color-mix(in srgb, var(--color-series-c) 22%, transparent);
+    outline: 2px dotted var(--color-series-c);
+    outline-offset: -2px;
+  }
+
+  .paf--base {
+    background: var(--color-text-muted);
+  }
+
+  /* Columns */
+  .paf__columns {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .paf__plot {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+    gap: 2px;
+    height: 9rem;
+    padding-top: 1.4rem;
+    border-bottom: 1px solid var(--color-text-muted);
+  }
+
+  .paf__col {
+    position: relative;
+  }
+
+  .paf__cbar {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    border-radius: 3px 3px 0 0;
+  }
+
+  .paf__cval {
+    position: absolute;
+    bottom: calc(100% + 2px);
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--color-text);
+  }
+
+  .paf__cval--center {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .paf__cval--left {
+    right: 50%;
+  }
+
+  .paf__cval--right {
+    left: 50%;
+  }
+
+  .paf__marker {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-left: 2px dashed var(--color-text);
+  }
+
+  .paf__marker-label {
+    position: absolute;
+    top: 0;
+    left: 4px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .paf__axis,
+  .paf__groups {
+    position: relative;
+    height: 1.2rem;
+    margin-top: 0.2rem;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+  }
+
+  .paf__tick {
+    position: absolute;
+    top: 0;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+
+  .paf__tick--start {
+    transform: none;
+  }
+
+  .paf__tick--end {
+    transform: translateX(-100%);
+  }
+
+  .paf__axis-title {
+    margin: 0;
+    font-size: 0.75rem;
+    text-align: center;
+    color: var(--color-text-muted);
+  }
+
+  .paf__groups {
+    height: 1.5rem;
+  }
+
+  .paf__group {
+    position: absolute;
+    top: 0.25rem;
+    height: 0.35rem;
+    border: 1px solid var(--color-text-muted);
+    border-top: 0;
+  }
+
+  .paf__group span {
+    position: absolute;
+    top: 0.45rem;
+    white-space: nowrap;
+    color: var(--color-text);
+  }
+
+  .paf__group--start span {
+    left: 0;
+  }
+
+  .paf__group--mid span {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .paf__group--end span {
+    right: 0;
+  }
+
+  /* Bars */
+  .paf__bars {
+    display: grid;
+    gap: var(--space-5);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+
+  .paf__rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .paf__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--space-3);
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-sm);
+    line-height: 1.35;
+  }
+
+  .paf__rvalue {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .paf__track {
+    grid-column: 1 / -1;
+    display: block;
+    height: 0.85rem;
+    margin-top: 0.2rem;
+    border-radius: 2px;
+    background: var(--color-track);
+  }
+
+  .paf__bar {
+    display: block;
+    height: 100%;
+    border-radius: 2px;
+  }
+
+  .paf__pnote {
+    margin: calc(-1 * var(--space-1)) 0 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .paf__note {
+    margin: var(--space-4) 0 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .paf__data {
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+  }
+
+  .paf__data summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .paf__scroll {
+    overflow-x: auto;
+    margin-top: var(--space-2);
+  }
+
+  .paf__scroll table {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+
+  @media (forced-colors: active) {
+    .paf--a,
+    .paf--b,
+    .paf--c,
+    .paf--base {
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+</style>

@@ -227,7 +227,11 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   site and sends nothing. Its numbers come from facts.md §5.11; no page about PairAudit names a
   conference or journal or a submission status, or calls the suite open source before it has a
   public repository (`tests/unit/pair-audit.test.ts`). Its build page is the one `featured` build,
-  shown first on /builds. The home page carries all eleven sketch scenes and may go over the LCP budget (D76:
+  shown first on /builds, and an MDX page (D108): six build-time figures from facts.md §5.11's
+  figure series, drawn by `PairAuditFigure.astro` from `src/data/pair-audit-figures.ts`. The
+  sandbox's fifth tab draws the same data from a JSON copy in its page (`id="pa-fig-data"`);
+  `tests/unit/pair-audit-figures.test.ts` checks every number against facts.md and the copy
+  against the data, so a change goes into both. The home page carries all eleven sketch scenes and may go over the LCP budget (D76:
   Jimmy accepted a slower home page).
 - Backgrounds (D80, D84): Plain, Sea life and Memory pieces. The head script (BaseHead) picks one
   before first paint: the visitor's stored choice, else one at random for the visit; Plain under

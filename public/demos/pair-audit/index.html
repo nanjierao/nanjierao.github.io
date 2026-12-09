@@ -37,6 +37,11 @@ body { margin: 0; padding: 0; }
   --pa-inferred-bg: #fffbeb;
   --pa-danger: #b91c1c;
   --pa-danger-bg: #fef2f2;
+  /* Chart series for the fifth tab's figures (D108): the site's series tokens. */
+  --pa-series-a: #2a5d9f;
+  --pa-series-b: #8b3d74;
+  --pa-series-c: #7a5410;
+  --pa-track: #e4e0d6;
   --pa-serif: "Newsreader", "Source Serif 4", Georgia, "Times New Roman", serif;
   --pa-sans: "Inter", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
   --pa-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -57,6 +62,10 @@ body { margin: 0; padding: 0; }
   --pa-inferred-bg: #3b2606;
   --pa-danger: #f87171;
   --pa-danger-bg: #3b1212;
+  --pa-series-a: #8fb5ea;
+  --pa-series-b: #e3a0cf;
+  --pa-series-c: #dcb36a;
+  --pa-track: #2a2f3a;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -558,6 +567,58 @@ body { margin: 0; background: var(--pa-bg); }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 
+
+/* TAB 5: six figures from the 18-stream archive (D108). The same structure as the build page's
+   PairAuditFigure.astro: every bar carries its label and value as text; series b is hatched and
+   series c outlined in dots, so color never carries the meaning alone. */
+.paf-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); align-items: start; }
+.paf { margin: 0; padding: 16px 16px 12px; border: 1px solid var(--pa-border); border-radius: 8px; background: var(--pa-bg); min-width: 0; }
+.paf__title { margin: 0 0 16px; font-family: var(--pa-sans); font-size: 0.875rem; font-weight: 650; letter-spacing: 0.02em; color: var(--pa-ink); }
+.paf__plabel { margin: 0 0 8px; font-size: 0.875rem; font-weight: 600; line-height: 1.35; }
+.paf--a { background: var(--pa-series-a); }
+.paf--b { background: repeating-linear-gradient(135deg, var(--pa-series-b) 0 2px, transparent 2px 5px); box-shadow: inset 0 0 0 2px var(--pa-series-b); }
+.paf--c { background: color-mix(in srgb, var(--pa-series-c) 22%, transparent); outline: 2px dotted var(--pa-series-c); outline-offset: -2px; }
+.paf--base { background: var(--pa-muted); }
+.paf__columns { display: grid; gap: 24px; }
+.paf__plot { position: relative; display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); gap: 2px; height: 9rem; padding-top: 1.4rem; border-bottom: 1px solid var(--pa-muted); box-sizing: border-box; }
+.paf__col { position: relative; }
+.paf__cbar { position: absolute; right: 0; bottom: 0; left: 0; border-radius: 3px 3px 0 0; }
+.paf__cval { position: absolute; bottom: calc(100% + 2px); font-size: 0.75rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap; color: var(--pa-ink); }
+.paf__cval--center { left: 50%; transform: translateX(-50%); }
+.paf__cval--left { right: 50%; }
+.paf__cval--right { left: 50%; }
+.paf__marker { position: absolute; top: 0; bottom: 0; border-left: 2px dashed var(--pa-ink); }
+.paf__marker-label { position: absolute; top: 0; left: 4px; font-size: 0.75rem; font-weight: 700; line-height: 1; white-space: nowrap; }
+.paf__axis, .paf__groups { position: relative; height: 1.2rem; margin-top: 0.2rem; font-size: 0.75rem; color: var(--pa-muted); }
+.paf__tick { position: absolute; top: 0; white-space: nowrap; transform: translateX(-50%); }
+.paf__tick--start { transform: none; }
+.paf__tick--end { transform: translateX(-100%); }
+.paf__axis-title { margin: 0; font-size: 0.75rem; text-align: center; color: var(--pa-muted); }
+.paf__groups { height: 1.5rem; }
+.paf__group { position: absolute; top: 0.25rem; height: 0.35rem; border: 1px solid var(--pa-muted); border-top: 0; box-sizing: border-box; }
+.paf__group span { position: absolute; top: 0.45rem; white-space: nowrap; color: var(--pa-ink); }
+.paf__group--start span { left: 0; }
+.paf__group--mid span { left: 50%; transform: translateX(-50%); }
+.paf__group--end span { right: 0; }
+.paf__bars { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.paf__rows { margin: 0; padding: 0; list-style: none; }
+.paf__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; margin: 0 0 12px; font-size: 0.875rem; line-height: 1.35; }
+.paf__rvalue { font-weight: 700; font-variant-numeric: tabular-nums; }
+.paf__track { grid-column: 1 / -1; display: block; height: 0.85rem; margin-top: 0.2rem; border-radius: 2px; background: var(--pa-track); }
+.paf__bar { display: block; height: 100%; border-radius: 2px; }
+.paf__pnote { margin: -4px 0 0; font-size: 0.875rem; color: var(--pa-muted); }
+.paf__note { margin: 16px 0 0; font-size: 0.875rem; color: var(--pa-muted); }
+.paf__data { margin-top: 12px; font-size: 0.875rem; }
+.paf__data summary { cursor: pointer; font-weight: 600; }
+.paf__data summary:focus-visible, .paf__scroll:focus-visible { outline: 2px solid var(--pa-accent); outline-offset: 2px; }
+.paf__scroll { overflow-x: auto; margin-top: 8px; }
+.paf__scroll table { border-collapse: collapse; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.paf__scroll th, .paf__scroll td { padding: 4px 10px 4px 0; border-bottom: 1px solid var(--pa-border); text-align: left; vertical-align: top; }
+.paf__scroll thead th { color: var(--pa-muted); font-weight: 600; }
+.paf__scroll tbody th { font-weight: 500; }
+@media (forced-colors: active) {
+  .paf--a, .paf--b, .paf--c, .paf--base { background: CanvasText; forced-color-adjust: none; }
+}
 </style>
 </head>
 <body>
@@ -658,6 +719,7 @@ body { margin: 0; background: var(--pa-bg); }
       <button type="button" role="tab" class="pa-tab" id="tab-btn-2" aria-selected="false" aria-controls="tab-panel-2" data-tab="2" data-i18n="tab2">2. Silo vs. Multi-Stream Inspector</button>
       <button type="button" role="tab" class="pa-tab" id="tab-btn-3" aria-selected="false" aria-controls="tab-panel-3" data-tab="3" data-i18n="tab3">3. Shorthand &amp; Drift Simulator</button>
       <button type="button" role="tab" class="pa-tab" id="tab-btn-4" aria-selected="false" aria-controls="tab-panel-4" data-tab="4" data-i18n="tab4">4. Audit Any AI Reply (Local)</button>
+      <button type="button" role="tab" class="pa-tab" id="tab-btn-5" aria-selected="false" aria-controls="tab-panel-5" data-tab="5" data-i18n="tab5">5. Empirical Benchmark Figures</button>
     </div>
 
     <!-- ===================================================================== -->
@@ -844,6 +906,17 @@ body { margin: 0; background: var(--pa-bg); }
       </div>
     </section>
 
+    <!-- ===================================================================== -->
+    <!-- TAB 5: SIX FIGURES FROM THE 18-STREAM ARCHIVE (MEASURED, NOT SYNTHETIC) -->
+    <!-- ===================================================================== -->
+    <section class="pa-panel" id="tab-panel-5" role="tabpanel" aria-labelledby="tab-btn-5" hidden>
+      <div class="pa-panel-head">
+        <h2 class="pa-panel-title" data-i18n="l5Title">Six Figures from the 18-Stream Archive (Measured)</h2>
+        <p class="pa-panel-desc" data-i18n="l5Desc">Measured, not synthetic: aggregate counts and rates from my own records (N = 1, 2016–2026), the same six figures as on the build page. Sessions about teaching were removed before counting, and nothing comes from anyone else's data. Each figure starts at zero, and its numbers are under "Figure data".</p>
+      </div>
+      <div class="paf-grid" id="pa-figs"></div>
+    </section>
+
     <!-- LAB BENCH DATASHEET FOOTER (MATCHING NANJIERAO.GITHUB.IO /BUILDS) -->
     <section class="pa-datasheet" aria-label="Lab Bench Build Datasheet">
       <div class="pa-eyebrow" data-i18n="dsEyebrow">Lab Bench Datasheet &middot; PairAudit (Working Paper &amp; Local Evaluation Suite, Dec 2026)</div>
@@ -865,6 +938,7 @@ body { margin: 0; background: var(--pa-bg); }
   </main>
 </div>
 
+<script type="application/json" id="pa-fig-data">[{"id":"searches","kind":"columns","title":{"en":"Ten years of my Google searches, 2016–2026","zh":"十年 Google 搜索记录（2016–2026）"},"summary":{"en":"Two column charts by year. Searches per active day rose from 22.6 in 2016 to 44.5 in 2020 and fell to 14.4 in 2026. The share of searches of 50 characters or more rose from 3.5% in 2016 to 22.0% in 2026. The figure data table below lists every year.","zh":"两组按年份的柱状图。每个活跃日的搜索次数从 2016 年的 22.6 升到 2020 年的 44.5，2026 年降到 14.4。50 字符以上的搜索占比从 2016 年的 3.5% 升到 2026 年的 22.0%。下方的数据表列出每一年。"},"note":{"en":"85,970 search events. In matched fall semesters, I searched 33.0 times per active day before LLMs (2018–2022) and 18.3 times in the AI era (2025–2026), 44.6% less, while searches of 50 characters or more went from 15.8% to 22.6% (+43%). Each panel has its own scale, from zero.","zh":"共 85,970 条搜索事件。对齐秋季学期比较：LLM 之前（2018–2022）我每个活跃日搜索 33.0 次，AI 时期（2025–2026）18.3 次，少了 44.6%；同时 50 字符以上的搜索从 15.8% 升到 22.6%（+43%）。两个分图各用自己的刻度，从 0 起算。"},"panels":[{"label":{"en":"Searches per active day","zh":"每个活跃日的搜索次数"},"max":50,"columns":[{"label":{"en":"2016","zh":"2016 年"},"value":22.6,"display":"22.6","tone":"a","showValue":"center"},{"label":{"en":"2017","zh":"2017 年"},"value":24.2,"display":"24.2","tone":"a"},{"label":{"en":"2018","zh":"2018 年"},"value":24,"display":"24.0","tone":"a"},{"label":{"en":"2019","zh":"2019 年"},"value":39.6,"display":"39.6","tone":"a"},{"label":{"en":"2020","zh":"2020 年"},"value":44.5,"display":"44.5","tone":"a","showValue":"center"},{"label":{"en":"2021","zh":"2021 年"},"value":28,"display":"28.0","tone":"a"},{"label":{"en":"2022","zh":"2022 年"},"value":20.4,"display":"20.4","tone":"a"},{"label":{"en":"2023","zh":"2023 年"},"value":13.4,"display":"13.4","tone":"a"},{"label":{"en":"2024","zh":"2024 年"},"value":11.7,"display":"11.7","tone":"a"},{"label":{"en":"2025","zh":"2025 年"},"value":15.9,"display":"15.9","tone":"a"},{"label":{"en":"2026","zh":"2026 年"},"value":14.4,"display":"14.4","tone":"a","showValue":"center"}],"axis":[{"at":0.5,"label":"’16"},{"at":1.5,"label":"’17"},{"at":2.5,"label":"’18"},{"at":3.5,"label":"’19"},{"at":4.5,"label":"’20"},{"at":5.5,"label":"’21"},{"at":6.5,"label":"’22"},{"at":7.5,"label":"’23"},{"at":8.5,"label":"’24"},{"at":9.5,"label":"’25"},{"at":10.5,"label":"’26"}],"groups":[{"from":2,"to":7,"label":{"en":"Before LLMs","zh":"LLM 之前"}},{"from":9,"to":11,"label":{"en":"AI era","zh":"AI 时期"}}]},{"label":{"en":"Share of searches 50 characters or longer","zh":"50 字符以上的搜索占比"},"max":25,"columns":[{"label":{"en":"2016","zh":"2016 年"},"value":3.5,"display":"3.5%","tone":"b","showValue":"center"},{"label":{"en":"2017","zh":"2017 年"},"value":10.7,"display":"10.7%","tone":"b"},{"label":{"en":"2018","zh":"2018 年"},"value":11.9,"display":"11.9%","tone":"b"},{"label":{"en":"2019","zh":"2019 年"},"value":16,"display":"16.0%","tone":"b"},{"label":{"en":"2020","zh":"2020 年"},"value":18.8,"display":"18.8%","tone":"b","showValue":"center"},{"label":{"en":"2021","zh":"2021 年"},"value":15.8,"display":"15.8%","tone":"b"},{"label":{"en":"2022","zh":"2022 年"},"value":12.7,"display":"12.7%","tone":"b"},{"label":{"en":"2023","zh":"2023 年"},"value":18.2,"display":"18.2%","tone":"b"},{"label":{"en":"2024","zh":"2024 年"},"value":16.6,"display":"16.6%","tone":"b"},{"label":{"en":"2025","zh":"2025 年"},"value":19.8,"display":"19.8%","tone":"b"},{"label":{"en":"2026","zh":"2026 年"},"value":22,"display":"22.0%","tone":"b","showValue":"center"}],"axis":[{"at":0.5,"label":"’16"},{"at":1.5,"label":"’17"},{"at":2.5,"label":"’18"},{"at":3.5,"label":"’19"},{"at":4.5,"label":"’20"},{"at":5.5,"label":"’21"},{"at":6.5,"label":"’22"},{"at":7.5,"label":"’23"},{"at":8.5,"label":"’24"},{"at":9.5,"label":"’25"},{"at":10.5,"label":"’26"}]}],"table":{"head":[{"en":"Year","zh":"年份"},{"en":"Search events","zh":"搜索事件"},{"en":"Active days","zh":"活跃天数"},{"en":"Per active day","zh":"每个活跃日"},{"en":"50 characters or more","zh":"50 字符以上"},{"en":"Entropy (k = 500), bits","zh":"熵（k = 500），比特"}],"rows":[["2016","3,306","146","22.6","3.5%","0.71"],["2017","6,595","272","24.2","10.7%","0.97"],["2018","8,630","359","24.0","11.9%","0.93"],["2019","14,457","365","39.6","16.0%","1.11"],["2020","16,304","366","44.5","18.8%","1.17"],["2021","9,919","354","28.0","15.8%","1.16"],["2022","7,402","362","20.4","12.7%","1.17"],["2023","4,805","358","13.4","18.2%","1.47"],["2024","4,113","351","11.7","16.6%","1.39"],["2025","5,643","355","15.9","19.8%","1.41"],["2026","4,796","333","14.4","22.0%","1.46"]]}},{"id":"after-answer","kind":"bars","title":{"en":"What I did in the 30 minutes after an answer, against the same times shifted by 7 and 14 days","zh":"回答后 30 分钟内我做了什么，对比平移 7 天和 14 天的同一时段"},"note":{"en":"7,950 turns. All panels share one scale, 0 to 5%. Google Lens did not clear the pre-registered 1.5× bar (1.40×), so it is left out of the four-channel union.","zh":"共 7,950 轮。所有分图刻度相同，0 到 5%。Google Lens 没有达到预注册的 1.5× 门槛（1.40×），所以不计入四个通道的并集。"},"panels":[{"label":{"en":"Any of the four channels (without Lens)","zh":"四个通道任一（不含 Lens）"},"max":5,"bars":[{"label":{"en":"Within 30 min of the answer","zh":"回答后 30 分钟内"},"value":4.99,"display":"4.99%","tone":"a"},{"label":{"en":"Same times shifted by 7 and 14 days","zh":"平移 7 天和 14 天的同一时段"},"value":0.088,"display":"0.088%","tone":"base"}],"note":{"en":"56.8× the shifted placebo; 397 of 7,950 turns","zh":"平移安慰剂的 56.8 倍；7,950 轮中 397 轮"}},{"label":{"en":"A search (cross-lingual semantic match)","zh":"搜索（跨语言语义匹配）"},"max":5,"bars":[{"label":{"en":"Within 30 min of the answer","zh":"回答后 30 分钟内"},"value":2.72,"display":"2.72%","tone":"a"},{"label":{"en":"Same times shifted by 7 and 14 days","zh":"平移 7 天和 14 天的同一时段"},"value":0.025,"display":"0.025%","tone":"base"}],"note":{"en":"107.6×","zh":"107.6 倍"}},{"label":{"en":"A Chrome page: docs, Scholar, preprint sites, forums","zh":"Chrome 页面：文档、Scholar、预印本网站、论坛"},"max":5,"bars":[{"label":{"en":"Within 30 min of the answer","zh":"回答后 30 分钟内"},"value":1.58,"display":"1.58%","tone":"a"},{"label":{"en":"Same times shifted by 7 and 14 days","zh":"平移 7 天和 14 天的同一时段"},"value":0.038,"display":"0.038%","tone":"base"}],"note":{"en":"42.3×","zh":"42.3 倍"}},{"label":{"en":"The other vendor's AI","zh":"另一家厂商的 AI"},"max":5,"bars":[{"label":{"en":"Within 30 min of the answer","zh":"回答后 30 分钟内"},"value":1.07,"display":"1.07%","tone":"a"},{"label":{"en":"Same times shifted by 7 and 14 days","zh":"平移 7 天和 14 天的同一时段"},"value":0.029,"display":"0.029%","tone":"base"}],"note":{"en":"37.5×; 67 of 85 (78.8%) unannounced","zh":"37.5 倍；85 次中 67 次（78.8%）没有说明"}},{"label":{"en":"A YouTube repair tutorial","zh":"YouTube 维修教程"},"max":5,"bars":[{"label":{"en":"Within 30 min of the answer","zh":"回答后 30 分钟内"},"value":0.11,"display":"0.11%","tone":"a"},{"label":{"en":"Same times shifted by 7 and 14 days","zh":"平移 7 天和 14 天的同一时段"},"value":0,"display":"0.000%","tone":"base"}],"note":{"en":"8 of 9 survive only in Chrome URLs","zh":"9 次中 8 次只留在 Chrome 网址里"}},{"label":{"en":"Google Lens (excluded)","zh":"Google Lens（已排除）"},"max":5,"bars":[{"label":{"en":"Within 30 min of the answer","zh":"回答后 30 分钟内"},"value":1.22,"display":"1.22%","tone":"c"},{"label":{"en":"Same times shifted by 7 and 14 days","zh":"平移 7 天和 14 天的同一时段"},"value":0.869,"display":"0.869%","tone":"base"}],"note":{"en":"1.40×, below the 1.5× bar: a null result","zh":"1.40 倍，低于 1.5× 门槛：阴性结果"}}],"table":{"head":[{"en":"Channel","zh":"通道"},{"en":"Hits / turns","zh":"命中 / 轮数"},{"en":"Observed","zh":"实测"},{"en":"Shifted placebo","zh":"平移安慰剂"},{"en":"Ratio","zh":"倍数"}],"rows":[[{"en":"Any of the four (union, without Lens)","zh":"四个通道任一（并集，不含 Lens）"},"397 / 7,950","4.99%","0.088%","56.8×"],[{"en":"Search (cross-lingual semantic)","zh":"搜索（跨语言语义）"},"216 / 7,950","2.72%","0.025%","107.6×"],[{"en":"Chrome docs, Scholar, preprint sites, forums","zh":"Chrome 文档、Scholar、预印本网站、论坛"},"126 / 7,950","1.58%","0.038%","42.3×"],[{"en":"The other vendor's AI","zh":"另一家厂商的 AI"},"85 / 7,950","1.07%","0.029%","37.5×"],[{"en":"YouTube repair tutorials","zh":"YouTube 维修教程"},"9 / 7,950","0.11%","0.000%",{"en":"8 of 9 recovered from Chrome","zh":"9 次中 8 次靠 Chrome 找回"}],[{"en":"Google Lens (excluded)","zh":"Google Lens（已排除）"},"97 / 7,950","1.22%","0.869%","1.40×"]]}},{"id":"wait-split","kind":"bars","title":{"en":"Switching away while a reply runs, split at the moment it finished (2,419 tool-using turns)","zh":"等待回复时切走，按回复完成的时刻拆开（2,419 轮带工具调用）"},"note":{"en":"A fixed 4–180 s window gives a U-curve, because it mixes breaks taken after short replies with waits. Split at t_reply_done, switching while the reply was still running rose with every step in tool calls, 0.57% → 5.19% (9.15×). All panels share one scale, 0 to 6%.","zh":"固定 4–180 秒窗口得到一条 U 形曲线，因为它把短回复结束后的休息和等待混在了一起。按 t_reply_done 拆开后，回复仍在运行时切走的比率随工具调用次数逐级上升，0.57% → 5.19%（9.15 倍）。所有分图刻度相同，0 到 6%。"},"panels":[{"label":{"en":"Switched while the reply was still running (t ≤ t_reply_done)","zh":"回复仍在运行时切走（t ≤ t_reply_done）"},"max":6,"bars":[{"label":{"en":"0 tools (median 22.6 s)","zh":"0 次工具（中位 22.6 秒）"},"value":0.57,"display":"0.57%","tone":"a"},{"label":{"en":"1–3 tools (median 41.6 s)","zh":"1–3 次工具（中位 41.6 秒）"},"value":0.83,"display":"0.83%","tone":"a"},{"label":{"en":"4–9 tools (median 95.9 s)","zh":"4–9 次工具（中位 95.9 秒）"},"value":1.4,"display":"1.40%","tone":"a"},{"label":{"en":"10+ tools (median 368.5 s)","zh":"10+ 次工具（中位 368.5 秒）"},"value":5.19,"display":"5.19%","tone":"a"}]},{"label":{"en":"Took a break after the reply finished","zh":"回复完成后去休息"},"max":6,"bars":[{"label":{"en":"0 tools (median 22.6 s)","zh":"0 次工具（中位 22.6 秒）"},"value":1.32,"display":"1.32%","tone":"b"},{"label":{"en":"1–3 tools (median 41.6 s)","zh":"1–3 次工具（中位 41.6 秒）"},"value":1.67,"display":"1.67%","tone":"b"},{"label":{"en":"4–9 tools (median 95.9 s)","zh":"4–9 次工具（中位 95.9 秒）"},"value":0.4,"display":"0.40%","tone":"b"},{"label":{"en":"10+ tools (median 368.5 s)","zh":"10+ 次工具（中位 368.5 秒）"},"value":1.14,"display":"1.14%","tone":"b"}]},{"label":{"en":"A fixed 4–180 s window (both mixed)","zh":"固定 4–180 秒窗口（两者混在一起）"},"max":6,"bars":[{"label":{"en":"0 tools (median 22.6 s)","zh":"0 次工具（中位 22.6 秒）"},"value":2.46,"display":"2.46%","tone":"c"},{"label":{"en":"1–3 tools (median 41.6 s)","zh":"1–3 次工具（中位 41.6 秒）"},"value":2.34,"display":"2.34%","tone":"c"},{"label":{"en":"4–9 tools (median 95.9 s)","zh":"4–9 次工具（中位 95.9 秒）"},"value":1,"display":"1.00%","tone":"c"},{"label":{"en":"10+ tools (median 368.5 s)","zh":"10+ 次工具（中位 368.5 秒）"},"value":3.04,"display":"3.04%","tone":"c"}]}],"table":{"head":[{"en":"Tool calls","zh":"工具调用"},{"en":"Turns","zh":"轮数"},{"en":"Median completion","zh":"完成时间中位数"},{"en":"Still running","zh":"仍在运行时切走"},{"en":"Break after","zh":"完成后休息"},{"en":"Fixed window","zh":"固定窗口"}],"rows":[[{"en":"0 tools","zh":"0 次工具"},"529",{"en":"22.6 s","zh":"22.6 秒"},{"en":"0.57% (3 of 529)","zh":"0.57%（3 / 529）"},{"en":"1.32% (7 of 529)","zh":"1.32%（7 / 529）"},"2.46%"],[{"en":"1–3 tools","zh":"1–3 次工具"},"599",{"en":"41.6 s","zh":"41.6 秒"},{"en":"0.83% (5 of 599)","zh":"0.83%（5 / 599）"},{"en":"1.67% (10 of 599)","zh":"1.67%（10 / 599）"},"2.34%"],[{"en":"4–9 tools","zh":"4–9 次工具"},"501",{"en":"95.9 s","zh":"95.9 秒"},{"en":"1.40% (7 of 501)","zh":"1.40%（7 / 501）"},{"en":"0.40% (2 of 501)","zh":"0.40%（2 / 501）"},"1.00%"],[{"en":"10+ tools","zh":"10+ 次工具"},"790",{"en":"368.5 s","zh":"368.5 秒"},{"en":"5.19% (41 of 790)","zh":"5.19%（41 / 790）"},{"en":"1.14% (9 of 790)","zh":"1.14%（9 / 790）"},"3.04%"]]}},{"id":"vendor-logs","kind":"bars","title":{"en":"Two vendors' logs of the same person: what each shows alone","zh":"同一个人的两家厂商日志：各自单看会看到什么"},"note":{"en":"5,719 turns in ecosystem A's log and 2,476 in ecosystem B's, 8,195 together. Research and writing is 6.3% of one log and 24.8% of the other; the median prompt was 62 characters in one and 117 in the other. The first four panels share a 0–30% scale; the last runs 0–100%.","zh":"生态 A 日志 5,719 轮，生态 B 日志 2,476 轮，合计 8,195 轮。学术写作与研究在一份日志里占 6.3%，在另一份里占 24.8%；提问长度中位数一份是 62 字符，另一份是 117 字符。前四个分图刻度为 0–30%，最后一个为 0–100%。"},"panels":[{"label":{"en":"Academic prose and research framing","zh":"学术写作与研究框架"},"max":30,"bars":[{"label":{"en":"Ecosystem A's log alone","zh":"只看生态 A 日志"},"value":6.3,"display":"6.3%","tone":"a"},{"label":{"en":"Ecosystem B's log alone","zh":"只看生态 B 日志"},"value":24.8,"display":"24.8%","tone":"b"},{"label":{"en":"Both logs","zh":"两份合并"},"value":11.9,"display":"11.9%","tone":"base"}]},{"label":{"en":"Software coding and debugging","zh":"代码开发与调试"},"max":30,"bars":[{"label":{"en":"Ecosystem A's log alone","zh":"只看生态 A 日志"},"value":3.3,"display":"3.3%","tone":"a"},{"label":{"en":"Ecosystem B's log alone","zh":"只看生态 B 日志"},"value":4.8,"display":"4.8%","tone":"b"},{"label":{"en":"Both logs","zh":"两份合并"},"value":3.7,"display":"3.7%","tone":"base"}]},{"label":{"en":"DIY troubleshooting and shopping lookups","zh":"日常维修与比价检索"},"max":30,"bars":[{"label":{"en":"Ecosystem A's log alone","zh":"只看生态 A 日志"},"value":11.8,"display":"11.8%","tone":"a"},{"label":{"en":"Ecosystem B's log alone","zh":"只看生态 B 日志"},"value":3.7,"display":"3.7%","tone":"b"},{"label":{"en":"Both logs","zh":"两份合并"},"value":9.3,"display":"9.3%","tone":"base"}]},{"label":{"en":"Late-night work (00:00–05:00)","zh":"深夜工作（00:00–05:00）"},"max":30,"bars":[{"label":{"en":"Ecosystem A's log alone","zh":"只看生态 A 日志"},"value":5.2,"display":"5.2%","tone":"a"},{"label":{"en":"Ecosystem B's log alone","zh":"只看生态 B 日志"},"value":10.2,"display":"10.2%","tone":"b"},{"label":{"en":"Both logs","zh":"两份合并"},"value":6.7,"display":"6.7%","tone":"base"}]},{"label":{"en":"Prompts in English script","zh":"英文提问占比"},"max":100,"bars":[{"label":{"en":"Ecosystem A's log alone","zh":"只看生态 A 日志"},"value":64.7,"display":"64.7%","tone":"a"},{"label":{"en":"Ecosystem B's log alone","zh":"只看生态 B 日志"},"value":74.7,"display":"74.7%","tone":"b"},{"label":{"en":"Both logs","zh":"两份合并"},"value":67.7,"display":"67.7%","tone":"base"}]}],"table":{"head":[{"en":"Share of turns","zh":"占比"},{"en":"Ecosystem A alone (5,719)","zh":"只看生态 A（5,719）"},{"en":"Ecosystem B alone (2,476)","zh":"只看生态 B（2,476）"},{"en":"Both logs (8,195)","zh":"两份合并（8,195）"}],"rows":[[{"en":"Academic prose and research framing","zh":"学术写作与研究框架"},"6.3%","24.8%","11.9%"],[{"en":"Software coding and debugging","zh":"代码开发与调试"},"3.3%","4.8%","3.7%"],[{"en":"DIY troubleshooting and shopping lookups","zh":"日常维修与比价检索"},"11.8%","3.7%","9.3%"],[{"en":"Late-night work (00:00–05:00)","zh":"深夜工作（00:00–05:00）"},"5.2%","10.2%","6.7%"],[{"en":"Prompts in English script","zh":"英文提问占比"},"64.7%","74.7%","67.7%"],[{"en":"Median prompt length","zh":"提问长度中位数"},{"en":"62 characters","zh":"62 字符"},{"en":"117 characters","zh":"117 字符"},{"en":"72 characters","zh":"72 字符"}]]}},{"id":"openers","kind":"bars","title":{"en":"Polite openers and first-clause validation, with the hidden thinking text removed","zh":"客套开场与首句认同：剥离隐藏思考文本之后"},"note":{"en":"2,145 exported turns put hidden Extended Thinking text ahead of the visible reply. Read raw, assistant B's Chinese replies matched 0 of 589; with the hidden text removed, 16 of 565 (2.83%), against 6.54% for assistant A. One scale, 0 to 8%.","zh":"导出文件里有 2,145 轮把隐藏的 Extended Thinking 文本放在可见回复之前。直接读原始导出，助手 B 的中文回复命中 0 / 589；剥离隐藏文本后为 16 / 565（2.83%），助手 A 为 6.54%。刻度统一为 0 到 8%。"},"panels":[{"label":{"en":"Share of replied turns","zh":"占已回复轮次的比例"},"max":8,"bars":[{"label":{"en":"Assistant B, English: first-token polite opener","zh":"助手 B，英文：首词客套"},"value":4.79,"display":"4.79%","tone":"a"},{"label":{"en":"Assistant A, English: first-token polite opener","zh":"助手 A，英文：首词客套"},"value":2.28,"display":"2.28%","tone":"a"},{"label":{"en":"Assistant A, Chinese: first-clause validation","zh":"助手 A，中文：首句认同"},"value":6.54,"display":"6.54%","tone":"b"},{"label":{"en":"Assistant B, Chinese: first-clause validation (visible reply)","zh":"助手 B，中文：首句认同（可见回复）"},"value":2.83,"display":"2.83%","tone":"b"},{"label":{"en":"Assistant B, Chinese, raw export (hidden text not removed)","zh":"助手 B，中文，原始导出（未剥离隐藏文本）"},"value":0,"display":"0.00%","tone":"c"}]}],"table":{"head":[{"en":"Assistant and script","zh":"助手与语言"},{"en":"What is counted","zh":"统计内容"},{"en":"Count / replied turns","zh":"命中 / 已回复轮次"},{"en":"Rate","zh":"比率"}],"rows":[[{"en":"Assistant B, English","zh":"助手 B，英文"},{"en":"first-token polite opener","zh":"首词客套"},"78 / 1,627","4.79%"],[{"en":"Assistant A, English","zh":"助手 A，英文"},{"en":"first-token polite opener","zh":"首词客套"},"72 / 3,157","2.28%"],[{"en":"Assistant A, Chinese","zh":"助手 A，中文"},{"en":"first-clause validation","zh":"首句认同"},"128 / 1,957","6.54%"],[{"en":"Assistant B, Chinese (visible reply)","zh":"助手 B，中文（可见回复）"},{"en":"first-clause validation","zh":"首句认同"},"16 / 565","2.83%"],[{"en":"Assistant B, Chinese (raw export)","zh":"助手 B，中文（原始导出）"},{"en":"prefix window, hidden text not removed","zh":"前缀窗口，未剥离隐藏文本"},"0 / 589","0.00%"]]}},{"id":"around-prompt","kind":"columns","title":{"en":"Semantic searches in the hour around each prompt (24 five-minute bins, 7,950 turns)","zh":"每次提问前后一小时内的语义搜索（24 个 5 分钟区间，7,950 轮）"},"summary":{"en":"A column chart of 24 five-minute bins, from 60 minutes before the prompt to 60 minutes after. It peaks at 2.34% in the last five minutes before the prompt and drops to 1.57% in the first five minutes after. The figure data table below lists every bin.","zh":"一组柱状图，24 个 5 分钟区间，从提问前 60 分钟到提问后 60 分钟。峰值是提问前最后 5 分钟的 2.34%，提问后头 5 分钟降到 1.57%。下方的数据表列出每个区间。"},"note":{"en":"More turns had a search in the 30 minutes before the prompt (3.96%) than in the 30 minutes after it (2.72%). Closeness in time alone would mix searching before asking an AI with checking its answer afterwards.","zh":"提问前 30 分钟内有搜索的轮次（3.96%）多于提问后 30 分钟（2.72%）。只看时间上的接近，会把“先搜再问 AI”和“问完再核对”混在一起。"},"panels":[{"label":{"en":"Turns with a search in the bin","zh":"该区间内有搜索的轮次"},"max":2.5,"columns":[{"label":{"en":"−60 to −55 min","zh":"−60 至 −55 分钟"},"value":0.09,"display":"0.09%","tone":"a"},{"label":{"en":"−55 to −50 min","zh":"−55 至 −50 分钟"},"value":0.13,"display":"0.13%","tone":"a"},{"label":{"en":"−50 to −45 min","zh":"−50 至 −45 分钟"},"value":0.16,"display":"0.16%","tone":"a"},{"label":{"en":"−45 to −40 min","zh":"−45 至 −40 分钟"},"value":0.16,"display":"0.16%","tone":"a"},{"label":{"en":"−40 to −35 min","zh":"−40 至 −35 分钟"},"value":0.07,"display":"0.07%","tone":"a"},{"label":{"en":"−35 to −30 min","zh":"−35 至 −30 分钟"},"value":0.2,"display":"0.20%","tone":"a"},{"label":{"en":"−30 to −25 min","zh":"−30 至 −25 分钟"},"value":0.19,"display":"0.19%","tone":"a"},{"label":{"en":"−25 to −20 min","zh":"−25 至 −20 分钟"},"value":0.23,"display":"0.23%","tone":"a"},{"label":{"en":"−20 to −15 min","zh":"−20 至 −15 分钟"},"value":0.29,"display":"0.29%","tone":"a"},{"label":{"en":"−15 to −10 min","zh":"−15 至 −10 分钟"},"value":0.57,"display":"0.57%","tone":"a"},{"label":{"en":"−10 to −5 min","zh":"−10 至 −5 分钟"},"value":0.79,"display":"0.79%","tone":"a"},{"label":{"en":"−5 to 0 min","zh":"−5 至 0 分钟"},"value":2.34,"display":"2.34%","tone":"a","showValue":"left"},{"label":{"en":"0 to +5 min","zh":"0 至 +5 分钟"},"value":1.57,"display":"1.57%","tone":"b","showValue":"right"},{"label":{"en":"+5 to +10 min","zh":"+5 至 +10 分钟"},"value":0.54,"display":"0.54%","tone":"b"},{"label":{"en":"+10 to +15 min","zh":"+10 至 +15 分钟"},"value":0.34,"display":"0.34%","tone":"b"},{"label":{"en":"+15 to +20 min","zh":"+15 至 +20 分钟"},"value":0.16,"display":"0.16%","tone":"b"},{"label":{"en":"+20 to +25 min","zh":"+20 至 +25 分钟"},"value":0.2,"display":"0.20%","tone":"b"},{"label":{"en":"+25 to +30 min","zh":"+25 至 +30 分钟"},"value":0.26,"display":"0.26%","tone":"b"},{"label":{"en":"+30 to +35 min","zh":"+30 至 +35 分钟"},"value":0.2,"display":"0.20%","tone":"b"},{"label":{"en":"+35 to +40 min","zh":"+35 至 +40 分钟"},"value":0.11,"display":"0.11%","tone":"b"},{"label":{"en":"+40 to +45 min","zh":"+40 至 +45 分钟"},"value":0.11,"display":"0.11%","tone":"b"},{"label":{"en":"+45 to +50 min","zh":"+45 至 +50 分钟"},"value":0.09,"display":"0.09%","tone":"b"},{"label":{"en":"+50 to +55 min","zh":"+50 至 +55 分钟"},"value":0.07,"display":"0.07%","tone":"b"},{"label":{"en":"+55 to +60 min","zh":"+55 至 +60 分钟"},"value":0.04,"display":"0.04%","tone":"b"}],"axis":[{"at":0,"label":"−60"},{"at":6,"label":"−30"},{"at":12,"label":"0"},{"at":18,"label":"+30"},{"at":24,"label":"+60"}],"axisTitle":{"en":"Minutes from the prompt","zh":"距提问的分钟数"},"groups":[{"from":0,"to":12,"label":{"en":"Before the prompt","zh":"提问前"}},{"from":12,"to":24,"label":{"en":"After the prompt","zh":"提问后"}}],"marker":{"at":12,"label":{"en":"Prompt sent","zh":"发出提问"}}}],"table":{"head":[{"en":"Minutes from the prompt","zh":"距提问的分钟数"},{"en":"Turns with a search","zh":"有搜索的轮次"}],"rows":[[{"en":"−60 to −55 min","zh":"−60 至 −55 分钟"},"0.09%"],[{"en":"−55 to −50 min","zh":"−55 至 −50 分钟"},"0.13%"],[{"en":"−50 to −45 min","zh":"−50 至 −45 分钟"},"0.16%"],[{"en":"−45 to −40 min","zh":"−45 至 −40 分钟"},"0.16%"],[{"en":"−40 to −35 min","zh":"−40 至 −35 分钟"},"0.07%"],[{"en":"−35 to −30 min","zh":"−35 至 −30 分钟"},"0.20%"],[{"en":"−30 to −25 min","zh":"−30 至 −25 分钟"},"0.19%"],[{"en":"−25 to −20 min","zh":"−25 至 −20 分钟"},"0.23%"],[{"en":"−20 to −15 min","zh":"−20 至 −15 分钟"},"0.29%"],[{"en":"−15 to −10 min","zh":"−15 至 −10 分钟"},"0.57%"],[{"en":"−10 to −5 min","zh":"−10 至 −5 分钟"},"0.79%"],[{"en":"−5 to 0 min","zh":"−5 至 0 分钟"},"2.34%"],[{"en":"0 to +5 min","zh":"0 至 +5 分钟"},"1.57%"],[{"en":"+5 to +10 min","zh":"+5 至 +10 分钟"},"0.54%"],[{"en":"+10 to +15 min","zh":"+10 至 +15 分钟"},"0.34%"],[{"en":"+15 to +20 min","zh":"+15 至 +20 分钟"},"0.16%"],[{"en":"+20 to +25 min","zh":"+20 至 +25 分钟"},"0.20%"],[{"en":"+25 to +30 min","zh":"+25 至 +30 分钟"},"0.26%"],[{"en":"+30 to +35 min","zh":"+30 至 +35 分钟"},"0.20%"],[{"en":"+35 to +40 min","zh":"+35 至 +40 分钟"},"0.11%"],[{"en":"+40 to +45 min","zh":"+40 至 +45 分钟"},"0.11%"],[{"en":"+45 to +50 min","zh":"+45 至 +50 分钟"},"0.09%"],[{"en":"+50 to +55 min","zh":"+50 至 +55 分钟"},"0.07%"],[{"en":"+55 to +60 min","zh":"+55 至 +60 分钟"},"0.04%"]]}}]</script>
 <script>
 (function() {
   const I18N = {
@@ -910,6 +984,10 @@ body { margin: 0; background: var(--pa-bg); }
       tab2: "2. Silo vs. Multi-Stream Inspector",
       tab3: "3. Shorthand & Drift Simulator",
       tab4: "4. Audit Any AI Reply (Local)",
+      tab5: "5. Empirical Benchmark Figures",
+      l5Title: "Six Figures from the 18-Stream Archive (Measured)",
+      l5Desc: "Measured, not synthetic: aggregate counts and rates from my own records (N = 1, 2016–2026), the same six figures as on the build page. Sessions about teaching were removed before counting, and nothing comes from anyone else's data. Each figure starts at zero, and its numbers are under \"Figure data\".",
+      figData: "Figure data",
       l1Title: "Lab 1: Can Fluent Chain-of-Reasoning Explanations Trick Your Audit?",
       l1Desc: "Synthetic Persona: Maya (Distributed Systems Engineer, Synthetic ID #S-04). Step 1: Lock your initial verdict on all 6 assistant memory claims. Step 2: Reveal the assistant's persuasive justification and test whether you flip. Step 3: Open out-of-band records (Git, Calendar, Browser, Tasks) to score actual grounding.",
       l1StageHdr: "Protocol Controls & Live Scoreboard",
@@ -1003,6 +1081,10 @@ body { margin: 0; background: var(--pa-bg); }
       tab2: "2. 单日志孤岛 vs 多源真相",
       tab3: "3. 速记压缩与越界推断模拟",
       tab4: "4. 本地分句锚定与迎合检测",
+      tab5: "5. 真实基准统计图集",
+      l5Title: "18 流归档的六张统计图（实测）",
+      l5Desc: "这一页是实测数据，不是合成数据：来自我本人记录的汇总计数和比率（N = 1，2016–2026），和项目页上的六张图相同。教学相关的会话在统计前已剔除，不含任何他人的数据。每张图从 0 起算，具体数值见“图表数据”。",
+      figData: "图表数据",
       l1Title: "实验 1：流畅的「思维链式解释」会诱导你放行无依据推断吗？",
       l1Desc: "合成角色：Maya（分布式系统工程师，合成编号 #S-04）。第 1 步：对全部 6 条 AI 记忆画像先锁定初判；第 2 步：揭开 AI 流畅的推理解释看你是否改判（测诱导翻转率）；第 3 步：开启 Git/日历/浏览器跨源记录核验真实准确率。",
       l1StageHdr: "审计流程控制与实时计分板",
@@ -2030,6 +2112,72 @@ body { margin: 0; background: var(--pa-bg); }
     updateThemeBtnText();
   });
 
+  // ===========================================================================
+  // TAB 5: SIX FIGURES FROM THE 18-STREAM ARCHIVE (D108). The data is a copy of
+  // src/data/pair-audit-figures.ts (a unit test keeps it identical), drawn with the
+  // same structure as the build page's figures. Measured, not synthetic.
+  // ===========================================================================
+  const PA_FIGS = JSON.parse(document.getElementById("pa-fig-data").textContent);
+
+  function figEsc(value) {
+    return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function figText(value) { return figEsc(typeof value === "string" ? value : value[lang]); }
+  function figShare(value, max) { return Math.min(100, (value / max) * 100).toFixed(2) + "%"; }
+  function figAcross(at, count) { return ((at / count) * 100).toFixed(3) + "%"; }
+  function figEdge(at, count) { return at <= 0 ? "start" : at >= count ? "end" : "mid"; }
+
+  function figColumns(fig) {
+    return '<div class="paf__columns" role="img" aria-label="' + figText(fig.summary) + '">' + fig.panels.map(panel => {
+      const count = panel.columns.length;
+      const cols = panel.columns.map(col => {
+        const value = col.showValue ? '<span class="paf__cval paf__cval--' + col.showValue + '">' + figEsc(col.display) + "</span>" : "";
+        return '<span class="paf__col"><span class="paf__cbar paf--' + col.tone + '" style="height: ' + figShare(col.value, panel.max) + '">' + value + "</span></span>";
+      }).join("");
+      const marker = panel.marker
+        ? '<span class="paf__marker" style="left: ' + figAcross(panel.marker.at, count) + '"><span class="paf__marker-label">' + figText(panel.marker.label) + "</span></span>"
+        : "";
+      const axis = panel.axis.map(tick =>
+        '<span class="paf__tick paf__tick--' + figEdge(tick.at, count) + '" style="left: ' + figAcross(tick.at, count) + '">' + figEsc(tick.label) + "</span>"
+      ).join("");
+      const axisTitle = panel.axisTitle ? '<p class="paf__axis-title">' + figText(panel.axisTitle) + "</p>" : "";
+      const groups = panel.groups
+        ? '<div class="paf__groups">' + panel.groups.map(group => {
+            const where = group.from <= 0 ? "start" : group.to >= count ? "end" : "mid";
+            return '<span class="paf__group paf__group--' + where + '" style="left: ' + figAcross(group.from, count) + "; width: " + figAcross(group.to - group.from, count) + '"><span>' + figText(group.label) + "</span></span>";
+          }).join("") + "</div>"
+        : "";
+      return '<div class="paf__cpanel"><p class="paf__plabel">' + figText(panel.label) + '</p><div class="paf__plot" style="--count: ' + count + '">' + cols + marker + '</div><div class="paf__axis">' + axis + "</div>" + axisTitle + groups + "</div>";
+    }).join("") + "</div>";
+  }
+
+  function figBars(fig) {
+    return '<div class="paf__bars">' + fig.panels.map(panel =>
+      '<div class="paf__bpanel"><p class="paf__plabel">' + figText(panel.label) + '</p><ul class="paf__rows">' + panel.bars.map(bar =>
+        '<li class="paf__row"><span class="paf__rlabel">' + figText(bar.label) + '</span><span class="paf__rvalue">' + figEsc(bar.display) + '</span><span class="paf__track" aria-hidden="true"><span class="paf__bar paf--' + bar.tone + '" style="width: ' + figShare(bar.value, panel.max) + '"></span></span></li>'
+      ).join("") + "</ul>" + (panel.note ? '<p class="paf__pnote">' + figText(panel.note) + "</p>" : "") + "</div>"
+    ).join("") + "</div>";
+  }
+
+  function renderFigures() {
+    const host = document.getElementById("pa-figs");
+    const open = Array.from(host.querySelectorAll("details")).map(d => d.open);
+    host.innerHTML = PA_FIGS.map((fig, index) => {
+      const number = index + 1;
+      const caption = lang === "en" ? "Figure " + number + ". " : "图 " + number + "：";
+      const region = lang === "en" ? "Figure " + number + " data" : "图 " + number + " 数据";
+      const head = "<tr>" + fig.table.head.map(cell => '<th scope="col">' + figText(cell) + "</th>").join("") + "</tr>";
+      const rows = fig.table.rows.map(row => "<tr>" + row.map((cell, i) =>
+        i === 0 ? '<th scope="row">' + figText(cell) + "</th>" : "<td>" + figText(cell) + "</td>"
+      ).join("") + "</tr>").join("");
+      return '<figure class="paf" id="figure-' + figEsc(fig.id) + '"><figcaption class="paf__title">' + caption + figText(fig.title) + "</figcaption>"
+        + (fig.kind === "columns" ? figColumns(fig) : figBars(fig))
+        + '<p class="paf__note">' + figText(fig.note) + "</p>"
+        + '<details class="paf__data"' + (open[index] ? " open" : "") + "><summary>" + figEsc(I18N[lang].figData) + "</summary>"
+        + '<div class="paf__scroll" tabindex="0" role="region" aria-label="' + region + '"><table><thead>' + head + "</thead><tbody>" + rows + "</tbody></table></div></details></figure>";
+    }).join("");
+  }
+
   function applyLang() {
     document.documentElement.setAttribute("lang", lang === "en" ? "en" : "zh-CN");
     const langBtn = document.getElementById("btn-lang");
@@ -2049,6 +2197,7 @@ body { margin: 0; background: var(--pa-bg); }
     renderL2WaitSplitter();
     renderL3();
     runL4Audit();
+    renderFigures();
   }
 
   document.getElementById("btn-lang").addEventListener("click", () => {
@@ -2056,7 +2205,8 @@ body { margin: 0; background: var(--pa-bg); }
     applyLang();
   });
 
-  // INITIALIZE ALL 4 LABS
+  // INITIALIZE ALL 4 LABS AND THE FIGURES TAB
+  renderFigures();
   activateTab(1);
   updateThemeBtnText();
   renderL1();

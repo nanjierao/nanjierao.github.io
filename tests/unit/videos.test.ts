@@ -4,7 +4,7 @@
 // facade. Each is held to content/facts.md (§5.5, §6 "Videos (D85)", §7), and the videos kept
 // off the site (scripts/lib/kept-off-videos.ts, by fingerprint) stay out of the repository.
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { z } from 'astro/zod';
 import { describe, expect, it } from 'vitest';
@@ -59,7 +59,9 @@ const publications = z
 const withVideo = publications.filter((pub) => pub.video);
 
 function build(slug: string) {
-  const text = readFileSync(join(ROOT, 'src', 'content', 'builds', `${slug}.md`), 'utf8');
+  const dir = join(ROOT, 'src', 'content', 'builds');
+  const file = existsSync(join(dir, `${slug}.md`)) ? `${slug}.md` : `${slug}.mdx`;
+  const text = readFileSync(join(dir, file), 'utf8');
   return buildSchema(() => z.string()).parse(parseYaml(/^---\n([\s\S]*?)\n---/.exec(text)![1]!));
 }
 
@@ -278,8 +280,8 @@ describe('videos kept off the site (facts.md §7 "Kept off the site (D85)")', ()
     );
     // Every video id in the site's content: the papers', the clips', and the build pages'.
     const buildIds = readdirSync(join(ROOT, 'src', 'content', 'builds'))
-      .filter((name) => name.endsWith('.md'))
-      .map((name) => build(name.replace(/\.md$/, '')).video?.id)
+      .filter((name) => /\.mdx?$/.test(name))
+      .map((name) => build(name.replace(/\.mdx?$/, '')).video?.id)
       .filter((id): id is string => Boolean(id));
     expect(buildIds.length).toBeGreaterThanOrEqual(4);
     for (const id of [...shownIds, ...buildIds]) expect(isKeptOffVideo(id), id).toBe(false);

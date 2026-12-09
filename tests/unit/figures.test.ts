@@ -202,7 +202,7 @@ describe('homepage word cloud (content/wordcloud.yaml)', () => {
       (name) =>
         !/^draft:\s*true$/m.test(readFileSync(join(ROOT, 'src/content/builds', name), 'utf8')),
     )
-    .map((name) => name.replace(/\.md$/, ''));
+    .map((name) => name.replace(/\.mdx?$/, ''));
   const PLACEHOLDERS = ['/hands/', '/ask/', '/life/'];
 
   function pageExists(link: string): boolean {
