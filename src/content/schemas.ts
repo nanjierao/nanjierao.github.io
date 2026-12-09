@@ -154,7 +154,8 @@ export const buildSchema = <T extends z.ZodType>(image: ImageValidator<T>) =>
      */
     live: z
       .object({
-        href: z.string().regex(/^https:\/\/[a-z0-9.-]+(?:\/\S*)?$/),
+        // A demo run elsewhere (https), or one this site serves under /demos/ (D107: PairAudit).
+        href: z.string().regex(/^(?:https:\/\/[a-z0-9.-]+(?:\/\S*)?|\/demos\/[a-z0-9-]+\/)$/),
         label: z.string().min(1).optional(),
         note: z.string().min(1),
       })
@@ -171,6 +172,8 @@ export const buildSchema = <T extends z.ZodType>(image: ImageValidator<T>) =>
       })
       .optional(),
     themes: z.array(z.string()).default([]),
+    /** D107: shown at the top of /builds with its demo button. At most one build is featured. */
+    featured: z.boolean().default(false),
     facts: factsRefs,
     /** Hidden until the missing facts arrive (TODO(jimmy) in the file). */
     draft: z.boolean().default(false),

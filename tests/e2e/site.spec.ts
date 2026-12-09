@@ -3884,11 +3884,10 @@ test.describe('the ongoing class study (D69)', () => {
       'href',
       PATH,
     );
-    // Recent: the study's start is one of the three news items, with a link to the page.
+    // Recent shows the three newest items. The study's start (Nov 2026) left them when PairAudit
+    // went up on Dec 9, 2026 (D107); its news item and its words stay as they were.
     await expect(page.locator('.news__item')).toHaveCount(3);
-    const started = page.locator('.news__item', { has: page.locator(`a[href="${PATH}"]`) });
-    await expect(started).toHaveCount(1);
-    await expect(started).toContainText('Started a first-person study of one university course');
+    await expect(page.locator(`.news__item a[href="${PATH}"]`)).toHaveCount(0);
 
     await page.goto('/cv/');
     await expect(

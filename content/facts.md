@@ -729,6 +729,66 @@ Co-authored studies (Jimmy's author position; he did not lead them):
 | Li, Chu, Rao, Nourani. Understanding the Effects of Explanation Types and User Motivations on Recommender System Use. HCOMP 2020 | Third author | Online mixed design; motivation scenario randomly assigned between participants; explanation type within participants, order randomized | 78 participants | Explanation types under three motivation scenarios | Mixed ANOVA |
 | Zarei, Chu, Quek, Rao, Brown. Investigating the Effects of Self-Avatars and Story-Relevant Avatars on Children's Creative Storytelling. ACM CHI 2020 | Fourth author | Within-subjects, counterbalanced | 16 children aged 8 to 12 (20 recruited) | Self-avatar vs. story-relevant avatar | Repeated-measures ANOVA |
 
+### 5.11 Longitudinal multi-stream AI grounding and evaluation benchmark (PairAudit; working paper and local evaluation suite, Dec 2026; D107)
+Source: Jimmy, Dec 9, 2026, in a session, with the numbers below (his own analysis of his own
+records). His file asked for this section as "5.4"; §5.4 was taken, so it is §5.11.
+
+Rules for this section, everywhere on the site:
+- Status, exactly: "Working paper and local evaluation suite, Dec 2026". No conference or
+  journal name and no submission status, anywhere (Jimmy). No co-author data and no chat text.
+  `TODO(jimmy)`: the suite's public repository, if it is open source; until then the site does
+  not call it open source.
+- Data: Jimmy's own records, one person (N = 1), 2016–2026, processed on his own computer;
+  nothing uploaded. The interactive sandbox on the site uses synthetic personas only and says so.
+- Plain words (CLAUDE.md content rule 7): these are observations from one person's records, so
+  the site says "curve", "rise" or "consistent with", never "law" or "proving".
+- The §5.2 caveat applies wherever 44.7% or 59.6% appear beside these numbers: "inferred" means
+  the source material does not show it, not that it is false.
+
+His numbers:
+- Scope: a single-subject (N = 1) local telemetry archive, 2016–2026, processed on-device in
+  SQLite with local multilingual `MiniLM-L12-v2` ONNX embeddings, 0 bytes uploaded.
+  - **285,991** timestamped events joined across **18** personal data streams, among them a
+    10-year Google Search baseline (**64,282** queries, 2016–2026), **64,825** Chrome history
+    visits, and **7,950** prompt-reply turns across two commercial LLM ecosystems (**4,796**
+    30-minute multi-stream episodes and **1,642** 72-hour cross-lingual task arcs).
+  - **200** full, untruncated episodes audited by three-pass grounded qualitative coding: the
+    taxonomy saturated by episode **80** (0% new codes in episodes 81–200); an isolated blind
+    second pass gave **κ = 0.827**, Gwet's **AC1 = 0.829**.
+- Comparisons: within-subject placebos shifted in time by ±7 days, ±14 days and +60 days.
+- Finding 1, explicit feedback vs. checks in other streams: across **5,344** prompts outside
+  teaching, thumbs-up was **5** (0.09%) and thumbs-down **0** (0.00%); **218** "Cleared" rows
+  were automatic client UI resets. Within 30 minutes of an answer, **397 of 7,950** turns
+  (**4.99%**, vs. **0.088%** for the shifted placebo, **56.8×**) were followed by validated
+  same-topic transitions in four channels: Search **2.72%** (107.6×); Chrome pages (Docs,
+  Scholar, forums) **1.58%** (42.3×); **85** consultations of the other vendor's AI (**1.07%**,
+  37.5×), **67 of 85 (78.8%)** unannounced; and **9** YouTube checks. **8 of 9 (88.9%)** of those
+  YouTube checks were missing from the paused YouTube watch history and survived only in Chrome
+  URLs. A pre-registered falsification test excluded Google Lens use (1.40× < the 1.5× threshold).
+- Finding 2, splitting at the exact reply completion (`t_reply_done`): across **2,419**
+  tool-bearing turns with completion timestamps, a fixed [4 s, 180 s] window gave a U-curve
+  (2.46% → 1.00% → 3.04%) that mixed post-completion breaks (1.32% on 0-tool turns, which finish
+  in a median 22.6 s) with waits while the reply was still running. Split at `t_reply_done`, the
+  in-flight rate rose monotonically, **9.15×**: **0.57%** (0 tools, 22.6 s) → **0.83%** (1–3 tools,
+  41.6 s) → **1.40%** (4–9 tools, 95.9 s) → **5.19%** (10+ tools, 368.5 s median wait; 41 of 790
+  turns).
+- Finding 3, ten years of search (interrupted time series): matched fall-semester daily searches
+  fell **44.6%** (33.0 → 18.3 per day) while the remaining queries grew longer (≥ 50 characters:
+  15.8% → 22.6%, +43%) and higher in entropy (1.12 → 1.57 bits). AI topic entropy on equal
+  subsamples (k = 250) held flat (**1.87 → 1.94** bits), consistent with shorthand that relies on
+  shared context (Chinese prompts a median 46 characters, English 91) rather than narrower
+  topics. Short prompts had a **4.26×** higher within-stratum rate of ungrounded inference
+  (**7.21%**, 15 of 208, vs. **1.69%**).
+- Finding 4, vendor silos, reused wording and the export format: research and writing looked like
+  **6.3%** of traffic in one vendor's log alone and **24.8%** in the other's (93.2% at the monthly
+  peak), with **3.38 MB** of copying and pasting by hand across **266** turns. Three-word
+  sequences first coined in a visible AI reply reappeared in Jimmy's own text within 30 days in
+  **11.01%** of turns (519 of 4,713, vs. 0.233% for the +60-day placebo, **47.3×**). Auditing the
+  export format caught **2,145** JSON turns that put hidden Extended Thinking text ahead of the
+  visible `type == "text"` reply; with those blocks removed, English polite openers in the first
+  token (4.79% vs. 2.28%) separated from first-sentence epistemic validation in Chinese,
+  **2.31×** higher (6.54% vs. 2.83%).
+
 ## 6. Publications (12 peer-reviewed; * = first author)
 
 Do not hard-code citation counts or h-index on the site (they go stale) — link to Google Scholar.
@@ -929,6 +989,7 @@ Optional (on Google Scholar, omitted from recent CVs — ask Jimmy): 饶正寿, 
 
 | Build | When | Facts | Media |
 |---|---|---|---|
+| PairAudit: multi-stream AI grounding and evaluation lab (interactive sandbox on this site, D107) | Dec 2026 | A local evaluation suite that uploads nothing (Python 3.8+ standard library and SQLite, a local multilingual MiniLM ONNX model, and a static web lab). It joins the grounding check of 5.2 (Study 2: 505 of 1,130 units, 44.7%, inferred; Study 1: 34 of 57 assertions, 59.6%, inferred) with the 18-stream N = 1 benchmark of 5.11 (285,991 events, 2016–2026): 4.99% post-answer transitions in four channels (56.8×) behind 0 thumbs-down; a monotonic 9.15× rise when the reply is split at `t_reply_done`; a 44.6% drop in fall-semester searches over ten years, with a 4.26× higher rate of ungrounded inference on short prompts; and 11.01% three-word reuse (47.3×). The sandbox's four labs run on synthetic personas only. Status as in 5.11. `TODO(jimmy)`: the suite's repository, if public | `/demos/pair-audit/` and `/builds/pair-audit/` |
 | CS-UDT flood digital twin (demo files on this site; the talk's version: 5.3) | 2026 | See 5.3 | demo files; `TODO` screenshots |
 | LociVision (public demo on Jimmy's Cloudflare Worker, D93, D101; AWS backend, D100; the static demo this site served, D92, retired by D101) | 2026 | See "LociVision" below | the public demo; `TODO` screenshots |
 | Feng Shui × HCI: Spatial Reading (LociVision's spatial reading, a demo of its own on the same Worker since Dec 4, 2026, D104) | 2026 | See "LociVision" below: the build in depth (D102) and the split (D104) | the public demo |
@@ -1279,6 +1340,12 @@ latest-video card (D50, D54) skips them, and `tests/unit/videos.test.ts` and
 - Humanoid telepresence robot (XPRIZE): the power converter failed the night before testing; he
   disconnected the drive train, ran on a borrowed lower-rated unit, and kept the scored
   manipulation task.
+- PairAudit (5.11): the export put hidden Extended Thinking text ahead of the visible
+  `type == "text"` reply in 2,145 JSON turns, which skewed the opening-sentence and three-word
+  reuse measures; he removed those blocks first. He also recovered 8 of 9 YouTube checks, missing
+  from the paused watch history, from Chrome URLs, and split the fixed 180-second window after a
+  prompt at the exact reply completion (`t_reply_done`), which separated breaks taken after the
+  reply from a monotonic 9.15× rise in waits while it was still running.
 - Every other build: `TODO(jimmy)` — one or two sentences, or leave the field out.
 
 ## 8. Teaching

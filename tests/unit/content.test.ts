@@ -472,8 +472,9 @@ describe('builds (facts.md §7, D29)', () => {
     }
   });
 
-  it('has a "Hardest bug & fix" only where facts.md §7 gives one (XPRIZE)', () => {
+  it('has a "Hardest bug & fix" only where facts.md §7 gives one (PairAudit, XPRIZE)', () => {
     expect(builds.filter((b) => b.data.hardestBug).map((b) => b.id)).toEqual([
+      'pair-audit',
       'xprize-avatar-robot',
     ]);
   });
