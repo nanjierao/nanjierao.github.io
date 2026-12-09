@@ -250,7 +250,8 @@ test.describe('GitHub activity in the browser (D40)', () => {
     );
     const list = page.locator('[data-github-activity] [data-list]');
     await expect(list).toBeVisible();
-    await expect(list.locator('li')).toHaveCount(4);
+    // The home page shows the newest three (D109), refreshed as at build time.
+    await expect(list.locator('li')).toHaveCount(3);
     await expect(list).toContainText('Pushed commits to JimmyRaoUF/fixture-study-tools');
     await expect(list.locator('script')).toHaveCount(0);
     const cached = await page.evaluate(() => sessionStorage.getItem('github-activity-v1'));

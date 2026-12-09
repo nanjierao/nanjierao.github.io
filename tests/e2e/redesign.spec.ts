@@ -103,7 +103,8 @@ test.describe('the home page in three layers (D109, brief 02)', () => {
     await isolate(page);
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/');
-    // 7,873 px before D109 at this width; the brief aims at about 3,600 to 3,800.
+    // 8,358 px on the live site before D109 at this width, 3,885 after with the fixtures
+    // (D109); the brief aimed at about 3,600 to 3,800.
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(4000);
     const scripts = await page
       .locator('script[src]')

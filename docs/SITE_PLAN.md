@@ -121,7 +121,8 @@ takes in within ten seconds, within a minute, and within ten minutes.
 - **Recent** (ten minutes): three dated news items with time-aware wording (D26), then cards:
   Daily notes (D71: links to /notes/ and shows the newest note, bold leads alone), the latest blog
   post, the latest YouTube video (D50), and recent public GitHub activity (D40; three items since
-  D109).
+  D109). Since D109 the four cards share one row on a wide screen, and the blog card shows six
+  lines of the post's summary (the title opens the post; screen readers get the whole summary).
 - **/scenes/** (D109): the eleven sketch scenes, under the section's heading and the positioning
   line: a browser tracker (prototype), a dorm laptop and a dining-hall phone (synthetic student), a
   classroom puppet, a story told with the hands to a webcam and written a week later beside its

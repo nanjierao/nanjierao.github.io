@@ -331,7 +331,7 @@ const buildCount = (await getBuilds()).length;
               <time datetime={isoDay(latestPost.data.date)}>{formatDay(latestPost.data.date)}</time>
             </span>
           </p>
-          <p class="small">{latestPost.data.summary_en}</p>
+          <p class="small recent__summary">{latestPost.data.summary_en}</p>
         </section>
       )}
       {external.youtube && (
@@ -420,7 +420,7 @@ const buildCount = (await getBuilds()).length;
   .intro__claim {
     grid-area: claim;
     max-width: 40rem;
-    margin: 0 0 var(--space-5);
+    margin: 0 0 var(--space-4);
     font-size: var(--text-lg);
     line-height: 1.4;
     text-wrap: pretty;
@@ -428,7 +428,7 @@ const buildCount = (await getBuilds()).length;
 
   .intro__evidence {
     grid-area: evidence;
-    margin-top: var(--space-5);
+    margin-top: var(--space-4);
   }
 
   .intro__evidence :global(.mark-legend) {
@@ -457,7 +457,27 @@ const buildCount = (await getBuilds()).length;
     grid-area: links;
   }
 
+  /* On a phone the four buttons share one row where they fit (a 412 px screen), so the
+     evidence stays in the first screen. */
+  @media (max-width: 29.99rem) {
+    .intro__actions {
+      gap: var(--space-2);
+    }
+
+    .intro__actions .button {
+      padding-inline: var(--space-3);
+    }
+  }
+
   @media (min-width: 48rem) {
+    .intro__claim {
+      margin-bottom: var(--space-5);
+    }
+
+    .intro__evidence {
+      margin-top: var(--space-5);
+    }
+
     .intro {
       grid-template-columns: minmax(0, 1fr) auto;
       grid-template-areas:
@@ -601,11 +621,22 @@ const buildCount = (await getBuilds()).length;
     }
   }
 
+  /* Four cards in one row on a wide screen (D109), so Recent stays one row tall. */
   .recent-grid {
     display: grid;
     gap: var(--space-4);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
     margin-top: var(--space-5);
+  }
+
+  /* The post's summary in six lines at most; the title opens the whole post, and screen
+     readers still get the whole summary. */
+  .recent__summary {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 6;
+    line-clamp: 6;
   }
 
   .recent-grid h3 {
