@@ -1,13 +1,15 @@
 ---
 // A blog post. A post written for this site (D98) is in Chinese and English side by side: its
-// body is MDX built from Pair, Zh, En, Wide and Picture, and it names the daily note it tells in
-// full. A Zhihu answer (D41) is in Chinese, under an English title and summary, and links its
+// body is MDX built from Pair, Zh, En, Wide and Picture (and, since D106, Clip and Video), and it
+// names the daily note it tells in full. A Zhihu answer (D41) is in Chinese, under an English title and summary, and links its
 // original.
 import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
+import Clip from '../../components/bilingual/Clip.astro';
 import En from '../../components/bilingual/En.astro';
 import Pair from '../../components/bilingual/Pair.astro';
 import Picture from '../../components/bilingual/Picture.astro';
+import Video from '../../components/bilingual/Video.astro';
 import Wide from '../../components/bilingual/Wide.astro';
 import Zh from '../../components/bilingual/Zh.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -78,7 +80,7 @@ const shortVersion = note && (await getNotes()).some((day) => day.id === note) ?
 
     {bilingual ? (
       <div class="post__body post__body--pairs">
-        <Content components={{ Pair, Zh, En, Wide, Picture }} />
+        <Content components={{ Pair, Zh, En, Wide, Picture, Clip, Video }} />
       </div>
     ) : (
       <div class="post__body prose" lang={lang}>

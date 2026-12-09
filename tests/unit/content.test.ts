@@ -671,7 +671,9 @@ describe('blog posts (CLAUDE.md: alt text for every meaningful image; one h1)', 
   });
 
   it('keeps the page h1 for the English title (no "# " headings in the body)', () => {
-    for (const { path, body } of bodies) expect(body, path).not.toMatch(/^#\s/m);
+    // A shell script's comments start with "# " too (D106): fenced code is not a heading.
+    const prose = (body: string) => body.replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[ \t]*$/gm, '');
+    for (const { path, body } of bodies) expect(prose(body), path).not.toMatch(/^#\s/m);
   });
 });
 

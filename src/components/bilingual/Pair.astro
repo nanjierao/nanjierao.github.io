@@ -43,6 +43,21 @@
     margin-bottom: 0;
   }
 
+  /* A script in a pair (D106): each column holds its own copy, with comments in its language;
+     a long line scrolls inside the block, which the highlighter makes focusable. */
+  .pair pre {
+    margin: var(--space-3) 0;
+    padding: var(--space-3);
+    border-radius: var(--radius);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    overflow-wrap: normal;
+  }
+
+  .pair pre code {
+    font-size: inherit;
+  }
+
   /* The headings of a pair keep the size of the text around them in check. */
   .pair :is(h2, h3) {
     margin-bottom: 0;
