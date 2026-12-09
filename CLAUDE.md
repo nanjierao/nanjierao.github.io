@@ -273,6 +273,8 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   EXIF location tags.
 - Never hot-link images from other sites (Zhihu's `zhimg.com` blocks it anyway).
 - Silent build loops (D36) only with a poster image; under reduced motion show the poster.
+  The same holds for the silent clips Jimmy makes for a blog post (D106, `Clip.astro`): beside
+  the post with their posters, metadata stripped, each reviewed and allowlisted by fingerprint.
 
 ## Paper PDFs (D78)
 

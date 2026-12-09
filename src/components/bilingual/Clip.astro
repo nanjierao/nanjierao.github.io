@@ -1,0 +1,125 @@
+---
+// A silent clip that spans both columns of a bilingual post (D106): an MP4 beside the post, with
+// its last frame as the poster, so the finished drawing shows before the clip plays and instead of
+// it. It plays, muted and looping, only while it is on screen and only when the visitor allows
+// motion (D36); under reduced motion, or without scripts, the poster stays and the controls play
+// it. A clip the visitor pauses stays paused. The caption is in both languages, side by side.
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+
+interface Props {
+  /** The clip's address: `import clip from './clip.mp4'` in the post. */
+  src: string;
+  /** Its last frame, a file beside the post, served by the image pipeline. */
+  poster: ImageMetadata;
+  /** What the clip draws, in English: the video's accessible name. */
+  label: string;
+  /** The caption in English and in Chinese. */
+  caption: string;
+  captionZh: string;
+}
+
+const { src, poster, label, caption, captionZh } = Astro.props;
+const still = await getImage({ src: poster, format: 'webp' });
+---
+
+<figure class="pair-clip">
+  <video
+    class="pair-clip__video"
+    src={src}
+    poster={still.src}
+    width={poster.width}
+    height={poster.height}
+    aria-label={label}
+    muted
+    loop
+    playsinline
+    controls
+    preload="none"
+    data-clip
+  ></video>
+  <figcaption class="pair-clip__caption">
+    <span lang="zh-CN">{captionZh}</span>
+    <span>{caption}</span>
+  </figcaption>
+</figure>
+
+<script>
+  // Each clip plays while half of it is on screen and pauses when it leaves, unless the visitor
+  // asks for reduced motion. A pause the visitor makes holds until they press play again.
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const clips = [...document.querySelectorAll<HTMLVideoElement>('video[data-clip]')];
+  const held = new WeakSet<HTMLVideoElement>();
+  const ours = new WeakSet<HTMLVideoElement>();
+
+  const pause = (video: HTMLVideoElement) => {
+    if (video.paused) return;
+    ours.add(video);
+    video.pause();
+  };
+
+  for (const video of clips) {
+    video.addEventListener('pause', () => {
+      if (ours.has(video)) ours.delete(video);
+      else held.add(video);
+    });
+    video.addEventListener('play', () => held.delete(video));
+  }
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const video = entry.target as HTMLVideoElement;
+          if (!entry.isIntersecting) pause(video);
+          else if (!reduce.matches && !held.has(video)) {
+            // A browser that cannot or will not play it keeps the poster.
+            video.play().catch(() => {});
+          }
+        }
+      },
+      { threshold: 0.5 },
+    );
+    for (const video of clips) observer.observe(video);
+  }
+
+  reduce.addEventListener('change', () => {
+    if (reduce.matches) for (const video of clips) pause(video);
+  });
+</script>
+
+<style is:global>
+  .pair-clip {
+    margin: var(--space-4) 0;
+  }
+
+  .pair-clip__video {
+    display: block;
+    width: 100%;
+    max-width: 44rem;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    margin-inline: auto;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  /* Chinese left and English right, as the rows above it; stacked on a phone. */
+  .pair-clip__caption {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-1) var(--space-5);
+    max-width: 44rem;
+    margin: var(--space-2) auto 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 48rem) {
+    .pair-clip__caption {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

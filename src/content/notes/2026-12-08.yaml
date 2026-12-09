@@ -1,0 +1,18 @@
+pairs:
+  - zh: '**零成本搞定 M4 iMac 夜间黑屏静音挂机（附全本地 AI 克隆配音复盘视频）**'
+    en: '**Zero-Cost Headless Night Mode on M4 iMac (Plus a 100% Local AI Cloned-Voice Recap Video)**'
+  - zh: '用 iMac 通宵跑 Claude 任务一直有个痛点：一体机没法像 MacBook 那样合盖运行，亮度调到最低在夜里依然刺眼，而系统睡眠又会直接断网停掉后台任务。'
+    en: 'Running overnight Claude tasks on an iMac comes with an annoying physical limitation: unlike a MacBook, you can’t just close the lid. Even at minimum brightness, the backlight glows across a dark room, and putting the Mac to sleep kills active network connections and background jobs.'
+  - zh: '今天在 Google 搜索栏的 AI Mode 里找免费的 Gemini（Hydrogen 模型）随手聊了这个困扰好几晚的问题，没花 $23 买第三方软件，直接用 macOS 原生命令（caffeinate + pmset + osascript + ioreg）在「快捷指令」里拼出了一个零成本工具：'
+    en: 'After putting up with it for several nights, I finally bounced the problem off the free Gemini model (Hydrogen) inside Google Search’s AI Mode. Instead of spending $23 on a third-party utility, I wired together four native macOS commands (caffeinate + pmset + osascript + ioreg) inside Apple Shortcuts for a zero-cost, zero-background-bloat solution:'
+  - zh: '• 睡前点一下：自动记住当前音量并静音 → 开启防休眠保活 → 彻底切断屏幕背光。'
+    en: '• One click before bed: Snapshots current volume and mutes audio → keeps the system awake → cuts display power completely.'
+  - zh: '• 醒来按任意键：通过 HIDIdleTime 检测到唤醒（绕开了 Intel 时代 IODisplayWrangler 在 M4 芯片失效的死循环坑），自动恢复原音量并杀掉防休眠进程。'
+    en: '• Press any key in the morning: Detects wake activity via HIDIdleTime (bypassing the deprecated Intel-era IODisplayWrangler trap on Apple Silicon), restores exact audio settings, and cleanly terminates the caffeinate process.'
+  - zh: '更好玩的是下半场：我顺手让本地 Agent 把一套原本只在 Linux 上跑过的白板视频管线移植到了这台 Base M4 iMac 上，并用开源的 VoiceStudio（OmniVoice） 克隆了我自己的英文声音，全程零云端 API 费用，在本地离线渲染出了这支 5 分钟的英文白板复盘视频（午睡时还顺便用刚做好的熄屏工具挂机跑完了渲染，完美闭环）。'
+    en: 'The second half of the day got even more fun: I had a local coding agent port a Linux-only whiteboard video pipeline over to this base 16GB M4 iMac, cloned my own English voice locally using open-source VoiceStudio (OmniVoice), and rendered a 5-minute technical recap video offline with zero cloud API costs. Best part? I used the brand-new blackout shortcut to run the final 1080p render during an afternoon nap. Full circle.'
+picture:
+  src: './2026-12-08.svg'
+  alt: 'Line drawing, "Four Built-In Pieces", after the first whiteboard clip of the full post. Four boxes: 1. Keep Mac Awake, caffeinate -i, background jobs run at full speed. 2. True Display Blackout, pmset displaysleepnow, cuts backlight power, pitch dark. 3. Mute & Restore Audio, osascript, saves volume, mutes alerts at night. 4. Wake-Up Cleanup, a polling loop watches input, stops caffeinate & restores sleep.'
+  alt_zh: '四个 macOS 原生能力：防休眠保活、真·切断背光、无感静音与恢复、优雅退出'
+full: '2026-12-08-imac-blackout'

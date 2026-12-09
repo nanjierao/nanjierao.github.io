@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-labelledby="t d">
+  <title id="t">Four Built-In Pieces / 四个 macOS 原生能力</title>
+  <desc id="d">Four boxes, two by two, under the title Four Built-In Pieces. 1. Keep Mac Awake: caffeinate -i, background jobs run at full speed. 2. True Display Blackout: pmset displaysleepnow, cuts backlight power, pitch dark. 3. Mute and Restore Audio: osascript, saves volume, mutes alerts at night. 4. Wake-Up Cleanup: a polling loop watches input, stops caffeinate and restores sleep.</desc>
+  <style>
+    .ink{fill:none;stroke:#2d2a26;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+    .blue{fill:none;stroke:#3b6fb6;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+    .orng{fill:none;stroke:#e07b39;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+    text{font-family:"Chalkboard SE","Comic Sans MS","Segoe Print","PingFang SC","Noto Sans CJK SC","WenQuanYi Zen Hei","Microsoft YaHei",sans-serif;fill:#2d2a26}
+    .big{font-size:27px}.mid{font-size:19px}.sm{font-size:15px}
+    .tb{fill:#2f5f9e}.to{fill:#a5531b}.tg{fill:#6b665d}
+  </style>
+  <rect width="800" height="400" fill="#fbf7ee"/>
+
+  <text class="big" x="40" y="46">Four Built-In Pieces</text>
+  <path class="orng" d="M40 58 C120 55 220 61 298 56"/>
+
+  <!-- 1. Keep Mac Awake -->
+  <path class="blue" d="M50 76 H357 Q366 76 366 86 V200 Q366 210 356 210 H50 Q40 210 40 200 V86 Q40 77 50 76 Z"/>
+  <g class="blue">
+    <rect x="66" y="103" width="26" height="26" rx="3"/>
+    <rect x="73" y="110" width="12" height="12"/>
+    <path d="M72 97v6M79 97v6M86 97v6M72 129v6M79 129v6M86 129v6M60 109h6M60 116h6M60 123h6M92 109h6M92 116h6M92 123h6"/>
+  </g>
+  <text class="mid tb" x="112" y="114">1. Keep Mac Awake</text>
+  <text class="mid" x="112" y="148">caffeinate -i</text>
+  <text class="sm tg" x="112" y="182">Background jobs run at full speed</text>
+
+  <!-- 2. True Display Blackout -->
+  <path class="ink" d="M410 75 H745 Q755 76 755 86 V200 Q754 210 744 210 H410 Q400 210 400 200 V86 Q400 76 410 75 Z"/>
+  <g class="ink">
+    <rect x="424" y="101" width="34" height="23" rx="2"/>
+    <path d="M441 124v8M433 133h16M422 99l38 32"/>
+  </g>
+  <text class="mid" x="476" y="114">2. True Display Blackout</text>
+  <text class="mid tb" x="476" y="148">pmset displaysleepnow</text>
+  <text class="sm tg" x="476" y="182">Cuts backlight power, pitch dark</text>
+
+  <!-- 3. Mute & Restore Audio -->
+  <path class="orng" d="M50 231 H356 Q366 231 366 241 V355 Q366 365 356 365 H50 Q40 364 40 354 V241 Q41 231 50 231 Z"/>
+  <g class="orng">
+    <path d="M64 261h8l11-9v30l-11-9h-8z"/>
+    <path d="M89 260q6 7 0 14M94 255q10 12 0 24M60 250l36 36"/>
+  </g>
+  <text class="mid to" x="112" y="268">3. Mute &amp; Restore Audio</text>
+  <text class="mid" x="112" y="302">osascript</text>
+  <text class="sm tg" x="112" y="336">Saves volume, mutes alerts at night</text>
+
+  <!-- 4. Wake-Up Cleanup -->
+  <path class="blue" d="M410 231 H745 Q755 232 755 242 V355 Q755 365 745 365 H410 Q400 365 400 355 V241 Q400 231 410 231 Z"/>
+  <g class="blue">
+    <path d="M426 262 A15 15 0 0 1 454 257"/>
+    <path d="M455 249v9h-9"/>
+    <path d="M456 272 A15 15 0 0 1 428 277"/>
+    <path d="M427 285v-9h9"/>
+  </g>
+  <text class="mid tb" x="476" y="268">4. Wake-Up Cleanup</text>
+  <text class="mid" x="476" y="302">Polling loop watches input</text>
+  <text class="sm tg" x="476" y="336">Stops caffeinate &amp; restores sleep</text>
+</svg>

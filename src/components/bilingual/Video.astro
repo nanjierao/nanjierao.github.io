@@ -1,0 +1,27 @@
+---
+// A YouTube video that spans both columns of a bilingual post (D106): the site's click-to-load
+// facade, which asks nothing of YouTube until the visitor clicks.
+import YouTubeFacade from '../YouTubeFacade.astro';
+
+interface Props {
+  id: string;
+  /** The video's title, exactly as uploaded. */
+  title: string;
+}
+
+const { id, title } = Astro.props;
+---
+
+<div class="pair-video">
+  <YouTubeFacade id={id} title={title} />
+</div>
+
+<style is:global>
+  .pair-video {
+    margin: var(--space-4) 0;
+  }
+
+  .pair-video .yt-facade {
+    margin-inline: auto;
+  }
+</style>
