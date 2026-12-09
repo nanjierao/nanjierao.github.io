@@ -92,6 +92,14 @@ samp {
   font-size: 0.9em;
 }
 
+/* :lang(zh) matches every element under lang="zh-CN", the spans of a highlighted code block
+   included, so code in Chinese text keeps its monospace and its block's leading here (D106). */
+:lang(zh) :is(code, kbd, samp),
+:lang(zh) :is(code, kbd, samp) * {
+  font-family: var(--font-mono);
+  line-height: inherit;
+}
+
 hr {
   border: 0;
   border-top: 1px solid var(--color-rule);
