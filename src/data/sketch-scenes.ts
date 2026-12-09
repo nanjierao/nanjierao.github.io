@@ -1,6 +1,7 @@
-// Words and structure of the sketch scenes (D68, D73, D75, D76, D89, D94): all eleven are on the
-// home page, seven on learners, hands, a city and a home, and four teacher scenes; /research/teacher-support/
-// lists the teacher scenes and links each to its place there. Every statement comes from
+// Words and structure of the sketch scenes (D68, D73, D75, D76, D89, D94, D109): all eleven are on
+// /scenes/, seven on learners, hands, a city and a home, and four teacher scenes; the home page
+// shows the first of them, and /research/teacher-support/ lists the teacher scenes and links each
+// to its place on /scenes/. Every statement comes from
 // content/facts.md (§5.1, §5.3, §5.4, §5.5, §7, §5.8); tests/unit/learners-teachers.test.ts reads
 // every string here and checks its numbers against that file. The line drawings are in
 // sketch-drawings.ts. Interests, records, reports, posts, students and stories shown in the
@@ -28,9 +29,10 @@ export interface SceneGroup {
 }
 
 /**
- * The home page's scene buttons, grouped by what is being observed. The teacher scenes are one
+ * The scene buttons of /scenes/, grouped by what is being observed. The teacher scenes are one
  * per teacher-facing paper, and for PRIS two, its in-person pilot with a Kinect and then the
- * study on Zoom that the paper reports (D73, D75); they are on the home page since D76. The
+ * study on Zoom that the paper reports (D73, D75); they joined the others in D76, on the home
+ * page until D109 moved all eleven to /scenes/. The
  * hands are the puppet's and, since D89, a storyteller's own, for Hands as Narrators. Home, since
  * D94, is LociVision's made-up garage shelf.
  */
@@ -49,7 +51,7 @@ export const TEACHER_SCENES: SceneId[] = SCENE_GROUPS.find(
 
 /** The teacher support page's words above that list. */
 export const TEACHER_SCENES_NOTE =
-  'The sketch scenes for this work are on the home page, beside the scenes for learners, hands, a city and a home. Each link opens its scene there.';
+  'The sketch scenes for this work are on the scenes page, beside the scenes for learners, hands, a city and a home. Each link opens its scene there.';
 
 export type Glyph =
   | 'search'

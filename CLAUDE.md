@@ -178,22 +178,28 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
 ## Design rules
 
 - Follow `docs/DESIGN.md`. Until it exists, use the neutral baseline in SITE_PLAN §8.
-- Homepage order (D21, D64, D79, D82): intro strip (name with 饶楠杰, headshot, role line from
-  facts.md §2, CV / Publications / Email; no positioning line of its own) first, then the section
-  "How AI learns about people and places" (D68, D79), its heading followed by the positioning
-  line (facts.md §3, D82): eleven sketch scenes, the seven on learners, hands (the puppet and
-  Hands as Narrators, D89), a city and a home (LociVision's garage shelf, D94) and then the four
-  teacher scenes (D73, D75, D76), each with one hands-on step (the home's has two) and, when
-  it comes from a paper, that paper's reference with, where facts.md §6 has one, its DOI link.
-  Then the word cloud and portals, then the learner and teacher studies (D66, under their
-  original title "Modeling learners and teachers"). /research/teacher-support/ lists
-  the teacher scenes and links each to the home page. The Research section then
-  has an Experiments heading and a line on the controlled experiments, linking
-  /research/experiments/ (D74), before its Research overview link. The footer
-  carries the annotation legend (D30), the public email address (D70) and a link to the Daily
-  notes. In Recent, the cards after the three news items start with Daily notes, which links to
-  /notes/ and shows the newest note: a note in pairs by its opening pair, in Chinese and in
-  English (D99); a note of items by each item, one with a bold lead by its lead alone (D71).
+- Homepage (D109, three layers; it replaced the order of D21, D79 and D82): the intro strip first
+  (name with 饶楠杰, headshot, role line from facts.md §2, then the core claim, the positioning line
+  of facts.md §3 (D82); CV / Publications / Try it / Email and the Elsewhere links; the key to the
+  marks and three evidence pills, each a solid-line claim with its source card,
+  `src/data/home.ts`), then Research (the contexts, Ongoing and Experiments in one grid, D74, and
+  the Research overview link), then "Featured builds" (PairAudit, LociVision with the spatial
+  reading, CS-UDT; their links come from the /try/ hub's data), then one sketch scene (the browser
+  tracker) under "How AI learns about people and places" (D68) with a link to all eleven on
+  /scenes/, then Recent. /scenes/ holds the eleven scenes under that heading and the positioning
+  line: the seven on learners, hands (the puppet and Hands as Narrators, D89), a city and a home
+  (LociVision's garage shelf, D94) and then the four teacher scenes (D73, D75, D76), each with one
+  hands-on step (the home's has two) and, when it comes from a paper, that paper's reference with,
+  where facts.md §6 has one, its DOI link. /research/teacher-support/ lists the teacher scenes and
+  links each to /scenes/. The research overview holds the word cloud ("Topics"), the learner and
+  teacher studies (D66, under their original title "Modeling learners and teachers") and "How to
+  read this site", the explainer of the solid and dotted marks (`#how-to-read`). Old links to the
+  home page's scenes and sections go on to their new pages (a small script at the end of the home
+  page). /try/ is the "Try it" hub: every demo with its time, data and what leaves the browser.
+  The footer carries the annotation legend (D30), the public email address (D70) and a link to
+  the Daily notes. In Recent, the cards after the three news items start with Daily notes, which
+  links to /notes/ and shows the newest note: a note in pairs by its opening pair, in Chinese and
+  in English (D99); a note of items by each item, one with a bold lead by its lead alone (D71).
 - The tab "Blog & notes" (D90) leads to /blog/: the newest five days of notes, drawn by the
   component /notes/ uses (`NoteDay.astro`) with each day linking to `/notes/#<date>`, then the
   posts (D98, D99: the full versions of notes; a post and its note link each other). /notes/ stays the
@@ -231,8 +237,9 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   figure series, drawn by `PairAuditFigure.astro` from `src/data/pair-audit-figures.ts`. The
   sandbox's fifth tab draws the same data from a JSON copy in its page (`id="pa-fig-data"`);
   `tests/unit/pair-audit-figures.test.ts` checks every number against facts.md and the copy
-  against the data, so a change goes into both. The home page carries all eleven sketch scenes and may go over the LCP budget (D76:
-  Jimmy accepted a slower home page).
+  against the data, so a change goes into both. /scenes/ carries all eleven sketch scenes and
+  may go over the LCP budget (D76: Jimmy accepted a slower page for them); the home page carries
+  one (D109).
 - Backgrounds (D80, D84): Plain, Sea life and Memory pieces. The head script (BaseHead) picks one
   before first paint: the visitor's stored choice, else one at random for the visit; Plain under
   forced colors, Save-Data, print and blocked storage, and nothing of it without JavaScript. The

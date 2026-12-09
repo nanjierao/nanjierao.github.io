@@ -39,7 +39,8 @@ analysis. The site adapts good open-source work instead of reinventing it.
 ## 2. Positioning
 
 Headline: `content/facts.md` §3 option 2 as a statement, chosen by Jimmy on Nov 29, 2026 (D82); it
-sits under the heading of the sketch scenes and is the home page's description.
+is the home page's description and, since D109, the intro strip's core claim (it sat under the
+heading of the sketch scenes from D82 to D109, and still does on /scenes/).
 Research overview: one umbrella line (Jimmy picks; default from his research statement) over three
 contexts: **Personal · Embodied · Civic** (D27, D45). Proof points, each linked to evidence: ICALT
 2026 and ICIDS 2026 first-author full papers; the DTRUE 2026 framework and working prototype (with
@@ -50,7 +51,11 @@ teaching (teaching assistant for eight courses at UF, Fall 2021 to Fall 2026, D8
 ## 3. Information architecture
 
 ```
-/                      Intro strip + sketch scenes + word cloud + three portals + recent + easter egg
+/                      Three layers (D109): intro strip with the core claim and three evidence
+                       pills; research and featured builds; one sketch scene, recent, easter egg
+/try                   "Try it" hub (D109): every demo with its time, data and what leaves the
+                       browser, and links to try it and to how it was built
+/scenes                All eleven sketch scenes (D109; on the home page from D68 to D109)
 /hands                 Left portal: hand-puppet storytelling (scripted first; camera on request)
 /hands/record          Hidden: Jimmy records hand motion for scripted stories (noindex)
 /ask                   Middle portal: Q&A library + in-browser search (+ live chat and Fit check, S8)
@@ -58,7 +63,10 @@ teaching (teaching assistant for eight courses at UF, Fall 2021 to Fall 2026, D8
 /research              Overview (Personal · Embodied · Civic) + theme pages: interest-identification ·
                        grounding · civic-digital-twins · embodied-learning · teacher-support;
                        then "Ongoing" (D69): data-analysis-through-ai; and /research/experiments
-                       (D74): the controlled experiments, one table row per study
+                       (D74): the controlled experiments, one table row per study. Since D109 the
+                       overview also holds the word cloud ("Topics"), the learner and teacher
+                       studies (id `learners-and-teachers`) and "How to read this site" (the
+                       explainer of the solid and dotted marks, id `how-to-read`)
 /publications          Filterable list, TL;DRs, links, BibTeX
 /builds, /builds/[slug] Datasheet cards + "On GitHub" (JimmyRaoUF's public repositories); the
                        puppet system lists its development clips on YouTube as links (D85)
@@ -86,58 +94,68 @@ teaching (teaching assistant for eight courses at UF, Fall 2021 to Fall 2026, D8
 
 ## 4. Homepage
 
-Top to bottom (D21, D79, D82):
-- **Intro strip**: name with 饶楠杰 beside it as live text (D64; optional pronunciation button,
-  D36), the headshot, one role line from facts.md §2 (role, lab and advisor, degree date; D64),
-  no positioning line of its own (it heads the sketch scenes, D82),
-  status line (facts.md §2, only once Jimmy approves one), and three actions: CV (PDF),
-  Publications, Email. Small "Elsewhere" links: Google Scholar, GitHub (JimmyRaoUF), YouTube,
-  Zhihu, and whichever of ORCID and LinkedIn facts.md §13 lists; on a wide screen these links
-  share the row of the three actions (D79). In a 390 × 844 viewport it fits in the first screen
-  with the heading of the sketch scenes below it; the scene buttons start one scroll lower
-  (D64, D79).
-- **How AI learns about people and places** (D68, D79; right after the intro strip, before the
-  word cloud; the section's id is `scenes`). Under its heading, the positioning line (facts.md
-  §3, D82): "I study where an AI’s knowledge of a person should come from, and how anyone can
-  check it." Then eleven sketch scenes:
-  a browser tracker (prototype), a dorm laptop and a dining-hall phone (synthetic student), a
+Three layers, top to bottom (D109, which replaced the order of D21, D79 and D82): what a visitor
+takes in within ten seconds, within a minute, and within ten minutes.
+- **Intro strip** (ten seconds): name with 饶楠杰 beside it as live text (D64; optional
+  pronunciation button, D36), the headshot, one role line from facts.md §2 (role, lab and advisor,
+  degree date; D64), then the core claim, the positioning line of facts.md §3 (D82, D109): "I study
+  where an AI’s knowledge of a person should come from, and how anyone can check it." Status line
+  (facts.md §2) only once Jimmy approves one. Four actions: CV (PDF), Publications, Try it (/try/)
+  and Email. Small "Elsewhere" links: Google Scholar, GitHub (JimmyRaoUF), YouTube, Zhihu, and
+  whichever of ORCID and LinkedIn facts.md §13 lists; on a wide screen these links share the row
+  of the actions (D79). Then the key to the marks and three pieces of evidence, each a solid-line
+  claim that opens a card with its source (`src/data/home.ts`): the count of peer-reviewed papers
+  (from the publication list), the two dissertation studies with 35 and 32 students, and the Best
+  Paper Mention at DTRUE 2026. In a 390 × 844 viewport the claim and the evidence fit in the first
+  screen.
+- **Research** (a minute): the umbrella line over the three contexts, Ongoing and Experiments, as
+  one grid, and the link to the research overview, which now holds the topics, the learner and
+  teacher studies and "How to read this site".
+- **Featured builds** (a minute): three cards, PairAudit, LociVision with the spatial reading, and
+  the CS-UDT flood digital twin, each with "Try it" and "How it was built" links taken from the
+  /try/ hub's data; then links to all builds, to /try/, and to the newest blog post.
+- **How AI learns about people and places** (ten minutes; the section's id is `scenes`, D68): one
+  sketch scene, the browser tracker, drawing itself once in view, with a link to all eleven on
+  /scenes/. Links to a scene on the home page (`/#sk-…`) and to its old sections go on to the
+  pages that hold them now (a small script at the end of the page).
+- **Recent** (ten minutes): three dated news items with time-aware wording (D26), then cards:
+  Daily notes (D71: links to /notes/ and shows the newest note, bold leads alone), the latest blog
+  post, the latest YouTube video (D50), and recent public GitHub activity (D40; three items since
+  D109). Since D109 the four cards share one row on a wide screen, and the blog card shows six
+  lines of the post's summary (the title opens the post; screen readers get the whole summary).
+- **/scenes/** (D109): the eleven sketch scenes, under the section's heading and the positioning
+  line: a browser tracker (prototype), a dorm laptop and a dining-hall phone (synthetic student), a
   classroom puppet, a story told with the hands to a webcam and written a week later beside its
   recording (Hands as Narrators, ICIDS 2026; D89), a flooded street (simulated), LociVision on a
-  made-up garage shelf (D94: confirm or discard what Claude proposes, then find a thing), and the four
-  teacher scenes (D73, D75: a classroom tablet, the Kinect pilot, the Zoom study and a staff
-  room), back on the home page since D76. Each is a line drawing with a caption per
-  region, a panel showing what the system builds, one hands-on step, the result it leads to and,
-  when it comes from a paper, the paper's reference with, where facts.md §6 has one, its DOI link
-  (D73). The scene buttons are two-line tiles (a place, then a thing), one height and one width
-  within each row, in five groups under their labels: learners, hands, city, home and teachers;
-  five rows on a phone (three learner tiles, then two a row), three at a middle width (three,
-  then four a row; from 30rem) and two from 47rem (learners and hands, then city, home and
-  teachers; D79, D89, D94). A "Pick a scene" cue ends the line above
-  them, and Replay and Show all sit beside the open scene's heading on a wide screen. The first
-  scene draws itself once half of its drawing is in the window, at load or when scrolled to
-  (D79). Jimmy accepted
-  that the home page loads slower with all of them (D76, with nine: LCP 2.11–2.26 s, over the
-  2.0 s budget; its JavaScript is unchanged; D89 adds a tenth, again with no new JavaScript; D94
-  an eleventh, with the script's find step, a few lines).
+  made-up garage shelf (D94: confirm or discard what Claude proposes, then find a thing), and the
+  four teacher scenes (D73, D75: a classroom tablet, the Kinect pilot, the Zoom study and a staff
+  room). Each is a line drawing with a caption per region, a panel showing what the system
+  builds, one hands-on step, the result it leads to and, when it comes from a paper, the paper's
+  reference with, where facts.md §6 has one, its DOI link (D73). The scene buttons are two-line
+  tiles (a place, then a thing), one height and one width within each row, in five groups under
+  their labels: learners, hands, city, home and teachers; five rows on a phone (three learner
+  tiles, then two a row), three at a middle width (three, then four a row; from 30rem) and two
+  from 47rem (learners and hands, then city, home and teachers; D79, D89, D94). A "Pick a scene"
+  cue ends the line above them, and Replay and Show all sit beside the open scene's heading on a
+  wide screen. The first scene draws itself once half of its drawing is in the window (D79).
   Words in `src/data/sketch-scenes.ts`, drawings in `src/data/sketch-drawings.ts`, behavior in
-  `src/scripts/sketch-scenes.ts` (about 4 KB gzipped: 4.1 KB since D94; no library). Without JavaScript all eleven
-  show finished, with a link past them to the topics.
-- **Word cloud** (`content/wordcloud.yaml`): ~40 terms weighted by prominence and tagged by portal
-  (hands / ask / life). Layout `d3-cloud`, gentle drift with `motion`. Hovering or focusing a
-  portal makes its words glow and drift toward it. Clicking a word opens a one-line blurb with a
-  link. Under reduced motion it is static; it is also rendered as an HTML list for screen readers.
-  On a phone it stays three centered lists of all the words, so each keeps a 24 px target (D60);
-  a phrase wider than the column (a 320 px phone, enlarged text) wraps inside it (D91).
+  `src/scripts/sketch-scenes.ts` (4.1 KB gzipped since D94; no library). Without JavaScript all
+  eleven show finished, with a link past them. D76's slower home page (LCP 2.11–2.26 s with all
+  the scenes) no longer applies to the home page, which carries one.
+- **Word cloud** (`content/wordcloud.yaml`; on the research overview since D109, under "Topics"):
+  ~40 terms weighted by prominence and tagged by portal (hands / ask / life). Layout `d3-cloud`,
+  gentle drift with `motion`. Hovering or focusing a portal makes its words glow and drift toward
+  it. Clicking a word opens a one-line blurb with a link. Under reduced motion it is static; it is
+  also rendered as an HTML list for screen readers. On a phone it stays three centered lists of
+  all the words, so each keeps a 24 px target (D60); a phrase wider than the column (a 320 px
+  phone, enlarged text) wraps inside it (D91).
 - **Three portals** under or around the cloud: Hands (camera glyph), Ask (speech glyph),
   Life & You (spark glyph). Each has one line of copy and a clear action. Desktop: left, middle,
-  right. Mobile: stacked in the same order.
-- **Modeling learners and teachers** (D66, D79; after the word cloud until the portals
-  arrive; the section's id stays `learners-and-teachers`): the learner and teacher work, as one
-  line of work in a diagram, four study cards, the Study 2 figure with the grounding check, the
+  right. Mobile: stacked in the same order. Not built yet; /try/ lists them as coming.
+- **Modeling learners and teachers** (D66; on the research overview since D109, after the topics;
+  the section's id stays `learners-and-teachers`): the learner and teacher work, as one line of
+  work in a diagram, four study cards, the Study 2 figure with the grounding check, the
   teacher-facing papers and the supporting papers (`src/data/learners-teachers.ts`).
-- **Recent**: three dated news items with time-aware wording (D26), then cards: Daily notes
-  (D71: links to /notes/ and shows the newest note, bold leads alone), the latest blog post, the latest YouTube
-  video (D50), and recent public GitHub activity (D40).
 - **Easter egg**: a small luopan glyph fixed at the bottom-right, low contrast until hovered or
   focused, hint "未完待续 / to be continued". It opens a side panel, "Things I want to try / 想尝试的事",
   with three bilingual idea cards (`content/ideas.yaml`): feng shui × HCI × AI (inspired by
@@ -147,7 +165,8 @@ Top to bottom (D21, D79, D82):
 - **Footer**: the annotation legend (D30), the public email address (D70), links (Daily notes,
   Privacy, Credits, Blog RSS), credits.
 - Budget: homepage JS ≤ 60 KB gzipped (CLAUDE.md's 50 KB for content pages is the stricter one
-  and holds here too: the word cloud and the sketch scenes together are under 10 KB); portals and
+  and holds here too: the sketch scenes' script is about 4 KB; the word cloud's is on the research
+  overview since D109); portals and
   the easter-egg teaser load on demand.
 
 ## 5. Portals

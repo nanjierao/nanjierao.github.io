@@ -1,0 +1,28 @@
+---
+// The one-line key to the site's grounded/inferred marks (D30, D109, redesign brief 05), at the top
+// of every page that uses them, with a link to the explainer on the research overview. The
+// footer keeps the same key on every page. Line style, label and color, never color alone.
+interface Props {
+  /** Where the explainer is, from this page: "#how-to-read" on the research overview itself. */
+  explainer?: string;
+}
+
+const { explainer = '/research/#how-to-read' } = Astro.props;
+---
+
+<p class="mark-legend small">
+  <span class="mark mark--grounded">Solid</span> = shown in the source{' '}
+  <span aria-hidden="true">·</span> <span class="mark mark--inferred">Dotted</span> = inferred{' '}
+  <span aria-hidden="true">·</span> <a href={explainer}>How to read this site</a>
+</p>
+
+<style>
+  .mark-legend {
+    margin: 0 0 var(--space-4);
+    color: var(--color-text-muted);
+  }
+
+  .mark-legend .mark {
+    color: var(--color-text);
+  }
+</style>

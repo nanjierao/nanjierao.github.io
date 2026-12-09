@@ -179,7 +179,7 @@ test.describe('videos under the Kinect scene of PRIS (D85)', () => {
   test('links the two clips under the scene’s source line, as plain links', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await isolate(page);
-    await page.goto('/');
+    await page.goto('/scenes/');
     await page.locator(`${SK} [data-scene-button="pris"]`).click();
     const scene = page.locator(`${SK} [data-scene="pris"]`);
     const videos = scene.locator('[data-scene-videos]');
@@ -207,7 +207,7 @@ test.describe('videos under the Kinect scene of PRIS (D85)', () => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await isolate(page);
-    await page.goto('/');
+    await page.goto('/scenes/');
     const videos = page.locator(`${SK} [data-scene="pris"] [data-scene-videos]`);
     await expect(videos).toBeVisible();
     await expect(videos).toHaveText(LINE);
@@ -220,7 +220,7 @@ test.describe('videos under the Kinect scene of PRIS (D85)', () => {
     await isolate(page);
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-      await page.goto('/');
+      await page.goto('/scenes/');
       await page.locator(`${SK} [data-scene-button="pris"]`).click();
       const results = await new AxeBuilder({ page })
         .include(`${SK} [data-scene="pris"] [data-scene-videos]`)
@@ -240,7 +240,7 @@ test.describe('the paper video under the Hands as Narrators scene (D89)', () => 
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await isolate(page);
-    await page.goto('/');
+    await page.goto('/scenes/');
     await page.locator(`${SK} [data-scene-button="reuptake"]`).click();
     const scene = page.locator(`${SK} [data-scene="reuptake"]`);
     const videos = scene.locator('[data-scene-videos]');
@@ -261,7 +261,7 @@ test.describe('the paper video under the Hands as Narrators scene (D89)', () => 
     await isolate(page);
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
-      await page.goto('/');
+      await page.goto('/scenes/');
       await page.locator(`${SK} [data-scene-button="reuptake"]`).click();
       const results = await new AxeBuilder({ page })
         .include(`${SK} [data-scene="reuptake"] [data-scene-videos]`)

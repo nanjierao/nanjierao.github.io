@@ -1,4 +1,4 @@
-// The home page's "How AI learns about people and places" section (D66, D68) and its sketch
+// The section "How AI learns about people and places" (D66, D68; on /scenes/ since D109) and its sketch
 // scenes, the teacher scenes among them since D76: every sentence and number they show comes from two
 // data modules, the sketch scenes' and the text below them, so the checks here cover both (part
 // headings and fixed labels are in the components; the end-to-end tests read the rendered
@@ -209,8 +209,8 @@ describe('sketch scenes (D68)', () => {
       'zoom',
       'context',
     ]);
-    // All eleven scenes are on the home page, the teacher scenes in a group of their own (D76,
-    // Jimmy's decision of Nov 25, 2026, which accepts the home page's heavier load). The hands
+    // All eleven scenes are on /scenes/ (D109; on the home page from D76 to D109), the teacher
+    // scenes in a group of their own (D76, Jimmy's decision of Nov 25, 2026). The hands
     // are the puppet's and, since D89, a storyteller's own (Hands as Narrators); the home, since
     // D94, is LociVision's made-up garage shelf.
     expect(sketch.SCENE_GROUPS).toEqual([
@@ -223,9 +223,9 @@ describe('sketch scenes (D68)', () => {
     expect(sketch.SCENE_GROUPS.flatMap((group) => group.scenes)).toEqual(
       sketch.SCENES.map((item) => item.id),
     );
-    // The teacher support page lists the teacher scenes and links each to the home page.
+    // The teacher support page lists the teacher scenes and links each to /scenes/.
     expect(sketch.TEACHER_SCENES).toEqual(['views', 'pris', 'zoom', 'context']);
-    expect(sketch.TEACHER_SCENES_NOTE).toMatch(/on the home page/);
+    expect(sketch.TEACHER_SCENES_NOTE).toMatch(/on the scenes page/);
     const theme = readFileSync(
       join(ROOT, 'src', 'content', 'themes', 'teacher-support.md'),
       'utf8',
@@ -970,7 +970,7 @@ describe('the papers the scenes come from, and the teacher scenes (D73)', () => 
     for (const file of [
       ...sources('src'),
       join('content', 'qa-library.yaml'),
-      // The home page's word cloud, which names no recognition for the teacher papers.
+      // The word cloud (the research overview's since D109), which names no recognition for the teacher papers.
       join('content', 'wordcloud.yaml'),
     ])
       for (const [text] of readFileSync(join(ROOT, file), 'utf8').matchAll(
@@ -1272,7 +1272,7 @@ describe('publications and links in the learners-and-teachers section', () => {
     }
   });
 
-  it('is a section of the home page, with no tab of its own', () => {
+  it('is a section of the research overview, with no tab of its own', () => {
     expect(NAV.map((item) => item.href)).toEqual([
       '/research/',
       '/publications/',
@@ -1290,17 +1290,34 @@ describe('publications and links in the learners-and-teachers section', () => {
     });
     expect(existsSync(join(ROOT, 'src', 'pages', 'learners-and-teachers.astro'))).toBe(false);
     const home = readFileSync(join(ROOT, 'src', 'pages', 'index.astro'), 'utf8');
-    // D79: the intro strip, the scenes, the word cloud, then the studies and Research.
-    expect(home.indexOf('<SceneSection />')).toBeGreaterThan(home.indexOf('class="intro"'));
-    expect(home.indexOf('<SceneSection />')).toBeLessThan(home.indexOf('<WordCloud />'));
-    expect(home.indexOf('<WordCloud />')).toBeLessThan(home.indexOf('<LearnersTeachers />'));
-    expect(home.indexOf('<LearnersTeachers />')).toBeLessThan(
-      home.indexOf('id="research-heading"'),
+    // D109: three layers. The intro strip, Research and the featured builds, then one scene and
+    // Recent. The word cloud and the studies moved to the research overview.
+    const order = [
+      'class="intro"',
+      'id="research-heading"',
+      'id="featured-heading"',
+      'id="scenes-heading"',
+      'id="recent-heading"',
+    ].map((marker) => home.indexOf(marker));
+    expect(order.every((at) => at > -1)).toBe(true);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(home).not.toContain('<WordCloud');
+    expect(home).not.toContain('<LearnersTeachers');
+    const research = readFileSync(join(ROOT, 'src', 'pages', 'research', 'index.astro'), 'utf8');
+    expect(research.indexOf('<WordCloud />')).toBeGreaterThan(
+      research.indexOf('id="research-experiments"'),
     );
-    // The scenes have a section of their own, under the title; the studies keep the lede.
-    const scenes = readFileSync(join(ROOT, 'src', 'components', 'SceneSection.astro'), 'utf8');
+    expect(research.indexOf('<WordCloud />')).toBeLessThan(
+      research.indexOf('<LearnersTeachers />'),
+    );
+    expect(research.indexOf('<LearnersTeachers />')).toBeLessThan(
+      research.indexOf('id="how-to-read"'),
+    );
+    // All eleven scenes have a page of their own, under the title; the studies keep the lede.
+    const scenes = readFileSync(join(ROOT, 'src', 'pages', 'scenes.astro'), 'utf8');
     expect(scenes).toContain('<SketchScenes');
     expect(scenes).toContain('{TITLE}');
+    expect(existsSync(join(ROOT, 'src', 'components', 'SceneSection.astro'))).toBe(false);
     const part = readFileSync(join(ROOT, 'src', 'components', 'LearnersTeachers.astro'), 'utf8');
     expect(part).not.toContain('SketchScenes');
     expect(part).toContain('{STUDIES_TITLE}');

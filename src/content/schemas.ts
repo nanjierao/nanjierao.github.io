@@ -56,8 +56,10 @@ export const themeSchema = z
     /** Publication ids (see publications.yaml) to list at the end of the page. */
     publications: z.array(z.string()).default([]),
     builds: z.array(z.string()).default([]),
-    /** After the text, a list of this work's sketch scenes, which are on the home page (D73, D76). */
+    /** After the text, a list of this work's sketch scenes, which are on /scenes/ (D73, D109). */
     scenes: z.enum(['teachers']).optional(),
+    /** The page marks claims grounded or inferred (D30), so the key sits on top of it (D109). */
+    marks: z.boolean().default(false),
   })
   .refine((theme) => Boolean(theme.context) !== (theme.status === 'ongoing'), {
     error: 'A research page has one of the three contexts, or is ongoing: not both, not neither',

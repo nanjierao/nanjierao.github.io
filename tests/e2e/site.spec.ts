@@ -46,6 +46,8 @@ const PAGES = [
   '/ask/',
   '/life/',
   '/demos/csudt/',
+  '/try/',
+  '/scenes/',
 ];
 
 const githubEvents = readFileSync(
@@ -248,7 +250,8 @@ test.describe('GitHub activity in the browser (D40)', () => {
     );
     const list = page.locator('[data-github-activity] [data-list]');
     await expect(list).toBeVisible();
-    await expect(list.locator('li')).toHaveCount(4);
+    // The home page shows the newest three (D109), refreshed as at build time.
+    await expect(list.locator('li')).toHaveCount(3);
     await expect(list).toContainText('Pushed commits to JimmyRaoUF/fixture-study-tools');
     await expect(list.locator('script')).toHaveCount(0);
     const cached = await page.evaluate(() => sessionStorage.getItem('github-activity-v1'));
@@ -1123,14 +1126,14 @@ test('the CS-UDT pages say what the live demo did and what the replay shows (D86
   await expect(page.locator('main')).not.toContainText('In the design');
 });
 
-test.describe('learners and teachers on the home page (D66)', () => {
+test.describe('learners and teachers on the research overview (D66, D109)', () => {
   const SECTION = '#learners-and-teachers';
 
   test('is a section after the word cloud, with its parts in order and the shared citations', async ({
     page,
   }) => {
     await isolate(page);
-    await page.goto('/');
+    await page.goto('/research/');
     const section = page.locator(SECTION);
     await expect(section.locator('h2')).toHaveText('Modeling learners and teachers');
     await expect(section.locator('.lt__part > h3')).toHaveText([
@@ -1138,14 +1141,12 @@ test.describe('learners and teachers on the home page (D66)', () => {
       'Modeling teachers',
       'Supporting breadth',
     ]);
-    // Home page order (D79): intro strip, the scenes, the word cloud, this section, then Research
-    // and Recent.
-    await expect(page.locator('main h2')).toHaveText([
-      'How AI learns about people and places',
+    // The research overview ends with the topics, this section and the key to the marks (D109).
+    const headings = await page.locator('main h2').allTextContents();
+    expect(headings.slice(-3)).toEqual([
       'Topics',
       'Modeling learners and teachers',
-      'Research',
-      'Recent',
+      'How to read this site',
     ]);
     // Inside the section: the lede, then the diagram and the three parts. The scenes have a
     // section of their own (D79).
@@ -1165,11 +1166,19 @@ test.describe('learners and teachers on the home page (D66)', () => {
     await expect(section.locator('.study cite')).toHaveCount(4);
     await expect(section.locator('#teachers-heading ~ .pub-list .pub')).toHaveCount(3);
     await expect(section.locator('#breadth-heading ~ .pub-list .pub')).toHaveCount(4);
+    // The home page in three layers (D109): the intro strip, then these.
+    await page.goto('/');
+    await expect(page.locator('main h2')).toHaveText([
+      'Research',
+      'Featured builds',
+      'How AI learns about people and places',
+      'Recent',
+    ]);
   });
 
   test('has no tab and no page of its own', async ({ page }) => {
     await isolate(page);
-    await page.goto('/');
+    await page.goto('/research/');
     await expect(page.locator('.site-nav a')).toHaveText([
       'Research',
       'Publications',
@@ -1187,7 +1196,7 @@ test.describe('learners and teachers on the home page (D66)', () => {
     page,
   }) => {
     await isolate(page);
-    await page.goto('/');
+    await page.goto('/research/');
     const text = await page.locator(SECTION).innerText();
     expect(text).toContain('learner model');
     expect(text).not.toMatch(/world model/i);
@@ -1196,7 +1205,7 @@ test.describe('learners and teachers on the home page (D66)', () => {
 
   test('every link in the study cards leads to a page that has its target', async ({ page }) => {
     await isolate(page);
-    await page.goto('/');
+    await page.goto('/research/');
     const hrefs = await page
       .locator(`${SECTION} .study__links a`)
       .evaluateAll((links) => links.map((link) => link.getAttribute('href')!));
@@ -1219,7 +1228,7 @@ test.describe('learners and teachers on the home page (D66)', () => {
 
   test('a citation link marks the citation it points at', async ({ page }) => {
     await isolate(page);
-    await page.goto('/');
+    await page.goto('/research/');
     const link = page.locator(`${SECTION} #ieeevr-2020 .study__links a`, { hasText: 'Citation' });
     await expect(link).toHaveAccessibleName('Citation: IEEE VR 2020');
     await link.click();
@@ -1234,7 +1243,7 @@ test.describe('learners and teachers on the home page (D66)', () => {
     await isolate(page);
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto('/');
+      await page.goto('/research/');
       await expect(page.locator(`${SECTION} .study`).first()).toBeVisible();
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
@@ -1244,7 +1253,7 @@ test.describe('learners and teachers on the home page (D66)', () => {
   });
 });
 
-test.describe('sketch scenes on the home page (D68)', () => {
+test.describe('sketch scenes on /scenes/ (D68, D109)', () => {
   const SK = '#scenes .sk';
   const SCENES = ['tracker', 'dorm', 'dining', 'puppet', 'reuptake', 'city', 'home'];
   const scene = (page: Page, id: string) => page.locator(`${SK} [data-scene="${id}"]`);
@@ -1263,14 +1272,14 @@ test.describe('sketch scenes on the home page (D68)', () => {
   async function openStill(page: Page) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await isolate(page);
-    await page.goto('/');
+    await page.goto('/scenes/');
     await page.locator(SK).scrollIntoViewIfNeeded();
   }
 
   /** The home page with motion on, at a given speed, scrolled so the first drawing is in view. */
   async function openMoving(page: Page, speed: number) {
     await isolate(page);
-    await page.goto('/');
+    await page.goto('/scenes/');
     await page.locator(SK).evaluate((el, value) => {
       (el as HTMLElement).dataset.speed = String(value);
     }, speed);
@@ -1677,10 +1686,10 @@ test.describe('sketch scenes on the home page (D68)', () => {
     page,
   }) => {
     await isolate(page);
-    // A short window: the scenes are first on the page (D79), and a taller one shows enough of
-    // the first drawing for it to start as the page opens (tested further down).
-    await page.setViewportSize({ width: page.viewportSize()!.width, height: 600 });
-    await page.goto('/');
+    // A short window: the scenes are first on /scenes/ (D79, D109), and a taller one shows enough
+    // of the first drawing for it to start as the page opens (tested further down).
+    await page.setViewportSize({ width: page.viewportSize()!.width, height: 500 });
+    await page.goto('/scenes/');
     await page.locator(SK).evaluate((el) => ((el as HTMLElement).dataset.speed = '25'));
     const tracker = scene(page, 'tracker');
     const live = page.locator(`${SK} [data-live]`);
@@ -1754,7 +1763,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
     // On a fresh page, leave the first scene before it has drawn: it draws when picked again.
     // (A short window, so the drawing has not started by itself: D79.)
     await page.setViewportSize({ width: page.viewportSize()!.width, height: 600 });
-    await page.goto('/');
+    await page.goto('/scenes/');
     await page.locator(SK).evaluate((el) => ((el as HTMLElement).dataset.speed = '100'));
     await tab(page, 'puppet').click();
     await expect(scene(page, 'puppet')).toHaveAttribute('data-state', 'ready', {
@@ -1852,7 +1861,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
   }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
-    await page.goto('/');
+    await page.goto('/scenes/');
     await expect(page.locator(`${SK} .sk__scene:visible`)).toHaveCount(11);
     await expect(page.locator(`${SK} .sk__heading`)).toHaveText([
       'Clicks, scrolls, searches and gaze in a browser',
@@ -1870,12 +1879,12 @@ test.describe('sketch scenes on the home page (D68)', () => {
     // The scene buttons could do nothing, so none is shown.
     await expect(page.locator(`${SK} [data-scene-button]:visible`)).toHaveCount(0);
     await expect(page.locator(`${SK} .sk__cue`)).toBeHidden();
-    // The eleven scenes come before everything else on the page (D79), so a link leads past them.
+    // The eleven scenes come before the rest of /scenes/ (D79, D109), so a link leads past them.
     const skip = page.locator(`${SK} .sk__skip a`);
     await expect(skip).toBeVisible();
     await expect(skip).toHaveText('Skip the scenes');
     await skip.click();
-    await expect(page).toHaveURL(/#topics-heading$/);
+    await expect(page).toHaveURL(/#how-made$/);
     const landed = await page.evaluate(() => {
       const target = document.querySelector(':target')!;
       const scenes = document.querySelector('#scenes')!.getBoundingClientRect();
@@ -1885,8 +1894,8 @@ test.describe('sketch scenes on the home page (D68)', () => {
         scenesBottom: scenes.bottom,
       };
     });
-    expect(landed.id).toBe('topics-heading');
-    // The scenes are above the window now, and the topics begin in it.
+    expect(landed.id).toBe('how-made');
+    // The scenes are above the window now, and how they were made begins in it.
     expect(landed.scenesBottom).toBeLessThanOrEqual(landed.top);
     expect(landed.top).toBeLessThan(page.viewportSize()!.height);
     await expect(page.locator(`${SK} .sk__ctl`)).toBeHidden();
@@ -1944,7 +1953,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
     test.slow();
     await isolate(page);
     await page.route(/SketchScenes.*\.js$/, (route) => route.abort());
-    await page.goto('/');
+    await page.goto('/scenes/');
     // Until the script starts, the open scene is blank paper (D79): the finished drawing the
     // page ships would be wiped a moment later, in the first screen. Hidden, not removed, so
     // the scene keeps its place.
@@ -2029,7 +2038,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
     await isolate(page);
     for (const width of [320, 375, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto('/');
+      await page.goto('/scenes/');
       for (const id of SCENES) {
         await tab(page, id).click();
         await page.getByRole('button', { name: 'Show all' }).click();
@@ -2044,7 +2053,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
       viewport: { width: 375, height: 800 },
     });
     const plain = await context.newPage();
-    await plain.goto('/');
+    await plain.goto('/scenes/');
     expect(await plain.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       375,
     );
@@ -2072,22 +2081,46 @@ test.describe('sketch scenes on the home page (D68)', () => {
     );
   });
 
-  test('come right after the intro strip, before the word cloud and the studies (D79)', async ({
+  test('the home page has the first scene alone, after the featured builds, and links the rest (D109)', async ({
     page,
   }) => {
-    await openStill(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await isolate(page);
+    await page.goto('/');
     const ids = await page
       .locator('main > section')
       .evaluateAll((sections) => sections.map((el) => el.getAttribute('aria-labelledby')));
     expect(ids).toEqual([
       'intro-name',
-      'scenes-heading',
-      'topics-heading',
-      'lt-heading',
       'research-heading',
+      'featured-heading',
+      'scenes-heading',
       'recent-heading',
     ]);
-    await expect(page.locator('#scenes > h2')).toHaveText('How AI learns about people and places');
+    const home = page.locator('section[aria-labelledby="scenes-heading"]');
+    await expect(home.locator('h2')).toHaveText('How AI learns about people and places');
+    await expect(home.locator('.sk__scene')).toHaveCount(1);
+    await expect(home.locator('.sk__heading')).toHaveText(
+      'Clicks, scrolls, searches and gaze in a browser',
+    );
+    // One scene: no buttons to pick one, and no cue for them; Replay and Show all stay.
+    await expect(home.locator('[data-scene-button]')).toHaveCount(0);
+    await expect(home.locator('.sk__cue')).toHaveCount(0);
+    await expect(home.getByRole('button', { name: 'Replay' })).toBeVisible();
+    await expect(home.getByRole('link', { name: 'See all 11 scenes' })).toHaveAttribute(
+      'href',
+      '/scenes/',
+    );
+    // The home page's step works there as on /scenes/.
+    await home.locator('.sk__scene').scrollIntoViewIfNeeded();
+    await expect(home.locator('[data-scene="tracker"]')).toBeVisible();
+    // /scenes/ has all eleven, under the title and the positioning line.
+    await openStill(page);
+    await expect(page.locator('#scenes > h1')).toHaveText('How AI learns about people and places');
+    await expect(page.locator('#scenes > .scenes__line')).toHaveText(
+      'I study where an AI’s knowledge of a person should come from, and how anyone can check it.',
+    );
+    await page.goto('/');
     // From 62rem the Elsewhere links share the row of the three actions, on one line (D79).
     const intro = await page.evaluate(() => {
       const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
@@ -2109,15 +2142,9 @@ test.describe('sketch scenes on the home page (D68)', () => {
       ).toBeLessThan(4);
       expect(intro.links.left).toBeGreaterThan(intro.actions.right);
     } else expect(intro.links.top).toBeGreaterThanOrEqual(intro.actions.bottom);
-    await expect(page.locator('#learners-and-teachers .sk')).toHaveCount(0);
-    // With the scenes one at a time, there is nothing to skip.
-    await expect(page.locator(`${SK} .sk__skip`)).toBeHidden();
-    // The heading of the scenes is in the first screen.
-    const heading = await page.locator('#scenes-heading').evaluate((el) => {
-      window.scrollTo(0, 0);
-      return el.getBoundingClientRect().top;
-    });
-    expect(heading).toBeLessThan(page.viewportSize()!.height);
+    await expect(page.locator('#learners-and-teachers')).toHaveCount(0);
+    // With the scene shown by the script, there is nothing to skip.
+    await expect(home.locator('.sk__skip')).toBeHidden();
   });
 
   test('the scene buttons are tiles of one height, one size per row: one row on a wide screen, two or three narrower, five on a phone', async ({
@@ -2181,7 +2208,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
       [240, 11],
     ] as const) {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto('/');
+      await page.goto('/scenes/');
       const tiles = page.locator(`${SK} [data-scene-button]`);
       await expect(tiles).toHaveCount(11);
       // offsetTop, not the painted box: the open scene's tile is drawn 2 px lower.
@@ -2256,7 +2283,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
       [360, 5],
     ] as const) {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto('/');
+      await page.goto('/scenes/');
       const tops = await page
         .locator(`${SK} [data-scene-button]`)
         .evaluateAll((els) => els.map((el) => (el as HTMLElement).offsetTop));
@@ -2276,13 +2303,17 @@ test.describe('sketch scenes on the home page (D68)', () => {
         const box = el.getBoundingClientRect();
         return Math.max(0, Math.min(window.innerHeight, box.bottom) - box.top) / box.height;
       });
-    // Half of the drawing or more in the first screen: it starts without a scroll (D79).
+    // Half of the drawing or more in the first screen: it starts without a scroll (D79). On
+    // /scenes/ that holds on a 13- or 14-inch laptop too (D109).
     for (const [width, height] of [
       [1280, 1000],
       [1280, 900],
+      [1440, 790],
+      [1366, 768],
+      [1280, 700],
     ] as const) {
       await page.setViewportSize({ width, height });
-      await page.goto('/');
+      await page.goto('/scenes/');
       expect(await inView(), `${width}x${height}`).toBeGreaterThanOrEqual(0.5);
       await expect(
         tracker.locator('[data-step][data-on]').first(),
@@ -2290,15 +2321,15 @@ test.describe('sketch scenes on the home page (D68)', () => {
       ).toBeVisible();
       expect(await page.evaluate(() => window.scrollY)).toBe(0);
     }
-    // A strip of it (a 13- or 14-inch laptop), or nothing: it waits as blank paper rather than
-    // draw mostly below the window's edge.
+    // A strip of it (a short window), or nothing: it waits as blank paper rather than draw mostly
+    // below the window's edge.
     for (const [width, height] of [
-      [1440, 790],
-      [1366, 768],
-      [1280, 700],
+      [1440, 600],
+      [1366, 560],
+      [1280, 500],
     ] as const) {
       await page.setViewportSize({ width, height });
-      await page.goto('/');
+      await page.goto('/scenes/');
       expect(await inView(), `${width}x${height}`).toBeLessThan(0.5);
       await page.waitForTimeout(800);
       await expect(tracker.locator('[data-step][data-on]'), `${width}x${height}`).toHaveCount(0);
@@ -2307,7 +2338,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
     // Reduced motion: finished from the start, at any size.
     await page.setViewportSize({ width: 1280, height: 1000 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
+    await page.goto('/scenes/');
     await expect(tracker).toHaveAttribute('data-state', 'ready');
     expect(await undrawn(tracker)).toBe(0);
   });
@@ -2316,7 +2347,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
     page,
   }) => {
     await isolate(page);
-    await page.goto('/');
+    await page.goto('/scenes/');
     const sources = await page
       .locator('script[src]')
       .evaluateAll((scripts) => scripts.map((script) => script.getAttribute('src')!));
@@ -2378,7 +2409,7 @@ test.describe('the Hands as Narrators scene, beside the puppet (D89)', () => {
   async function openStill(page: Page) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await isolate(page);
-    await page.goto('/');
+    await page.goto('/scenes/');
     await page.locator(SK).scrollIntoViewIfNeeded();
     await tab(page).click();
     await expect(scene(page)).toHaveAttribute('data-state', 'ready');
@@ -2488,7 +2519,7 @@ test.describe('the Hands as Narrators scene, beside the puppet (D89)', () => {
   }) => {
     test.slow();
     await isolate(page);
-    await page.goto('/');
+    await page.goto('/scenes/');
     await page.locator(SK).evaluate((el) => ((el as HTMLElement).dataset.speed = '100'));
     // The page opens on its first scene, the tracker's: let it finish drawing first.
     const tracker = page.locator(`${SK} [data-scene="tracker"]`);
@@ -2558,7 +2589,7 @@ test.describe('the Hands as Narrators scene, beside the puppet (D89)', () => {
   }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
-    await page.goto('/');
+    await page.goto('/scenes/');
     const active = scene(page);
     await expect(active).toBeVisible();
     expect(await undrawn(active)).toBe(0);
@@ -2608,7 +2639,7 @@ test.describe('the LociVision scene, a made-up garage shelf (D94)', () => {
   async function openStill(page: Page) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await isolate(page);
-    await page.goto('/');
+    await page.goto('/scenes/');
     await page.locator(SK).scrollIntoViewIfNeeded();
     await tab(page).click();
     await expect(scene(page)).toHaveAttribute('data-state', 'ready');
@@ -2691,7 +2722,7 @@ test.describe('the LociVision scene, a made-up garage shelf (D94)', () => {
   }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
-    await page.goto('/');
+    await page.goto('/scenes/');
     const active = scene(page);
     // Confirm, discard, confirm; the drill battery found behind the orange box.
     expect(await visibleParts(active, 'saved-')).toEqual(['saved-0', 'saved-2']);
@@ -2712,8 +2743,8 @@ test.describe('the LociVision scene, a made-up garage shelf (D94)', () => {
     await context.close();
   });
 });
-test.describe('teacher scenes, on the home page since D76 (D73)', () => {
-  const PATH = '/';
+test.describe('teacher scenes, on /scenes/ since D109 (D73, D76)', () => {
+  const PATH = '/scenes/';
   const TEACHER_PAGE = '/research/teacher-support/';
   const SK = '#scenes .sk';
   const SCENES = ['views', 'pris', 'zoom', 'context'];
@@ -2759,11 +2790,11 @@ test.describe('teacher scenes, on the home page since D76 (D73)', () => {
     await page.locator(SK).scrollIntoViewIfNeeded();
   }
 
-  test('sit on the home page in a group of their own; the teacher page lists them, and old links still land', async ({
+  test('sit on /scenes/ in a group of their own; the teacher page lists them, and old links still land', async ({
     page,
     browser,
   }) => {
-    // On the home page, after the learner, hand and city scenes (D76).
+    // On /scenes/, after the learner, hand, city and home scenes (D76, D109).
     await openStill(page);
     await expect(
       page.getByRole('group', { name: 'Teachers', exact: true }).getByRole('button'),
@@ -2786,7 +2817,7 @@ test.describe('teacher scenes, on the home page since D76 (D73)', () => {
       await expect(scene(page, id).locator('.sk__source')).toContainText('made up');
     }
     // The teacher support page keeps its section, after the text and before the publications:
-    // a line per scene, each linking to the scene on the home page, with no scenes of its own.
+    // a line per scene, each linking to the scene on /scenes/, with no scenes of its own.
     await page.goto(TEACHER_PAGE);
     await expect(page.locator('main h2')).toHaveText([
       'One scene per paper, and a pilot',
@@ -2800,19 +2831,19 @@ test.describe('teacher scenes, on the home page since D76 (D73)', () => {
       }),
     ).toBe(true);
     await expect(page.locator('#scenes .sk')).toHaveCount(0);
-    await expect(page.locator('#scenes p')).toContainText('on the home page');
+    await expect(page.locator('#scenes p')).toContainText('on the scenes page');
     const lines = page.locator('#scenes li');
     await expect(lines).toHaveCount(4);
     for (const [index, id] of SCENES.entries()) {
       await expect(lines.nth(index)).toHaveAttribute('id', `sk-${id}`);
-      await expect(lines.nth(index).getByRole('link')).toHaveAttribute('href', `/#sk-${id}`);
+      await expect(lines.nth(index).getByRole('link')).toHaveAttribute('href', `/scenes/#sk-${id}`);
     }
     await lines.first().getByRole('link').click();
-    await expect(page).toHaveURL(/\/#sk-views$/);
+    await expect(page).toHaveURL(/\/scenes\/#sk-views$/);
     await expect(tab(page, 'views')).toHaveAttribute('aria-pressed', 'true');
-    // An old link to a scene on the teacher page opens that scene on the home page.
+    // An old link to a scene on the teacher page opens that scene on /scenes/.
     await page.goto(`${TEACHER_PAGE}#sk-zoom`);
-    await expect(page).toHaveURL(/\/#sk-zoom$/);
+    await expect(page).toHaveURL(/\/scenes\/#sk-zoom$/);
     await expect(tab(page, 'zoom')).toHaveAttribute('aria-pressed', 'true');
     await expect(scene(page, 'zoom')).toBeVisible();
     // Without JavaScript it lands on the scene's line, which links to it.
@@ -2821,7 +2852,7 @@ test.describe('teacher scenes, on the home page since D76 (D73)', () => {
     await still.goto(`${TEACHER_PAGE}#sk-zoom`);
     await expect(still).toHaveURL(/\/research\/teacher-support\/#sk-zoom$/);
     await expect(still.locator('#sk-zoom')).toBeInViewport();
-    await expect(still.locator('#sk-zoom a')).toHaveAttribute('href', '/#sk-zoom');
+    await expect(still.locator('#sk-zoom a')).toHaveAttribute('href', '/scenes/#sk-zoom');
     await context.close();
   });
 
@@ -2851,7 +2882,7 @@ test.describe('teacher scenes, on the home page since D76 (D73)', () => {
     await tab(page, 'pris').click();
     await expect(scene(page, 'pris').locator('.sk__paper')).toHaveCount(0);
     // Every teacher scene's text, the closed ones included, names no other award. (The city
-    // scene beside them on the home page shows DTRUE 2026's Best Paper Mention, D72.)
+    // scene beside them on /scenes/ shows DTRUE 2026's Best Paper Mention, D72.)
     for (const id of SCENES) {
       const text = (await scene(page, id).allTextContents()).join(' ');
       expect(
@@ -2859,9 +2890,11 @@ test.describe('teacher scenes, on the home page since D76 (D73)', () => {
         id,
       ).not.toMatch(/best paper|award|nominat/i);
     }
-    // The four pages that show the recognition (D77) have it in his wording, never in the one he
-    // held back. /research/experiments/ cites the paper too, for its design only, without it.
-    for (const path of ['/', TEACHER_PAGE, '/publications/', '/cv/']) {
+    // The pages that show the recognition (D77) have it in his wording, never in the one he held
+    // back: since D109 the research overview's teacher papers, where the home page's were, and
+    // /scenes/ (above, under the tablet scene). /research/experiments/ cites the paper too, for
+    // its design only, without it.
+    for (const path of ['/research/', TEACHER_PAGE, '/publications/', '/cv/']) {
       await page.goto(path);
       const body = await page.locator('body').innerText();
       expect(body, path).toContain('Best Short Paper nomination');
@@ -3154,7 +3187,7 @@ test.describe('teacher scenes, on the home page since D76 (D73)', () => {
     expect(await coveredByDrawing()).toBe(false);
     // The same for the dorm scene, whose marks sit under its drawing.
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
+    await page.goto('/scenes/');
     await page.locator('#scenes .sk [data-scene-button="dorm"]').click();
     const dorm = page.locator('#scenes .sk [data-scene="dorm"]');
     await dorm.locator('.sk__paper a').focus();
@@ -3246,7 +3279,7 @@ test.describe('teacher scenes, on the home page since D76 (D73)', () => {
 
   test('loads under 50 KB of JavaScript, and no framework runtime', async ({ page }) => {
     await isolate(page);
-    // The home page, now with all ten scenes, and the teacher page, whose only script of its own
+    // /scenes/, with all eleven scenes, and the teacher page, whose only script of its own
     // forwards an old link to a scene (D76).
     for (const path of [PATH, TEACHER_PAGE]) {
       await page.goto(path);
@@ -3272,7 +3305,7 @@ test.describe('teacher scenes, on the home page since D76 (D73)', () => {
       expect(total, path).toBeLessThan(50_000);
       expect(sources.join(' '), path).not.toMatch(/client\.[\w-]+\.js/);
     }
-    // The home page loads its scenes' script from a file.
+    // /scenes/ loads its scenes' script from a file.
     await page.goto(PATH);
     await expect(page.locator('script[src*="SketchScenes"]')).toHaveCount(1);
   });
@@ -3366,11 +3399,11 @@ test.describe('the Experiments page (D74)', () => {
     await page.goto(PATH);
     // Each sketch scene drawn from a paper is linked by name and opens on its own.
     for (const [href, name] of [
-      ['/#sk-dorm', 'Dorm, laptop'],
-      ['/#sk-dining', 'Dining hall, phone'],
-      ['/#sk-puppet', 'Classroom, puppet'],
-      ['/#sk-views', 'Classroom, tablet'],
-      ['/#sk-zoom', 'Zoom class, laptop'],
+      ['/scenes/#sk-dorm', 'Dorm, laptop'],
+      ['/scenes/#sk-dining', 'Dining hall, phone'],
+      ['/scenes/#sk-puppet', 'Classroom, puppet'],
+      ['/scenes/#sk-views', 'Classroom, tablet'],
+      ['/scenes/#sk-zoom', 'Zoom class, laptop'],
     ])
       await expect(table.locator(`a[href="${href}"]`)).toHaveText(name);
     // The Kinect pilot is not in the paper (D75), so the table does not link it.
@@ -3483,7 +3516,7 @@ test.describe('the Experiments page (D74)', () => {
     await expect(page.locator('main')).toContainText(
       'My dissertation’s two evaluations of AI in learning:',
     );
-    await page.goto('/');
+    await page.goto('/research/');
     await expect(page.locator('#learners-and-teachers .study h4').first()).toHaveText(
       'The dissertation: two evaluations of AI in learning',
     );
@@ -3494,16 +3527,17 @@ test.describe('the Experiments page (D74)', () => {
     await isolate(page);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const [path, id] of [
-      ['/#sk-puppet', 'puppet'],
-      ['/#sk-dining', 'dining'],
+      ['/scenes/#sk-puppet', 'puppet'],
+      ['/scenes/#sk-dining', 'dining'],
+      // Links from before D109, when every scene was on the home page, and from before D76,
+      // when the teacher scenes had a page of their own, open them on /scenes/.
       ['/#sk-zoom', 'zoom'],
-      // Links from before D76, when the teacher scenes had a page of their own, open them on
-      // the home page.
+      ['/#sk-home', 'home'],
       ['/research/teacher-support/#sk-pris', 'pris'],
       ['/research/teacher-support/#sk-zoom', 'zoom'],
     ]) {
       await page.goto(path);
-      await expect(page, path).toHaveURL(new RegExp(`/#sk-${id}$`));
+      await expect(page, path).toHaveURL(new RegExp(`/scenes/#sk-${id}$`));
       await expect(page.locator(`[data-scene-button="${id}"]`), path).toHaveAttribute(
         'aria-pressed',
         'true',
@@ -3520,7 +3554,7 @@ test.describe('the Experiments page (D74)', () => {
       });
     }
     // Following a link within the page works too.
-    await page.goto('/');
+    await page.goto('/scenes/');
     await page.evaluate(() => (window.location.hash = '#sk-city'));
     await expect(page.locator('[data-scene-button="city"]')).toHaveAttribute(
       'aria-pressed',
@@ -3862,6 +3896,9 @@ test.describe('the ongoing class study (D69)', () => {
       'Civic',
       'Ongoing',
       'Experiments',
+      'Topics',
+      'Modeling learners and teachers',
+      'How to read this site',
     ]);
     const card = page.locator('section[aria-labelledby="context-ongoing"] .card');
     await expect(card).toHaveCount(1);
@@ -4007,30 +4044,42 @@ test.describe('who and where in the intro strip (D64)', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       width,
     );
-    // SITE_PLAN §4: the heading of the sketch scenes shows in the first screen (D79).
-    expect((await box('#scenes-heading')).y).toBeLessThan(page.viewportSize()!.height);
+    // The first screen holds the core claim and the evidence, with the key above it (D109).
+    expect((await box('.intro__claim')).y).toBeLessThan(page.viewportSize()!.height);
+    const evidence = await box('.evidence');
+    expect(evidence.y + evidence.height).toBeLessThan(page.viewportSize()!.height);
   });
 
-  test('says what I study once, under the heading of the sketch scenes (D82)', async ({ page }) => {
+  test('says what I study once, as the intro strip’s core claim (D82, D109)', async ({ page }) => {
     await isolate(page);
     await page.goto('/');
     const line =
       'I study where an AI’s knowledge of a person should come from, and how anyone can check it.';
-    // The intro strip has no line of its own; the sentence opens the scenes' section.
-    await expect(page.locator('.intro p')).not.toContainText([line]);
-    await expect(page.locator('.intro__line')).toHaveCount(0);
-    const first = page.locator('#scenes > p').first();
-    await expect(first).toHaveText(line);
-    const heading = (await page.locator('#scenes-heading').boundingBox())!;
-    const box = (await first.boundingBox())!;
-    expect(box.y).toBeGreaterThanOrEqual(heading.y + heading.height);
-    expect(box.y - (heading.y + heading.height)).toBeLessThan(32);
+    // The sentence follows the role line and comes before the buttons, larger than the role.
+    const claim = page.locator('.intro .intro__claim');
+    await expect(claim).toHaveText(line);
+    const [role, said, actions] = await Promise.all(
+      ['.intro__role', '.intro__claim', '.intro__actions'].map(
+        async (selector) => (await page.locator(selector).boundingBox())!,
+      ),
+    );
+    expect(said.y).toBeGreaterThanOrEqual(role!.y + role!.height);
+    expect(actions!.y).toBeGreaterThanOrEqual(said.y + said.height);
+    const sizes = await page.evaluate(() =>
+      ['.intro__role', '.intro__claim'].map((selector) =>
+        parseFloat(getComputedStyle(document.querySelector(selector)!).fontSize),
+      ),
+    );
+    expect(sizes[1]).toBeGreaterThan(sizes[0]!);
     expect(await page.locator('meta[name="description"]').getAttribute('content')).toBe(line);
     await expect(page.getByText(line, { exact: true })).toHaveCount(1);
+    // /scenes/ keeps it under the scenes' title.
+    await page.goto('/scenes/');
+    await expect(page.locator('#scenes > .scenes__line')).toHaveText(line);
   });
 });
 
-test.describe('homepage word cloud', () => {
+test.describe('the word cloud on the research overview (D109)', () => {
   const words = (
     parseYaml(readFileSync(new URL('../../content/wordcloud.yaml', import.meta.url), 'utf8')) as {
       words: Array<{ text: string; blurb?: string }>;
@@ -4045,7 +4094,7 @@ test.describe('homepage word cloud', () => {
     test(`packs every word inside the cloud at ${viewport.width} px`, async ({ page }) => {
       await isolate(page);
       await page.setViewportSize(viewport);
-      await page.goto('/');
+      await page.goto('/research/');
       await expect(page.locator('[data-wordcloud]')).toHaveClass(/is-cloud/);
       const { box, rects } = await page.evaluate(() => {
         const cloud = document.querySelector('[data-cloud]')!.getBoundingClientRect();
@@ -4082,7 +4131,7 @@ test.describe('homepage word cloud', () => {
   test('keeps three lists of 24 px targets on a phone', async ({ page }) => {
     await isolate(page);
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/');
+    await page.goto('/research/');
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator('[data-wordcloud]')).not.toHaveClass(/is-cloud/);
     await expect(page.locator('.wc__group-title').first()).toBeVisible();
@@ -4126,7 +4175,7 @@ test.describe('homepage word cloud', () => {
         });
         const page = await context.newPage();
         await isolate(page);
-        await page.goto('/');
+        await page.goto('/research/');
         // A style element, not addStyleTag, which waits for a load event that needs scripts.
         await page.evaluate((rules) => {
           const style = document.createElement('style');
@@ -4185,7 +4234,7 @@ test.describe('homepage word cloud', () => {
 
   test('shows the blurb on focus and gives it to screen readers', async ({ page }) => {
     await isolate(page);
-    await page.goto('/');
+    await page.goto('/research/');
     const word = words.find((w) => w.text === 'grounded vs. inferred')!;
     const link = page.getByRole('link', { name: word.text, exact: true });
     await expect(link).toHaveAccessibleDescription(word.blurb!);
@@ -4198,7 +4247,7 @@ test.describe('homepage word cloud', () => {
   test('is three headed lists of links without JavaScript', async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
-    await page.goto('/');
+    await page.goto('/research/');
     await expect(page.locator('.wc__group-title')).toHaveText([
       'Research',
       'Building and sensing',

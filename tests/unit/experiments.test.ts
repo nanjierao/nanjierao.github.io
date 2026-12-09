@@ -219,15 +219,17 @@ describe('the Experiments page (D74)', () => {
     );
     expect(links).toEqual({
       'icalt-2026-interest-extraction': [
-        { href: '/#sk-dorm', label: 'Dorm, laptop' },
-        { href: '/#sk-dining', label: 'Dining hall, phone' },
+        { href: '/scenes/#sk-dorm', label: 'Dorm, laptop' },
+        { href: '/scenes/#sk-dining', label: 'Dining hall, phone' },
       ],
       'study-1': [],
       // The Zoom study the paper reports; the Kinect pilot is not in the paper (D75). Every scene
-      // is on the home page (D76).
-      'hcii-2022-information-retrieval': [{ href: '/#sk-zoom', label: 'Zoom class, laptop' }],
-      'icalt-2021-visual-efficiency': [{ href: '/#sk-views', label: 'Classroom, tablet' }],
-      'hcii-2021-puppet-system': [{ href: '/#sk-puppet', label: 'Classroom, puppet' }],
+      // is on /scenes/ (D109).
+      'hcii-2022-information-retrieval': [
+        { href: '/scenes/#sk-zoom', label: 'Zoom class, laptop' },
+      ],
+      'icalt-2021-visual-efficiency': [{ href: '/scenes/#sk-views', label: 'Classroom, tablet' }],
+      'hcii-2021-puppet-system': [{ href: '/scenes/#sk-puppet', label: 'Classroom, puppet' }],
       'ieeevr-2020-ar-smart-glasses': [],
       'icids-2019-emotional-priming': [],
       'interact-2023-everyday-inspired-movies': [],

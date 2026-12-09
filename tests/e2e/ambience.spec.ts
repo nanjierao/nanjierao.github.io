@@ -1663,7 +1663,7 @@ test.describe('accessibility with the art (D80)', () => {
         await isolate(page);
         await choose(page, kind);
         await page.emulateMedia({ colorScheme: scheme });
-        for (const path of ['/', '/publications/']) {
+        for (const path of ['/', '/research/', '/publications/']) {
           await page.goto(path);
           await page.waitForFunction(() => {
             const cloud = document.querySelector('[data-wordcloud]');

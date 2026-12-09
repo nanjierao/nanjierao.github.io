@@ -21,11 +21,11 @@ const { theme } = Astro.props;
 const { Content } = await render(theme);
 const publications = await getPublicationsByIds(theme.data.publications);
 const builds = await getBuildsByIds(theme.data.builds);
-/** The teacher scenes, which live on the home page (D76); this page lists them. */
+/** The teacher scenes, which live on /scenes/ (D76, D109); this page lists them. */
 const teacherScenes = TEACHER_SCENES.map((id) => SCENES.find((scene) => scene.id === id)!);
 ---
 
-<BaseLayout title={theme.data.title} description={theme.data.summary}>
+<BaseLayout title={theme.data.title} description={theme.data.summary} marks={theme.data.marks}>
   <p class="breadcrumb">
     <a href="/research/">Research</a> ·{' '}
     {theme.data.context ? CONTEXT_LABELS[theme.data.context] : ONGOING_LABEL}
@@ -39,16 +39,17 @@ const teacherScenes = TEACHER_SCENES.map((id) => SCENES.find((scene) => scene.id
   {theme.data.scenes === 'teachers' && (
     <section class="theme-scenes" id="scenes" aria-labelledby="theme-scenes">
       <h2 id="theme-scenes">One scene per paper, and a pilot</h2>
-      {/* The scenes moved to the home page (D76). An old link to one of them here, such as
-          #sk-zoom, still lands on its line below, and with JavaScript it opens the scene. */}
+      {/* The scenes moved to the home page (D76), then to /scenes/ (D109). An old link to one of
+          them here, such as #sk-zoom, still lands on its line below, and with JavaScript it
+          opens the scene. */}
       <script is:inline>
-        if (/^#sk-[a-z]+$/.test(location.hash)) location.replace('/' + location.hash);
+        if (/^#sk-[a-z]+$/.test(location.hash)) location.replace('/scenes/' + location.hash);
       </script>
       <p>{TEACHER_SCENES_NOTE}</p>
       <ul class="theme-scenes__list">
         {teacherScenes.map((scene) => (
           <li id={`sk-${scene.id}`}>
-            <a href={`/#sk-${scene.id}`}>{scene.label}</a>: {scene.heading}
+            <a href={`/scenes/#sk-${scene.id}`}>{scene.label}</a>: {scene.heading}
           </li>
         ))}
       </ul>
