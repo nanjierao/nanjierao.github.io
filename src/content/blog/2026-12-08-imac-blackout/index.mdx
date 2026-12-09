@@ -1,0 +1,561 @@
+---
+# D98, D106: Jimmy's post of Dec 8, 2026, as he sent it: his Chinese full version beside his
+# English one, paragraph by paragraph, with the five whiteboard clips where his Chinese version
+# placed them. The video is his own (youtu.be/3cQPw02PDNg), behind the click-to-load facade.
+# Pair, Zh, En, Wide, Picture, Clip and Video come from the post page
+# (src/pages/blog/[slug].astro). The formatter leaves this folder alone.
+title: 从一行熄屏脚本到全本地 AI 视频流水线：用 M4 iMac 零成本解决夜间挂机痛点的完整复盘
+title_en: 'From a Native Blackout Script to a 100% Local AI Video Pipeline: Solving Overnight iMac Workflows at Zero Cost'
+summary_en: 'Running overnight Claude tasks on an iMac comes with an annoying physical limitation: unlike a MacBook, you can’t just close the lid. Instead of spending $23 on a third-party utility, I wired together four native macOS commands (caffeinate + pmset + osascript + ioreg) inside Apple Shortcuts for a zero-cost, zero-background-bloat solution. I had a local coding agent port a Linux-only whiteboard video pipeline over to this base 16GB M4 iMac, cloned my own English voice locally, and rendered a 5-minute technical recap video offline with zero cloud API costs.'
+date: 2026-12-08
+bilingual: true
+note: '2026-12-08'
+tags: [macOS, automation, local AI, video]
+---
+
+import clip1 from './clip1-four-core-pieces.mp4';
+import clip1Poster from './clip1-four-core-pieces.png';
+import clip2 from './clip2-shortcut-hid-loop.mp4';
+import clip2Poster from './clip2-shortcut-hid-loop.png';
+import clip3 from './clip3-iodisplaywrangler-vs-iohid.mp4';
+import clip3Poster from './clip3-iodisplaywrangler-vs-iohid.png';
+import clip4 from './clip4-bluetooth-wake-guard.mp4';
+import clip4Poster from './clip4-bluetooth-wake-guard.png';
+import clip5 from './clip5-asr-self-healing.mp4';
+import clip5Poster from './clip5-asr-self-healing.png';
+
+<Pair>
+<Zh>
+
+🎬 **英文白板视频版（由本机 AI 管线 + 我个人克隆音色全自动生成）**：
+
+👉 **[点击在 YouTube 观看](https://youtu.be/3cQPw02PDNg)**
+
+</Zh>
+<En>
+
+🎬 **Watch the English Whiteboard Video Version (Generated 100% locally on M4 iMac with my cloned voice):**
+
+👉 **[Watch on YouTube](https://youtu.be/3cQPw02PDNg)**
+
+</En>
+</Pair>
+
+<Video id="3cQPw02PDNg" title="How to Darken an M4 iMac Screen at Night at Zero Cost (macOS Shortcuts)" />
+
+<Pair>
+<Zh>
+
+用 iMac 跑长时间任务（比如让 Claude 通宵跑任务或处理大型项目）时，总会遇到一个尴尬的物理限制：**一体机没法像 MacBook 那样“合盖运行”**。之前好几次晚上通宵挂机时，就算把屏幕亮度拉到最低，房间里那点幽幽的背光依然影响睡觉；可如果让系统进入睡眠，网络和后台进程又会立刻中断。
+
+</Zh>
+<En>
+
+When running long-horizon tasks on an iMac—like letting Claude grind through overnight jobs or heavy builds—you quickly hit an awkward hardware constraint: you can’t close the lid on an all-in-one desktop. Even with the display brightness turned all the way down, the subtle backlight glow is distracting in a dark bedroom. Yet letting macOS go to sleep immediately drops network sessions and halts background execution.
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+其实今天用到的 macOS 底层命令早在几年前就已经存在，但我以前一直没往这方面想，硬生生忍了好几个晚上。直到今天灵机一动，在 Google 搜索栏自带的 **AI Mode** 里和响应最快、完全免费的 **Gemini（Hydrogen 模型）** 聊起了这个痛点。原本我还调研了 $23 买断的第三方软件 Lunar（BlackOut 功能），但在 AI 的引导下发现：完全可以**零成本、不装任何常驻软件、免管理员权限**，用系统自带的「快捷指令（Shortcuts）」搓出一个严丝合缝的原生工具。
+
+</Zh>
+<En>
+
+The native macOS primitives needed to solve this have existed for years, yet I put up with the glow for nights before finally asking about it. Earlier today, I opened AI Mode in Google Search and chatted with the fast, free Gemini (Hydrogen) model about the annoyance. I had initially looked into buying Lunar ($23) for its BlackOut feature, but quickly realized I could build a rock-solid, zero-cost, zero-daemon, no-sudo solution using macOS’s built-in Shortcuts app.
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+更有意思的是，解决完这个问题后，我又驱动本地 Coding Agent（Antigravity），将一套原本仅在 Linux 运行的白板动画生成管线迁移到了这台 Base M4 iMac（16GB）上，并接入本地语音克隆引擎 **VoiceStudio** 换上了我自己的英文声音，零 API 成本产出了上面那支 YouTube 复盘视频。以下是上下半场的完整技术复盘。
+
+</Zh>
+<En>
+
+Even better: once the utility was working, I teamed up with a local coding agent (Antigravity) to port a Linux-based whiteboard animation pipeline onto this base M4 iMac (16GB RAM), hooked up a local voice-cloning engine (VoiceStudio) trained on my own voice, and produced the YouTube video above with $0 in cloud API fees. Here is the full engineering breakdown of both halves.
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+## 一、 核心原理拆解：四步闭环
+
+</Zh>
+<En>
+
+## Part 1: How It Works — A Four-Step Native Loop
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+要实现完美的夜间“后台挂机模式”，只需把四个 macOS 原生能力串起来：
+
+</Zh>
+<En>
+
+To create a seamless overnight "headless mode" without third-party menu bar bloat, we only need to chain four native macOS capabilities together:
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+1. **防休眠保活**：用 `caffeinate -i` 阻止系统闲置睡眠，确保网络和 Claude 后台任务全速运转。
+
+</Zh>
+<En>
+
+1. **Prevent Idle Sleep**: Run `caffeinate -i` in the background so macOS keeps the CPU, network, and background tasks running at full speed.
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+2. **真·切断背光**：用 `pmset displaysleepnow` 仅关闭显示器电源，主机继续工作，房间瞬间全黑。
+
+</Zh>
+<En>
+
+2. **True Backlight Cut**: Call `pmset displaysleepnow` to power down only the display panel while the computer keeps working in pitch darkness.
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+3. **无感静音与恢复**：用 `osascript` 快照保存当前音量与静音状态，挂机期间强制静音防弹窗打扰，唤醒后原样恢复。
+
+</Zh>
+<En>
+
+3. **State-Preserving Mute**: Snapshot the current volume and mute state via `osascript`, force-mute during the run so notification chimes don’t wake you up, and restore the exact state afterward.
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+4. **优雅退出（自动回收进程）**：后台每 2 秒轮询一次唤醒信号，一旦检测到人回来操作电脑，自动 `kill` 掉防休眠进程，恢复系统默认节能策略。
+
+</Zh>
+<En>
+
+4. **Graceful Self-Cleanup**: Poll for user wake input every 2 seconds in the background; once a keypress or mouse click is detected, automatically kill the `caffeinate` PID so default system power management takes back over.
+
+</En>
+</Pair>
+
+<Clip
+  src={clip1}
+  poster={clip1Poster}
+  label="Silent whiteboard clip: Four Built-In Pieces"
+  captionZh="图：通过 caffeinate -i、pmset displaysleepnow、osascript 与轮询回收构成四步闭环。"
+  caption="Four built-in macOS building blocks: caffeinate -i, pmset displaysleepnow, osascript mute/restore, and wake-up cleanup."
+/>
+
+<Pair>
+<Zh>
+
+## 二、 踩坑实录：Apple Silicon 的驱动差异与外设防误触
+
+</Zh>
+<En>
+
+## Part 2: Debugging Quirks — Apple Silicon Drivers & Bluetooth Wake Protection
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+在调试“唤醒自动退出”逻辑时，我们跨过了两个典型小坑：
+
+</Zh>
+<En>
+
+While wiring up the auto-exit loop, two subtle macOS behaviors stood out:
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+- **坑 1：Intel 时代的 `IODisplayWrangler` 在 M4 上失效了**
+
+  第一版脚本尝试轮询 `ioreg -n IODisplayWrangler` 的屏幕电源状态（`CurrentPowerState=4`）。实测在 M4 iMac 上，Apple Silicon 早已弃用该传统接口，导致脚本卡在 `while` 死循环里无法自动停止。定位原因后，果断改用读取 `IOHIDSystem` 下的纳秒级系统键鼠闲置时间（**`HIDIdleTime`**），不挑芯片架构，100% 通用。
+
+</Zh>
+<En>
+
+- **Pitfall 1: IODisplayWrangler Is Dead on Apple Silicon**
+
+  My first draft polled `ioreg -n IODisplayWrangler` checking for `CurrentPowerState=4` to detect when the screen woke back up. On an M4 iMac, that legacy Intel-era registry node is long gone, trapping the script in an infinite `while` loop. Switching to `IOHIDSystem` and reading nanosecond user input idle time (`HIDIdleTime`) made it architecture-agnostic and 100% reliable across Apple Silicon.
+
+</En>
+</Pair>
+
+<Clip
+  src={clip3}
+  poster={clip3Poster}
+  label="Silent whiteboard clip: Pitfall 1, Detecting Screen Wake-Up"
+  captionZh="图：M4 芯片移除了旧版 IODisplayWrangler 接口导致死循环，改用 ioreg -c IOHIDSystem 读取 HIDIdleTime 全芯片通用。"
+  caption="IODisplayWrangler hangs on M4 Apple Silicon; switching to ioreg -c IOHIDSystem (HIDIdleTime) works reliably across chips."
+/>
+
+<Pair>
+<Zh>
+
+- **坑 2：蓝牙鼠标的防误触机制**
+
+  脚本跑通后发现，熄屏几秒后单纯“滑动蓝牙鼠标”屏幕不会亮，只有“按键盘”或“点击鼠标左键”才会亮屏。这是 macOS 针对 Magic Mouse 等蓝牙外设的默认防误触保护，避免夜间桌面轻微震动就误点亮屏幕——刚好完美契合夜间防打扰的场景。
+
+</Zh>
+<En>
+
+- **Pitfall 2: Bluetooth Mouse Accidental-Wake Protection**
+
+  Once the display powers off, simply sliding a Magic Mouse a few seconds later won’t wake the screen—only a keyboard press or physical mouse click triggers wake. That’s macOS’s built-in anti-bump behavior for Bluetooth peripherals so desk vibrations don’t light up your room at 3 AM, which turns out to be a feature rather than a bug for overnight runs.
+
+</En>
+</Pair>
+
+<Clip
+  src={clip4}
+  poster={clip4Poster}
+  label="Silent whiteboard clip: Pitfall 2, Why Mouse Motion Didn't Wake It"
+  captionZh="图：macOS 蓝牙防误触机制下，滑动 Magic Mouse 不会亮屏，只有敲击键盘或左键点击才会唤醒。"
+  caption="macOS Bluetooth accidental-wake guard keeps desk mouse bumps dark until an explicit keypress or left click."
+/>
+
+<Pair>
+<Zh>
+
+## 三、 最终版「快捷指令」完整脚本
+
+</Zh>
+<En>
+
+## Part 3: The Complete Apple Shortcuts Shell Script
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+打开 macOS 自带的 **快捷指令 (Shortcuts)** App，新建一条指令，添加 **「运行 Shell 脚本」**（Shell 保持默认 `zsh`，**无需**勾选管理员权限），直接粘贴以下代码：
+
+</Zh>
+<En>
+
+Open the built-in Shortcuts app on macOS, create a new shortcut, add a "Run Shell Script" action (keep the default `zsh` shell, and do not enable "Run as Administrator"), and paste the following script:
+
+</En>
+</Pair>
+
+<Clip
+  src={clip2}
+  poster={clip2Poster}
+  label="Silent whiteboard clip: Shortcuts, Run Shell Script"
+  captionZh="图：Shortcuts 运行单个 zsh 脚本，依次完成静音、防休眠、息屏与 HIDIdleTime 轮询恢复。"
+  caption="End-to-end Shortcuts zsh loop combining osascript, caffeinate -i, pmset displaysleepnow, and HIDIdleTime polling."
+/>
+
+<Pair>
+<Zh>
+
+```bash
+# 1. 记录当前系统音量及静音状态，方便唤醒后原样恢复
+PREV_VOL=$(osascript -e "output volume of (get volume settings)")
+PREV_MUTED=$(osascript -e "output muted of (get volume settings)")
+
+# 2. 将系统静音（防止挂机期间提示音打扰睡觉）
+osascript -e "set volume with output muted"
+
+# 3. 启动防休眠并记录进程 ID (PID)
+caffeinate -i &
+CAFF_PID=$!
+
+# 4. 立即关闭显示器背光
+pmset displaysleepnow
+
+# 5. 等待 3 秒，留出松开键鼠的时间，确保屏幕彻底熄灭
+sleep 3
+
+# 6. 每隔 2 秒检测一次键鼠闲置时间（通用兼容所有 Mac 芯片）
+while true; do
+    IDLE_NS=$(ioreg -c IOHIDSystem | awk '/HIDIdleTime/ {print $NF; exit}')
+    IDLE_SEC=$((IDLE_NS / 1000000000))
+
+    # 如果闲置时间小于 2 秒，说明你按键盘或点击唤醒了屏幕
+    if [ "$IDLE_SEC" -lt 2 ]; then
+        break
+    fi
+    sleep 2
+done
+
+# 7. 唤醒后恢复挂机前的音量和静音状态
+osascript -e "set volume output volume $PREV_VOL"
+if [ "$PREV_MUTED" = "false" ]; then
+    osascript -e "set volume without output muted"
+fi
+
+# 8. 结束防休眠进程，快捷指令自动停止运行
+kill $CAFF_PID 2>/dev/null
+```
+
+</Zh>
+<En>
+
+```bash
+# 1. Snapshot current volume and mute state for exact restoration later
+PREV_VOL=$(osascript -e "output volume of (get volume settings)")
+PREV_MUTED=$(osascript -e "output muted of (get volume settings)")
+
+# 2. Mute system audio so overnight alerts won't disturb sleep
+osascript -e "set volume with output muted"
+
+# 3. Start caffeinate in background and capture its Process ID (PID)
+caffeinate -i &
+CAFF_PID=$!
+
+# 4. Cut display backlight immediately
+pmset displaysleepnow
+
+# 5. Give yourself 3 seconds to let go of mouse/keyboard after triggering
+sleep 3
+
+# 6. Poll HID idle time every 2 seconds (universal across Apple Silicon & Intel)
+while true; do
+    IDLE_NS=$(ioreg -c IOHIDSystem | awk '/HIDIdleTime/ {print $NF; exit}')
+    IDLE_SEC=$((IDLE_NS / 1000000000))
+
+    # Idle time under 2s means user pressed a key or clicked to wake display
+    if [ "$IDLE_SEC" -lt 2 ]; then
+        break
+    fi
+    sleep 2
+done
+
+# 7. Restore exact pre-run volume and mute settings
+osascript -e "set volume output volume $PREV_VOL"
+if [ "$PREV_MUTED" = "false" ]; then
+    osascript -e "set volume without output muted"
+fi
+
+# 8. Terminate caffeinate cleanly so Shortcuts exits automatically
+kill $CAFF_PID 2>/dev/null
+```
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+### 优雅的启动方式（适配 macOS Tahoe）
+
+</Zh>
+<En>
+
+### Frictionless Ways to Launch (Adapted for macOS Tahoe)
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+在较新的 macOS Tahoe 中，快捷指令取消了顶部状态栏的常驻菜单图标，推荐三种最顺手的启动方式：
+
+</Zh>
+<En>
+
+Since newer macOS releases (macOS Tahoe) removed the persistent Shortcuts menu bar icon, here are the cleanest ways to trigger it:
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+1. **固定到程序坞（Dock）**：在快捷指令主界面右键点击该卡片 → **「添加到程序坞」**，直接作为独立图标点击即黑屏。
+
+</Zh>
+<En>
+
+1. **Pin to Dock**: Right-click the shortcut card in the Shortcuts app → "Add to Dock" for a single-click blackout button.
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+2. **聚焦搜索（Spotlight）秒开**：按 `Command + 空格` 输入指令名回车。
+
+</Zh>
+<En>
+
+2. **Spotlight Launch**: Hit `Command + Space`, type the shortcut name, and press Return.
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+3. **全局快捷键**：在指令「详细信息（ⓘ）」中绑定组合键（如 `Option + Command + L`），一键盲操挂机。
+
+</Zh>
+<En>
+
+3. **Global Hotkey**: Open the shortcut’s Info panel (ⓘ) and bind a keyboard shortcut (e.g., `Option + Command + L`) for eyes-closed triggering.
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+## 四、 下半场彩蛋：零 API 成本，在 16GB M4 iMac 上跑通全本地 AI 视频管线
+
+</Zh>
+<En>
+
+## Part 4: Bonus — Running a 100% Local AI Video Pipeline on a 16GB M4 iMac
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+脚本跑通后，我决定把这次折腾做成一支英文白板技术视频发上 YouTube。整个流水线同样遵循<strong>“100% 本地离线推理、零云端 API 开销”</strong>的原则，在 Antigravity Agent 的协助下完成了从 Linux 到 macOS 的跨平台移植与个人声音替换：
+
+</Zh>
+<En>
+
+Once the script solved my problem, I wanted to turn the story into an English whiteboard explainer video for YouTube—following the exact same "100% offline inference, $0 cloud API" philosophy. With my local coding agent assisting, we ported a Linux video generation pipeline to macOS and swapped in my cloned voice:
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+1. **Linux → macOS 跨平台工具链适配**：
+   - 替换 POSIX 哈希校验差异（`sha1sum` → `shasum -a 1`），配置 Python 3.12 隔离虚拟环境以确保 `onnxruntime` 与 `faster-whisper` 二进制轮子兼容。
+   - 排查出 Homebrew 默认精简版 `ffmpeg` 缺少 `libass` 滤镜导致字幕无法烧录的隐患，切换至 `ffmpeg-full` 并注入局部 PATH 优先级。
+
+</Zh>
+<En>
+
+1. **Linux → macOS Toolchain Porting**:
+   - Replaced Linux-specific POSIX utilities (`sha1sum` → `shasum -a 1`) and isolated dependencies in a Python 3.12 virtual environment so `onnxruntime` and `faster-whisper` wheels resolved cleanly on arm64.
+   - Caught a subtle Homebrew issue where default lean `ffmpeg` builds omit `libass` subtitle burn-in filters, fixing it by switching to `ffmpeg-full` with scoped PATH precedence.
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+2. **接入本地声音克隆（VoiceStudio + OmniVoice）**：
+   - 起初公版 TTS（Kokoro）虽然快，但缺少个人辨识度。于是我在本机部署了支持 Apple Metal (MPS) 加速的开源工具 **VoiceStudio**，用一段 18 秒的英文干声录音克隆了自己的音色。
+   - 编写 `make_voice_clone.py` 直连本地 `127.0.0.1:3900/v1/audio/speech` 接口，将全片 26 句旁白替换为我的个人配音。
+
+</Zh>
+<En>
+
+2. **Local Voice Cloning via VoiceStudio (OmniVoice + Metal MPS)**:
+   - Standard off-the-shelf TTS (like Kokoro) is fast, but lacks personal identity. I deployed open-source VoiceStudio locally with Apple Metal (MPS) acceleration and cloned my own English voice from an 18-second clean audio sample.
+   - Wrote `make_voice_clone.py` targeting the local `127.0.0.1:3900/v1/audio/speech` endpoint to synthesize all 26 narration segments in my own voice.
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+3. **ASR 闭环质检与增量自愈（Closed-Loop Self-Healing）**：
+   - 用本地 `Faster-Whisper` 对克隆出的音频做强制对齐校验。首轮自动抓出了 7 处零样本克隆常见的缩写吞音（如 `zsh`、`HID`、`OSA` 连读含糊）。
+   - 采用<strong>“音画分离”</strong>策略：白板画面与 SRT 字幕严格保留原始代码拼写，仅对喂给 TTS 的那 7 句读音拼写做微调并增量重跑（其余 19 句直接复用缓存），最终达成 **26 句 `0 with differences` 零误差对齐**，音画同步平均误差仅 `30 ms`。
+
+</Zh>
+<En>
+
+3. **Closed-Loop ASR Verification & Incremental Self-Healing**:
+   - Ran local Faster-Whisper forced alignment across every synthesized clip. The first pass automatically flagged 7 zero-shot pronunciation glitches on technical acronyms (like slurred `zsh`, `HID`, and `OSA`).
+   - Applied an audio-visual decoupling pattern: kept exact code spelling on the whiteboard canvas and SRT subtitles, phonetically tuned only those 7 TTS input strings, and incrementally regenerated just the affected clips (reusing cache for the other 19). Final check hit 26/26 segments with 0 differences and an average audio-visual sync drift of just 30 ms.
+
+</En>
+</Pair>
+
+<Clip
+  src={clip5}
+  poster={clip5Poster}
+  label="Silent whiteboard clip: Self-Healing Voice Pipeline, Closed-Loop ASR Check"
+  captionZh="图：VoiceStudio 克隆配音 + Faster-Whisper 盲听闭环抓出 7 处缩写吞字并音画解耦增量修复，最终达成 26/26 Zero Diffs（约 30ms 同步）。"
+  caption="Closed-loop voice QA: VoiceStudio (18s clone, Metal MPS) audited by Faster-Whisper catches 7 acronym glitches, patches only those 7 audio lines while keeping screen code verbatim, and verifies 26/26 zero diffs (~30ms sync)."
+/>
+
+<Pair>
+<Zh>
+
+4. **16GB 统一内存的“错峰调度”与自产自用（Dogfooding）**：
+   - 在 16GB 入门版 M4 iMac 上跑 8GB 级的语音大模型时，一度因为后台同时挂着 Claude 桌面虚拟机导致 Swap 飙升到 11GB+、单风扇满载起飞。退出闲置虚拟机错峰腾出 6GB 内存后，内存压力瞬间回绿，GPU MPS 利用率稳定在 50%+，SSD 写入降回 15KB/s。
+   - 最后渲染 1080p 白板视频的那段时间，我直接点了一下上午刚做好的<strong>「跑 Claude 熄屏」</strong>快捷指令安心去睡了个午觉——屏幕全黑、房间静音、后台全速渲染，睡醒按键即验收成片。
+
+</Zh>
+<En>
+
+4. **16GB Unified Memory Scheduling & Dogfooding**:
+   - Running an 8GB+ speech model on a base 16GB M4 iMac initially pushed macOS swap past 11GB+ and spun the single cooling fan up to max RPM—because Claude Desktop’s background Linux VM was quietly holding onto 6GB of RAM. Quitting the idle VM immediately dropped memory pressure back into the green, stabilized GPU MPS utilization above 50%, and cut SSD swap writes down to 15KB/s.
+   - When it was time to render the final 1080p video, I clicked the brand-new "Headless Blackout" shortcut and took an afternoon nap—pitch-black screen, silent room, full-speed render in the background, ready the moment I tapped the spacebar.
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+## 结语
+
+</Zh>
+<En>
+
+## Closing Thoughts
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+很多时候，解决问题的底层工具其实一直静静躺在我们的电脑里，缺的往往只是迈出“开口提问”和“动手拼装”的那一步。从一行免打扰的原生 Shell 脚本，到一套全本地运行的多模态个人视频生产线，这种与 AI 结对拆解问题、打磨工作流的闭环体验，大概就是工程折腾最让人上瘾的地方。
+
+</Zh>
+<En>
+
+Most of the time, the building blocks we need are already sitting quietly inside our operating systems and open-source repos—what’s missing is simply asking the question and wiring the pieces together. Going from a 30-line native shell script to a self-healing, locally cloned multimodal video pipeline in a single afternoon is peak developer joy.
+
+</En>
+</Pair>

@@ -27,5 +27,8 @@ export default defineConfig({
   // the 0.05 budget. Since D76 the scenes are on the home page only; the setting stays so that no
   // page waits for CSS. The home page's LCP is over its budget, as Jimmy accepted (D76).
   build: { inlineStylesheets: 'always' },
+  // Code blocks (D106): the default github-dark theme greys its comments to about 3:1 against
+  // the block, under WCAG's 4.5:1; github-dark-default keeps every token above 4.5:1.
+  markdown: { shikiConfig: { theme: 'github-dark-default' } },
   devToolbar: { enabled: false },
 });

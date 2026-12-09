@@ -60,6 +60,17 @@ The same paragraph in English.
 - Keep his characters: write `\\>` where the text has `\>` (Markdown would drop the backslash),
   and give each source its address as a link, `[https://…](https://…)`.
 - A drawing is a plain SVG with no `<metadata>` block, script, link or embedded image.
+- A YouTube video of his goes in as `<Video id="…" title="…" />`, a click-to-load facade (D106).
+- A silent clip of his (D106) sits beside the post as `.mp4` with a `.png` poster (its last
+  frame is a good one), both imported at the top and placed between pairs:
+  `<Clip src={clip} poster={clipPoster} label="Silent whiteboard clip: …" captionZh="…" caption="…" />`.
+  It plays muted in a loop while on screen and never under reduced motion. Before committing,
+  strip the clip (`ffmpeg -i in.mp4 -map 0:v -c copy -map_metadata -1 -map_chapters -1
+  -fflags +bitexact -flags:v +bitexact -movflags +faststart out.mp4`) and the poster
+  (`npm run strip-images`), watch every frame, and allowlist the fingerprints `check:privacy`
+  prints for the clip in `src/` and its hashed copy in `dist/_astro/`.
+- A shell script goes in a fenced block (```` ```bash ````), once in each column; its `# `
+  comments are not headings to the content tests.
 
 ## A Zhihu answer (D41), when Jimmy ports one
 

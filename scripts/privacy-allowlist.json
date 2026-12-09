@@ -33,5 +33,55 @@
     "file": "dist/builds/lucky-purple-adventure/index.html",
     "fingerprint": "f4e50407bcc4e53a",
     "reason": "D96: Jimmy's story on the Lucky's Purple Adventure page, in his words of Dec 3, 2026; family content he sent for the site."
+  },
+  {
+    "file": "src/content/blog/2026-12-08-imac-blackout/clip1-four-core-pieces.mp4",
+    "fingerprint": "acf009ca446bc4bb",
+    "reason": "Jimmy's silent whiteboard clip for his post of Dec 8, 2026 (D106), reviewed by the session on Dec 8: H.264 video only, no audio track; its container metadata removed (ffmpeg -map_metadata -1), leaving only the encoder's settings; every frame is a whiteboard diagram, with no person, place, path or account in it."
+  },
+  {
+    "file": "dist/_astro/clip1-four-core-pieces.DHPHH2tu.mp4",
+    "fingerprint": "acf009ca446bc4bb",
+    "reason": "Jimmy's silent whiteboard clip for his post of Dec 8, 2026 (D106), reviewed by the session on Dec 8: H.264 video only, no audio track; its container metadata removed (ffmpeg -map_metadata -1), leaving only the encoder's settings; every frame is a whiteboard diagram, with no person, place, path or account in it. The build’s copy (its name carries the content hash)."
+  },
+  {
+    "file": "src/content/blog/2026-12-08-imac-blackout/clip2-shortcut-hid-loop.mp4",
+    "fingerprint": "7c8d6988a936c4fa",
+    "reason": "Jimmy's silent whiteboard clip for his post of Dec 8, 2026 (D106), reviewed by the session on Dec 8: H.264 video only, no audio track; its container metadata removed (ffmpeg -map_metadata -1), leaving only the encoder's settings; every frame is a whiteboard diagram, with no person, place, path or account in it."
+  },
+  {
+    "file": "dist/_astro/clip2-shortcut-hid-loop.U4p8zkKR.mp4",
+    "fingerprint": "7c8d6988a936c4fa",
+    "reason": "Jimmy's silent whiteboard clip for his post of Dec 8, 2026 (D106), reviewed by the session on Dec 8: H.264 video only, no audio track; its container metadata removed (ffmpeg -map_metadata -1), leaving only the encoder's settings; every frame is a whiteboard diagram, with no person, place, path or account in it. The build’s copy (its name carries the content hash)."
+  },
+  {
+    "file": "src/content/blog/2026-12-08-imac-blackout/clip3-iodisplaywrangler-vs-iohid.mp4",
+    "fingerprint": "3e2081dacfd18505",
+    "reason": "Jimmy's silent whiteboard clip for his post of Dec 8, 2026 (D106), reviewed by the session on Dec 8: H.264 video only, no audio track; its container metadata removed (ffmpeg -map_metadata -1), leaving only the encoder's settings; every frame is a whiteboard diagram, with no person, place, path or account in it."
+  },
+  {
+    "file": "dist/_astro/clip3-iodisplaywrangler-vs-iohid.CyYBoq_I.mp4",
+    "fingerprint": "3e2081dacfd18505",
+    "reason": "Jimmy's silent whiteboard clip for his post of Dec 8, 2026 (D106), reviewed by the session on Dec 8: H.264 video only, no audio track; its container metadata removed (ffmpeg -map_metadata -1), leaving only the encoder's settings; every frame is a whiteboard diagram, with no person, place, path or account in it. The build’s copy (its name carries the content hash)."
+  },
+  {
+    "file": "src/content/blog/2026-12-08-imac-blackout/clip4-bluetooth-wake-guard.mp4",
+    "fingerprint": "17f47ea3039a2314",
+    "reason": "Jimmy's silent whiteboard clip for his post of Dec 8, 2026 (D106), reviewed by the session on Dec 8: H.264 video only, no audio track; its container metadata removed (ffmpeg -map_metadata -1), leaving only the encoder's settings; every frame is a whiteboard diagram, with no person, place, path or account in it."
+  },
+  {
+    "file": "dist/_astro/clip4-bluetooth-wake-guard.CXqu036p.mp4",
+    "fingerprint": "17f47ea3039a2314",
+    "reason": "Jimmy's silent whiteboard clip for his post of Dec 8, 2026 (D106), reviewed by the session on Dec 8: H.264 video only, no audio track; its container metadata removed (ffmpeg -map_metadata -1), leaving only the encoder's settings; every frame is a whiteboard diagram, with no person, place, path or account in it. The build’s copy (its name carries the content hash)."
+  },
+  {
+    "file": "src/content/blog/2026-12-08-imac-blackout/clip5-asr-self-healing.mp4",
+    "fingerprint": "f5fd9ea5441389ee",
+    "reason": "Jimmy's silent whiteboard clip for his post of Dec 8, 2026 (D106), reviewed by the session on Dec 8: H.264 video only, no audio track; its container metadata removed (ffmpeg -map_metadata -1), leaving only the encoder's settings; every frame is a whiteboard diagram, with no person, place, path or account in it."
+  },
+  {
+    "file": "dist/_astro/clip5-asr-self-healing.BEUNiVAm.mp4",
+    "fingerprint": "f5fd9ea5441389ee",
+    "reason": "Jimmy's silent whiteboard clip for his post of Dec 8, 2026 (D106), reviewed by the session on Dec 8: H.264 video only, no audio track; its container metadata removed (ffmpeg -map_metadata -1), leaving only the encoder's settings; every frame is a whiteboard diagram, with no person, place, path or account in it. The build’s copy (its name carries the content hash)."
   }
 ]
