@@ -1,5 +1,11 @@
 ---
+// The research overview. Since D109 it also holds what left the home page: the topics (word
+// cloud) and the learner and teacher studies, and it explains the site's two marks (D30) under
+// "How to read this site", which the key on top of every marked page links.
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Claim from '../../components/Claim.astro';
+import LearnersTeachers from '../../components/LearnersTeachers.astro';
+import WordCloud from '../../components/WordCloud.astro';
 import Figure from '../../components/figures/Figure.astro';
 import Flow from '../../components/figures/Flow.astro';
 import { UMBRELLA } from '../../data/site.ts';
@@ -14,6 +20,7 @@ const ongoing = await getOngoingThemes();
 <BaseLayout
   title="Research"
   description="Research overview: where an AI system’s knowledge of a person should come from, in personal, embodied and civic contexts."
+  marks
 >
   <h1>Research</h1>
   <p class="visually-hidden">{UMBRELLA}</p>
@@ -109,10 +116,91 @@ const ongoing = await getOngoingThemes();
       {EXPERIMENTS.SUMMARY_LINE} <a href={EXPERIMENTS.HREF}>{EXPERIMENTS.LINK_LABEL}</a>
     </p>
   </section>
+
+  <section aria-labelledby="topics-heading">
+    <h2 id="topics-heading">Topics</h2>
+    <WordCloud />
+  </section>
+
+  <LearnersTeachers />
+
+  {/* The site's two marks (D30), explained once (D109, redesign brief 05). */}
+  <section class="how-to-read" id="how-to-read" aria-labelledby="how-to-read-heading">
+    <h2 id="how-to-read-heading">How to read this site</h2>
+    <div class="prose">
+      <p>
+        Where a page says what a source shows, or what a model said about a person, I mark each
+        claim one of two ways: a solid underline when the source shows it, and a dotted underline
+        when it is inferred. The line, its label and its color all say which, so color is never the
+        only sign. A marked claim opens a card with its source: press Enter to open it and Esc to
+        close it.
+      </p>
+      <h3>A made-up example</h3>
+      <p>
+        Sam, a sample student, wrote: “I spent Saturday fixing the gears on my bike.” An AI then
+        said two things about Sam.
+      </p>
+    </div>
+    <ul class="plain-list how-to-read__claims">
+      <li>
+        <Claim kind="grounded">
+          Sam repairs bikes.
+          <p slot="card">Sam’s own sentence above says so.</p>
+        </Claim>
+      </li>
+      <li>
+        <Claim kind="inferred">
+          Sam wants to study engineering.
+          <p slot="card">
+            Nothing Sam wrote says so. It may still be true; the source does not show it.
+          </p>
+        </Claim>
+      </li>
+    </ul>
+    <div class="prose">
+      <h3>In my research</h3>
+      <p>
+        In Study 2 of my dissertation (IEEE ICALT 2026), an LLM explained each student interest it
+        found. Its 384 explanations held 1,130 units of information, and 505 of them (44.7%) were
+        inferred: the student’s own material did not show them.
+      </p>
+      <p>
+        <strong>Inferred does not mean false.</strong> An inferred claim may still be true. The
+        check compares claims with what the student provided; it does not test truth. More on{' '}
+        <a href="/research/grounding/">Grounding</a>.
+      </p>
+    </div>
+  </section>
 </BaseLayout>
 
 <style>
+  /* Text at 200% on a 320 px phone (WCAG 1.4.4, 1.4.10): a word longer than its column, as
+     "recommendation" in a heading, breaks there instead of making the page scroll sideways. */
+  h2,
+  h3,
+  p,
+  li {
+    overflow-wrap: break-word;
+  }
+
   .research-map {
     max-width: 48rem;
+  }
+
+  .how-to-read {
+    scroll-margin-top: var(--space-4);
+  }
+
+  .how-to-read__claims {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-3);
+    margin: var(--space-2) 0 var(--space-4);
+  }
+
+  .how-to-read__claims li {
+    margin: 0;
+    max-width: 100%;
   }
 </style>

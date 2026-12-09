@@ -1,26 +1,34 @@
 ---
-// Homepage until S3 (D21, D79: the intro strip, the sketch scenes, the word cloud, then the
-// learner and teacher studies). The portals and the easter egg arrive with the chosen design
-// (S2, S3).
+// The home page in three layers (D109, redesign brief 02). Ten seconds: the intro strip, with the
+// core claim (facts.md §3) and three pieces of evidence, each a claim with its source card. One
+// minute: the research in brief and three featured builds. Ten minutes: one sketch scene (all
+// eleven are on /scenes/), Recent and GitHub. The word cloud and the learner and teacher studies
+// moved to /research/, so nothing left the site.
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ChineseName from '../components/ChineseName.astro';
 import ElsewhereLinks from '../components/ElsewhereLinks.astro';
 import GitHubActivity from '../components/GitHubActivity.astro';
 import LatestVideo from '../components/LatestVideo.astro';
-import LearnersTeachers from '../components/LearnersTeachers.astro';
-import SceneSection from '../components/SceneSection.astro';
+import Claim from '../components/Claim.astro';
+import MarkLegend from '../components/MarkLegend.astro';
+import SketchScenes from '../components/SketchScenes.astro';
 import TimeAware from '../components/TimeAware.astro';
-import WordCloud from '../components/WordCloud.astro';
 import { HEADSHOT_ALT, PERSON, POSITIONING, UMBRELLA } from '../data/site.ts';
+import { TITLE as SCENES_TITLE } from '../data/learners-teachers.ts';
+import { SCENES } from '../data/sketch-scenes.ts';
+import { FEATURED, FEATURED_TITLE, HOME_SCENE, evidence } from '../data/home.ts';
+import { getTryCards } from '../lib/try.ts';
 import { STATUS } from '../data/cv.ts';
 import * as EXPERIMENTS from '../data/experiments.ts';
 import { CONTEXT_LABELS, ONGOING_LABEL } from '../content/schemas.ts';
 import {
+  getBuilds,
   getNews,
   getNotes,
   getOngoingThemes,
   getPosts,
+  getPublications,
   getThemesByContext,
 } from '../lib/content.ts';
 import { noteLead, noteLine, noteText } from '../lib/notes.ts';
@@ -39,6 +47,23 @@ const [latestNote] = await getNotes();
 const opening = latestNote?.data.pairs?.[0];
 const external = getExternalData();
 const cvPdf = hasCvPdf();
+// The papers as /publications/ counts them: the listed conference papers and extended abstracts.
+const papers = (await getPublications()).filter(
+  (pub) => pub.type === 'conference' || pub.type === 'extended-abstract',
+);
+const paperYears = papers.map((pub) => pub.year!);
+const proof = evidence({
+  count: papers.length,
+  firstAuthored: papers.filter((pub) => pub.firstAuthor).length,
+  from: Math.min(...paperYears),
+  to: Math.max(...paperYears),
+});
+const tryCards = new Map((await getTryCards()).map((card) => [card.id, card]));
+const featured = FEATURED.map((card) => ({
+  ...card,
+  parts: card.parts.map((id) => tryCards.get(id)!),
+}));
+const buildCount = (await getBuilds()).length;
 // Status line (D21): none until Jimmy approves one in facts.md §2. TODO(jimmy)
 ---
 
@@ -68,6 +93,8 @@ const cvPdf = hasCvPdf();
       <a href={STATUS.labUrl}>{STATUS.labShort}</a>, advised by{' '}
       <a href={STATUS.advisorUrl}>{STATUS.advisor}</a>
     </p>
+    {/* The core claim (facts.md §3, D82), on the first screen since D109. */}
+    <p class="intro__claim">{POSITIONING}</p>
     <ul class="intro__actions" aria-label="Quick links">
       <li>
         <a class="button button--primary" href={cvPdf ? CV_PDF_HREF : '/cv/'}>
@@ -77,6 +104,11 @@ const cvPdf = hasCvPdf();
       <li>
         <a class="button" href="/publications/">
           Publications
+        </a>
+      </li>
+      <li>
+        <a class="button" href="/try/">
+          Try it
         </a>
       </li>
       {PERSON.email && (
@@ -90,18 +122,25 @@ const cvPdf = hasCvPdf();
     <div class="intro__links">
       <ElsewhereLinks label="Elsewhere" />
     </div>
+    <div class="intro__evidence">
+      <MarkLegend />
+      <ul class="evidence plain-list" aria-label="Evidence">
+        {proof.map((item) => (
+          <li>
+            <Claim kind="grounded">
+              {item.claim}
+              <Fragment slot="card">
+                <p>{item.card}</p>
+                <p>
+                  Source: <a href={item.source.href}>{item.source.label}</a>
+                </p>
+              </Fragment>
+            </Claim>
+          </li>
+        ))}
+      </ul>
+    </div>
   </section>
-
-  <SceneSection />
-
-  <section aria-labelledby="topics-heading">
-    <h2 id="topics-heading" class="visually-hidden">
-      Topics
-    </h2>
-    <WordCloud />
-  </section>
-
-  <LearnersTeachers />
 
   <section aria-labelledby="research-heading">
     <h2 id="research-heading">Research</h2>
@@ -119,27 +158,74 @@ const cvPdf = hasCvPdf();
           </ul>
         </section>
       ))}
-    </div>
-    {ongoing.length > 0 && (
-      <section class="context" aria-labelledby="context-ongoing">
-        <h3 id="context-ongoing">{ONGOING_LABEL}</h3>
-        <ul class="plain-list">
-          {ongoing.map((theme) => (
-            <li>
-              <a href={`/research/${theme.id}/`}>{theme.data.title}</a>
-            </li>
-          ))}
-        </ul>
+      {/* In the same grid since D109, so the three contexts, the study still running and the
+          experiments take two rows on a wide screen. */}
+      {ongoing.length > 0 && (
+        <section class="context" aria-labelledby="context-ongoing">
+          <h3 id="context-ongoing">{ONGOING_LABEL}</h3>
+          <ul class="plain-list">
+            {ongoing.map((theme) => (
+              <li>
+                <a href={`/research/${theme.id}/`}>{theme.data.title}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <section class="context" aria-labelledby="context-experiments">
+        <h3 id="context-experiments">{EXPERIMENTS.TITLE}</h3>
+        <p>
+          {EXPERIMENTS.SUMMARY_LINE} <a href={EXPERIMENTS.HREF}>{EXPERIMENTS.LINK_LABEL}</a>
+        </p>
       </section>
-    )}
-    <section class="context" aria-labelledby="context-experiments">
-      <h3 id="context-experiments">{EXPERIMENTS.TITLE}</h3>
-      <p>
-        {EXPERIMENTS.SUMMARY_LINE} <a href={EXPERIMENTS.HREF}>{EXPERIMENTS.LINK_LABEL}</a>
-      </p>
-    </section>
+    </div>
     <p>
-      <a href="/research/">Research overview</a>
+      <a href="/research/">Research overview</a>, with the topics and the learner and teacher
+      studies
+    </p>
+  </section>
+
+  <section aria-labelledby="featured-heading">
+    <h2 id="featured-heading">{FEATURED_TITLE}</h2>
+    <ul class="card-grid featured">
+      {featured.map((card) => (
+        <li>
+          <article class="card featured__card" aria-labelledby={`featured-${card.id}`}>
+            <h3 id={`featured-${card.id}`} class="featured__title">
+              {card.title}
+            </h3>
+            <p>{card.text}</p>
+            {card.parts.map((part) => (
+              <p class="featured__links">
+                {card.parts.length > 1 && <span class="featured__part">{part.title}:</span>}{' '}
+                <a href={part.href}>
+                  Try it<span class="visually-hidden"> ({part.title})</span>
+                </a>{' '}
+                <span aria-hidden="true">·</span>{' '}
+                <a href={part.built}>
+                  How it was built<span class="visually-hidden"> ({part.title})</span>
+                </a>
+              </p>
+            ))}
+          </article>
+        </li>
+      ))}
+    </ul>
+    <p class="featured__all">
+      <a href="/builds/">All {buildCount} builds</a>
+      {' · '}
+      <a href="/try/">Everything you can try</a>
+      {' · '}
+      Newest, on the blog:{' '}
+      <a href="/blog/2026-12-08-imac-blackout/">a self-healing local AI video pipeline</a>
+    </p>
+  </section>
+
+  <section class="scenes" aria-labelledby="scenes-heading">
+    <h2 id="scenes-heading">{SCENES_TITLE}</h2>
+    <SketchScenes groups={[{ label: 'Learners', scenes: [HOME_SCENE] }]} skipTo="#recent-heading" />
+    <p class="scenes__all">
+      <a href="/scenes/">See all {SCENES.length} scenes</a>
     </p>
   </section>
 
@@ -257,6 +343,7 @@ const cvPdf = hasCvPdf();
       <section class="card" aria-labelledby="github-activity">
         <h3 id="github-activity">On GitHub</h3>
         <GitHubActivity
+          limit={3}
           activity={external.github?.activity ?? []}
           allowedRepos={
             external.github
@@ -270,6 +357,21 @@ const cvPdf = hasCvPdf();
       </section>
     </div>
   </section>
+
+  {/* Old links to what moved off this page (D109): a scene other than this one to /scenes/,
+      the learner and teacher studies to /research/. */}
+  <script is:inline>
+    (function () {
+      var hash = location.hash;
+      if (/^#sk-[a-z]+$/.test(hash) && !document.getElementById(hash.slice(1))) {
+        location.replace('/scenes/' + hash);
+      } else if (hash === '#learners-and-teachers' || hash === '#lt-heading') {
+        location.replace('/research/#learners-and-teachers');
+      } else if (hash === '#scenes') {
+        location.replace('/scenes/');
+      }
+    })();
+  </script>
 </BaseLayout>
 
 <style>
@@ -281,8 +383,10 @@ const cvPdf = hasCvPdf();
     grid-template-areas:
       'photo name'
       'role role'
+      'claim claim'
       'actions actions'
-      'links links';
+      'links links'
+      'evidence evidence';
     column-gap: var(--space-4);
     align-items: center;
     padding-bottom: var(--space-5);
@@ -307,9 +411,42 @@ const cvPdf = hasCvPdf();
   .intro__role {
     grid-area: role;
     max-width: 42rem;
-    margin: var(--space-3) 0 var(--space-5);
+    margin: var(--space-3) 0 var(--space-3);
     font-size: var(--text-sm);
     color: var(--color-text-muted);
+  }
+
+  /* The core claim (D82, D109): the one sentence of what I study, the largest text after the name. */
+  .intro__claim {
+    grid-area: claim;
+    max-width: 40rem;
+    margin: 0 0 var(--space-5);
+    font-size: var(--text-lg);
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  .intro__evidence {
+    grid-area: evidence;
+    margin-top: var(--space-5);
+  }
+
+  .intro__evidence :global(.mark-legend) {
+    margin-bottom: var(--space-3);
+  }
+
+  /* Three claims in a row that wraps; an open card makes only its own item taller. */
+  .evidence {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .evidence li {
+    margin: 0;
+    max-width: 100%;
   }
 
   .intro__actions {
@@ -326,8 +463,10 @@ const cvPdf = hasCvPdf();
       grid-template-areas:
         'name photo'
         'role photo'
+        'claim photo'
         'actions photo'
-        'links photo';
+        'links photo'
+        'evidence evidence';
       column-gap: var(--space-6);
       align-items: start;
     }
@@ -361,7 +500,9 @@ const cvPdf = hasCvPdf();
       grid-template-areas:
         'name name photo'
         'role role photo'
-        'actions links photo';
+        'claim claim photo'
+        'actions links photo'
+        'evidence evidence evidence';
     }
 
     .intro__actions {
@@ -371,6 +512,61 @@ const cvPdf = hasCvPdf();
     .intro__links {
       align-self: center;
     }
+  }
+
+  .featured {
+    margin-top: var(--space-4);
+  }
+
+  .featured__card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .featured__title {
+    margin-top: 0;
+    font-size: 1.15rem;
+  }
+
+  .featured__card p {
+    margin: 0 0 var(--space-3);
+  }
+
+  .featured__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+    align-items: baseline;
+  }
+
+  .featured__card p:last-child {
+    margin-bottom: 0;
+  }
+
+  .featured__part {
+    font-weight: 600;
+  }
+
+  .featured__all {
+    margin-top: var(--space-4);
+  }
+
+  /* The one scene (D109), between two rules like the intro strip, so Recent reads as its own block. */
+  .scenes {
+    margin-top: var(--space-6);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .scenes :global(.sk) {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  .scenes__all {
+    margin: var(--space-3) 0 0;
+    font-weight: 600;
   }
 
   .contexts {

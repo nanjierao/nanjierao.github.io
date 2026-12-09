@@ -1,15 +1,16 @@
-// Copy for the home page's section on the studies its sketch scenes come from (D66, D68, D79);
+// Copy for the section on the studies the sketch scenes come from (D66, D68, D79), on the
+// research overview since D109;
 // the scenes' own words are in sketch-scenes.ts. Every statement comes from
 // content/facts.md (§5.1, §5.2, §5.4, §5.5, §5.7, §6); tests/unit/learners-teachers.test.ts
 // checks its numbers against that file. Plain data only, so the test can read every sentence
 // and number the page shows. Part headings and the fixed labels are in the template.
 
-/** The heading over the sketch scenes, which come right after the intro strip (D79). It was
+/** The heading over the sketch scenes: the home page's one scene and /scenes/ (D79, D109). It was
  *  "Modeling Learners and Teachers" until the scenes arrived: they also show a puppet and a
  *  city, which that title did not cover (D68). */
 export const TITLE = 'How AI learns about people and places';
 
-/** The heading of the learner and teacher studies, which follow the word cloud (D79): the
+/** The heading of the learner and teacher studies, after the word cloud on /research/ (D79, D109): the
  *  section's title from Jimmy's outline (D66), which it kept until the scenes, with a puppet and
  *  a city, joined it (D68). Not every scene comes from these studies, nor every study a scene. */
 export const STUDIES_TITLE = 'Modeling learners and teachers';

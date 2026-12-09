@@ -1,0 +1,121 @@
+---
+// A claim with its source card (D109, redesign brief 05). The claim wears the site's mark (D30):
+// a solid underline when the source shows it, a dotted one when it is inferred. It is the summary
+// of a <details>, so Enter or Space opens the card and it works with no script at all; the
+// script below adds Esc, which closes the card and returns the focus to the claim. The card's
+// text uses the text tokens, so it keeps 4.5:1 or more in both themes.
+interface Props {
+  kind: 'grounded' | 'inferred';
+}
+
+const { kind } = Astro.props;
+const KIND_LABEL = { grounded: 'shown in the source', inferred: 'inferred' } as const;
+---
+
+<details class:list={['claim', `claim--${kind}`]} data-claim>
+  <summary class="claim__summary">
+    <span class:list={['mark', `mark--${kind}`]}>
+      <slot />
+    </span>
+    <span class="visually-hidden"> ({KIND_LABEL[kind]})</span>
+    <span class="claim__chevron" aria-hidden="true"></span>
+  </summary>
+  <div class="claim__card small">
+    <p class="claim__kind">
+      <span class:list={['mark', `mark--${kind}`]}>{kind === 'grounded' ? 'Solid' : 'Dotted'}</span>
+      : {KIND_LABEL[kind]}
+    </p>
+    <slot name="card" />
+  </div>
+</details>
+
+<script>
+  // Esc closes the open card the focus is in, or every open card when the focus is elsewhere,
+  // and puts the focus back on the claim it closed.
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const target = event.target instanceof Element ? event.target : null;
+    const inside = target?.closest<HTMLDetailsElement>('details[data-claim][open]');
+    const open = inside
+      ? [inside]
+      : [...document.querySelectorAll<HTMLDetailsElement>('details[data-claim][open]')];
+    for (const card of open) card.open = false;
+    if (inside) inside.querySelector('summary')?.focus();
+  });
+</script>
+
+<style>
+  .claim {
+    display: inline-block;
+    max-width: 100%;
+  }
+
+  .claim__summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--color-rule);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .claim__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .claim__summary:hover {
+    border-color: var(--color-text-muted);
+  }
+
+  /* A small chevron, drawn with borders, that turns when the card is open. */
+  .claim__chevron {
+    width: 0.45em;
+    height: 0.45em;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-0.15em) rotate(45deg);
+  }
+
+  .claim[open] .claim__chevron {
+    transform: translateY(0.1em) rotate(225deg);
+  }
+
+  .claim__card {
+    max-width: 26rem;
+    margin-top: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-rule);
+    border-left: 3px solid var(--color-grounded);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+
+  .claim--inferred .claim__card {
+    border-left-style: dotted;
+    border-left-color: var(--color-inferred);
+  }
+
+  .claim__card :global(p) {
+    margin: 0 0 var(--space-2);
+  }
+
+  .claim__card :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .claim__kind {
+    font-weight: 600;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .claim__chevron {
+      transition: transform 0.15s ease-out;
+    }
+  }
+</style>

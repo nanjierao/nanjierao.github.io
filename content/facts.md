@@ -46,9 +46,10 @@ Whatever he picks: roles and fields only; no locations, dates, or employer names
 ## 3. Positioning (chosen, D82) and bios (DRAFT)
 
 Chosen (Jimmy, Nov 29, 2026; D82): option 2 as a statement, "I study where an AI's knowledge of a
-person should come from, and how anyone can check it." It sits under the heading of the home
-page's sketch scenes ("How AI learns about people and places", kept), and is the home page's
-description; the intro strip has no positioning line of its own. The bios below are still drafts.
+person should come from, and how anyone can check it." It is the home page's description. Since
+D109 (Jimmy, Dec 9, 2026) it is the intro strip's core claim, on the home page's first screen, and
+/scenes/ keeps it under the scenes' heading ("How AI learns about people and places", kept); from
+D82 to D109 it sat under that heading on the home page. The bios below are still drafts.
 
 1. "I study what AI systems can know about a person — by asking, or by reading the records
    people already produce — how well grounded those inferences are, and what they cost in privacy."
@@ -256,7 +257,7 @@ they supersede the CVs and the research statement wherever they differ.
   substitutes keyword rules", and "Confirmed events update the twin" as "planned" (pp. 17 and
   31); the zero-install client, the convergence rule and the fixed one-tap quests "built"; the
   keystroke-level estimates "tested (model)" and the replay "tested (simulation)" (p. 31).
-  `TODO(jimmy)`: with the twin update planned, may the home page's city scene keep "It builds: A
+  `TODO(jimmy)`: with the twin update planned, may the city scene (on /scenes/ since D109) keep "It builds: A
   cell of the city's digital twin, confirmed when three channels agree" and its panel's title
   "One cell of the city's digital twin", and /demos/csudt/ "The twin's map view"? Or should they
   say that the map shows the confirmed events?
@@ -279,7 +280,7 @@ they supersede the CVs and the research statement wherever they differ.
   and keystroke with a WebGazer.js gaze stream; two-part study, **N = 24**; returning to recorded
   hand enactments took about a quarter of writing time; four strategies, five behaviorally
   inferred reasons; design implications for authoring tools.
-  The paper's own words and numbers, for the home page's Hands as Narrators scene (§5.8, D89).
+  The paper's own words and numbers, for the Hands as Narrators scene (§5.8, D89; on /scenes/ since D109).
   Source: the authors' copy Jimmy sent on Nov 28, 2026 (§6 [1]), read on Nov 30, 2026; the
   section or table of each is given. "Reuptake episode", "sustained" and "cursory" are the
   paper's terms; the site says "return to the recording" and "longer than a second".
@@ -382,7 +383,7 @@ they supersede the CVs and the research statement wherever they differ.
       (we finished the in-person version and pilot-tested it too, but COVID came and the
       experiment did not go on; I still think the Kinect scene belongs on the site, as a
       complement to PRIS's later Zoom scene).
-      On video (D85): the home page's Kinect scene links two clips on Jimmy's YouTube channel,
+      On video (D85): the Kinect scene (on /scenes/ since D109) links two clips on Jimmy's YouTube channel,
       captioned "an early in-person classroom prototype" and nothing more: `VnpJglItobY`, 0:25,
       a dictation panel and a keyword-extraction panel ("Dictation and keyword extraction"),
       and `onOOgWkIIiA`, 1:56, a Kinect's voice-direction display ("Kinect voice direction").
@@ -408,7 +409,7 @@ they supersede the CVs and the research statement wherever they differ.
 - Explanation types and user motivations in recommender systems (AAAI HCOMP 2020, co-author).
 - Everyday-inspired movie recommendation from personal social media (IFIP INTERACT 2023, co-author).
 
-### 5.7 Learner and teacher modeling (the home page's section "Modeling learners and teachers", after the word cloud; D66, D79)
+### 5.7 Learner and teacher modeling (the section "Modeling learners and teachers", after the word cloud: on the home page from D66 to D109, on the research overview since; D66, D79, D109)
 Source: Jimmy's outline (Nov 24, 2026), first for a page of its own, then moved to the home
 page the same day. The section was titled "Modeling Learners and Teachers" until the sketch
 scenes arrived (§5.8, D68), and is again since the scenes have a section of their own (D79). The items marked "check" are not in the sections above: they are
@@ -457,11 +458,11 @@ scenes use the facts of the sections named below. What comes only from the desig
 says so.
 
 - Title: "How AI learns about people and places". Subtitle: "Each scene shows where the data
-  comes from, what the system builds from it, and who checks it." All eleven scenes are on the
-  home page: the seven below (the Hands as Narrators scene since Nov 30, 2026, D89; the
+  comes from, what the system builds from it, and who checks it." All eleven scenes are on
+  /scenes/ (on the home page until D109, which keeps the first there): the seven below (the Hands as Narrators scene since Nov 30, 2026, D89; the
   LociVision scene since Dec 1, 2026, D94), then the four teacher scenes (Jimmy's decision of
-  Nov 25, 2026, D76); /research/teacher-support/ lists the teacher scenes and links each to the
-  home page.
+  Nov 25, 2026, D76); /research/teacher-support/ lists the teacher scenes and links each to
+  /scenes/.
 - Scene 0, Tracker Toolbox (§7; labeled a prototype; no numbers): it logs clicks, scrolls and
   searches, follows gaze with WebGazer.js, maps records to page content, and asks the learner
   once a minute. Design: the pop-up in the scene asks "Did you learn something in the last
@@ -527,7 +528,7 @@ says so.
   saved, as the site's annotations draw inferred and grounded. Everything it says of LociVision
   is in §7; the home and its things are made up, and the scene says so. No paper: it links the
   build page, which has the demo.
-- Teacher scenes (D73, D75, D76), on the home page in a group of their own, listed on
+- Teacher scenes (D73, D75, D76), on /scenes/ (the home page until D109) in a group of their own, listed on
   /research/teacher-support/; one per teacher-facing paper (§5.5), and for PRIS two, its
   in-person pilot and the Zoom study the paper reports; in the same form, each with one choice to
   make. Their
@@ -958,7 +959,7 @@ talk (D86). None is hosted yet; each waits on his word:
   for the slides, the points below.
 - `TODO(jimmy)` [2]: the paper's own Table I (p. 3) prints precision 70.0% vs. 56.0%, while the
   site shows the dissertation's 69.8% vs. 56.3% (§5.1) next to the paper's citation (the records
-  scenes, the home page's study card, the news item, the word cloud and the Experiments page,
+  scenes, the research overview's study card (the home page's until D109), the news item, the word cloud and the Experiments page,
   among others): which should the site show beside the paper? And his DTRUE abstract cites [2]
   as pp. 59–63 (its reference [15], p. 3).
 - `TODO(jimmy)` [6]: the Springer volume as web search reported it (Nov 29, 2026, from dblp):
@@ -985,7 +986,7 @@ its RSS feed, all read on Nov 29, 2026:
 - [1] `RTCDxiQVwL8` "Hands as Narrators: what happens when a storyteller returns to their own recording? (ICIDS 2026)", 4:19. Published 2026-11-28.
 - [10] `XIZID45ag-c` "A Design Framework for Gamified, LLM-Assisted Crowd-Sourced Urban Digital Twins | DTRUE 2026", 0:50. Published 2026-11-20.
 
-[1]'s video is also listed under the home page's Hands as Narrators scene (§5.8, D89), as "On
+[1]'s video is also listed under the Hands as Narrators scene (§5.8, D89; on /scenes/ since D109), as "On
 video, a whiteboard summary of the paper: Hands as Narrators (4:19)". It is a whiteboard
 animation: the script of the video, which Jimmy sent on Nov 30, 2026, calls it his whiteboard
 video of the paper.
@@ -1192,7 +1193,7 @@ the words the site uses:
   (a partner, a young child, grandparents nearby) may stay as it is; Pyodide's MPL-2.0 is
   accepted; the accessibility issues inside the demo app are fixed later, in its own build;
   the 23 MB the demo adds to the repository is accepted (moot since D101: the files left).
-- The home page's scene (Jimmy, Dec 1, 2026; D94; §5.8): LociVision on a made-up garage shelf.
+- The scene of a home (Jimmy, Dec 1, 2026; D94; §5.8; on /scenes/ since D109): LociVision on a made-up garage shelf.
   Besides the lines above, it uses two things the static demo showed (D92): its photos carry a
   4 × 4 grid (columns A to D, rows 1 to 4), and a thing that a newer photo covers is kept on
   record as buried, not gone (the demo marks such things "Buried"). The shelf, its things, the
@@ -1479,7 +1480,7 @@ outside review.
 
 - Below the table: "Across these courses: grading, office hours, discussion sections, exam
   review."
-- Kept from the earlier list, no longer on /teaching (the home page's word cloud uses them):
+- Kept from the earlier list, no longer on /teaching (the word cloud uses them; on the research overview since D109):
   COP 3530 (Fall 2026) had about 150 students in total across its discussion sections, with
   office hours in person and on Zoom at the same time. (About 150 in total across sections;
   don't write "a room of 150".)

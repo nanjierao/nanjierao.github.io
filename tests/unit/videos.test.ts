@@ -170,7 +170,7 @@ describe('the Hands as Narrators scene’s video (facts.md §6 "Videos (D85)", D
     ]);
     expect(paper.video!.title.startsWith(`${videos[0]!.caption}:`)).toBe(true);
     expect(S6_VIDEOS.replace(/\s+/g, ' ')).toContain(
-      `[1]'s video is also listed under the home page's Hands as Narrators scene (§5.8, D89), as "${caption} ${videos[0]!.caption} (${videos[0]!.length})".`,
+      `[1]'s video is also listed under the Hands as Narrators scene (§5.8, D89; on /scenes/ since D109), as "${caption} ${videos[0]!.caption} (${videos[0]!.length})".`,
     );
   });
 });

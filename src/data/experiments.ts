@@ -20,12 +20,12 @@ export interface ExperimentRow {
 
 /**
  * The sketch scenes drawn from a paper (D68, D73), each linked so that it opens on its own. All
- * of them are on the home page (D76).
+ * of them are on /scenes/ (D109).
  */
 export function scenesFor(paper: string | undefined): Array<{ href: string; label: string }> {
   if (!paper) return [];
   return SCENES.filter((scene) => scene.paper === paper).map((scene) => ({
-    href: `/#sk-${scene.id}`,
+    href: `/scenes/#sk-${scene.id}`,
     label: scene.label,
   }));
 }

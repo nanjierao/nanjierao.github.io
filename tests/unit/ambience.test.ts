@@ -1,7 +1,7 @@
 // The findings of the backgrounds (D80, src/data/ambience.ts): every number they show must be in
 // content/facts.md; every card's sentence and note are pinned word for word, beside the facts.md
 // sentence each comes from, and so are its work and its threads; paper titles must be facts.md's
-// own, threads must be words of the home page's word cloud, and nothing may come from the studies
+// own, threads must be words of the word cloud, and nothing may come from the studies
 // the site keeps out of them (the IEEE VR 2020 quiz result, the class study).
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';

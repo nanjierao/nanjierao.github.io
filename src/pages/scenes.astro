@@ -1,0 +1,59 @@
+---
+// All eleven sketch scenes (D68, D73, D76, D89, D94), on a page of their own since the home page
+// took three layers (D109): the home page shows the first scene, "Desk, browser", and links here.
+// Old links to a scene on the home page (/#sk-<id>) are sent here by a line of script there.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SketchScenes from '../components/SketchScenes.astro';
+import { TITLE } from '../data/learners-teachers.ts';
+import { POSITIONING } from '../data/site.ts';
+import { SCENES } from '../data/sketch-scenes.ts';
+---
+
+<BaseLayout
+  title={TITLE}
+  description="Eleven sketch scenes on how AI learns about people and places, by Nanjie (Jimmy) Rao: learners, hands, a city, a home and teachers, each with a step to try."
+>
+  <section class="scenes" id="scenes" aria-labelledby="scenes-heading">
+    <h1 id="scenes-heading">{TITLE}</h1>
+    <p class="scenes__line">{POSITIONING}</p>
+    <SketchScenes skipTo="#how-made" level={2} />
+  </section>
+
+  <section class="prose" aria-labelledby="how-made">
+    <h2 id="how-made">How these scenes were made</h2>
+    <p>
+      Each of the {SCENES.length} scenes is a line drawing that a small script on this page draws
+      stroke by stroke, with no framework, so the page stays light. Without JavaScript every scene
+      is there, finished, with its sample answers. The people, rooms and records in the drawings are
+      made up. Where a scene comes from a study, the results under it are that study’s and its
+      reference links the paper; the home’s scene comes from a build, and links it.
+    </p>
+    <p>
+      The studies behind the scenes are on the{' '}
+      <a href="/research/#learners-and-teachers">research overview</a>, and every demo is on{' '}
+      <a href="/try/">Try it</a>.
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  .scenes {
+    padding-bottom: var(--space-5);
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .scenes h1 {
+    margin-bottom: var(--space-2);
+  }
+
+  .scenes__line {
+    max-width: 42rem;
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-lg);
+  }
+
+  .scenes :global(.sk) {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+</style>
