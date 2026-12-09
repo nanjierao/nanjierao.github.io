@@ -362,7 +362,7 @@ const buildCount = (await getBuilds()).length;
       the learner and teacher studies to /research/. */}
   <script is:inline>
     (function () {
-      var hash = location.hash;
+      const hash = location.hash;
       if (/^#sk-[a-z]+$/.test(hash) && !document.getElementById(hash.slice(1))) {
         location.replace('/scenes/' + hash);
       } else if (hash === '#learners-and-teachers' || hash === '#lt-heading') {
