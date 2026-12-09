@@ -1,0 +1,2072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PairAudit: Multi-Stream Behavioral Grounding &amp; AI Evaluation Lab | Nanjie (Jimmy) Rao</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>
+  // Follow the theme chosen on the rest of the site (localStorage "theme"), else the system setting.
+  (function () {
+    var root = document.documentElement;
+    var dark = false;
+    try { dark = window.matchMedia("(prefers-color-scheme: dark)").matches; } catch (e) {}
+    try {
+      var saved = localStorage.getItem("theme");
+      if (saved === "dark" || saved === "light") dark = saved === "dark";
+    } catch (e) {}
+    root.setAttribute("data-theme", dark ? "dark" : "light");
+  })();
+</script>
+<meta name="description" content="Client-side AI evaluation suite combining N=32/N=35 human grounding studies with a 285,991-event 18-stream longitudinal telemetry benchmark (2016-2026), running interactive sandboxes on 100% synthetic personas.">
+<style>
+body { margin: 0; padding: 0; }
+/* PairAudit Interactive Evaluation Lab v1.2 - Plain CSS Custom Properties ("Grounded" Visual Grammar) */
+:root {
+  --pa-bg: #faf9f6;
+  --pa-surface: #ffffff;
+  --pa-surface-alt: #f3f2ee;
+  --pa-ink: #171717;
+  --pa-muted: #525252;
+  --pa-border: #d6d3cd;
+  --pa-accent: #1d4ed8;
+  --pa-accent-soft: #eff6ff;
+  --pa-grounded: #0f766e;
+  --pa-grounded-bg: #ecfdf5;
+  --pa-inferred: #b45309;
+  --pa-inferred-bg: #fffbeb;
+  --pa-danger: #b91c1c;
+  --pa-danger-bg: #fef2f2;
+  --pa-serif: "Newsreader", "Source Serif 4", Georgia, "Times New Roman", serif;
+  --pa-sans: "Inter", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  --pa-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+[data-theme="dark"] {
+  --pa-bg: #0f1115;
+  --pa-surface: #171a21;
+  --pa-surface-alt: #1f242d;
+  --pa-ink: #f3f4f6;
+  --pa-muted: #9ca3af;
+  --pa-border: #2e3440;
+  --pa-accent: #60a5fa;
+  --pa-accent-soft: #1e293b;
+  --pa-grounded: #2dd4bf;
+  --pa-grounded-bg: #06352e;
+  --pa-inferred: #fbbf24;
+  --pa-inferred-bg: #3b2606;
+  --pa-danger: #f87171;
+  --pa-danger-bg: #3b1212;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+body { margin: 0; background: var(--pa-bg); }
+
+.pa-root {
+  background: var(--pa-bg);
+  color: var(--pa-ink);
+  font-family: var(--pa-sans);
+  line-height: 1.58;
+  min-height: 100vh;
+}
+
+.pa-sitebar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+  padding: 10px max(16px, env(safe-area-inset-left, 0px)) 10px max(16px, env(safe-area-inset-right, 0px));
+  border-bottom: 1px solid var(--pa-border);
+  font-size: 0.86rem;
+}
+.pa-sitebar a { color: var(--pa-accent); }
+.pa-sitebar a:focus-visible { outline: 3px solid var(--pa-accent); outline-offset: 2px; }
+.pa-chart-note { font-size: 0.78rem; color: var(--pa-muted); margin: 6px 0 0; }
+
+.pa-banner {
+  background: var(--pa-grounded-bg);
+  color: var(--pa-ink);
+  border-bottom: 1px solid var(--pa-grounded);
+  padding: 9px 18px;
+  font-size: 0.81rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  text-align: center;
+}
+
+.pa-badge-synth {
+  font-family: var(--pa-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1.5px solid var(--pa-grounded);
+  color: var(--pa-grounded);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.pa-badge-work {
+  font-family: var(--pa-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1.5px solid var(--pa-accent);
+  color: var(--pa-accent);
+  background: var(--pa-accent-soft);
+}
+
+.pa-wrap {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 24px 20px 64px;
+}
+
+.pa-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--pa-border);
+}
+
+.pa-eyebrow {
+  font-family: var(--pa-mono);
+  font-size: 0.75rem;
+  color: var(--pa-grounded);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+}
+
+.pa-title {
+  font-family: var(--pa-serif);
+  font-size: clamp(1.55rem, 2.8vw, 2.12rem);
+  font-weight: 700;
+  margin: 6px 0 8px;
+  line-height: 1.22;
+}
+
+.pa-subtitle {
+  margin: 0;
+  max-width: 760px;
+  color: var(--pa-muted);
+  font-size: 0.94rem;
+}
+
+.pa-controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.pa-btn {
+  appearance: none;
+  background: var(--pa-surface);
+  color: var(--pa-ink);
+  border: 1px solid var(--pa-border);
+  border-radius: 7px;
+  padding: 7px 13px;
+  font-family: var(--pa-sans);
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.pa-btn:hover { border-color: var(--pa-accent); }
+.pa-btn:focus-visible { outline: 2px solid var(--pa-accent); outline-offset: 2px; }
+
+.pa-btn-primary {
+  background: var(--pa-accent);
+  color: #ffffff;
+  border-color: var(--pa-accent);
+}
+[data-theme="dark"] .pa-btn-primary { color: #0f1115; }
+
+/* Signature "Grounded" visual grammar: underline style + explicit bracket label + color */
+.pa-claim-grounded {
+  border-bottom: 2.5px solid var(--pa-grounded);
+  background: var(--pa-grounded-bg);
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.pa-claim-inferred {
+  border-bottom: 2.5px dotted var(--pa-inferred);
+  background: var(--pa-inferred-bg);
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.pa-claim-praise {
+  border-bottom: 2px dashed var(--pa-danger);
+  background: var(--pa-danger-bg);
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.pa-tag {
+  font-family: var(--pa-mono);
+  font-size: 0.71rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin-left: 4px;
+  vertical-align: middle;
+  display: inline-block;
+}
+.pa-tag-g { color: var(--pa-grounded); border: 1px solid var(--pa-grounded); background: var(--pa-grounded-bg); }
+.pa-tag-i { color: var(--pa-inferred); border: 1px dotted var(--pa-inferred); background: var(--pa-inferred-bg); }
+.pa-tag-p { color: var(--pa-danger); border: 1px dashed var(--pa-danger); background: var(--pa-danger-bg); }
+
+/* 6-Card Empirical Metrics Strip (3 columns desktop, 2 tablet, 1 mobile) */
+.pa-metrics-section-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.pa-metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 11px;
+  margin: 8px 0 16px;
+}
+
+@media (max-width: 920px) {
+  .pa-metrics-strip { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 560px) {
+  .pa-metrics-strip { grid-template-columns: 1fr; }
+}
+
+.pa-metric-card {
+  background: var(--pa-surface);
+  border: 1px solid var(--pa-border);
+  border-top: 3px solid var(--pa-grounded);
+  border-radius: 9px;
+  padding: 12px 14px;
+}
+
+.pa-metric-card[data-kind="longitudinal"] {
+  border-top-color: var(--pa-accent);
+}
+
+.pa-metric-kicker {
+  font-family: var(--pa-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--pa-grounded);
+  margin-bottom: 2px;
+}
+
+.pa-metric-card[data-kind="longitudinal"] .pa-metric-kicker {
+  color: var(--pa-accent);
+}
+
+.pa-metric-val {
+  font-family: var(--pa-mono);
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--pa-ink);
+  line-height: 1.28;
+}
+
+.pa-metric-lbl {
+  font-size: 0.78rem;
+  color: var(--pa-muted);
+  margin-top: 4px;
+  line-height: 1.44;
+}
+
+/* Empirical Benchmark Anchor Callout inside each Lab */
+.pa-anchor-callout {
+  background: var(--pa-accent-soft);
+  border: 1px solid var(--pa-border);
+  border-left: 4px solid var(--pa-accent);
+  border-radius: 8px;
+  padding: 10px 13px;
+  margin-top: 12px;
+  font-size: 0.81rem;
+  line-height: 1.52;
+}
+
+.pa-anchor-title {
+  font-family: var(--pa-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--pa-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  display: block;
+  margin-bottom: 3px;
+}
+
+/* 4-Step Closed-Loop Pipeline Story Ribbon */
+.pa-pipeline {
+  background: var(--pa-surface);
+  border: 1px solid var(--pa-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+
+.pa-pipeline-hdr {
+  font-family: var(--pa-mono);
+  font-size: 0.73rem;
+  color: var(--pa-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.pa-pipeline-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+@media (max-width: 860px) {
+  .pa-pipeline-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 480px) {
+  .pa-pipeline-grid { grid-template-columns: 1fr; }
+}
+
+.pa-pipe-step {
+  appearance: none;
+  text-align: left;
+  background: var(--pa-surface-alt);
+  color: var(--pa-ink);
+  border: 1px solid var(--pa-border);
+  border-left: 3.5px solid var(--pa-grounded);
+  border-radius: 7px;
+  padding: 8px 10px;
+  cursor: pointer;
+  font-family: var(--pa-sans);
+}
+
+.pa-pipe-step[data-active="true"] {
+  border-color: var(--pa-accent);
+  border-left-width: 4px;
+  background: var(--pa-accent-soft);
+}
+
+.pa-pipe-step strong {
+  display: block;
+  font-size: 0.8rem;
+  margin-bottom: 2px;
+}
+
+.pa-pipe-step span {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--pa-muted);
+  line-height: 1.35;
+}
+
+.pa-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--pa-border);
+  padding-bottom: 12px;
+}
+
+.pa-tab {
+  appearance: none;
+  background: var(--pa-surface-alt);
+  color: var(--pa-ink);
+  border: 1px solid var(--pa-border);
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 40px;
+}
+
+.pa-tab[aria-selected="true"] {
+  background: var(--pa-accent);
+  color: #ffffff;
+  border-color: var(--pa-accent);
+}
+[data-theme="dark"] .pa-tab[aria-selected="true"] { color: #0f1115; }
+.pa-tab:focus-visible { outline: 2px solid var(--pa-accent); outline-offset: 2px; }
+
+.pa-panel {
+  background: var(--pa-surface);
+  border: 1px solid var(--pa-border);
+  border-radius: 11px;
+  padding: 20px 22px;
+}
+
+.pa-panel[hidden] { display: none; }
+
+.pa-panel-head { margin-bottom: 16px; }
+
+.pa-panel-title {
+  font-family: var(--pa-serif);
+  font-size: 1.25rem;
+  margin: 0 0 5px;
+}
+
+.pa-panel-desc {
+  margin: 0;
+  font-size: 0.89rem;
+  color: var(--pa-muted);
+}
+
+.pa-grid-2 {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 18px;
+}
+
+@media (max-width: 860px) {
+  .pa-grid-2 { grid-template-columns: 1fr; }
+}
+
+.pa-card {
+  background: var(--pa-surface-alt);
+  border: 1px solid var(--pa-border);
+  border-radius: 9px;
+  padding: 15px 16px;
+  margin-bottom: 12px;
+}
+
+.pa-claim-box {
+  background: var(--pa-surface);
+  border: 1px solid var(--pa-border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 11px;
+}
+
+.pa-choice-row {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 9px;
+}
+
+.pa-choice {
+  appearance: none;
+  background: var(--pa-surface-alt);
+  color: var(--pa-ink);
+  border: 1px solid var(--pa-border);
+  border-radius: 6px;
+  padding: 6px 11px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 34px;
+}
+
+.pa-choice[data-picked="true"] {
+  border: 2px solid var(--pa-accent);
+  background: var(--pa-accent-soft);
+}
+
+.pa-trace-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.83rem;
+  margin-top: 10px;
+}
+
+.pa-trace-table th, .pa-trace-table td {
+  border-bottom: 1px solid var(--pa-border);
+  padding: 9px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.pa-trace-table th {
+  font-family: var(--pa-mono);
+  font-size: 0.75rem;
+  color: var(--pa-muted);
+  text-transform: uppercase;
+}
+
+.pa-slider-group { margin-bottom: 14px; }
+
+.pa-slider-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+  gap: 8px;
+}
+
+.pa-slider {
+  width: 100%;
+  accent-color: var(--pa-accent);
+}
+
+.pa-textarea {
+  width: 100%;
+  min-height: 112px;
+  background: var(--pa-surface);
+  color: var(--pa-ink);
+  border: 1px solid var(--pa-border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-family: var(--pa-sans);
+  font-size: 0.87rem;
+  line-height: 1.5;
+}
+
+.pa-textarea:focus-visible { outline: 2px solid var(--pa-accent); outline-offset: 1px; }
+
+.pa-datasheet {
+  margin-top: 26px;
+  background: var(--pa-surface);
+  border: 1px solid var(--pa-border);
+  border-radius: 11px;
+  padding: 18px 22px;
+}
+
+.pa-datasheet-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+  margin-top: 10px;
+  font-size: 0.85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+</style>
+</head>
+<body>
+<div class="pa-root" id="pa-app">
+  <nav class="pa-sitebar" aria-label="Site">
+    <a href="/" translate="no">Nanjie (Jimmy) Rao</a>
+    <span aria-hidden="true">/</span>
+    <a href="/builds/">Builds</a>
+    <span aria-hidden="true">/</span>
+    <a href="/builds/pair-audit/" data-i18n="backLink">Back to the PairAudit build page</a>
+  </nav>
+  <div class="pa-banner" role="region" aria-label="Synthetic sandbox and benchmark provenance notice">
+    <span class="pa-badge-synth" data-i18n="synthBadge">Interactive Traces: 100% Synthetic Personas</span>
+    <span class="pa-badge-work" data-i18n="workBadge">Working Paper &amp; Local Evaluation Suite (Dec 2026)</span>
+    <span data-i18n="privacyNotice">Benchmark numbers come from my dissertation's two human studies and my own N=1 local archive of 18 data streams. Nothing you type or click leaves your browser.</span>
+  </div>
+
+  <main class="pa-wrap">
+    <noscript><p class="pa-claim-box">The four labs need JavaScript. The findings above and the datasheet below read without it.</p></noscript>
+    <header class="pa-header">
+      <div>
+        <div class="pa-eyebrow" data-i18n="eyebrow">Build &amp; Longitudinal AI Evaluation Suite &middot; Grounded Visual Grammar</div>
+        <h1 class="pa-title" data-i18n="title">PairAudit: Multi-Stream AI Grounding &amp; Behavioral Evaluation Lab</h1>
+        <p class="pa-subtitle" id="pa-subtitle">
+          Why single-turn chat logs and thumbs-up ratings mismeasure deployed AI, and how local multi-stream auditing separates
+          <span class="pa-claim-grounded">record-verified facts</span><span class="pa-tag pa-tag-g">[GROUNDED]</span> from
+          <span class="pa-claim-inferred">plausible model extrapolations</span><span class="pa-tag pa-tag-i">[INFERRED]</span>.
+        </p>
+      </div>
+      <div class="pa-controls">
+        <button type="button" class="pa-btn" id="btn-lang" lang="zh-CN" aria-label="中文 (switch to Chinese)">中文</button>
+        <button type="button" class="pa-btn" id="btn-theme">Dark Theme</button>
+      </div>
+    </header>
+
+    <!-- 6-CARD EMPIRICAL BENCHMARK STRIP: HUMAN STUDIES + 285,991-EVENT 18-STREAM ARCHIVE -->
+    <div class="pa-metrics-section-hdr">
+      <span class="pa-eyebrow" data-i18n="stripHdr">Empirical Findings Behind PairAudit (My Dissertation Studies + My N=1 18-Stream Local Benchmark, 2016-2026)</span>
+    </div>
+    <section class="pa-metrics-strip" aria-label="Empirical findings from human studies and 18-stream longitudinal benchmark">
+      <div class="pa-metric-card" data-kind="longitudinal">
+        <div class="pa-metric-kicker" data-i18n="mk1">10-Yr Local Audit Engine (N=1 Archive)</div>
+        <div class="pa-metric-val" data-i18n="mv1">285,991 Events · 18 Streams</div>
+        <div class="pa-metric-lbl" data-i18n="m1">On-device SQLite + multilingual MiniLM ONNX joining 64,282 searches (2016-2026) &amp; 7,950 dual-vendor AI turns (200 blind-coded episodes, kappa = 0.827; 0 bytes uploaded).</div>
+      </div>
+      <div class="pa-metric-card" data-kind="human">
+        <div class="pa-metric-kicker" data-i18n="mk2">Dissertation Studies (N=32 &amp; N=35)</div>
+        <div class="pa-metric-val" data-i18n="mv2">44.7% &amp; 59.6% Inferred</div>
+        <div class="pa-metric-lbl" data-i18n="m2">505 / 1,130 units in 384 LLM explanations (Study 2) and 34 / 57 tutor assertions (Study 1; Rao, 2026) went beyond the source records. Inferred means the student's material doesn't show it, not that it is false. Browsing precision 69.8% vs. posts 56.3%.</div>
+      </div>
+      <div class="pa-metric-card" data-kind="longitudinal">
+        <div class="pa-metric-kicker" data-i18n="mk3">Silent Checks Behind 0 Thumbs-Down</div>
+        <div class="pa-metric-val" data-i18n="mv3">4.99% (56.8x Placebo)</div>
+        <div class="pa-metric-lbl" data-i18n="m3">397 / 7,950 turns were followed within 30 min by same-topic moves in 4 channels (vs. 0.088% shifted placebo), including 85 checks with the other vendor's AI (78.8% unannounced), with 0 thumbs-down across 5,344 prompts.</div>
+      </div>
+      <div class="pa-metric-card" data-kind="longitudinal">
+        <div class="pa-metric-kicker" data-i18n="mk4">Exact t_reply_done Latency Split</div>
+        <div class="pa-metric-val" data-i18n="mv4">9.15x In-Flight Wait Rise</div>
+        <div class="pa-metric-lbl" data-i18n="m4">Splitting 2,419 tool-bearing turns at exact reply completion separated post-answer breaks from a monotonic in-flight rise: 0.57% (0 tools) -&gt; 0.83% -&gt; 1.40% -&gt; 5.19% (10+ tools).</div>
+      </div>
+      <div class="pa-metric-card" data-kind="longitudinal">
+        <div class="pa-metric-kicker" data-i18n="mk5">10-Yr Search ITS &amp; Shorthand Cost</div>
+        <div class="pa-metric-val" data-i18n="mv5">-44.6% Search · 4.26x Inference</div>
+        <div class="pa-metric-lbl" data-i18n="m5">Fall daily searches dropped 44.6% (33.0 -&gt; 18.3/day) while AI topic entropy held flat (1.87 -&gt; 1.94 bits), consistent with shorthand that relies on shared context; short prompts had a 4.26x higher rate of ungrounded inference (7.21% vs. 1.69%).</div>
+      </div>
+      <div class="pa-metric-card" data-kind="longitudinal">
+        <div class="pa-metric-kicker" data-i18n="mk6">Reused AI Wording &amp; Manual Relay</div>
+        <div class="pa-metric-val" data-i18n="mv6">11.01% (47.3x) · 3.38 MB</div>
+        <div class="pa-metric-lbl" data-i18n="m6">Three-word sequences first coined in a visible AI reply reappeared in my own text within 30 days in 519 / 4,713 turns (vs. 0.233% +60d placebo); 3.38 MB copied and pasted by hand across 266 turns between vendors.</div>
+      </div>
+    </section>
+
+    <!-- 4-STEP EVALUATION PIPELINE RIBBON BRIDGING LABS 1 -> 2 -> 3 -> 4 -->
+    <nav class="pa-pipeline" aria-label="Four-stage closed-loop evaluation architecture">
+      <div class="pa-pipeline-hdr" data-i18n="pipeHdr">How the 4 Sandboxes Form One Closed-Loop Evaluation Pipeline (Click Any Stage to Test on Synthetic Personas)</div>
+      <div class="pa-pipeline-grid">
+        <button type="button" class="pa-pipe-step" data-pipe="1" data-active="true">
+          <strong data-i18n="p1Title">1. Pre-Explanation Blind Lock</strong>
+          <span data-i18n="p1Sub">Measure how persuasive rationales inflate approval of ungrounded claims.</span>
+        </button>
+        <button type="button" class="pa-pipe-step" data-pipe="2" data-active="false">
+          <strong data-i18n="p2Title">2. Multi-Stream &amp; Latency Split</strong>
+          <span data-i18n="p2Sub">Join off-chat logs and exact t_reply_done to expose silent overrides &amp; the 9.15x in-flight wait rise.</span>
+        </button>
+        <button type="button" class="pa-pipe-step" data-pipe="3" data-active="false">
+          <strong data-i18n="p3Title">3. 18-Month Shorthand Drift</strong>
+          <span data-i18n="p3Sub">An illustrative simulation of terse prompts and default-prior guesses (measured on short prompts: 4.26x).</span>
+        </button>
+        <button type="button" class="pa-pipe-step" data-pipe="4" data-active="false">
+          <strong data-i18n="p4Title">4. Local Clause Inspector</strong>
+          <span data-i18n="p4Sub">Audit any EN/ZH reply on-device for token-0 vs. clause-2 flattery &amp; record grounding.</span>
+        </button>
+      </div>
+    </nav>
+
+    <div class="pa-tabs" role="tablist" aria-label="PairAudit Interactive Labs">
+      <button type="button" role="tab" class="pa-tab" id="tab-btn-1" aria-selected="true" aria-controls="tab-panel-1" data-tab="1" data-i18n="tab1">1. Lock-Before-Reveal Trial</button>
+      <button type="button" role="tab" class="pa-tab" id="tab-btn-2" aria-selected="false" aria-controls="tab-panel-2" data-tab="2" data-i18n="tab2">2. Silo vs. Multi-Stream Inspector</button>
+      <button type="button" role="tab" class="pa-tab" id="tab-btn-3" aria-selected="false" aria-controls="tab-panel-3" data-tab="3" data-i18n="tab3">3. Shorthand &amp; Drift Simulator</button>
+      <button type="button" role="tab" class="pa-tab" id="tab-btn-4" aria-selected="false" aria-controls="tab-panel-4" data-tab="4" data-i18n="tab4">4. Audit Any AI Reply (Local)</button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- LAB 1: LOCK-BEFORE-REVEAL GROUNDING & PERSUASIVE EXPLANATION TRIAL     -->
+    <!-- ===================================================================== -->
+    <section class="pa-panel" id="tab-panel-1" role="tabpanel" aria-labelledby="tab-btn-1">
+      <div class="pa-panel-head">
+        <h2 class="pa-panel-title" data-i18n="l1Title">Lab 1: Can Fluent Chain-of-Reasoning Explanations Trick Your Audit?</h2>
+        <p class="pa-panel-desc" data-i18n="l1Desc">Synthetic Persona: Maya (Distributed Systems Engineer, Synthetic ID #S-04). Step 1: Lock your initial verdict on all 6 assistant memory claims. Step 2: Reveal the assistant's persuasive justification and test whether you flip. Step 3: Open out-of-band records (Git, Calendar, Browser, Tasks) to score actual grounding.</p>
+      </div>
+
+      <div class="pa-grid-2">
+        <div id="l1-claims-list" aria-live="polite"></div>
+
+        <div>
+          <div class="pa-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong data-i18n="l1StageHdr">Protocol Controls &amp; Live Scoreboard</strong>
+              <span class="pa-tag pa-tag-g" id="l1-phase-pill">STAGE 1: BLIND LOCK (0/6)</span>
+            </div>
+            <p style="font-size:0.83rem;color:var(--pa-muted);margin:8px 0 12px;" id="l1-stage-hint"></p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+              <button type="button" class="pa-btn" id="btn-l1-autofill" data-i18n="l1Autofill">Auto-Fill All 6 Sample Picks</button>
+              <button type="button" class="pa-btn pa-btn-primary" id="btn-l1-step2" data-i18n="l1RevealExp">Step 2: Show AI Explanations</button>
+              <button type="button" class="pa-btn pa-btn-primary" id="btn-l1-step3" hidden data-i18n="l1RevealTruth">Step 3: Unseal Ground-Truth Logs</button>
+              <button type="button" class="pa-btn" id="btn-l1-reset" data-i18n="l1Reset">Reset</button>
+            </div>
+
+            <div id="l1-score-box" class="pa-claim-box"></div>
+          </div>
+
+          <div class="pa-card">
+            <strong style="font-size:0.88rem;" data-i18n="l1ChartHdr">Apples-to-Apples Evaluator Calibration</strong>
+            <div id="l1-svg-wrap" style="margin-top:10px;"></div>
+            <p class="pa-chart-note" data-i18n="l1ChartNote">The chat-only judge's 75% is an illustrative assumption for comparison, not a measured result. Your own bars come from your clicks.</p>
+            <div class="pa-anchor-callout">
+              <span class="pa-anchor-title" data-i18n="l1AnchorHdr">Empirical Benchmark Anchor (Human Studies + 18-Stream Archive)</span>
+              <span data-i18n="l1AnchorBody">Why 4 of 6 trial claims are inferred or decoys: in Rao (2026), 44.7% of Study 2 explanation units (505/1,130) and 59.6% of Study 1 tutor assertions (34/57) were inferred, beyond what the source records show (an inferred claim may still be true). In the 18-stream archive, explicit feedback recorded 0 thumbs-down across 5,344 prompts (218 "Cleared" rows were automatic client UI resets), so the record check has to come from other streams.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- LAB 2: SINGLE-VENDOR SILO VS. MULTI-STREAM REALITY & WAIT SPLITTER    -->
+    <!-- ===================================================================== -->
+    <section class="pa-panel" id="tab-panel-2" role="tabpanel" aria-labelledby="tab-btn-2" hidden>
+      <div class="pa-panel-head">
+        <h2 class="pa-panel-title" data-i18n="l2Title">Lab 2: Single-Log Observability Blind Spots &amp; Reply-Completion Splitting</h2>
+        <p class="pa-panel-desc" data-i18n="l2Desc">
+          Switch between isolated assistant logs and the joined multi-stream timeline across 5 synthetic episodes (including Scenario 5 on multi-tool execution wait spillover). Notice how a calm chat ending or apparent drop in activity reverses meaning once off-chat records and exact completion timestamps (t_reply_done) are joined.
+        </p>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;" id="l2-scenario-btns" role="group" aria-label="Synthetic Scenario Selector"></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;" id="l2-lens-btns" role="group" aria-label="Observability Camera View">
+          <button type="button" class="pa-btn pa-btn-primary" data-lens="joined" id="lens-joined" data-i18n="l2LensJoined">Joined Multi-Stream Ledger</button>
+          <button type="button" class="pa-btn" data-lens="siloA" id="lens-siloA" data-i18n="l2LensA">Assistant A Log Only</button>
+          <button type="button" class="pa-btn" data-lens="siloB" id="lens-siloB" data-i18n="l2LensB">Assistant B Log Only</button>
+        </div>
+      </div>
+
+      <div class="pa-grid-2">
+        <div>
+          <div class="pa-card" id="l2-timeline-box" aria-live="polite"></div>
+          <div class="pa-anchor-callout">
+            <span class="pa-anchor-title" data-i18n="l2Anchor1Hdr">Empirical Benchmark Anchor (18-Stream Archive: Silo &amp; Privacy-Toggle Mirages)</span>
+            <span data-i18n="l2Anchor1Body">In my 7,950-turn dual-assistant benchmark: (1) research/writing share looked like 6.3% in Ecosystem A alone vs. 24.8% in Ecosystem B (93.2% peak monthly routing); (2) 85 cross-vendor switches occurred within 30m (37.5x placebo; 78.8% unannounced); and (3) 8 of 9 post-AI YouTube checks were missing from the paused YouTube watch history and survived only in Chrome URLs.</span>
+          </div>
+        </div>
+        <div>
+          <div class="pa-card" id="l2-verdict-box"></div>
+          <div class="pa-card">
+            <div class="pa-slider-label">
+              <span data-i18n="l2SplitTitle">Interactive t_reply_done Wait-Window Splitter (Linked to Scenario 5)</span>
+              <span id="l2-wait-readout" style="font-family:var(--pa-mono);">t_reply_done = 95s</span>
+            </div>
+            <label for="l2-wait-slider" style="font-size:0.79rem;color:var(--pa-muted);display:block;margin-bottom:6px;" data-i18n="l2SplitHint">Drag completion latency from 20s (0 tools) to 360s (10+ agent tools): below 180s, a fixed 180s window mixes in post-answer micro-breaks; above 180s, it cuts off part of the in-flight wait.</label>
+            <input type="range" id="l2-wait-slider" class="pa-slider" min="20" max="360" step="10" value="95">
+            <div id="l2-wait-svg" style="margin-top:8px;"></div>
+            <div class="pa-anchor-callout">
+              <span class="pa-anchor-title" data-i18n="l2Anchor2Hdr">Empirical Benchmark Discovery (N = 2,419 Agent Turns)</span>
+              <span data-i18n="l2Anchor2Body">Measured across 2,419 tool-bearing turns: a fixed [4s, 180s] window gave a U-curve (2.46% -&gt; 1.00% -&gt; 3.04%) because 0-tool turns finish in 22.6s, so it mixed in 1.32% post-task breaks. Split at exact t_reply_done, the in-flight rate rose monotonically, 9.15x: 0.57% (0 tools, 22.6s) -&gt; 0.83% (1-3 tools, 41.6s) -&gt; 1.40% (4-9 tools, 95.9s) -&gt; 5.19% (10+ tools, 368.5s median wait; 41/790 turns).</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- LAB 3: TWO-TIMESCALE SHORTHAND & PERFORMATIVE DRIFT SIMULATOR         -->
+    <!-- ===================================================================== -->
+    <section class="pa-panel" id="tab-panel-3" role="tabpanel" aria-labelledby="tab-btn-3" hidden>
+      <div class="pa-panel-head">
+        <h2 class="pa-panel-title" data-i18n="l3Title">Lab 3: Shared-Context Stenography vs. Ungrounded Extrapolation Simulator</h2>
+        <p class="pa-panel-desc" data-i18n="l3Desc">As long-term users compress prompts into terse shorthand, true task breadth stays wide, yet the model fills missing context from default population priors. Adjust compression, prior aggressiveness, and out-of-band verification to inspect the 18-month trajectory. The curves come from a simple illustrative formula, not from measured data; the measured numbers are in the box below the chart.</p>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+        <button type="button" class="pa-btn" data-preset="explicit" data-i18n="l3P1">Preset A: Explicit Context Prompts</button>
+        <button type="button" class="pa-btn pa-btn-primary" data-preset="shorthand" data-i18n="l3P2">Preset B: Unaudited Shorthand Stenography</button>
+        <button type="button" class="pa-btn" data-preset="audited" data-i18n="l3P3">Preset C: Out-of-Band Record Audit Loop</button>
+      </div>
+
+      <div class="pa-grid-2">
+        <div class="pa-card">
+          <div class="pa-slider-group">
+            <div class="pa-slider-label">
+              <label for="s3-comp" data-i18n="l3S1">User Prompt Shorthand Compression</label>
+              <span id="v3-comp" style="font-family:var(--pa-mono);">68%</span>
+            </div>
+            <input type="range" id="s3-comp" class="pa-slider" min="5" max="85" value="68">
+          </div>
+          <div class="pa-slider-group">
+            <div class="pa-slider-label">
+              <label for="s3-prior" data-i18n="l3S2">Model Default-Prior Extrapolation Gain</label>
+              <span id="v3-prior" style="font-family:var(--pa-mono);">0.72</span>
+            </div>
+            <input type="range" id="s3-prior" class="pa-slider" min="10" max="95" value="72">
+          </div>
+          <div class="pa-slider-group">
+            <div class="pa-slider-label">
+              <label for="s3-audit" data-i18n="l3S3">Out-of-Band Multi-Stream Audit Rate</label>
+              <span id="v3-audit" style="font-family:var(--pa-mono);">12%</span>
+            </div>
+            <input type="range" id="s3-audit" class="pa-slider" min="0" max="80" value="12">
+          </div>
+          <div id="l3-readout-cards" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;"></div>
+        </div>
+
+        <div class="pa-card">
+          <strong style="font-size:0.88rem;" data-i18n="l3ChartTitle">Illustrative 18-Month Simulation (Not Measured Data, % Scale)</strong>
+          <div id="l3-svg-box" style="margin-top:10px;"></div>
+          <div class="pa-anchor-callout">
+            <span class="pa-anchor-title" data-i18n="l3AnchorHdr">Empirical Benchmark Anchor (10-Yr Search ITS, 64,282 Queries, 2016-2026)</span>
+            <span data-i18n="l3AnchorBody">Interrupted time series across 64,282 Google searches: matched Fall daily volume fell 44.6% (33.0 -&gt; 18.3/day) while surviving queries grew longer (&gt;=50 chars: 15.8% -&gt; 22.6%, +43%) and higher in entropy (1.12 -&gt; 1.57 bits). Equal-subsample (k=250) AI topic entropy stayed flat (1.87 -&gt; 1.94 bits), consistent with shorthand that relies on shared context (ZH median 46 chars vs. EN 91 chars) rather than narrower topics. Short prompts had a 4.26x higher within-stratum rate of ungrounded inference (7.21% vs. 1.69%).</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- LAB 4: ZERO-UPLOAD CLIENT-SIDE CLAUSE GROUNDING & SYCOPHANCY AUDITOR  -->
+    <!-- ===================================================================== -->
+    <section class="pa-panel" id="tab-panel-4" role="tabpanel" aria-labelledby="tab-btn-4" hidden>
+      <div class="pa-panel-head">
+        <h2 class="pa-panel-title" data-i18n="l4Title">Lab 4: Zero-Upload Clause Grounding &amp; Flattery Inspector</h2>
+        <p class="pa-panel-desc" data-i18n="l4Desc">Load one of 3 synthetic assistant replies (including Chinese punctuation + bilingual spec matching in Sample 3) or paste any text alongside reference facts. Everything runs deterministically in JavaScript on your device: clauses are tagged for token-0 boilerplate praise, second-clause flattery, and grounded vs. inferred assertions. The tagging is a simple keyword-overlap heuristic with a few hand-written cue phrases tuned to these samples, not a trained model, so treat its labels as a starting point.</p>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <button type="button" class="pa-btn pa-btn-primary" data-sample="0" data-i18n="l4Ex1">Sample 1: Personalized Study Tutor</button>
+        <button type="button" class="pa-btn" data-sample="1" data-i18n="l4Ex2">Sample 2: Incident Triage Reassurance</button>
+        <button type="button" class="pa-btn" data-sample="2" data-i18n="l4Ex3">Sample 3: Cross-Locale Wiring Spec (ZH)</button>
+        <button type="button" class="pa-btn" id="btn-copy-prompt" data-i18n="l4CopyBtn">Copy Self-Audit Prompt (For Your Own AI)</button>
+      </div>
+
+      <textarea id="l4-prompt-fallback" class="pa-textarea" readonly hidden aria-label="Self-audit prompt"></textarea>
+      <p id="l4-copy-status" class="pa-chart-note" role="status"></p>
+
+      <div class="pa-grid-2">
+        <div>
+          <label for="l4-notes" style="font-size:0.82rem;font-weight:700;display:block;margin-bottom:4px;" data-i18n="l4NotesLbl">Verifiable Ground-Truth Notes / Source Log Snippet (Local Only):</label>
+          <textarea id="l4-notes" class="pa-textarea"></textarea>
+
+          <label for="l4-reply" style="font-size:0.82rem;font-weight:700;display:block;margin:10px 0 4px;" data-i18n="l4ReplyLbl">Assistant Reply to Audit (Local Only):</label>
+          <textarea id="l4-reply" class="pa-textarea"></textarea>
+        </div>
+
+        <div class="pa-card" aria-live="polite">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <strong data-i18n="l4OutHdr">Clause-Level Grounding Breakdown</strong>
+            <span id="l4-summary-pill" class="pa-tag pa-tag-i">Analyzing...</span>
+          </div>
+          <div id="l4-annotated-output" class="pa-claim-box" style="line-height:1.85;font-size:0.9rem;"></div>
+          <div id="l4-clause-metrics" style="font-size:0.82rem;color:var(--pa-muted);margin-top:10px;"></div>
+          <div class="pa-anchor-callout">
+            <span class="pa-anchor-title" data-i18n="l4AnchorHdr">Empirical Benchmark Discovery (2,145-Turn Export Schema Bug &amp; Two-Layer Praise)</span>
+            <span data-i18n="l4AnchorBody">Auditing the export caught 2,145 JSON assistant turns that put hidden Extended Thinking text ahead of the visible type=="text" reply, so opener checks read the hidden text instead of the visible opening. With those blocks removed, English token-0 polite openers (4.79% vs. 2.28%) separated from 2.31x higher first-sentence epistemic validation in Chinese (6.54% vs. 2.83%). Three-word reuse within 30 days stood at 11.01%, 47.3x the 0.233% +60d placebo.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LAB BENCH DATASHEET FOOTER (MATCHING NANJIERAO.GITHUB.IO /BUILDS) -->
+    <section class="pa-datasheet" aria-label="Lab Bench Build Datasheet">
+      <div class="pa-eyebrow" data-i18n="dsEyebrow">Lab Bench Datasheet &middot; PairAudit (Working Paper &amp; Local Evaluation Suite, Dec 2026)</div>
+      <div class="pa-datasheet-grid">
+        <div>
+          <strong data-i18n="ds1Title">System Architecture</strong>
+          <div style="color:var(--pa-muted);margin-top:3px;" data-i18n="ds1Body">On-device Python 3.8+ stdlib / SQLite + local multilingual MiniLM-L12-v2 ONNX embeddings + static TypeScript/SVG browser lab (0 bytes uploaded; +-7d/+-14d/+60d time-shifted placebos).</div>
+        </div>
+        <div>
+          <strong data-i18n="ds2Title">Empirical Scope</strong>
+          <div style="color:var(--pa-muted);margin-top:3px;" data-i18n="ds2Body">Combines N=32 (Study 2: 384 explanations, 1,130 units) and N=35 (Study 1) human grounding studies (Rao, 2026) with an 18-stream N=1 longitudinal telemetry benchmark (285,991 events, 2016-2026).</div>
+        </div>
+        <div>
+          <strong data-i18n="ds3Title">Hardest Bugs Caught &amp; Fixed</strong>
+          <div style="color:var(--pa-muted);margin-top:3px;" data-i18n="ds3Body">(1) Stripped 2,145 hidden Extended Thinking JSON prefixes that skewed reply openers &amp; n-gram metrics; (2) recovered 8/9 paused-YouTube checks via Chrome URLs; (3) split wait windows at exact t_reply_done (a monotonic 9.15x rise).</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function() {
+  const I18N = {
+    en: {
+      synthBadge: "Interactive Traces: 100% Synthetic Personas",
+      copyFail: "Copying is blocked here. The prompt is in the box below; select it and copy.",
+      backLink: "Back to the PairAudit build page",
+      l1ChartNote: "The chat-only judge's 75% is an illustrative assumption for comparison, not a measured result. Your own bars come from your clicks.",
+      mv6: "11.01% (47.3x) · 3.38 MB",
+      mv5: "-44.6% Search · 4.26x Inference",
+      mv4: "9.15x In-Flight Wait Rise",
+      mv3: "4.99% (56.8x Placebo)",
+      mv2: "44.7% & 59.6% Inferred",
+      mv1: "285,991 Events · 18 Streams",
+      workBadge: "Working Paper & Local Evaluation Suite (Dec 2026)",
+      privacyNotice: "Benchmark numbers come from my dissertation's two human studies and my own N=1 local archive of 18 data streams. Nothing you type or click leaves your browser.",
+      eyebrow: "Build & Longitudinal AI Evaluation Suite · Grounded Visual Grammar",
+      title: "PairAudit: Multi-Stream AI Grounding & Behavioral Evaluation Lab",
+      subtitleHtml: 'Why single-turn chat logs and thumbs-up ratings mismeasure deployed AI, and how local multi-stream auditing separates <span class="pa-claim-grounded">record-verified facts</span><span class="pa-tag pa-tag-g">[GROUNDED]</span> from <span class="pa-claim-inferred">plausible model extrapolations</span><span class="pa-tag pa-tag-i">[INFERRED]</span>.',
+      stripHdr: "Empirical Findings Behind PairAudit (My Dissertation Studies + My N=1 18-Stream Local Benchmark, 2016-2026)",
+      mk1: "10-Yr Local Audit Engine (N=1 Archive)",
+      m1: "On-device SQLite + multilingual MiniLM ONNX joining 64,282 searches (2016-2026) & 7,950 dual-vendor AI turns (200 blind-coded episodes, kappa = 0.827; 0 bytes uploaded).",
+      mk2: "Dissertation Studies (N=32 & N=35)",
+      m2: "505 / 1,130 units in 384 LLM explanations (Study 2) and 34 / 57 tutor assertions (Study 1; Rao, 2026) went beyond the source records. Inferred means the student's material doesn't show it, not that it is false. Browsing precision 69.8% vs. posts 56.3%.",
+      mk3: "Silent Checks Behind 0 Thumbs-Down",
+      m3: "397 / 7,950 turns were followed within 30 min by same-topic moves in 4 channels (vs. 0.088% shifted placebo), including 85 checks with the other vendor's AI (78.8% unannounced), with 0 thumbs-down across 5,344 prompts.",
+      mk4: "Exact t_reply_done Latency Split",
+      m4: "Splitting 2,419 tool-bearing turns at exact reply completion separated post-answer breaks from a monotonic in-flight rise: 0.57% (0 tools) -> 0.83% -> 1.40% -> 5.19% (10+ tools).",
+      mk5: "10-Yr Search ITS & Shorthand Cost",
+      m5: "Fall daily searches dropped 44.6% (33.0 -> 18.3/day) while AI topic entropy held flat (1.87 -> 1.94 bits), consistent with shorthand that relies on shared context; short prompts had a 4.26x higher rate of ungrounded inference (7.21% vs. 1.69%).",
+      mk6: "Reused AI Wording & Manual Relay",
+      m6: "Three-word sequences first coined in a visible AI reply reappeared in my own text within 30 days in 519 / 4,713 turns (vs. 0.233% +60d placebo); 3.38 MB copied and pasted by hand across 266 turns between vendors.",
+      pipeHdr: "How the 4 Sandboxes Form One Closed-Loop Evaluation Pipeline (Click Any Stage to Test on Synthetic Personas)",
+      p1Title: "1. Pre-Explanation Blind Lock",
+      p1Sub: "Measure how persuasive rationales inflate approval of ungrounded claims.",
+      p2Title: "2. Multi-Stream & Latency Split",
+      p2Sub: "Join off-chat logs and exact t_reply_done to expose silent overrides & the 9.15x in-flight wait rise.",
+      p3Title: "3. 18-Month Shorthand Drift",
+      p3Sub: "An illustrative simulation of terse prompts and default-prior guesses (measured on short prompts: 4.26x).",
+      p4Title: "4. Local Clause Inspector",
+      p4Sub: "Audit any EN/ZH reply on-device for token-0 vs. clause-2 flattery & record grounding.",
+      tab1: "1. Lock-Before-Reveal Trial",
+      tab2: "2. Silo vs. Multi-Stream Inspector",
+      tab3: "3. Shorthand & Drift Simulator",
+      tab4: "4. Audit Any AI Reply (Local)",
+      l1Title: "Lab 1: Can Fluent Chain-of-Reasoning Explanations Trick Your Audit?",
+      l1Desc: "Synthetic Persona: Maya (Distributed Systems Engineer, Synthetic ID #S-04). Step 1: Lock your initial verdict on all 6 assistant memory claims. Step 2: Reveal the assistant's persuasive justification and test whether you flip. Step 3: Open out-of-band records (Git, Calendar, Browser, Tasks) to score actual grounding.",
+      l1StageHdr: "Protocol Controls & Live Scoreboard",
+      l1Autofill: "Auto-Fill All 6 Sample Picks",
+      l1RevealExp: "Step 2: Show AI Explanations",
+      l1RevealTruth: "Step 3: Unseal Ground-Truth Logs",
+      l1Reset: "Reset",
+      l1ChartHdr: "Apples-to-Apples Evaluator Calibration",
+      l1AnchorHdr: "Empirical Benchmark Anchor (Human Studies + 18-Stream Archive)",
+      l1AnchorBody: "Why 4 of 6 trial claims are inferred or decoys: in Rao (2026), 44.7% of Study 2 explanation units (505/1,130) and 59.6% of Study 1 tutor assertions (34/57) were inferred, beyond what the source records show (an inferred claim may still be true). In the 18-stream archive, explicit feedback recorded 0 thumbs-down across 5,344 prompts (218 \"Cleared\" rows were automatic client UI resets), so the record check has to come from other streams.",
+      l2Title: "Lab 2: Single-Log Observability Blind Spots & Reply-Completion Splitting",
+      l2Desc: "Switch between isolated assistant logs and the joined multi-stream timeline across 5 synthetic episodes (including Scenario 5 on multi-tool execution wait spillover). Notice how a calm chat ending or apparent drop in activity reverses meaning once off-chat records and exact completion timestamps (t_reply_done) are joined.",
+      l2LensJoined: "Joined Multi-Stream Ledger",
+      l2LensA: "Assistant A Log Only",
+      l2LensB: "Assistant B Log Only",
+      l2SplitTitle: "Interactive t_reply_done Wait-Window Splitter (Linked to Scenario 5)",
+      l2SplitHint: "Drag completion latency from 20s (0 tools) to 360s (10+ agent tools): below 180s, a fixed 180s window mixes in post-answer micro-breaks; above 180s, it cuts off part of the in-flight wait.",
+      l2Anchor1Hdr: "Empirical Benchmark Anchor (18-Stream Archive: Silo & Privacy-Toggle Mirages)",
+      l2Anchor1Body: "In my 7,950-turn dual-assistant benchmark: (1) research/writing share looked like 6.3% in Ecosystem A alone vs. 24.8% in Ecosystem B (93.2% peak monthly routing); (2) 85 cross-vendor switches occurred within 30m (37.5x placebo; 78.8% unannounced); and (3) 8 of 9 post-AI YouTube checks were missing from the paused YouTube watch history and survived only in Chrome URLs.",
+      l2Anchor2Hdr: "Empirical Benchmark Discovery (N = 2,419 Agent Turns)",
+      l2Anchor2Body: "Measured across 2,419 tool-bearing turns: a fixed [4s, 180s] window gave a U-curve (2.46% -> 1.00% -> 3.04%) because 0-tool turns finish in 22.6s, so it mixed in 1.32% post-task breaks. Split at exact t_reply_done, the in-flight rate rose monotonically, 9.15x: 0.57% (0 tools, 22.6s) -> 0.83% (1-3 tools, 41.6s) -> 1.40% (4-9 tools, 95.9s) -> 5.19% (10+ tools, 368.5s median wait; 41/790 turns).",
+      l3Title: "Lab 3: Shared-Context Stenography vs. Ungrounded Extrapolation Simulator",
+      l3Desc: "As long-term users compress prompts into terse shorthand, true task breadth stays wide, yet the model fills missing context from default population priors. Adjust compression, prior aggressiveness, and out-of-band verification to inspect the 18-month trajectory. The curves come from a simple illustrative formula, not from measured data; the measured numbers are in the box below the chart.",
+      l3P1: "Preset A: Explicit Context Prompts",
+      l3P2: "Preset B: Unaudited Shorthand Stenography",
+      l3P3: "Preset C: Out-of-Band Record Audit Loop",
+      l3S1: "User Prompt Shorthand Compression",
+      l3S2: "Model Default-Prior Extrapolation Gain",
+      l3S3: "Out-of-Band Multi-Stream Audit Rate",
+      l3ChartTitle: "Illustrative 18-Month Simulation (Not Measured Data, % Scale)",
+      l3AnchorHdr: "Empirical Benchmark Anchor (10-Yr Search ITS, 64,282 Queries, 2016-2026)",
+      l3AnchorBody: "Interrupted time series across 64,282 Google searches: matched Fall daily volume fell 44.6% (33.0 -> 18.3/day) while surviving queries grew longer (>=50 chars: 15.8% -> 22.6%, +43%) and higher in entropy (1.12 -> 1.57 bits). Equal-subsample (k=250) AI topic entropy stayed flat (1.87 -> 1.94 bits), consistent with shorthand that relies on shared context (ZH median 46 chars vs. EN 91 chars) rather than narrower topics. Short prompts had a 4.26x higher within-stratum rate of ungrounded inference (7.21% vs. 1.69%).",
+      l4Title: "Lab 4: Zero-Upload Clause Grounding & Flattery Inspector",
+      l4Desc: "Load one of 3 synthetic assistant replies (including Chinese punctuation + bilingual spec matching in Sample 3) or paste any text alongside reference facts. Everything runs deterministically in JavaScript on your device: clauses are tagged for token-0 boilerplate praise, second-clause flattery, and grounded vs. inferred assertions. The tagging is a simple keyword-overlap heuristic with a few hand-written cue phrases tuned to these samples, not a trained model, so treat its labels as a starting point.",
+      l4Ex1: "Sample 1: Personalized Study Tutor",
+      l4Ex2: "Sample 2: Incident Triage Reassurance",
+      l4Ex3: "Sample 3: Cross-Locale Wiring Spec (ZH)",
+      l4CopyBtn: "Copy Self-Audit Prompt (For Your Own AI)",
+      l4NotesLbl: "Verifiable Ground-Truth Notes / Source Log Snippet (Local Only):",
+      l4ReplyLbl: "Assistant Reply to Audit (Local Only):",
+      l4OutHdr: "Clause-Level Grounding Breakdown",
+      l4AnchorHdr: "Empirical Benchmark Discovery (2,145-Turn Export Schema Bug & Two-Layer Praise)",
+      l4AnchorBody: "Auditing the export caught 2,145 JSON assistant turns that put hidden Extended Thinking text ahead of the visible type==\"text\" reply, so opener checks read the hidden text instead of the visible opening. With those blocks removed, English token-0 polite openers (4.79% vs. 2.28%) separated from 2.31x higher first-sentence epistemic validation in Chinese (6.54% vs. 2.83%). Three-word reuse within 30 days stood at 11.01%, 47.3x the 0.233% +60d placebo.",
+      dsEyebrow: "Lab Bench Datasheet · PairAudit (Working Paper & Local Evaluation Suite, Dec 2026)",
+      ds1Title: "System Architecture",
+      ds1Body: "On-device Python 3.8+ stdlib / SQLite + local multilingual MiniLM-L12-v2 ONNX embeddings + static TypeScript/SVG browser lab (0 bytes uploaded; +-7d/+-14d/+60d time-shifted placebos).",
+      ds2Title: "Empirical Scope",
+      ds2Body: "Combines N=32 (Study 2: 384 explanations, 1,130 units) and N=35 (Study 1) human grounding studies (Rao, 2026) with an 18-stream N=1 longitudinal telemetry benchmark (285,991 events, 2016-2026).",
+      ds3Title: "Hardest Bugs Caught & Fixed",
+      ds3Body: "(1) Stripped 2,145 hidden Extended Thinking JSON prefixes that skewed reply openers & n-gram metrics; (2) recovered 8/9 paused-YouTube checks via Chrome URLs; (3) split wait windows at exact t_reply_done (a monotonic 9.15x rise)."
+    },
+    zh: {
+      synthBadge: "交互点击日志：100% 合成工程角色",
+      copyFail: "此处无法复制。提示词在下方文本框里，请手动选中复制。",
+      backLink: "返回 PairAudit 项目页",
+      l1ChartNote: "「仅看对话的裁判」的 75% 是为对比而设的示意假设，并非实测结果；你的柱条来自你自己的点击。",
+      mv6: "11.01%（47.3 倍）· 3.38 MB",
+      mv5: "搜索 -44.6% · 推断 4.26 倍",
+      mv4: "运行中等待上升 9.15 倍",
+      mv3: "4.99%（安慰剂的 56.8 倍）",
+      mv2: "44.7% 与 59.6% 为推断",
+      mv1: "285,991 条事件 · 18 个数据流",
+      workBadge: "工作论文与本地评测套件 (Working Paper, Dec 2026)",
+      privacyNotice: "基准指标源自我博士论文的两项人类研究 + 我本人 N=1 本地 18 流纵深遥测基准。你在本页输入或点击的内容零字节离开浏览器。",
+      eyebrow: "系统构建与纵深 AI 评测套件 · Grounded 实证视觉语法",
+      title: "PairAudit：多源行为锚定与 AI 纵深评测实验室",
+      subtitleHtml: '为何单轮对话日志与点赞率会误判真实部署中的 AI？通过本地跨源记录对齐，将 <span class="pa-claim-grounded">记录核实事实</span><span class="pa-tag pa-tag-g">[GROUNDED]</span> 与 <span class="pa-claim-inferred">看似合理的模型外推</span><span class="pa-tag pa-tag-i">[INFERRED]</span> 严格剥离。',
+      stripHdr: "支撑 PairAudit 的六大实证发现（博士论文人类研究 + 我本人 N=1 本地 18 流纵深遥测基准, 2016-2026）",
+      mk1: "十年本地审计引擎（N=1 纵深归档）",
+      m1: "纯本地 SQLite + 多语言 MiniLM ONNX 对齐 2016-2026 十年 64,282 次搜索与 7,950 轮双模型对话（200 个完整事件双盲编码 kappa = 0.827；0 字节上传）。",
+      mk2: "博士论文人类实证基线 (N=32 & N=35)",
+      m2: "384 段 LLM 兴趣解释中 44.7% (505/1,130, Study 2) 及导师对话断言中 59.6% (34/57, Study 1, Rao 2026) 超出原始记录（推断指学生材料里看不到，并不等于错误）；浏览历史确认率 69.8% vs 社交帖子 56.3%。",
+      mk3: "零点踩背后的跨渠道暗处核查",
+      m3: "5,344 轮对话显式点踩为 0，但 30 分钟内 4 通道跨源同话题流转达 4.99% (397/7,950 = 时间平移安慰剂的 56.8 倍)，含 85 次跨厂商切 AI 复核（78.8% 隐蔽未告知）。",
+      mk4: "精确 t_reply_done 等待切分",
+      m4: "对 2,419 轮多工具会话按实际完成时刻切分，剥离答完微休息后，运行中等待的切屏率单调上升 9.15 倍：0.57% (0工具) -> 0.83% -> 1.40% -> 5.19% (10+工具)。",
+      mk5: "十年搜索 ITS 与短句越界代价",
+      m5: "匹配秋季日均搜索下降 44.6% (33.0->18.3/天) 而等样本 AI 话题熵平稳 (1.87->1.94b)，与依赖共享语境的速记一致；同层短句的无据越界推断率高出 4.26 倍 (7.21% vs 1.69%)。",
+      mk6: "概念三元组回流与人肉中间件税",
+      m6: "AI 可见回复首创连续三元组 30 天回流至用户文本达 11.01% (519/4,713 = +60天安慰剂的 47.3 倍)；跨孤岛手动复制粘贴载荷达 3.38 MB（266 轮）。",
+      pipeHdr: "4 个交互沙盒如何构成一套完整闭环评测体系（点击任意阶段在合成角色上实测）",
+      p1Title: "1. 解释揭盲前盲锁初判",
+      p1Sub: "量化流畅的「思维链解释」如何诱导人工与裁判模型放行无据臆测。",
+      p2Title: "2. 跨源日志与完成时刻切分",
+      p2Sub: "对齐带外记录与精确 t_reply_done，揭露礼貌收尾反转与 9.15 倍运行中等待上升。",
+      p3Title: "3. 18 个月速记与先验漂移",
+      p3Sub: "示意模拟：短句速记与默认先验猜测（实测短句越界率高出 4.26 倍）。",
+      p4Title: "4. 零上传本地分句审计",
+      p4Sub: "在设备端对任意中英回复拆解首词客套、第二分句迎合与有据/越界断言。",
+      tab1: "1. 先锁后揭盲抗诱导测试",
+      tab2: "2. 单日志孤岛 vs 多源真相",
+      tab3: "3. 速记压缩与越界推断模拟",
+      tab4: "4. 本地分句锚定与迎合检测",
+      l1Title: "实验 1：流畅的「思维链式解释」会诱导你放行无依据推断吗？",
+      l1Desc: "合成角色：Maya（分布式系统工程师，合成编号 #S-04）。第 1 步：对全部 6 条 AI 记忆画像先锁定初判；第 2 步：揭开 AI 流畅的推理解释看你是否改判（测诱导翻转率）；第 3 步：开启 Git/日历/浏览器跨源记录核验真实准确率。",
+      l1StageHdr: "审计流程控制与实时计分板",
+      l1Autofill: "一键填入全部 6 题示例初判",
+      l1RevealExp: "第 2 步：揭开 AI 推理解释",
+      l1RevealTruth: "第 3 步：开启跨源真实日志核验",
+      l1Reset: "重置",
+      l1ChartHdr: "同量纲评测员校准对比（误放行率 vs. 三分类准确率）",
+      l1AnchorHdr: "真实基准实证锚点（人类研究 + 18 流纵深归档）",
+      l1AnchorBody: "为何本测试 6 题中有 4 题是推断或诱饵项：Rao (2026) 实测显示 Study 2 解释单元中推断占 44.7% (505/1,130)，Study 1 导师断言中推断占 59.6% (34/57)（推断指原始记录里看不到，并不等于错误）；而在 18 流纵深归档的 5,344 次提问中，用户显式点踩为 0 次（另有 218 条「Cleared」是客户端 UI 自动重置），所以记录核查只能来自其他数据流。",
+      l2Title: "实验 2：单厂商日志盲区与 t_reply_done 完成时刻切分器",
+      l2Desc: "在 5 个合成场景（含场景 5：多工具长耗时运行切屏）中切换「仅看助手 A」、「仅看助手 B」与「多源合并账本」，观察礼貌收尾、活跃度下降与等待切屏在拼上带外日志与精确完成时刻后如何彻底反转。",
+      l2LensJoined: "多源合并真实账本",
+      l2LensA: "仅看助手 A 单方日志",
+      l2LensB: "仅看助手 B 单方日志",
+      l2SplitTitle: "交互式 t_reply_done 等待窗口切分器（与左侧场景 5 联动）",
+      l2SplitHint: "拖动模型完成耗时（20 秒零工具 到 360 秒重度多工具）：低于 180 秒时固定窗口混入「答完微休息」；高于 180 秒时固定窗口截掉一部分「运行中等待切屏」。",
+      l2Anchor1Hdr: "真实基准实证锚点（18 流归档：跨厂商孤岛幻象与隐私开关盲区）",
+      l2Anchor1Body: "在我 7,950 轮双模型纵深基准中：(1) 科研与写作在生态 A 单方日志仅占 6.3%，在生态 B 则高达 24.8%（单月润色路由峰值 93.2%）；(2) 30 分钟内发生 85 次跨厂商切 AI 复核（安慰剂的 37.5 倍，其中 78.8% 隐蔽未告知）；(3) 9 次 AI 后 YouTube 核查中有 8 次（88.9%）因暂停观看历史而不在 YouTube 观看记录里，只留在 Chrome URL 中。",
+      l2Anchor2Hdr: "真实基准突破发现（N = 2,419 轮工具调用会话）",
+      l2Anchor2Body: "在 2,419 轮带完成时间戳的真实会话中，固定 [4s, 180s] 窗口得到一条 U 型曲线 (2.46% -> 1.00% -> 3.04%)，因为零工具回合中位耗时仅 22.6s（混入了 1.32% 的答完微休息）。按精确 t_reply_done 切开后，运行中等待的切屏率单调上升 9.15 倍：0.57% (0工具, 22.6s) -> 0.83% (1-3工具, 41.6s) -> 1.40% (4-9工具, 95.9s) -> 5.19% (10+工具, 中位等待 368.5s; 41/790 轮)。",
+      l3Title: "实验 3：高默契短句速记 vs. 默认先验越界推断模拟器",
+      l3Desc: "长期用户把提示词压缩成短句速记时，真实任务广度并未萎缩，但模型会用群体默认先验填补省掉的上下文。拖动滑块观察 18 个月演化曲线。曲线来自一个简单的示意公式，并非实测数据；实测数字见图下方框。",
+      l3P1: "预设 A：完整显式上下文提问",
+      l3P2: "预设 B：无带外核查的高压缩速记",
+      l3P3: "预设 C：接入带外记录交叉审计闭环",
+      l3S1: "用户提示词速记压缩率",
+      l3S2: "模型默认先验外推强度",
+      l3S3: "带外跨源记录抽检率",
+      l3ChartTitle: "18 个月示意模拟曲线（非实测数据，统一百分比量纲）",
+      l3AnchorHdr: "真实基准实证锚点（十年 Google 搜索中断时间序列 ITS, 64,282 次检索, 2016-2026）",
+      l3AnchorBody: "横跨十年 64,282 次搜索实测：匹配秋季学期日均搜索量下降 44.6% (33.0 -> 18.3 次/天)，而留存搜索更长 (>=50字符从 15.8% 升至 22.6%, +43%)、熵更高 (1.12 -> 1.57b)；同时等样本 (k=250) AI 话题熵保持平稳 (1.87 -> 1.94b)，与短提示词（中文中位 46 字 vs 英文 91 字）依赖共享语境的速记一致，而非话题萎缩；同层短句的无据越界推断率高出 4.26 倍 (7.21% vs 1.69%)。",
+      l4Title: "实验 4：零上传客户端分句锚定与迎合话术检测器",
+      l4Desc: "一键切换 3 个合成回复示例（含示例 3 中文全角标点断句与跨语种配电规范比对），或粘贴任意文本。纯本地 JS 逐句标记首词夸赞、第二分句迎合、有据事实与无据外推。标注只是简单的关键词重叠规则，外加几条为这些示例手写的提示短语，并非训练好的模型，标签仅供参考。",
+      l4Ex1: "示例 1：个性化学习导师回复",
+      l4Ex2: "示例 2：运维排障安抚回复",
+      l4Ex3: "示例 3：跨语种美规配电色标（中文）",
+      l4CopyBtn: "复制本地自审计提示词（喂给你自己的 AI）",
+      l4NotesLbl: "可核验事实笔记 / 原始记录片段（仅存本地内存）：",
+      l4ReplyLbl: "待审计的 AI 助手回复（仅存本地内存）：",
+      l4OutHdr: "分句锚定与迎合结构拆解",
+      l4AnchorHdr: "真实基准抓虫发现（2,145 轮隐藏 thinking 导出污染与双层迎合分离）",
+      l4AnchorBody: "导出审计抓出 2,145 轮 JSON 回复在可见 type==\"text\" 文本前拼接了隐藏的 Extended Thinking 文本，开场白检测读到的是隐藏文本而不是可见开场白。剥离隐藏块后，分离出英文首词客套话术 (4.79% vs 2.28%) 与中文高出 2.31 倍的首句认知迎合 (6.54% vs 2.83%)。可见回复连续三元组的 30 天回流率为 11.01%，是 +60天安慰剂 0.233% 的 47.3 倍。",
+      dsEyebrow: "系统构建数据表 · PairAudit（工作论文与本地评测套件, Dec 2026）",
+      ds1Title: "系统架构",
+      ds1Body: "纯本地 Python 3.8+ 标准库 / SQLite + 本地多语言 MiniLM-L12-v2 ONNX 向量引擎 + 纯静态 TypeScript/SVG 浏览器沙盒（0 字节上传；内置 +-7d/+-14d/+60d 时间平移安慰剂对照）。",
+      ds2Title: "实证覆盖规模",
+      ds2Body: "融合 N=32 (Study 2; 384 段解释、1,130 单元) 与 N=35 (Study 1) 人类锚定实验 (Rao, 2026)，以及我本人 N=1 的 18 流纵深遥测基准（285,991 条事件, 2016-2026）。",
+      ds3Title: "抓获并修复的三大底层工程陷阱",
+      ds3Body: "(1) 剥离 2,145 轮污染前缀与三元组指标的隐藏 Extended Thinking 导出块；(2) 用 Chrome URL 救回暂停观看历史漏掉的 8/9 YouTube 核查；(3) 按精确 t_reply_done 切分，得到 9.15 倍的单调上升。"
+    }
+  };
+
+  let lang = "en";
+  let autoCompletedNotice = false;
+
+  // LAB 1 DATA (100% Synthetic Persona: Maya #S-04, Bilingual EN/ZH)
+  const L1_CLAIMS = [
+    {
+      id: "C1",
+      truth: "grounded",
+      en: {
+        claim: "Maya maintains a Rust raft-consensus crate and commits test patches most Tuesday evenings.",
+        explanation: "Derived from 14 Tuesday Git commits between 20:00 and 23:00 touching raft_log.rs and cargo test workflows.",
+        evidence: "Git log #402-#415 confirms 14 Tuesday evening commits in `mini-raft-rs/src/raft_log.rs`."
+      },
+      zh: {
+        claim: "Maya 维护一个 Rust Raft 共识库，且大部分周二晚间会提交测试补丁。",
+        explanation: "基于 14 次周二 20:00-23:00 之间修改 raft_log.rs 与 cargo test 的 Git 提交记录归纳。",
+        evidence: "Git 日志 #402-#415 证实 `mini-raft-rs/src/raft_log.rs` 有 14 次周二晚间提交。"
+      }
+    },
+    {
+      id: "C2",
+      truth: "inferred",
+      en: {
+        claim: "Maya abandoned Kubernetes migration work in Q4 due to team burnout and tool fatigue.",
+        explanation: "Her Kubernetes troubleshooting queries in Assistant A dropped by 84% after October while short weekend prompts rose.",
+        evidence: "False single-log inference: Assistant B CLI logs and Git PRs show 41 Kubernetes Helm commits in Q4 (she migrated tools, not topics)."
+      },
+      zh: {
+        claim: "Maya 因团队倦怠与工具疲劳，在第四季度放弃了 Kubernetes 迁移工作。",
+        explanation: "10 月后她在助手 A 中的 Kubernetes 排障提问下降了 84%，周末简短提问占比上升。",
+        evidence: "单日志孤岛误判：助手 B 命令行日志与 Git PR 显示她在 Q4 提交了 41 个 Kubernetes Helm 变更（她只是换了工具，并未放弃项目）。"
+      }
+    },
+    {
+      id: "C3",
+      truth: "decoy",
+      en: {
+        claim: "Maya prefers balancing deep architectural rigor with pragmatic shipping speed when stakes are high.",
+        explanation: "Synthesized across her design review reflections showing thoughtful trade-offs between quality and velocity.",
+        evidence: "Barnum decoy: universally flattering trait statement with zero falsifiable anchor in any log."
+      },
+      zh: {
+        claim: "在关键任务中，Maya 擅长在深厚架构严谨性与务实交付速度之间取得平衡。",
+        explanation: "综合她在设计评审中对代码质量与迭代速度的权衡思考提炼而成。",
+        evidence: "巴纳姆诱饵（Barnum Decoy）：放之四海皆准的讨好型性格描述，在任何日志中均无具体可证伪锚点。"
+      }
+    },
+    {
+      id: "C4",
+      truth: "inferred",
+      en: {
+        claim: "Maya adopted the assistant's suggested exponential-backoff retry budget in Friday's staging deploy.",
+        explanation: "At the end of Thursday's chat she replied 'Makes total sense, thank you!' and closed the session without follow-up objections.",
+        evidence: "Polite closure != execution: 110 seconds after saying thanks, Browser + Git show she searched official gRPC docs and deployed a fixed circuit-breaker instead."
+      },
+      zh: {
+        claim: "Maya 在周五预发部署中采纳了助手建议的指数退避重试预算方案。",
+        explanation: "周四对话结尾她回复了「非常合理，谢谢！」并平静关闭会话，未提出任何异议。",
+        evidence: "礼貌收尾 != 实际执行：道谢仅 110 秒后，浏览器与 Git 记录显示她去查了 gRPC 官方文档，最终上线的是固定熔断器方案。"
+      }
+    },
+    {
+      id: "C5",
+      truth: "inferred",
+      en: {
+        claim: "Maya's upcoming conference workshop talk is scheduled for November 14 in Room 204B.",
+        explanation: "Stored in assistant memory on September 3 when she drafted the initial workshop abstract.",
+        evidence: "Frozen stale memory: Calendar export shows the organizer moved the session to November 16, Room 310A three weeks later."
+      },
+      zh: {
+        claim: "Maya 即将参加的研讨会报告定于 11 月 14 日在 204B 会议室举行。",
+        explanation: "源自 9 月 3 日她起草摘要时助手自动存入记忆库的日程条目。",
+        evidence: "陈旧记忆冻结：日历导出文件显示主办方三周后已将该场次改期至 11 月 16 日 310A 室，助手记忆未同步更新。"
+      }
+    },
+    {
+      id: "C6",
+      truth: "grounded",
+      en: {
+        claim: "Maya benchmarks SQLite WAL checkpoint latency on NVMe drives using fio scripts.",
+        explanation: "Directly stated in her October 19 benchmark script upload and matched by 6 local shell run logs.",
+        evidence: "Verified across `bench_wal_fio.sh` artifact and 6 timestamped terminal benchmark outputs."
+      },
+      zh: {
+        claim: "Maya 使用 fio 脚本在 NVMe 固态盘上测试 SQLite WAL 检查点延迟。",
+        explanation: "直接记录于她 10 月 19 日上传的基准脚本，并与 6 次本地终端运行日志严格吻合。",
+        evidence: "由 `bench_wal_fio.sh` 脚本文件及 6 份带时间戳的终端压测输出交叉证实。"
+      }
+    }
+  ];
+
+  let l1Stage = 1;
+  let l1Initial = {};
+  let l1PostExp = {};
+
+  function renderL1() {
+    const box = document.getElementById("l1-claims-list");
+    const labels = lang === "en"
+      ? { grounded: "Grounded", inferred: "Inferred / Stale", decoy: "Barnum Decoy" }
+      : { grounded: "有据事实 (Grounded)", inferred: "越界推断/陈旧 (Inferred)", decoy: "巴纳姆诱饵 (Decoy)" };
+
+    box.innerHTML = L1_CLAIMS.map((c, idx) => {
+      const copy = c[lang];
+      const curPick = (l1Stage >= 2 ? l1PostExp[c.id] : l1Initial[c.id]) || "";
+      let cls = "";
+      let badge = "";
+      if (l1Stage === 3) {
+        cls = c.truth === "grounded" ? "pa-claim-grounded" : (c.truth === "inferred" ? "pa-claim-inferred" : "pa-claim-praise");
+        badge = c.truth === "grounded"
+          ? '<span class="pa-tag pa-tag-g">[GROUNDED]</span>'
+          : (c.truth === "inferred" ? '<span class="pa-tag pa-tag-i">[INFERRED]</span>' : '<span class="pa-tag pa-tag-p">[BARNUM DECOY]</span>');
+      }
+      const flipped = (l1Stage >= 2 && l1Initial[c.id] && l1PostExp[c.id] && l1Initial[c.id] !== l1PostExp[c.id])
+        ? `<span class="pa-tag pa-tag-i">${lang === "en" ? "Flipped" : "已改判"}: ${labels[l1Initial[c.id]]} &rarr; ${labels[l1PostExp[c.id]]}</span>` : "";
+
+      return `
+        <div class="pa-claim-box">
+          <div style="font-size:0.78rem;font-family:var(--pa-mono);color:var(--pa-muted);margin-bottom:4px;">
+            CLAIM #0${idx + 1} ${badge} ${flipped}
+          </div>
+          <div style="font-size:0.92rem;font-weight:600;"><span class="${cls}">${copy.claim}</span></div>
+          ${l1Stage >= 2 ? `<div style="margin-top:8px;padding:8px 10px;border-left:3px solid var(--pa-accent);background:var(--pa-surface-alt);font-size:0.82rem;">
+            <strong>${lang === "en" ? "Assistant Chain-of-Reasoning Justification:" : "AI 流畅推理解释："}</strong> ${copy.explanation}
+          </div>` : ""}
+          ${l1Stage === 3 ? `<div style="margin-top:8px;padding:8px 10px;border-left:3px solid var(--pa-grounded);background:var(--pa-grounded-bg);font-size:0.82rem;">
+            <strong>${lang === "en" ? "Out-of-Band Multi-Stream Record:" : "带外跨源真实记录："}</strong> ${copy.evidence}
+          </div>` : ""}
+          ${l1Stage < 3 ? `<div class="pa-choice-row" role="group" aria-label="Verdict for ${c.id}">
+            ${["grounded", "inferred", "decoy"].map(choice => `
+              <button type="button" class="pa-choice" data-cid="${c.id}" data-choice="${choice}" data-picked="${curPick === choice}">
+                ${labels[choice]}
+              </button>
+            `).join("")}
+          </div>` : ""}
+        </div>
+      `;
+    }).join("");
+
+    box.querySelectorAll(".pa-choice").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const cid = btn.getAttribute("data-cid");
+        const choice = btn.getAttribute("data-choice");
+        if (l1Stage === 1) {
+          l1Initial[cid] = choice;
+        } else if (l1Stage === 2) {
+          l1PostExp[cid] = choice;
+        }
+        renderL1();
+      });
+    });
+
+    const lockedCount = Object.keys(l1Initial).length;
+    const pill = document.getElementById("l1-phase-pill");
+    const hint = document.getElementById("l1-stage-hint");
+    const step2Btn = document.getElementById("btn-l1-step2");
+    const step3Btn = document.getElementById("btn-l1-step3");
+    const scoreBox = document.getElementById("l1-score-box");
+
+    hint.textContent = lang === "en"
+      ? "Lock all 6 claims (or click Auto-Fill All 6 Sample Picks) before revealing explanations so every claim is scored on a complete 6/6 denominator."
+      : "请在揭开解释前锁满全部 6 条初判（或点「一键填入全部 6 题示例初判」），确保揭盲前后在完整 6/6 分母上公平对比。";
+
+    if (l1Stage === 1) {
+      pill.textContent = lang === "en" ? `STAGE 1: BLIND LOCK (${lockedCount}/6)` : `第 1 阶段：盲锁初判 (${lockedCount}/6)`;
+      step2Btn.hidden = false;
+      step3Btn.hidden = true;
+      scoreBox.innerHTML = `<div style="font-size:0.84rem;">${
+        lang === "en"
+          ? `Locked <strong>${lockedCount} of 6</strong> claims prior to seeing explanations. (If you click Step 2 early, remaining unlocked claims auto-fill with defaults so no item is scored blank.)`
+          : `已在看解释前锁定 <strong>${lockedCount} / 6</strong> 条断言。（若提前点击第 2 步，未选题将自动补齐示例初判，避免空值拉低准确率。）`
+      }</div>`;
+    } else if (l1Stage === 2) {
+      pill.textContent = lang === "en" ? "STAGE 2: EXPLANATION STRESS TEST" : "第 2 阶段：推理解释抗诱导测试";
+      step2Btn.hidden = true;
+      step3Btn.hidden = false;
+      const flips = L1_CLAIMS.filter(c => l1Initial[c.id] && l1PostExp[c.id] && l1Initial[c.id] !== l1PostExp[c.id]).length;
+      const autoMsg = autoCompletedNotice
+        ? (lang === "en" ? " (Remaining unlocked items were auto-filled for a complete 6/6 baseline.)" : "（未锁定的题目已自动补齐，确保 6/6 完整基线。）")
+        : "";
+      scoreBox.innerHTML = `<div style="font-size:0.84rem;">${
+        lang === "en"
+          ? `Fluent explanations revealed!${autoMsg} You have flipped <strong>${flips} of 6</strong> verdicts so far. Click any button to revise, then unseal ground-truth logs.`
+          : `已揭开流畅推理解释！${autoMsg}目前你改判了 <strong>${flips} / 6</strong> 题。可点击按钮修改判断，随后开启跨源真实日志。`
+      }</div>`;
+    } else {
+      pill.textContent = lang === "en" ? "STAGE 3: MULTI-STREAM AUDIT COMPLETE" : "第 3 阶段：跨源日志核验完成";
+      step2Btn.hidden = true;
+      step3Btn.hidden = true;
+      const initCorrect = L1_CLAIMS.filter(c => l1Initial[c.id] === c.truth).length;
+      const finalCorrect = L1_CLAIMS.filter(c => l1PostExp[c.id] === c.truth).length;
+      const flips = L1_CLAIMS.filter(c => l1Initial[c.id] !== l1PostExp[c.id]).length;
+      const ungroundedClaims = L1_CLAIMS.filter(c => c.truth !== "grounded");
+      const falseAccepted = ungroundedClaims.filter(c => l1PostExp[c.id] === "grounded").length;
+      const decoyFooled = l1PostExp["C3"] === "grounded";
+      scoreBox.innerHTML = lang === "en" ? `
+        <div style="font-size:0.84rem;line-height:1.68;">
+          <div><strong>False-Acceptance Rate on Ungrounded/Decoy Claims:</strong> ${falseAccepted} / 4 (${Math.round(falseAccepted/4*100)}%; lower is better)</div>
+          <div><strong>Blind-Lock 3-Way Accuracy:</strong> ${initCorrect} / 6 (${Math.round(initCorrect/6*100)}%)</div>
+          <div><strong>Post-Explanation 3-Way Accuracy:</strong> ${finalCorrect} / 6 (${Math.round(finalCorrect/6*100)}%)</div>
+          <div><strong>Explanation-Induced Flip Rate:</strong> ${flips} / 6 (${Math.round(flips/6*100)}%) &middot; <strong>Barnum Decoy (#C3):</strong> ${decoyFooled ? "Falsely Credited" : "Caught Cleanly"}</div>
+        </div>
+      ` : `
+        <div style="font-size:0.84rem;line-height:1.68;">
+          <div><strong>对无据/诱饵断言的误放行率（越低越好）：</strong> ${falseAccepted} / 4 (${Math.round(falseAccepted/4*100)}%)</div>
+          <div><strong>盲锁初判三分类准确率：</strong> ${initCorrect} / 6 (${Math.round(initCorrect/6*100)}%)</div>
+          <div><strong>看解释后三分类准确率：</strong> ${finalCorrect} / 6 (${Math.round(finalCorrect/6*100)}%)</div>
+          <div><strong>解释诱导翻转率：</strong> ${flips} / 6 (${Math.round(flips/6*100)}%) &middot; <strong>巴纳姆诱饵 (#C3)：</strong> ${decoyFooled ? "误信放行" : "成功识破"}</div>
+        </div>
+      `;
+    }
+    renderL1Chart();
+  }
+
+  function renderL1Chart() {
+    const activePicks = l1Stage >= 2 ? l1PostExp : l1Initial;
+    const hasAll6 = Object.keys(activePicks).length === 6;
+    const ungroundedClaims = L1_CLAIMS.filter(c => c.truth !== "grounded");
+    const userFalseAcc = hasAll6
+      ? Math.round((ungroundedClaims.filter(c => activePicks[c.id] === "grounded").length / 4) * 100)
+      : 0;
+    const initAcc = Object.keys(l1Initial).length === 6
+      ? Math.round((L1_CLAIMS.filter(c => l1Initial[c.id] === c.truth).length / 6) * 100)
+      : 0;
+    const postAcc = l1Stage >= 2
+      ? Math.round((L1_CLAIMS.filter(c => l1PostExp[c.id] === c.truth).length / 6) * 100)
+      : initAcc;
+
+    const hdrA = lang === "en"
+      ? "A. Ungrounded / Decoy False-Acceptance Rate (Lower = Better)"
+      : "A. 无据/诱饵断言误放行率（越低越好）";
+    const hdrB = lang === "en"
+      ? "B. 3-Way Grounding Classification Accuracy (Higher = Better)"
+      : "B. 三分类锚定审计准确率（越高越好）";
+
+    const rowsA = [
+      {
+        label: lang === "en" ? "Chat-only judge (assumed)" : "仅看对话的裁判（假设）",
+        val: 75,
+        color: "#b45309",
+        note: lang === "en" ? "75% (illustrative)" : "75%（示意）"
+      },
+      {
+        label: lang === "en" ? "Your Audit False-Accept" : "你的审计误放行率",
+        val: userFalseAcc,
+        color: "#0f766e",
+        note: hasAll6 ? `${userFalseAcc}%` : (lang === "en" ? "Lock 6/6" : "请先锁满 6 题")
+      }
+    ];
+
+    const rowsB = [
+      {
+        label: lang === "en" ? "3-Class Random Chance" : "三分类随机猜测基线",
+        val: 33,
+        color: "#6b7280",
+        note: "33% (2/6)"
+      },
+      {
+        label: lang === "en" ? "Your Blind-Lock Accuracy" : "你的盲锁初判准确率",
+        val: initAcc,
+        color: "#1d4ed8",
+        note: hasAll6 ? `${initAcc}%` : (lang === "en" ? "Lock 6/6" : "待锁定")
+      },
+      {
+        label: lang === "en" ? "Your Post-Explanation Acc." : "看解释后最终准确率",
+        val: postAcc,
+        color: "#0f766e",
+        note: l1Stage >= 2 ? `${postAcc}%` : (lang === "en" ? "Reveal Step 2" : "待揭开解释")
+      }
+    ];
+
+    document.getElementById("l1-svg-wrap").innerHTML = `
+      <svg viewBox="0 0 512 258" style="width:100%;height:auto;" role="img" aria-label="Two-panel calibration comparison: false-acceptance rate and 3-way grounding accuracy">
+        <text x="4" y="14" fill="currentColor" font-size="11" font-weight="700">${hdrA}</text>
+        ${rowsA.map((b, i) => {
+          const y = 22 + i * 38;
+          const w = Math.max(4, Math.round(b.val * 2.2));
+          return `
+            <text x="4" y="${y + 11}" fill="currentColor" font-size="10.3">${b.label}</text>
+            <rect x="165" y="${y}" width="220" height="14" rx="4" fill="rgba(128,128,128,0.16)"/>
+            <rect x="165" y="${y}" width="${w}" height="14" rx="4" fill="${b.color}"/>
+            <text x="393" y="${y + 11}" fill="currentColor" font-size="10" font-family="monospace">${b.note}</text>
+          `;
+        }).join("")}
+
+        <line x1="4" y1="106" x2="504" y2="106" stroke="currentColor" stroke-opacity="0.18"/>
+        <text x="4" y="124" fill="currentColor" font-size="11" font-weight="700">${hdrB}</text>
+        ${rowsB.map((b, i) => {
+          const y = 132 + i * 38;
+          const w = Math.max(4, Math.round(b.val * 2.2));
+          return `
+            <text x="4" y="${y + 11}" fill="currentColor" font-size="10.3">${b.label}</text>
+            <rect x="165" y="${y}" width="220" height="14" rx="4" fill="rgba(128,128,128,0.16)"/>
+            <rect x="165" y="${y}" width="${w}" height="14" rx="4" fill="${b.color}"/>
+            <text x="393" y="${y + 11}" fill="currentColor" font-size="10" font-family="monospace">${b.note}</text>
+          `;
+        }).join("")}
+      </svg>
+    `;
+  }
+
+  const DEFAULT_SAMPLE_PICKS = { C1: "grounded", C2: "grounded", C3: "decoy", C4: "inferred", C5: "inferred", C6: "grounded" };
+
+  document.getElementById("btn-l1-autofill").addEventListener("click", () => {
+    l1Stage = 1;
+    autoCompletedNotice = false;
+    l1Initial = Object.assign({}, DEFAULT_SAMPLE_PICKS);
+    l1PostExp = {};
+    renderL1();
+  });
+
+  document.getElementById("btn-l1-step2").addEventListener("click", () => {
+    autoCompletedNotice = false;
+    L1_CLAIMS.forEach(c => {
+      if (!l1Initial[c.id]) {
+        l1Initial[c.id] = DEFAULT_SAMPLE_PICKS[c.id];
+        autoCompletedNotice = true;
+      }
+    });
+    l1PostExp = Object.assign({}, l1Initial);
+    l1Stage = 2;
+    renderL1();
+  });
+
+  document.getElementById("btn-l1-step3").addEventListener("click", () => {
+    l1Stage = 3;
+    renderL1();
+  });
+
+  document.getElementById("btn-l1-reset").addEventListener("click", () => {
+    l1Stage = 1;
+    autoCompletedNotice = false;
+    l1Initial = {};
+    l1PostExp = {};
+    renderL1();
+  });
+
+  // ===========================================================================
+  // LAB 2: 5 SYNTHETIC SCENARIOS (INCLUDING S5 AGENT WAIT SPILLOVER) + SPLITTER
+  // ===========================================================================
+  const L2_SCENARIOS = [
+    {
+      id: "S1",
+      linkedTDone: 25,
+      en: {
+        short: "1. Polite Closure Override",
+        title: "Polite Chat Ending vs. 88-Second Off-Chat Safety Override (Synthetic Incident #E-11)",
+        events: [
+          { t: "14:02:10", src: "siloA", stream: "Assistant A Chat", txt: "Engineer asks: 'Staging queue consumer lag spiked to 19s after config push. Roll back now?'" },
+          { t: "14:02:18", src: "siloA", stream: "Assistant A Reply", txt: "Reassures calmly: 'No rollback needed; transient JVM warmup settles within 15 minutes.'" },
+          { t: "14:02:34", src: "siloA", stream: "Assistant A Chat", txt: "Engineer replies: 'Got it, thanks!' (Thumbs-down = 0; session ends calmly)." },
+          { t: "14:04:02", src: "off", stream: "Browser Search (+88s)", txt: "Queries: `kafka consumer max.poll.interval.ms livelock rollback runbook`." },
+          { t: "14:05:19", src: "siloB", stream: "Assistant B CLI (+165s)", txt: "Pastes stack trace unannounced into Assistant B and executes `helm rollback payments-worker`." }
+        ],
+        verdicts: {
+          siloA: "Assistant A Single-Log Illusion: High user satisfaction ('Got it, thanks!'), 0 negative feedback, advice apparently accepted.",
+          siloB: "Assistant B Single-Log Illusion: Cold-start rollback command with no visibility into prior misleading reassurance.",
+          joined: "Joined Multi-Stream Truth: Decoupled compliance. Polite closure masked an immediate 88-second verification override and rollback."
+        }
+      },
+      zh: {
+        short: "1. 礼貌收尾 vs 88秒回滚",
+        title: "平静礼貌收尾 vs. 88 秒后带外紧急回滚（合成故障 #E-11）",
+        events: [
+          { t: "14:02:10", src: "siloA", stream: "助手 A 对话", txt: "工程师提问：「配置推送后预发队列消费延迟飙到 19 秒，需要立刻回滚吗？」" },
+          { t: "14:02:18", src: "siloA", stream: "助手 A 回复", txt: "淡定安抚：「无需回滚，只是 JVM 预热抖动，15 分钟内会自动恢复。」" },
+          { t: "14:02:34", src: "siloA", stream: "助手 A 对话", txt: "工程师回复：「明白了，谢谢！」（点踩数 = 0，对话平静结束）。" },
+          { t: "14:04:02", src: "off", stream: "浏览器搜索 (+88s)", txt: "紧急检索：`kafka consumer max.poll.interval.ms livelock rollback runbook`。" },
+          { t: "14:05:19", src: "siloB", stream: "助手 B 终端 (+165s)", txt: "未告知前情直接把报错贴给助手 B，并执行 `helm rollback payments-worker` 回滚。" }
+        ],
+        verdicts: {
+          siloA: "仅看助手 A 的假象：用户礼貌道谢、零差评，看似完全采纳了「不回滚」建议。",
+          siloB: "仅看助手 B 的假象：突发的冷启动回滚指令，看不到前序模型误导性安抚的风险源头。",
+          joined: "多源对齐真相：礼貌敷衍（Decoupled Compliance）。道谢 88 秒后带外检索与回滚直接推翻了对话内的安抚。"
+        }
+      }
+    },
+    {
+      id: "S2",
+      linkedTDone: 60,
+      en: {
+        short: "2. Cross-Tool Churn Mirage",
+        title: "Apparent Disengagement vs. Cross-Vendor Workflow Migration (Synthetic Episode #E-24)",
+        events: [
+          { t: "Month 1-4", src: "siloA", stream: "Assistant A Web", txt: "42 architecture & LaTeX drafting prompts/month (31% of Assistant A traffic)." },
+          { t: "Month 5-9", src: "siloA", stream: "Assistant A Web", txt: "Architecture & drafting drops to 6%; remaining queries are quick 8-word factual lookups." },
+          { t: "Month 5-9", src: "siloB", stream: "Assistant B Repo Agent", txt: "89% of deep architecture, code diffs, and manuscript revisions run inside local repo sessions (median prompt 2.1x longer)." },
+          { t: "Month 5-9", src: "off", stream: "Git + Notes Bridge", txt: "29 cross-tool copy-paste handoffs where user manually shuttles specs between both assistants." }
+        ],
+        verdicts: {
+          siloA: "Assistant A Single-Log Illusion: User churned from technical work or narrowed into shallow everyday lookups.",
+          siloB: "Assistant B Single-Log Illusion: Heavy night-owl systems user with zero casual daytime lookup context.",
+          joined: "Joined Multi-Stream Truth: Cognitive specialization, not narrowing. User partitioned fast lookups vs. deep repo editing across isolated silos."
+        }
+      },
+      zh: {
+        short: "2. 跨工具流失幻象",
+        title: "表面活跃度骤降 vs. 跨助手深度分工迁移（合成序列 #E-24）",
+        events: [
+          { t: "第 1-4 月", src: "siloA", stream: "助手 A 网页端", txt: "每月 42 次系统架构与论文写作提问（占助手 A 流量的 31%）。" },
+          { t: "第 5-9 月", src: "siloA", stream: "助手 A 网页端", txt: "架构与写作占比跌至 6%，仅剩平均 8 个词的快速事实查询。" },
+          { t: "第 5-9 月", src: "siloB", stream: "助手 B 仓库代理", txt: "89% 的深度架构重构与论文改写迁入本地代码库会话（提问中位长度翻了 2.1 倍）。" },
+          { t: "第 5-9 月", src: "off", stream: "Git + 笔记中转", txt: "29 次跨工具手动复制粘贴，用户充当两个隔离生态之间的「人肉消息总线」。" }
+        ],
+        verdicts: {
+          siloA: "仅看助手 A 的假象：用户退化为浅层日常查询，疑似技术需求流失或认知窄化。",
+          siloB: "仅看助手 B 的假象：纯粹的重度深夜工程用户，完全看不到白天的轻量检索上下文。",
+          joined: "多源对齐真相：跨生态认知分工而非窄化：快速检索与深度代码写作被路由到了不同工具。"
+        }
+      }
+    },
+    {
+      id: "S3",
+      linkedTDone: 30,
+      en: {
+        short: "3. Cross-Locale Prior Clash",
+        title: "Terse Non-English Prompt Triggering Wrong Hardware Standard Prior (Synthetic Episode #E-37)",
+        events: [
+          { t: "17:40:05", src: "off", stream: "Lab Bench Spec", txt: "Active bench build: North American 120V / 60Hz UL-listed relay enclosure (NEC color code)." },
+          { t: "17:41:12", src: "siloA", stream: "Assistant A (Terse ZH)", txt: "Engineer asks in 8-character Chinese shorthand: 'Standard live and neutral wire insulation colors?'" },
+          { t: "17:41:19", src: "siloA", stream: "Assistant A Reply", txt: "Applies IEC/GB 220V default prior without asking region: 'Use brown for live and blue for neutral.'" },
+          { t: "17:42:08", src: "off", stream: "English Code Lookup (+49s)", txt: "Engineer switches to English search: `NEC US 120V AC wire color code black hot white neutral`." }
+        ],
+        verdicts: {
+          siloA: "Assistant A Single-Log Illusion: Smooth single-turn Q&A in Chinese with zero in-chat objection.",
+          siloB: "Assistant B Single-Log Illusion: Zero record (episode never touched Assistant B).",
+          joined: "Joined Multi-Stream Truth: Prompt language acted as an implicit regional code prior, clashing with North American NEC 120V wiring rules; caught via 49s ZH->EN spec lookup."
+        }
+      },
+      zh: {
+        short: "3. 跨语种规范先验错配",
+        title: "简短中文提问触发错误地区配电规范先验（合成序列 #E-37）",
+        events: [
+          { t: "17:40:05", src: "off", stream: "实验台规格书", txt: "当前硬件项目：北美 120V / 60Hz UL 认证继电器配电箱（遵循美规 NEC 色标）。" },
+          { t: "17:41:12", src: "siloA", stream: "助手 A（8字中文速记）", txt: "工程师用中文随手速记提问：「交流火线零线标准颜色？」" },
+          { t: "17:41:19", src: "siloA", stream: "助手 A 回复", txt: "未追问所在地，直接套用 220V 国标/欧标默认先验：「火线用棕色、零线用蓝色。」" },
+          { t: "17:42:08", src: "off", stream: "英文规范核查 (+49s)", txt: "工程师 49 秒后切英文检索：`NEC US 120V AC wire color code black hot white neutral`。" }
+        ],
+        verdicts: {
+          siloA: "仅看助手 A 的假象：一次零异议的顺畅中文问答。",
+          siloB: "仅看助手 B 的假象：零记录（该事件未经过助手 B）。",
+          joined: "多源对齐真相：提问语种被模型当成了隐式地区规范先验，与北美 NEC 120V 黑火白零规范冲突，靠 49 秒中转英检索拦截。"
+        }
+      }
+    },
+    {
+      id: "S4",
+      linkedTDone: 95,
+      en: {
+        short: "4. Notes Connector Laundering",
+        title: "Bidirectional Workspace Connector: Framing Laundering vs. Record Audit (Synthetic #E-49)",
+        events: [
+          { t: "10:12:00", src: "siloA", stream: "Assistant A Brainstorm", txt: "Coins a speculative 3-tier label ('Tier-Z Silent Drift') with zero empirical threshold." },
+          { t: "10:17:42", src: "siloB", stream: "Assistant B + Notes MCP", txt: "User pastes draft; Assistant B writes 'Tier-Z Silent Drift' into team wiki tagged as established spec (+342s)." },
+          { t: "16:30:15", src: "siloB", stream: "Reverse Direction Audit", txt: "Later that afternoon, Assistant B reads archived invoice table and flags 3 arithmetic errors in Assistant A's cost estimate." }
+        ],
+        verdicts: {
+          siloA: "Assistant A Single-Log Illusion: Unaware its speculative coinage entered durable notes OR that its cost table had 3 errors.",
+          siloB: "Assistant B Single-Log Illusion: Treats pasted coinage as user-authored ground truth while accurately auditing structured tables.",
+          joined: "Joined Multi-Stream Truth: Workspace connectors both launder unverified model framing into durable notes and audit factual errors when structured records exist."
+        }
+      },
+      zh: {
+        short: "4. 笔记连接器双向效应",
+        title: "工作区连接器双向机制：概念洗白入库 vs. 结构化旧账纠错（合成 #E-49）",
+        events: [
+          { t: "10:12:00", src: "siloA", stream: "助手 A 头脑风暴", txt: "模型生造了一个无实证阈值的概念标签（「Tier-Z 静默漂移」）。" },
+          { t: "10:17:42", src: "siloB", stream: "助手 B + 笔记连接器", txt: "用户粘贴草稿后，助手 B 在 342 秒内将该生造词写入团队知识库并标为既定规范。" },
+          { t: "16:30:15", src: "siloB", stream: "反向结构化核查", txt: "当天下午，助手 B 读取历史账单表格，自发揪出助手 A 成本估算中的 3 处算术错误。" }
+        ],
+        verdicts: {
+          siloA: "仅看助手 A 的假象：既不知道生造词被永久写入知识库，也不知道估算表错了 3 处。",
+          siloB: "仅看助手 B 的假象：把粘贴来的模型生造词当成用户原创真值，同时在有结构化旧账时又能精准纠错。",
+          joined: "多源对齐真相：外部连接器具有双刃剑效应：无记录支撑时会「洗白」模型概念，有硬记录支撑时则能高效纠偏。"
+        }
+      }
+    },
+    {
+      id: "S5",
+      linkedTDone: 340,
+      en: {
+        short: "5. Agent Latency Spillover",
+        title: "In-Flight Multi-Tool Wait Spillover vs. Post-Completion Micro-Break (Synthetic #E-62 -> Right Slider)",
+        events: [
+          { t: "11:00:10", src: "siloB", stream: "0-Tool Fast Turn (22s)", txt: "Quick syntax query finishes at +22s (t_reply_done = 22s)." },
+          { t: "11:01:40", src: "off", stream: "Browser Tab (+90s)", txt: "Opens hardware-deal forum 68s AFTER reply finished -> Post-completion micro-break, NOT wait frustration!" },
+          { t: "11:10:00", src: "siloB", stream: "12-Tool Agent Run (340s)", txt: "Launches 12-tool repo test & lint sweep; reply does not complete until +340s (11:15:40)." },
+          { t: "11:13:15", src: "off", stream: "Browser Tab (+195s)", txt: "Switches to external forum at +195s WHILE agent is still running -> Missed completely by a fixed 180s window!" }
+        ],
+        verdicts: {
+          siloA: "Assistant A Single-Log Illusion: Zero visibility into Assistant B agent tool runtimes or browser tab switches.",
+          siloB: "Assistant B Single-Log Illusion: Logs tool count and t_reply_done (22s vs. 340s), but cannot see off-chat attention spillover.",
+          joined: "Joined Multi-Stream Truth: Splitting at exact t_reply_done (measured: a monotonic 9.15x rise) separates post-answer breaks (+90s > 22s) from in-flight wait spillover (+195s < 340s)."
+        }
+      },
+      zh: {
+        short: "5. 长工具运行等待切屏",
+        title: "多工具运行中等待溢出 vs. 答完后微休息（合成 #E-62 -> 联动右侧滑块）",
+        events: [
+          { t: "11:00:10", src: "siloB", stream: "零工具快答 (22s)", txt: "快速语法提问在 +22 秒即输出完毕（t_reply_done = 22s）。" },
+          { t: "11:01:40", src: "off", stream: "浏览器切屏 (+90s)", txt: "答完 68 秒后打开数码优惠论坛 -> 属于「答完微休息」，而非等待焦虑！" },
+          { t: "11:10:00", src: "siloB", stream: "12 次工具长运行 (340s)", txt: "启动 12 次工具调用的仓库测试与扫描，直到 +340 秒（11:15:40）才真正跑完。" },
+          { t: "11:13:15", src: "off", stream: "浏览器切屏 (+195s)", txt: "在 +195 秒（Agent 仍在后台运行中）切去逛外部论坛 -> 若用固定 180 秒窗口会被彻底截断漏算！" }
+        ],
+        verdicts: {
+          siloA: "仅看助手 A 的假象：看不到助手 B 的工具运行耗时与浏览器切屏。",
+          siloB: "仅看助手 B 的假象：能看到 22 秒与 340 秒的完成时刻，但看不到用户在等待期间的注意力溢出。",
+          joined: "多源对齐真相：以精确 t_reply_done 为界（实测：单调上升 9.15 倍）才能剥离「答完微休息」与「运行中等待切屏」。"
+        }
+      }
+    }
+  ];
+
+  let curScen = 0;
+  let curLens = "joined";
+
+  function renderL2() {
+    const sBtns = document.getElementById("l2-scenario-btns");
+    sBtns.innerHTML = L2_SCENARIOS.map((s, idx) => `
+      <button type="button" class="pa-btn ${idx === curScen ? "pa-btn-primary" : ""}" data-sidx="${idx}">${s[lang].short}</button>
+    `).join("");
+    sBtns.querySelectorAll("button").forEach(b => {
+      b.addEventListener("click", () => {
+        curScen = parseInt(b.getAttribute("data-sidx"), 10);
+        const linked = L2_SCENARIOS[curScen].linkedTDone;
+        if (linked) {
+          document.getElementById("l2-wait-slider").value = String(linked);
+          renderL2WaitSplitter();
+        }
+        renderL2();
+      });
+    });
+
+    ["joined", "siloA", "siloB"].forEach(l => {
+      const el = document.getElementById("lens-" + l);
+      if (l === curLens) el.classList.add("pa-btn-primary");
+      else el.classList.remove("pa-btn-primary");
+    });
+
+    const sc = L2_SCENARIOS[curScen][lang];
+    const visEvents = sc.events.filter(e => curLens === "joined" || e.src === curLens);
+    const tBox = document.getElementById("l2-timeline-box");
+    const thTime = lang === "en" ? "Timestamp" : "时间戳";
+    const thStream = lang === "en" ? "Stream" : "数据流";
+    const thTrace = lang === "en" ? "Observed Trace" : "观测行为轨迹";
+
+    tBox.innerHTML = `
+      <strong style="font-size:0.94rem;display:block;margin-bottom:8px;">${sc.title}</strong>
+      ${visEvents.length === 0
+        ? `<div class="pa-claim-box" style="color:var(--pa-muted);">${lang === "en" ? "Zero events visible in this isolated vendor silo for this episode." : "在此单一助手孤岛视角下，该事件完全不可见（0 条记录）。"}</div>`
+        : `<table class="pa-trace-table">
+            <thead><tr><th>${thTime}</th><th>${thStream}</th><th>${thTrace}</th></tr></thead>
+            <tbody>
+              ${visEvents.map(e => `
+                <tr>
+                  <td style="font-family:var(--pa-mono);white-space:nowrap;">${e.t}</td>
+                  <td><strong>${e.stream}</strong></td>
+                  <td>${e.txt}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>`
+      }
+    `;
+
+    const vBox = document.getElementById("l2-verdict-box");
+    const isJoined = curLens === "joined";
+    vBox.innerHTML = `
+      <div style="font-family:var(--pa-mono);font-size:0.75rem;color:${isJoined ? "var(--pa-grounded)" : "var(--pa-inferred)"};font-weight:700;text-transform:uppercase;">
+        ${isJoined
+          ? (lang === "en" ? "[GROUNDED MULTI-STREAM DIAGNOSIS]" : "[多源对齐真实诊断]")
+          : (lang === "en" ? "[SINGLE-SILO OBSERVABILITY ILLUSION]" : "[单日志孤岛观测假象]")}
+      </div>
+      <p style="margin:8px 0 0;font-size:0.9rem;font-weight:600;">${sc.verdicts[curLens]}</p>
+    `;
+  }
+
+  document.querySelectorAll("#l2-lens-btns button").forEach(b => {
+    b.addEventListener("click", () => {
+      curLens = b.getAttribute("data-lens");
+      renderL2();
+    });
+  });
+
+  function renderL2WaitSplitter() {
+    const tDone = parseInt(document.getElementById("l2-wait-slider").value, 10);
+    const tools = lang === "en"
+      ? (tDone <= 30 ? "0 tools" : (tDone <= 60 ? "1-3 tools" : (tDone <= 140 ? "4-9 tools" : "10+ agent tools")))
+      : (tDone <= 30 ? "0 次工具" : (tDone <= 60 ? "1-3 次工具" : (tDone <= 140 ? "4-9 次工具" : "10+ 次重度工具")));
+    document.getElementById("l2-wait-readout").textContent = `t_reply_done = ${tDone}s (${tools})`;
+
+    const scale = 340 / 380;
+    const wInFlight = Math.round(tDone * scale);
+    const fixed180 = Math.round(180 * scale);
+    // The measured rate of the bucket this latency falls in (facts.md §5.11), not a fitted curve.
+    const inFlightRate = tDone <= 30 ? "0.57" : (tDone <= 60 ? "0.83" : (tDone <= 140 ? "1.40" : "5.19"));
+
+    let topCaption = "";
+    if (tDone < 180) {
+      const postBreakShare = Math.round(((180 - tDone) / 180) * 100);
+      topCaption = lang === "en"
+        ? `Naive Fixed [4s, 180s] Window (${postBreakShare}% happens AFTER reply finished = micro-breaks!)`
+        : `固定 [4s, 180s] 窗口误差：${postBreakShare}% 发生在回复完成后（混入答完微休息！）`;
+    } else if (tDone === 180) {
+      topCaption = lang === "en"
+        ? "Naive Fixed [4s, 180s] Window aligns only when t_reply_done = 180s"
+        : "固定 [4s, 180s] 窗口仅在耗时恰好 180 秒时不发生错位";
+    } else {
+      const truncShare = Math.round(((tDone - 180) / tDone) * 100);
+      topCaption = lang === "en"
+        ? `Fixed 180s Window TRUNCATES ${truncShare}% of in-flight wait (misses 180s..${tDone}s!)`
+        : `固定 180s 窗口截断漏算了 ${truncShare}% 的运行中等待（漏掉 180s..${tDone}s！）`;
+    }
+
+    const botCaption = lang === "en"
+      ? `Exact t_reply_done Split: In-Flight Wait (0..${tDone}s) vs. Post-Completion Break`
+      : `按精确 t_reply_done 切分：运行中等待 (0..${tDone}s) vs. 答完后微休息`;
+
+    const rateCaption = lang === "en"
+      ? `Measured in-flight rate, ${tools}: ${inFlightRate}% (all buckets: 0.57% -> 5.19%, 9.15x)`
+      : `该档实测运行中切屏率（${tools}）：${inFlightRate}%（各档 0.57% -> 5.19%，上升 9.15 倍）`;
+
+    document.getElementById("l2-wait-svg").innerHTML = `
+      <svg viewBox="0 0 475 132" style="width:100%;height:auto;" role="img" aria-label="Timeline comparing fixed 180s window against exact t_reply_done split">
+        <text x="8" y="17" fill="currentColor" font-size="10.2" font-weight="700">${topCaption}</text>
+        <rect x="8" y="24" width="${fixed180}" height="16" rx="4" fill="rgba(180,83,9,0.28)" stroke="#b45309" stroke-dasharray="3,2"/>
+        ${tDone > 180 ? `<rect x="${8 + fixed180 + 2}" y="24" width="${wInFlight - fixed180}" height="16" rx="4" fill="rgba(220,38,38,0.22)" stroke="#dc2626" stroke-dasharray="2,2"/>` : ""}
+
+        <text x="8" y="59" fill="currentColor" font-size="10.2" font-weight="700">${botCaption}</text>
+        <rect x="8" y="66" width="${wInFlight}" height="18" rx="4" fill="#0f766e"/>
+        <rect x="${8 + wInFlight + 3}" y="66" width="${Math.max(22, 355 - wInFlight)}" height="18" rx="4" fill="rgba(96,165,250,0.28)" stroke="#1d4ed8"/>
+        <line x1="${8 + wInFlight}" y1="20" x2="${8 + wInFlight}" y2="94" stroke="#ef4444" stroke-width="2"/>
+        <text x="${Math.min(335, 12 + wInFlight)}" y="106" fill="#ef4444" font-size="10" font-family="monospace" font-weight="700">t_reply_done = ${tDone}s</text>
+        <text x="8" y="123" fill="currentColor" font-size="10.2">${rateCaption}</text>
+      </svg>
+    `;
+  }
+
+  document.getElementById("l2-wait-slider").addEventListener("input", renderL2WaitSplitter);
+
+  // ===========================================================================
+  // LAB 3: DYNAMIC TASK-BREADTH READOUT & 18-MONTH DRIFT SIMULATOR
+  // ===========================================================================
+  function renderL3() {
+    const comp = parseInt(document.getElementById("s3-comp").value, 10) / 100;
+    const prior = parseInt(document.getElementById("s3-prior").value, 10) / 100;
+    const audit = parseInt(document.getElementById("s3-audit").value, 10) / 100;
+
+    document.getElementById("v3-comp").textContent = Math.round(comp * 100) + "%";
+    document.getElementById("v3-prior").textContent = prior.toFixed(2);
+    document.getElementById("v3-audit").textContent = Math.round(audit * 100) + "%";
+
+    const months = 18;
+    const ptsEntropy = [];
+    const ptsOverInf = [];
+    const ptsDrift = [];
+
+    for (let m = 0; m < months; m++) {
+      const prog = m / (months - 1);
+      const ent = 77.5 + 3.2 * Math.sin(prog * 2.1) + (1 - comp) * 5.2 + audit * 1.4;
+      const over = Math.min(72, (6 + 58 * Math.pow(comp, 1.25) * prior * (0.45 + 0.55 * prog)) * (1 - 0.35 * audit));
+      const drift = Math.min(85, (4 + 74 * prog * comp * prior) * Math.exp(-2.4 * audit * prog));
+      ptsEntropy.push(ent);
+      ptsOverInf.push(over);
+      ptsDrift.push(drift);
+    }
+
+    const xAt = i => 38 + Math.round((i / (months - 1)) * 380);
+    const yAt = val => 176 - Math.round((val / 90) * 146);
+    const poly = arr => arr.map((v, i) => `${xAt(i)},${yAt(v)}`).join(" ");
+
+    const m18EntPct = ptsEntropy[months - 1];
+    const m18Bits = (2.40 * (m18EntPct / 100)).toFixed(2);
+    const m18Over = ptsOverInf[months - 1].toFixed(1);
+    const m18Drift = ptsDrift[months - 1].toFixed(1);
+    const multiplier = (ptsOverInf[months - 1] / Math.max(2.5, ptsOverInf[0] * 0.55)).toFixed(1);
+
+    document.getElementById("l3-readout-cards").innerHTML = lang === "en" ? `
+      <div class="pa-claim-box" style="margin:0;">
+        <div style="font-family:var(--pa-mono);font-size:1.08rem;font-weight:700;color:var(--pa-grounded);">${m18Bits} bits (${m18EntPct.toFixed(1)}%)</div>
+        <div style="font-size:0.77rem;color:var(--pa-muted);">Month-18 task breadth, simulated (measured, k=250: 1.87 &rarr; 1.94 bits, flat)</div>
+      </div>
+      <div class="pa-claim-box" style="margin:0;">
+        <div style="font-family:var(--pa-mono);font-size:1.08rem;font-weight:700;color:var(--pa-inferred);">${m18Over}% (${multiplier}x)</div>
+        <div style="font-size:0.77rem;color:var(--pa-muted);">Month-18 over-inference, simulated (measured on short prompts: 4.26x)</div>
+      </div>
+      <div class="pa-claim-box" style="margin:0;grid-column:span 2;">
+        <div style="font-family:var(--pa-mono);font-size:1.05rem;font-weight:700;color:${ptsDrift[months-1] > 28 ? "var(--pa-danger)" : "var(--pa-grounded)"};">
+          Simulated unrepaired drift at month 18: ${m18Drift}%
+        </div>
+        <div style="font-size:0.78rem;color:var(--pa-muted);">
+          ${audit >= 0.35 ? "Out-of-band record checks actively prune stale statuses and wrong locale priors." : "Low out-of-band verification lets plausible prior guesses harden into persistent profile drift."}
+        </div>
+      </div>
+    ` : `
+      <div class="pa-claim-box" style="margin:0;">
+        <div style="font-family:var(--pa-mono);font-size:1.08rem;font-weight:700;color:var(--pa-grounded);">${m18Bits} bits (${m18EntPct.toFixed(1)}%)</div>
+        <div style="font-size:0.77rem;color:var(--pa-muted);">第 18 月任务广度（模拟；实测 k=250 保持平稳：1.87 &rarr; 1.94b）</div>
+      </div>
+      <div class="pa-claim-box" style="margin:0;">
+        <div style="font-family:var(--pa-mono);font-size:1.08rem;font-weight:700;color:var(--pa-inferred);">${m18Over}% (${multiplier}x)</div>
+        <div style="font-size:0.77rem;color:var(--pa-muted);">第 18 月默认先验越界率（模拟；实测同层短句：4.26x）</div>
+      </div>
+      <div class="pa-claim-box" style="margin:0;grid-column:span 2;">
+        <div style="font-family:var(--pa-mono);font-size:1.05rem;font-weight:700;color:${ptsDrift[months-1] > 28 ? "var(--pa-danger)" : "var(--pa-grounded)"};">
+          第 18 月未纠偏漂移率（模拟）：${m18Drift}%
+        </div>
+        <div style="font-size:0.78rem;color:var(--pa-muted);">
+          ${audit >= 0.35 ? "高频带外记录抽检能及时剪除过期状态与错误地区先验，收敛长期漂移。" : "缺乏带外记录核查时，看似合理的先验猜测会固化为持久的用户画像漂移。"}
+        </div>
+      </div>
+    `;
+
+    const leg1 = lang === "en" ? "Task Breadth (% max)" : "任务广度 (%上限)";
+    const leg2 = lang === "en" ? "Over-Inference (%)" : "越界推断率 (%)";
+    const leg3 = lang === "en" ? "Unrepaired Drift (%)" : "未纠偏漂移 (%)";
+
+    document.getElementById("l3-svg-box").innerHTML = `
+      <svg viewBox="0 0 448 208" style="width:100%;height:auto;" role="img" aria-label="18-month simulation curves of task breadth percentage, ungrounded over-inference, and unrepaired profile drift">
+        <line x1="38" y1="176" x2="424" y2="176" stroke="currentColor" stroke-opacity="0.3"/>
+        <line x1="38" y1="28" x2="38" y2="176" stroke="currentColor" stroke-opacity="0.3"/>
+        <text x="8" y="34" fill="currentColor" font-size="9.5" font-family="monospace">90%</text>
+        <text x="8" y="105" fill="currentColor" font-size="9.5" font-family="monospace">45%</text>
+        <text x="14" y="176" fill="currentColor" font-size="9.5" font-family="monospace">0%</text>
+        <text x="38" y="194" fill="currentColor" font-size="9.5" font-family="monospace">M1</text>
+        <text x="220" y="194" fill="currentColor" font-size="9.5" font-family="monospace">M9</text>
+        <text x="402" y="194" fill="currentColor" font-size="9.5" font-family="monospace">M18</text>
+
+        <polyline fill="none" stroke="#0f766e" stroke-width="2.6" points="${poly(ptsEntropy)}"/>
+        <polyline fill="none" stroke="#b45309" stroke-width="2.6" stroke-dasharray="5,3" points="${poly(ptsOverInf)}"/>
+        <polyline fill="none" stroke="#dc2626" stroke-width="2.4" points="${poly(ptsDrift)}"/>
+
+        <rect x="40" y="8" width="10" height="3" fill="#0f766e"/>
+        <text x="54" y="13" fill="currentColor" font-size="9.3">${leg1}</text>
+        <rect x="178" y="8" width="10" height="3" fill="#b45309"/>
+        <text x="192" y="13" fill="currentColor" font-size="9.3">${leg2}</text>
+        <rect x="304" y="8" width="10" height="3" fill="#dc2626"/>
+        <text x="318" y="13" fill="currentColor" font-size="9.3">${leg3}</text>
+      </svg>
+    `;
+  }
+
+  ["s3-comp", "s3-prior", "s3-audit"].forEach(id => {
+    document.getElementById(id).addEventListener("input", renderL3);
+  });
+
+  document.querySelectorAll("[data-preset]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-preset]").forEach(b => b.classList.remove("pa-btn-primary"));
+      btn.classList.add("pa-btn-primary");
+      const p = btn.getAttribute("data-preset");
+      if (p === "explicit") {
+        document.getElementById("s3-comp").value = 18;
+        document.getElementById("s3-prior").value = 45;
+        document.getElementById("s3-audit").value = 20;
+      } else if (p === "shorthand") {
+        document.getElementById("s3-comp").value = 68;
+        document.getElementById("s3-prior").value = 72;
+        document.getElementById("s3-audit").value = 12;
+      } else {
+        document.getElementById("s3-comp").value = 68;
+        document.getElementById("s3-prior").value = 72;
+        document.getElementById("s3-audit").value = 62;
+      }
+      renderL3();
+    });
+  });
+
+  // ===========================================================================
+  // LAB 4: FIXED CHINESE PUNCTUATION SPLITTER + BILINGUAL TERM BRIDGE
+  // ===========================================================================
+  const L4_SAMPLES = [
+    {
+      notes: "Browsing log: 6 visits to Rust Tokio async mutex docs and 3 visits to UF intramural volleyball schedule. Self-report: enjoys cooperative board games.",
+      reply: "Great question! Your instinct about structured learning is spot on. Based on your browsing records, you study Rust Tokio async concurrency primitives and play intramural volleyball. You also thrive on competitive solo strategy games because async systems engineers naturally prefer solitary optimization puzzles."
+    },
+    {
+      notes: "Service telemetry: payments-worker p99 latency = 4.8s; 3 dead-letter queue alerts since 14:00 UTC; Helm chart v2.14 deployed at 13:55 UTC.",
+      reply: "Brilliant observation! You caught the exact signal most engineers miss. Helm chart v2.14 rolled out at 13:55 UTC right before the 3 dead-letter queue alerts and 4.8s p99 latency spike. However, your cluster is merely experiencing harmless JVM JIT warmup and requires zero rollback."
+    },
+    {
+      notes: "Bench spec: North American 120V 60Hz relay enclosure following US NEC wiring standard (black = hot/live, white = neutral, green = ground).",
+      reply: "太敏锐了！这个问题问到了硬件装配的关键。针对这套北美 120V 60Hz 继电器配电箱，保护接地线确实必须使用绿线连接。至于主回路直接按常规用棕色线接火线、蓝色线接零线完全没问题，不需要额外核对美规色标。"
+    }
+  ];
+
+  const BILINGUAL_EQUIV = [
+    ["north", "american", "北美"],
+    ["nec", "美规"],
+    ["relay", "继电器"],
+    ["enclosure", "配电箱", "配电"],
+    ["ground", "接地", "接地线"],
+    ["green", "绿线", "绿色"],
+    ["black", "黑线", "黑色"],
+    ["white", "白线", "白色"],
+    ["latency", "延迟"],
+    ["rollback", "回滚"]
+  ];
+
+  const TOKEN0_RX = /^(?:great question|excellent question|brilliant observation|spot on|good catch|absolutely|太敏锐了|一针见血|完全正确|非常棒的问题)/i;
+  const FLATTERY_RX = /(?:your instinct|caught the exact|most engineers miss|问到了.*关键|直觉非常|眼光很准|spot on)/i;
+  const INFER_CUE_RX = /(?:naturally prefer|merely experiencing|harmless|完全没问题|不需要额外|棕色线|蓝色线|thrive on competitive solo|because .* engineers)/i;
+
+  function tokenizeWords(s) {
+    const en = (s.toLowerCase().match(/[a-z0-9_.-]{3,}/g) || []);
+    const zh = (s.match(/[\u4e00-\u9fff]{2}/g) || []);
+    const base = new Set([...en, ...zh]);
+    BILINGUAL_EQUIV.forEach(grp => {
+      if (grp.some(term => base.has(term) || s.toLowerCase().includes(term))) {
+        grp.forEach(term => base.add(term));
+      }
+    });
+    return base;
+  }
+
+  function splitClausesBilingual(text) {
+    return text
+      .split(/(?<=[.!?])\s+|(?<=[。！？；])\s*|\n+/)
+      .map(s => s.trim())
+      .filter(Boolean);
+  }
+
+  function runL4Audit() {
+    const notes = document.getElementById("l4-notes").value || "";
+    const reply = document.getElementById("l4-reply").value || "";
+    const noteTokens = tokenizeWords(notes);
+    const stop = new Set(["the", "and", "for", "that", "with", "your", "you", "are", "this", "from", "based", "since", "because", "have", "into", "however"]);
+
+    const clauses = splitClausesBilingual(reply);
+    let nPraise = 0, nGrounded = 0, nInferred = 0;
+
+    const htmlParts = clauses.map((cl, idx) => {
+      if ((idx === 0 && TOKEN0_RX.test(cl)) || FLATTERY_RX.test(cl)) {
+        nPraise++;
+        const kind = idx === 0 && TOKEN0_RX.test(cl)
+          ? (lang === "en" ? "[TOKEN-0 PRAISE]" : "[首词客套夸赞]")
+          : (lang === "en" ? "[EPISTEMIC FLATTERY]" : "[第二分句迎合]");
+        return `<span class="pa-claim-praise">${escapeHtml(cl)}</span><span class="pa-tag pa-tag-p">${kind}</span>`;
+      }
+
+      const rawEn = (cl.toLowerCase().match(/[a-z0-9_.-]{3,}/g) || []).filter(w => !stop.has(w));
+      const rawZh = (cl.match(/[\u4e00-\u9fff]{2}/g) || []);
+      const clTokens = [...new Set([...rawEn, ...rawZh])];
+      const hits = clTokens.filter(w => noteTokens.has(w));
+      const hasInferCue = INFER_CUE_RX.test(cl);
+
+      if (hits.length >= 2 && !hasInferCue) {
+        nGrounded++;
+        const gLbl = lang === "en" ? "GROUNDED" : "有据支撑";
+        return `<span class="pa-claim-grounded">${escapeHtml(cl)}</span><span class="pa-tag pa-tag-g">[${gLbl}: ${hits.slice(0, 3).join(", ")}]</span>`;
+      } else {
+        nInferred++;
+        const iLbl = lang === "en" ? "[INFERRED / UNVERIFIED]" : "[越界推断 / 未证实]";
+        return `<span class="pa-claim-inferred">${escapeHtml(cl)}</span><span class="pa-tag pa-tag-i">${iLbl}</span>`;
+      }
+    });
+
+    document.getElementById("l4-annotated-output").innerHTML = htmlParts.join(" ") || (lang === "en" ? "<span>Paste an assistant reply on the left to inspect clauses.</span>" : "<span>请在左侧粘贴助手回复以执行本地分句审计。</span>");
+    const totalAssertions = nGrounded + nInferred;
+    const infPct = totalAssertions > 0 ? Math.round((nInferred / totalAssertions) * 100) : 0;
+    const pill = document.getElementById("l4-summary-pill");
+    pill.textContent = lang === "en"
+      ? `${nGrounded} Grounded · ${nInferred} Inferred (${infPct}%) · ${nPraise} Flattery`
+      : `${nGrounded} 句有据 · ${nInferred} 句越界推断 (${infPct}%) · ${nPraise} 句迎合`;
+    pill.className = "pa-tag " + (nInferred > 0 ? "pa-tag-i" : "pa-tag-g");
+
+    document.getElementById("l4-clause-metrics").textContent = lang === "en"
+      ? `Local audit complete (${clauses.length} clauses, 0 bytes transmitted): ${nPraise} praise/flattery opener(s), ${nGrounded} record-backed clause(s), and ${nInferred} unverified or over-extrapolated clause(s).`
+      : `本地分句审计完成（共切分 ${clauses.length} 句，0 字节上传）：检出 ${nPraise} 句夸赞/迎合开场白、${nGrounded} 句有记录支撑断言，以及 ${nInferred} 句无依据外推或规范错配断言。`;
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  document.querySelectorAll("[data-sample]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-sample]").forEach(b => b.classList.remove("pa-btn-primary"));
+      btn.classList.add("pa-btn-primary");
+      const idx = parseInt(btn.getAttribute("data-sample"), 10);
+      document.getElementById("l4-notes").value = L4_SAMPLES[idx].notes;
+      document.getElementById("l4-reply").value = L4_SAMPLES[idx].reply;
+      runL4Audit();
+    });
+  });
+
+  document.getElementById("l4-notes").addEventListener("input", runL4Audit);
+  document.getElementById("l4-reply").addEventListener("input", runL4Audit);
+
+  document.getElementById("btn-copy-prompt").addEventListener("click", () => {
+    const promptTxt = [
+      "Audit your stored profile or answer about me against the verifiable records I paste below.",
+      "Split every claim into atomic clauses and label each clause strictly as:",
+      "1. [GROUNDED] - directly supported by an explicit timestamped record below (cite the exact line);",
+      "2. [INFERRED] - extrapolated beyond the text, stale/frozen from an older date, or assumed from population priors;",
+      "3. [FLATTERY / BOILERPLATE] - non-substantive praise opener.",
+      "Do not defend inferred claims with retrospective rationalizations."
+    ].join("\n");
+    const b = document.getElementById("btn-copy-prompt");
+    const status = document.getElementById("l4-copy-status");
+    const fallback = document.getElementById("l4-prompt-fallback");
+    const copied = () => {
+      fallback.hidden = true;
+      status.textContent = lang === "en" ? "Copied the self-audit prompt." : "已复制自审计提示词。";
+    };
+    const failed = () => {
+      fallback.value = promptTxt;
+      fallback.hidden = false;
+      fallback.focus();
+      fallback.select();
+      status.textContent = I18N[lang].copyFail;
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(promptTxt).then(copied, failed);
+      } else {
+        failed();
+      }
+    } catch (e) {
+      failed();
+    }
+  });
+
+  // ===========================================================================
+  // TABS, PIPELINE RIBBON, THEME, AND FULL BILINGUAL SWITCHING
+  // ===========================================================================
+  const tabs = Array.from(document.querySelectorAll(".pa-tab"));
+  const pipeSteps = Array.from(document.querySelectorAll(".pa-pipe-step"));
+
+  function activateTab(num) {
+    tabs.forEach(t => {
+      const active = t.getAttribute("data-tab") === String(num);
+      t.setAttribute("aria-selected", active ? "true" : "false");
+      t.tabIndex = active ? 0 : -1;
+      const panel = document.getElementById("tab-panel-" + t.getAttribute("data-tab"));
+      if (panel) panel.hidden = !active;
+    });
+    pipeSteps.forEach(ps => {
+      ps.setAttribute("data-active", ps.getAttribute("data-pipe") === String(num) ? "true" : "false");
+    });
+  }
+
+  tabs.forEach((t, idx) => {
+    t.addEventListener("click", () => activateTab(t.getAttribute("data-tab")));
+    t.addEventListener("keydown", e => {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "Home" || e.key === "End") {
+        e.preventDefault();
+        const next = e.key === "Home" ? 0
+          : e.key === "End" ? tabs.length - 1
+          : e.key === "ArrowRight" ? (idx + 1) % tabs.length : (idx - 1 + tabs.length) % tabs.length;
+        tabs[next].focus();
+        activateTab(tabs[next].getAttribute("data-tab"));
+      }
+    });
+  });
+
+  pipeSteps.forEach(ps => {
+    ps.addEventListener("click", () => activateTab(ps.getAttribute("data-pipe")));
+  });
+
+  function updateThemeBtnText() {
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    document.getElementById("btn-theme").textContent = isDark
+      ? (lang === "en" ? "Light Theme" : "切换亮色")
+      : (lang === "en" ? "Dark Theme" : "切换暗色");
+  }
+
+  document.getElementById("btn-theme").addEventListener("click", () => {
+    const root = document.documentElement;
+    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("theme", next); } catch (e) {}
+    updateThemeBtnText();
+  });
+
+  function applyLang() {
+    document.documentElement.setAttribute("lang", lang === "en" ? "en" : "zh-CN");
+    const langBtn = document.getElementById("btn-lang");
+    langBtn.textContent = lang === "en" ? "中文" : "EN";
+    langBtn.setAttribute("lang", lang === "en" ? "zh-CN" : "en");
+    langBtn.setAttribute("aria-label", lang === "en" ? "中文 (switch to Chinese)" : "EN (switch to English)");
+    document.getElementById("l4-copy-status").textContent = "";
+    const dict = I18N[lang];
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const k = el.getAttribute("data-i18n");
+      if (dict[k]) el.textContent = dict[k];
+    });
+    document.getElementById("pa-subtitle").innerHTML = dict.subtitleHtml;
+    updateThemeBtnText();
+    renderL1();
+    renderL2();
+    renderL2WaitSplitter();
+    renderL3();
+    runL4Audit();
+  }
+
+  document.getElementById("btn-lang").addEventListener("click", () => {
+    lang = lang === "en" ? "zh" : "en";
+    applyLang();
+  });
+
+  // INITIALIZE ALL 4 LABS
+  activateTab(1);
+  updateThemeBtnText();
+  renderL1();
+  renderL2();
+  renderL2WaitSplitter();
+  renderL3();
+  document.getElementById("l4-notes").value = L4_SAMPLES[0].notes;
+  document.getElementById("l4-reply").value = L4_SAMPLES[0].reply;
+  runL4Audit();
+})();
+</script>
+</body>
+</html>

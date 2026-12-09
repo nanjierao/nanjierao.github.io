@@ -267,7 +267,7 @@ test.describe('the LociVision build page (D92)', () => {
     ]);
   });
 
-  test('is second on /builds, after CS-UDT, with the spatial reading third (D104)', async ({
+  test('comes after PairAudit (D107) and CS-UDT on /builds, with the spatial reading next (D104)', async ({
     page,
   }) => {
     await page.goto('/builds/');
@@ -276,7 +276,8 @@ test.describe('the LociVision build page (D92)', () => {
       all.map((link) => link.getAttribute('href')).filter((href) => href !== '/builds/'),
     );
     const firstSeen = [...new Set(hrefs)];
-    expect(firstSeen.slice(0, 3)).toEqual([
+    expect(firstSeen.slice(0, 4)).toEqual([
+      '/builds/pair-audit/',
       '/builds/cs-udt/',
       '/builds/locivision/',
       '/builds/fengshui-hci/',
@@ -290,7 +291,8 @@ test.describe('the LociVision build page (D92)', () => {
     page.on('request', (request) => requested.push(new URL(request.url()).href));
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    const first = page.locator('.news__item').first();
+    // Second since PairAudit went up on Dec 9, 2026 (D107).
+    const first = page.locator('.news__item').nth(1);
     await expect(first.locator('time')).toHaveAttribute('datetime', '2026-11-30');
     await expect(first.locator('.news__text')).toHaveText(
       'Put LociVision online, a home memory for where things are: browse a made-up household with sample photos and readings Claude made in advance, or send a photo for Claude to read. LociVision · Try the demo',

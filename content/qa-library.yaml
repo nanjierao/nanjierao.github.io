@@ -217,6 +217,33 @@ items:
     sources: [/builds/, /research/]
     audience: [industry]
     status: ready
+  # PairAudit (D107; facts.md §5.11). No venue, no submission status.
+  - id: pair-audit-sandbox
+    q: "What is PairAudit?"
+    a: >-
+      PairAudit is Jimmy's local AI evaluation suite, a working paper from December 2026. It
+      extends his dissertation's grounding check, where 44.7% and 59.6% of what models asserted
+      about students was inferred (not shown in the students' material, though not necessarily
+      false), to his own records: 285,991 events across 18 data streams, 2016–2026, processed on
+      his computer. He gave 0 thumbs-down across 5,344 prompts, yet 4.99% of answers were followed
+      within 30 minutes by a same-topic check in another channel, 56.8 times a time-shifted
+      placebo. Visitors can try four labs built on synthetic personas.
+    sources: [/builds/pair-audit/, /demos/pair-audit/, /research/grounding/]
+    audience: [industry, faculty, general]
+    status: ready
+  - id: ai-eval-post-training-fit
+    q: "How does his work apply to evaluating LLMs?"
+    a: >-
+      Chat logs alone treat a user's silence as satisfaction. Jimmy builds evaluation pipelines
+      that run on the user's own computer, join chat logs with other records, and compare each rate
+      with time-shifted placebos. In his 2026 benchmark he found 2,145 exported replies with hidden
+      Extended Thinking text ahead of the visible answer and removed it before measuring, recovered
+      8 of 9 YouTube checks from browser URLs, and split waits at the moment each reply finished,
+      which showed a monotonic 9.15-fold rise with tool use. His dissertation checks each claim a
+      model makes about a person against that person's own material.
+    sources: [/builds/pair-audit/, /demos/pair-audit/, /research/grounding/]
+    audience: [industry, faculty]
+    status: ready
   - id: class-study
     q: "What is he working on now?"
     a: >-

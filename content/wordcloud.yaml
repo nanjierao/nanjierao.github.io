@@ -17,6 +17,7 @@ words:
   - { text: 'social media posts', weight: 3, portal: ask, link: /research/interest-identification/, blurb: 'Carried more grounded detail per confirmed interest than browsing history.' }
   - { text: 'Accuracy · Depth · Richness · Phase', weight: 3, portal: ask, link: /research/interest-identification/, blurb: 'The four constructs my dissertation uses to judge interest identification.' }
   - { text: 'grounded vs. inferred', weight: 4, portal: ask, link: /research/grounding/, blurb: 'Checking each claim a model makes about a person against their own material.' }
+  - { text: 'PairAudit benchmark', weight: 4, portal: ask, link: /builds/pair-audit/, blurb: '285,991 events across 18 data streams, and four browser labs on synthetic personas.' }
   - { text: 'privacy by design', weight: 3, portal: ask, link: /research/interest-identification/, blurb: 'Self-curation, sensitive-content filtering and non-retention, built into my study protocol.' }
   - { text: 'urban digital twins', weight: 3, portal: ask, link: /research/civic-digital-twins/, blurb: 'A design framework and a flood prototype; Best Paper Mention at DTRUE 2026.' }
   - { text: 'crowd-sourced sensing', weight: 2, portal: ask, link: /demos/csudt/, blurb: 'Sensors, residents and posts must agree before a flood event is confirmed.' }

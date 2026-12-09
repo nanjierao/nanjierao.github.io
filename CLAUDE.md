@@ -221,7 +221,13 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   `/demos/fengshui/`; and this site's /demos/locivision/ only redirects to the first (the static
   build of D92 is retired; `tests/unit/locivision-demo.test.ts` pins the redirect).
   The repository holds no copy of the app, and its private source is still never linked or
-  named. The home page carries all eleven sketch scenes and may go over the LCP budget (D76:
+  named.
+  PairAudit's sandbox (D107) is a demo this site serves itself: one self-contained page,
+  `public/demos/pair-audit/index.html`, in English and Chinese, that loads nothing from another
+  site and sends nothing. Its numbers come from facts.md §5.11; no page about PairAudit names a
+  conference or journal or a submission status, or calls the suite open source before it has a
+  public repository (`tests/unit/pair-audit.test.ts`). Its build page is the one `featured` build,
+  shown first on /builds. The home page carries all eleven sketch scenes and may go over the LCP budget (D76:
   Jimmy accepted a slower home page).
 - Backgrounds (D80, D84): Plain, Sea life and Memory pieces. The head script (BaseHead) picks one
   before first paint: the visitor's stored choice, else one at random for the visit; Plain under

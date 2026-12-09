@@ -9,6 +9,8 @@ import { getExternalData } from '../../lib/external.ts';
 
 const builds = await getBuilds();
 const external = getExternalData();
+/** D107: one build, featured above the list with its demo (src/content/schemas.ts `featured`). */
+const featured = builds.find((build) => build.data.featured && build.data.live);
 ---
 
 <BaseLayout
@@ -20,6 +22,31 @@ const external = getExternalData();
     Systems I have built or helped build across software and hardware, from study platforms and LLM
     pipelines to puppets, AR glasses apps and a humanoid telepresence robot.
   </p>
+
+  {featured && featured.data.live && (
+    <section class="featured-build card" aria-labelledby="featured-build-heading">
+      <p class="featured-build__kicker small">New, {featured.data.when}</p>
+      <h2 id="featured-build-heading" class="featured-build__title">
+        <a href={`/builds/${featured.id}/`}>{featured.data.title}</a>
+      </h2>
+      <p>{featured.data.summary}</p>
+      <p class="featured-build__actions">
+        <a
+          class="button button--primary"
+          href={featured.data.live.href}
+          aria-describedby="featured-build-note"
+        >
+          {featured.data.live.label ?? 'Try it'}
+        </a>
+        <a class="button" href={`/builds/${featured.id}/`}>
+          Read the build page
+        </a>
+      </p>
+      <p id="featured-build-note" class="small muted">
+        {featured.data.live.note}
+      </p>
+    </section>
+  )}
 
   <Figure title="At a glance: what each build involved">
     <BuildMatrix builds={builds} />
@@ -43,3 +70,29 @@ const external = getExternalData();
     <RepoList repos={external.github?.repos ?? null} />
   </section>
 </BaseLayout>
+
+<style>
+  .featured-build {
+    margin: 0 0 var(--space-6);
+  }
+
+  .featured-build__kicker {
+    margin: 0 0 var(--space-1);
+    color: var(--color-text-muted);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .featured-build__title {
+    margin-top: 0;
+    font-size: 1.3rem;
+  }
+
+  .featured-build__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    margin: var(--space-3) 0 var(--space-2);
+  }
+</style>

@@ -1,6 +1,13 @@
 # Dated news for "Recent" on the homepage (newest first by date; the homepage shows three).
 # Dates are only as precise as content/facts.md. Time-aware items (D26) use `event`.
 
+- id: pair-audit
+  date: '2026-12'
+  text: 'Put PairAudit online, a working paper and local evaluation suite that joins AI chat logs with my own records across 18 data streams. Its four labs run on synthetic personas in your browser.'
+  link: { href: /builds/pair-audit/, label: PairAudit }
+  also: { href: /demos/pair-audit/, label: Try the interactive sandbox }
+  facts: ['5.11', '7']
+
 - id: locivision
   date: '2026-11-30'
   text: 'Put LociVision online, a home memory for where things are: browse a made-up household with sample photos and readings Claude made in advance, or send a photo for Claude to read.'
