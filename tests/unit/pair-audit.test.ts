@@ -17,7 +17,7 @@ const SCRIPT = [...DEMO.matchAll(/<script>([\s\S]*?)<\/script>/g)]
   .map(([, code]) => code)
   .join('\n');
 
-const [, BUILD_FRONT, BUILD_BODY] = read('src', 'content', 'builds', 'pair-audit.md').split(
+const [, BUILD_FRONT, BUILD_BODY] = read('src', 'content', 'builds', 'pair-audit.mdx').split(
   /^---$/m,
 ) as [string, string, string];
 const BUILD = parseYaml(BUILD_FRONT) as {
@@ -77,6 +77,8 @@ const MEASURED_KEYS = [
   'l3AnchorBody',
   'l4AnchorHdr',
   'l4AnchorBody',
+  'l5Title',
+  'l5Desc',
   'dsEyebrow',
   'ds1Body',
   'ds2Body',
@@ -238,7 +240,7 @@ describe('PairAudit, the sandbox and its build page (D107)', () => {
     const featured = readdirSync(join(ROOT, 'src', 'content', 'builds')).filter((name) =>
       /^featured:\s*true$/m.test(read('src', 'content', 'builds', name)),
     );
-    expect(featured).toEqual(['pair-audit.md']);
+    expect(featured).toEqual(['pair-audit.mdx']);
     expect(NEWS.link.href).toBe('/builds/pair-audit/');
     expect(NEWS.also.href).toBe('/demos/pair-audit/');
     expect(WORD.link).toBe('/builds/pair-audit/');
@@ -251,7 +253,7 @@ describe('PairAudit, the sandbox and its build page (D107)', () => {
           source === '/demos/pair-audit/'
             ? join(ROOT, 'public', 'demos', 'pair-audit', 'index.html')
             : source.startsWith('/builds/')
-              ? join(ROOT, 'src', 'content', 'builds', `${source.split('/')[2]}.md`)
+              ? join(ROOT, 'src', 'content', 'builds', `${source.split('/')[2]}.mdx`)
               : join(ROOT, 'src', 'content', 'themes', `${source.split('/')[2]}.mdx`);
         expect(existsSync(page), `${item.id} → ${source}`).toBe(true);
       }

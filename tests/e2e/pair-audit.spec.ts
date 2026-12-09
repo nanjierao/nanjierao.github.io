@@ -1,9 +1,10 @@
-// PairAudit (D107): the four-lab sandbox this site serves at /demos/pair-audit/ (one
-// self-contained page in public/demos/pair-audit/), its build page, and its places on /builds and
-// in Recent. Everything runs in the browser and nothing is requested from another site; the
-// sandbox switches between English and Chinese and follows the site's light or dark theme; axe
-// checks both pages at 390 px (phone project) and 1280 px (desktop project), light and dark, and
-// the sandbox in English and Chinese with each of its four labs open.
+// PairAudit (D107, D108): the sandbox this site serves at /demos/pair-audit/ (one self-contained
+// page in public/demos/pair-audit/: four labs and a fifth tab of six measured figures), its build
+// page with the same six figures, and its places on /builds and in Recent. Everything runs in the
+// browser and nothing is requested from another site; the sandbox switches between English and
+// Chinese and follows the site's light or dark theme; axe checks both pages at 390 px (phone
+// project) and 1280 px (desktop project), light and dark, and the sandbox in English and Chinese
+// with each of its five tabs open.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -57,9 +58,10 @@ test.describe('the PairAudit sandbox (D107)', () => {
       '2. Silo vs. Multi-Stream Inspector',
       '3. Shorthand & Drift Simulator',
       '4. Audit Any AI Reply (Local)',
+      '5. Empirical Benchmark Figures',
     ]);
     await expect(panel(page, 1)).toBeVisible();
-    for (const n of [2, 3, 4]) await expect(panel(page, n)).toBeHidden();
+    for (const n of [2, 3, 4, 5]) await expect(panel(page, n)).toBeHidden();
     // Every lab keeps its box of measured numbers.
     await expect(page.locator('.pa-anchor-callout')).toHaveCount(5);
     await expect(
@@ -142,7 +144,7 @@ test.describe('the PairAudit sandbox (D107)', () => {
     );
     await tab(page, 3).focus();
     await page.keyboard.press('End');
-    await expect(tab(page, 4)).toBeFocused();
+    await expect(tab(page, 5)).toBeFocused();
     await page.keyboard.press('Home');
     await expect(tab(page, 1)).toBeFocused();
     await expect(panel(page, 1)).toBeVisible();
@@ -193,6 +195,45 @@ test.describe('the PairAudit sandbox (D107)', () => {
     await page.getByRole('button', { name: 'Copy Self-Audit Prompt (For Your Own AI)' }).click();
     await expect(page.locator('#l4-copy-status')).toHaveText('Copied the self-audit prompt.');
     await expect(page.getByRole('textbox', { name: 'Self-audit prompt' })).toBeHidden();
+  });
+
+  test('shows the six measured figures in its fifth tab, in English and Chinese', async ({
+    page,
+  }) => {
+    const external = await isolate(page);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto(DEMO);
+    await tab(page, 5).click();
+    const figures = panel(page, 5);
+    await expect(figures).toBeVisible();
+    await expect(figures.locator('h2')).toHaveText(
+      'Six Figures from the 18-Stream Archive (Measured)',
+    );
+    await expect(figures).toContainText('Measured, not synthetic');
+    await expect(figures.locator('figure')).toHaveCount(6);
+    await expect(figures.locator('figcaption').first()).toHaveText(
+      'Figure 1. Ten years of my Google searches, 2016–2026',
+    );
+    // Each figure's numbers are also in a table, under "Figure data".
+    const first = figures.locator('details').first();
+    await first.locator('summary').click();
+    await expect(first.getByRole('region', { name: 'Figure 1 data' })).toBeVisible();
+    await expect(first.locator('tbody tr').first()).toContainText('3,306');
+    await expect(figures.locator('details')).toHaveCount(6);
+    // In Chinese the same figures, with the open table still open.
+    await page.locator('#btn-lang').click();
+    await expect(tab(page, 5)).toHaveText('5. 真实基准统计图集');
+    await expect(figures.locator('h2')).toHaveText('18 流归档的六张统计图（实测）');
+    await expect(figures.locator('figcaption').first()).toHaveText(
+      '图 1：十年 Google 搜索记录（2016–2026）',
+    );
+    await expect(figures.locator('details').first()).toHaveAttribute('open', '');
+    await expect(figures.getByRole('region', { name: '图 1 数据' })).toBeVisible();
+    await expect(figures.locator('summary').first()).toHaveText('图表数据');
+    await expect(figures).not.toContainText(/—|证明|定律/);
+    expect(errors).toEqual([]);
+    expect(external).toEqual([]);
   });
 
   test('switches to Chinese and back', async ({ page }) => {
@@ -274,7 +315,7 @@ test.describe('the PairAudit sandbox (D107)', () => {
         expect(
           await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
         ).toBeLessThanOrEqual(0);
-        for (const n of [1, 2, 3, 4]) {
+        for (const n of [1, 2, 3, 4, 5]) {
           await tab(page, n).click();
           await expect(panel(page, n)).toBeVisible();
           if (n === 1) {
@@ -282,8 +323,12 @@ test.describe('the PairAudit sandbox (D107)', () => {
             await page.locator('#btn-l1-step2').click();
             await page.locator('#btn-l1-step3').click();
           }
+          // The fifth tab's figure data, open, so axe reads its tables too.
+          if (n === 5)
+            for (const data of await panel(page, 5).locator('details').all())
+              await data.locator('summary').click();
           const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
-          expect(results.violations, `lab ${n}`).toEqual([]);
+          expect(results.violations, `tab ${n}`).toEqual([]);
         }
       });
     }
@@ -339,7 +384,8 @@ test.describe('PairAudit on the site (D107)', () => {
     await expect(rows.locator('dd').first()).toHaveText(
       'Working paper and local evaluation suite, Dec 2026',
     );
-    await expect(page.locator('main table tbody tr')).toHaveCount(8);
+    // The findings table; the figures' data tables are counted in their own test.
+    await expect(page.locator('main table:not(figure table) tbody tr')).toHaveCount(8);
     await expect(page.getByRole('heading', { name: /Hardest bug/ })).toBeVisible();
     await expect(page.locator('main')).toContainText('2,145 JSON turns');
     await expect(page.locator('main')).toContainText(
@@ -350,6 +396,40 @@ test.describe('PairAudit on the site (D107)', () => {
       '/research/grounding/',
     );
     await expect(page.locator('main')).not.toContainText(/—|\bLaw\b|ICALT|open source/i);
+    expect(external).toEqual([]);
+  });
+
+  test('draws the six figures on the build page, each with its data table', async ({
+    page,
+  }, testInfo) => {
+    const external = await isolate(page);
+    const width = testInfo.project.name === 'phone' ? 390 : 1280;
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(BUILD);
+    await expect(page.getByRole('heading', { name: 'The archive in six figures' })).toBeVisible();
+    const figures = page.locator('main figure.paf');
+    await expect(figures).toHaveCount(6);
+    await expect(figures.locator('figcaption')).toHaveText([
+      /^Figure 1\. Ten years of my Google searches/,
+      /^Figure 2\. What I did in the 30 minutes after an answer/,
+      /^Figure 3\. Switching away while a reply runs/,
+      /^Figure 4\. Two vendors. logs of the same person/,
+      /^Figure 5\. Polite openers/,
+      /^Figure 6\. Semantic searches in the hour around each prompt/,
+    ]);
+    // The column charts carry a one-sentence summary for screen readers.
+    await expect(figures.first().getByRole('img')).toHaveAttribute(
+      'aria-label',
+      /Searches per active day rose from 22\.6 in 2016/,
+    );
+    const last = figures.last().locator('details');
+    await last.locator('summary').click();
+    await expect(last.locator('tbody tr')).toHaveCount(24);
+    await expect(last.locator('tbody tr').nth(11)).toContainText('2.34%');
+    // Nothing scrolls the page sideways; a wide table scrolls inside its own box.
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+    ).toBeLessThanOrEqual(0);
     expect(external).toEqual([]);
   });
 
@@ -378,6 +458,8 @@ test.describe('PairAudit on the site (D107)', () => {
       await page.emulateMedia({ colorScheme: scheme });
       for (const path of [BUILD, '/builds/']) {
         await page.goto(path);
+        for (const data of await page.locator('main figure.paf details').all())
+          await data.locator('summary').click();
         const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
         expect(results.violations, path).toEqual([]);
       }
