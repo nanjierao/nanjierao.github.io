@@ -20,6 +20,11 @@ areas: [ai, sensing, web]
 live:
   href: https://locivision-demo.raon-3fc.workers.dev/demos/fengshui/
   note: 'Opens the spatial reading on its own page of the public demo: a sample photo and a reading that Claude made in advance, ready to read. Send a photo of your own room for a live reading through a Cloudflare Worker, within the limit it shares with LociVision: 10 per hour per IP address. In English and Chinese.'
+# D104, D110: the spatial reading was split from LociVision, so its passport says "Part of
+# LociVision". Status: the datasheet's.
+partOf: locivision
+# TODO(jimmy): passport (D110): question for fengshui-hci and my role.
+# facts.md has nothing to quote for them, so the passport leaves them out.
 facts: ['7']
 # The body (D102, D104): Jimmy's Build Fact Sheet of Dec 4, 2026, with his updates that night
 # (facts.md §7). The app's CI and the demo's patches are counted apart, never added up. No user

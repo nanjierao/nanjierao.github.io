@@ -8,18 +8,14 @@ import { parse as parseYaml } from 'yaml';
 import { TRY_CARDS, TRY_LATER, TRY_LEDE } from '../../src/data/try.ts';
 import { FEATURED, HOME_SCENE, evidence } from '../../src/data/home.ts';
 import { SCENE_GROUPS } from '../../src/data/sketch-scenes.ts';
+import { inFacts as inFactsMd, numbersIn } from './facts-numbers.ts';
 
 const ROOT = join(import.meta.dirname, '..', '..');
 const read = (...parts: string[]) => readFileSync(join(ROOT, ...parts), 'utf8');
 const FACTS = read('content', 'facts.md');
 
-/** Numbers as written: "69.8", ".34", "1,130", "12" (a lone digit is a count on screen). */
-const numbersIn = (text: string) =>
-  (text.match(/(?<![\w.])(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?|\.\d+)/g) ?? []).filter(
-    (n) => !/^\d$/.test(n),
-  );
-const inFacts = (number: string) =>
-  new RegExp(`(?<![\\d.,])${number.replace(/[.]/g, '\\.')}(?![\\d])`).test(FACTS);
+/** Numbers as written (a lone digit is a count on screen), each looked up in facts.md. */
+const inFacts = (number: string) => inFactsMd(number, FACTS);
 
 /** The front matter of a build, which holds its demo's address. */
 function build(id: string): { live?: { href: string } } | undefined {

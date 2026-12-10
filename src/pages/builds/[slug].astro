@@ -3,9 +3,18 @@ import type { GetStaticPaths } from 'astro';
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectPassport from '../../components/ProjectPassport.astro';
 import YouTubeFacade from '../../components/YouTubeFacade.astro';
 import { clipsFor } from '../../data/clips.ts';
-import { getBuilds, getThemes, type Build } from '../../lib/content.ts';
+import {
+  getBuilds,
+  getNotes,
+  getPosts,
+  getPublications,
+  getThemes,
+  type Build,
+} from '../../lib/content.ts';
+import { BUILD_ANCHORS, buildPassport } from '../../lib/passport.ts';
 import { isoDuration, watchUrl } from '../../lib/youtube.ts';
 
 export const getStaticPaths = (async () => {
@@ -18,12 +27,21 @@ interface Props {
 }
 
 const { build } = Astro.props;
-const { title, when, summary, datasheet, video, images, hardestBug, links, live, code } =
-  build.data;
+const { title, summary, video, images, links, live, code } = build.data;
 const { Content } = await render(build);
 const themes = (await getThemes()).filter((theme) => build.data.themes.includes(theme.id));
 /** Short clips on the YouTube channel (D85), listed as links after the video. */
 const clips = clipsFor(build.id);
+/**
+ * D110: the project passport, under the buttons. It shows the years, the Role and Status rows of
+ * the datasheet and the hardest bug, so the datasheet below leaves those rows out.
+ */
+const passport = buildPassport(build, {
+  publications: await getPublications(),
+  posts: (await getPosts()).map((post) => post.id),
+  noteDates: (await getNotes()).map((note) => note.id),
+  builds: await getBuilds(),
+});
 ---
 
 <BaseLayout title={title} description={summary}>
@@ -31,7 +49,6 @@ const clips = clipsFor(build.id);
     <a href="/builds/">Builds</a>
   </p>
   <h1>{title}</h1>
-  {when && <p class="muted">{when}</p>}
   <p class="lede">{summary}</p>
 
   {/*
@@ -39,7 +56,7 @@ const clips = clipsFor(build.id);
     does. (D92's demo served from this site is retired.)
   */}
   {live && (
-    <p class="build-demo">
+    <p class="build-demo" id={BUILD_ANCHORS.demo}>
       <a class="button button--primary" href={live.href} aria-describedby="build-live-note">
         {live.label ?? 'Try it'}
       </a>
@@ -50,7 +67,7 @@ const clips = clipsFor(build.id);
   )}
   {/* D100: the build's public source, after the demos. */}
   {code && (
-    <p class="build-demo">
+    <p class="build-demo" id={BUILD_ANCHORS.code}>
       <a class="button" href={code.href} aria-describedby="build-code-note">
         {code.label}
       </a>
@@ -59,6 +76,8 @@ const clips = clipsFor(build.id);
       </span>
     </p>
   )}
+
+  <ProjectPassport passport={passport} />
 
   {images.map((image) => (
     <figure class="build-figure">
@@ -71,17 +90,19 @@ const clips = clipsFor(build.id);
     </figure>
   ))}
 
-  <section aria-labelledby="datasheet-heading">
-    <h2 id="datasheet-heading">Datasheet</h2>
-    <dl class="datasheet">
-      {datasheet.map((row) => (
-        <>
-          <dt>{row.label}</dt>
-          <dd>{row.value}</dd>
-        </>
-      ))}
-    </dl>
-  </section>
+  {passport.datasheet.length > 0 && (
+    <section aria-labelledby="datasheet-heading">
+      <h2 id="datasheet-heading">Datasheet</h2>
+      <dl class="datasheet">
+        {passport.datasheet.map((row) => (
+          <>
+            <dt>{row.label}</dt>
+            <dd>{row.value}</dd>
+          </>
+        ))}
+      </dl>
+    </section>
+  )}
 
   {/* D102: text keeps its reading measure; a table in the body may run wider. */}
   <div class="prose prose--wide">
@@ -89,8 +110,8 @@ const clips = clipsFor(build.id);
   </div>
 
   {video && (
-    <section aria-labelledby="video-heading">
-      <h2 id="video-heading">Video</h2>
+    <section aria-labelledby={BUILD_ANCHORS.video}>
+      <h2 id={BUILD_ANCHORS.video}>Video</h2>
       <YouTubeFacade
         id={video.id}
         title={video.title}
@@ -101,8 +122,8 @@ const clips = clipsFor(build.id);
   )}
 
   {clips && (
-    <section aria-labelledby="clips-heading" data-clips>
-      <h2 id="clips-heading">{clips.heading}</h2>
+    <section aria-labelledby={BUILD_ANCHORS.clips} data-clips>
+      <h2 id={BUILD_ANCHORS.clips}>{clips.heading}</h2>
       <p class="muted">{clips.lede}</p>
       <ul class="section-list clip-list">
         {clips.clips.map((clip) => (
@@ -116,13 +137,6 @@ const clips = clipsFor(build.id);
           </li>
         ))}
       </ul>
-    </section>
-  )}
-
-  {hardestBug && (
-    <section aria-labelledby="bug-heading">
-      <h2 id="bug-heading">Hardest bug & fix</h2>
-      <p class="prose">{hardestBug}</p>
     </section>
   )}
 
@@ -150,13 +164,15 @@ const clips = clipsFor(build.id);
     margin: 0 0 var(--space-5);
   }
 
-  /* The button and its note side by side where they fit, the note under the button where not. */
+  /* The button and its note side by side where they fit, the note under the button where not.
+     The passport's Demo and Code items lead here (D110), so it keeps a little room above it. */
   .build-demo {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2) var(--space-4);
     margin: 0 0 var(--space-5);
+    scroll-margin-top: var(--space-4);
   }
 
   .build-demo__note {

@@ -113,8 +113,6 @@ test.describe('the LociVision build page (D92)', () => {
   }) => {
     await page.goto('/builds/locivision/');
     await expect(page.locator('h1')).toHaveText('LociVision');
-    // The year Jimmy gave on Dec 1, 2026 (facts.md §7).
-    await expect(page.locator('h1 + p.muted')).toHaveText('2026');
     await expect(page.locator('.lede')).toHaveText(
       'LociVision is a home memory for where things are. Pins on a floor plan keep dated photo layers; Claude reads each photo and proposes what is there, and nothing is saved until the owner confirms.',
     );
@@ -126,12 +124,30 @@ test.describe('the LociVision build page (D92)', () => {
     await expect(tryIt).toHaveAccessibleDescription(
       'Opens the public demo: a made-up household and floor plan, preloaded with sample pictures (four real photos of everyday spaces and six illustrations) and records that Claude made in advance, ready to browse. Send a photo of your own and Claude reads it through a Cloudflare Worker: up to 10 per hour per IP address. In English and Chinese.',
     );
+    // D110: the passport has the question (facts.md §5.8), the year Jimmy gave on Dec 1, 2026
+    // (§7) and the status; its Demo and Code lead to the two buttons, so the Worker and the AWS
+    // repository stay linked once.
+    const passport = page.getByRole('region', { name: 'Project passport' });
+    await expect(passport.locator('dt')).toHaveText(['Question', 'Years', 'Status', 'Evidence']);
+    await expect(passport.locator('dd').nth(0)).toHaveText(
+      'How do you find something you know you have at home?',
+    );
+    await expect(passport.locator('dd').nth(1)).toHaveText('2026');
+    await expect(passport.locator('dd').nth(2)).toHaveText('System built; no user study yet');
+    await expect(passport.locator('.passport__evidence a')).toHaveText(['Demo', 'Code']);
+    await expect(passport.getByRole('link', { name: 'Demo', exact: true })).toHaveAttribute(
+      'href',
+      '#build-try-it',
+    );
+    await expect(passport.getByRole('link', { name: 'Code', exact: true })).toHaveAttribute(
+      'href',
+      '#build-code',
+    );
     const rows = page.locator('.datasheet');
     await expect(rows.locator('dt')).toHaveText([
       'Built with',
       'Stack',
       'Model',
-      'Status',
       'Demo',
       'Privacy',
     ]);
@@ -139,7 +155,6 @@ test.describe('the LociVision build page (D92)', () => {
       'Claude Code',
       'FastAPI and React. In the public demo, the FastAPI and SQLite backend runs in your browser via Pyodide; only the live photo readings stream through a Cloudflare Worker',
       'claude-sonnet-5-5, for the live photo readings and for the sample records made in advance',
-      'System built; no user study yet',
       'The household and its floor plan are made up. Its sample pictures are four real photos of everyday spaces, with their metadata removed, and six illustrations or placeholders; its records, in Chinese and English, are real model output made in advance. Photo readings are limited to 10 per hour per IP address, a limit shared with the spatial reading\'s demo; past the limit, or if you choose "Not now" instead of sending a photo, the demo shows a sample result. It follows your browser\'s language: Chinese, or else English',
       "Before your first photo, the demo asks once whether to send it. A photo you send goes through the Cloudflare Worker to Claude's API. The Worker and its store (Cloudflare KV) keep no photos and no readings, only a hashed count per IP address for the hourly limit, which expires after an hour. Anthropic then handles the photos under its API terms: it does not train its models on them, and by default it deletes them within 30 days",
     ]);
@@ -318,7 +333,15 @@ test.describe("the spatial reading's build page (D104)", () => {
   }) => {
     await page.goto('/builds/fengshui-hci/');
     await expect(page.locator('h1')).toHaveText('Feng Shui × HCI: Spatial Reading');
-    await expect(page.locator('h1 + p.muted')).toHaveText('2026');
+    // D104, D110: the passport says it is part of LociVision, with the year and the status.
+    const passport = page.getByRole('region', { name: 'Project passport' });
+    await expect(passport.locator('dt')).toHaveText(['Years', 'Status', 'Part of', 'Evidence']);
+    await expect(passport.locator('dd').nth(0)).toHaveText('2026');
+    await expect(passport.locator('dd').nth(1)).toHaveText('System built; no user study yet');
+    await expect(passport.getByRole('link', { name: 'LociVision' })).toHaveAttribute(
+      'href',
+      '/builds/locivision/',
+    );
     await expect(page.locator('.lede')).toHaveText(
       'A controlled reading of one photo of a room. Claude sets it beside classical Chinese texts on the home (feng shui) and beside environmental-psychology and HCI research, and cites only a checked knowledge base.',
     );
@@ -330,16 +353,15 @@ test.describe("the spatial reading's build page (D104)", () => {
     await expect(page.locator('.build-demo a')).toHaveText(['Try it']);
     await expect(page.locator('.build-demo a').first()).toHaveClass(/button--primary/);
     const rows = page.locator('.datasheet');
-    await expect(rows.locator('dt')).toHaveText(['Stack', 'Model', 'Status', 'Demo', 'Privacy']);
-    await expect(rows.locator('dd').nth(2)).toHaveText('System built; no user study yet');
+    await expect(rows.locator('dt')).toHaveText(['Stack', 'Model', 'Demo', 'Privacy']);
     // It shares LociVision's code, Worker and hourly limit, and says so.
     await expect(rows.locator('dd').first()).toContainText(
       "the same Cloudflare Worker as LociVision's photo readings",
     );
-    await expect(rows.locator('dd').nth(3)).toContainText(
+    await expect(rows.locator('dd').nth(2)).toContainText(
       "Live readings share LociVision's limit of 10 Claude calls per hour per IP address",
     );
-    await expect(rows.locator('dd').nth(3)).toContainText(
+    await expect(rows.locator('dd').nth(2)).toContainText(
       'the reading makes no predictions about luck, wealth, health or fate',
     );
     const intro = page.locator('main .prose > p').first();

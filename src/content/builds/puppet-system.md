@@ -18,6 +18,13 @@ images:
   - src: ../../assets/images/puppet-system-beach-scene.jpg
     alt: 'Left: two hands hold 3D-printed puppets, a yellow block and a green figure, in front of a monitor showing a cartoon beach. Right: the same beach scene in Unity, titled “Act out your scene: beach”, with a wooden chest and a small cartoon character on the sand.'
 themes: [embodied-learning]
+# D110: the question asks what the NSF project's title says it is (facts.md §5.4: "To Enact, To
+# Tell, To Write: A Bridge to Expressive Writing through Digital Enactment"); the paper is §6 [6],
+# HCII 2021, whose video is this page's (§6 "Videos (D85)").
+question: How can digital enactment be a bridge to expressive writing?
+papers: [hcii-2021-puppet-system]
+# TODO(jimmy): passport (D110): my role and status.
+# facts.md has nothing to quote for them, so the passport leaves them out.
 facts: ['7', '5.4']
 # The "Development clips" after the video are listed from src/data/clips.ts (facts.md §7, D85).
 # TODO(jimmy): "Hardest bug & fix" (D29), if you want one.
