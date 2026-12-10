@@ -3642,8 +3642,9 @@ test.describe('the publication timeline marks 2024 and 2025 "Full-time dad" (D83
     expect(tree).not.toMatch(/\bimg\b/);
     // The rest of the timeline is as it was: twelve chips, the key, and the span of years.
     await expect(page.locator('.pubtl a.pubtl__chip')).toHaveCount(12);
+    // D112: the key names the circles (tests/e2e/publications.spec.ts tests them).
     await expect(page.locator('.pubtl__key')).toHaveText(
-      /^Filled\s*first author\s*Outlined\s*co-author$/,
+      /^Filled circle: first author\s*Hollow circle: co-author$/,
     );
     await expect(page.locator('.stats__item', { hasText: 'years' })).toHaveText(/2019–2026/);
   });

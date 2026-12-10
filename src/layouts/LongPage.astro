@@ -84,8 +84,10 @@ const hasWhere = Astro.slots.has('where');
 </BaseLayout>
 
 <style>
+  /* A title word wider than a narrow phone at 200% text ("Publications") breaks, not spills. */
   .long__head h1 {
     margin-bottom: var(--space-2);
+    overflow-wrap: break-word;
   }
 
   .long__sub {

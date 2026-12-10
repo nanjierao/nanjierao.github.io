@@ -1,11 +1,15 @@
 ---
-// Publications by year: one chip per paper, filled for first-author work, outlined otherwise.
-// Columns of chips on wide screens (a histogram), rows on a phone. Every chip links to its
-// entry in the list below. Years with no paper stay on the axis, so gaps aren't hidden; the
-// ones PUB_TIMELINE_MARK names (D83) carry its label and small line drawings instead.
+// Publications by year: one chip per paper, with its venue and a circle, filled for first-author
+// work and hollow for co-authored work (D112), and a key that says so in words. Columns of chips
+// on wide screens (a histogram), rows on a phone. Every chip links to its entry in the list
+// below, and carries what the page's filters read: a chip the filters leave out keeps its place
+// as a dashed outline (src/scripts/publications-filter.ts). Years with no paper stay on the axis,
+// so gaps aren't hidden; the ones PUB_TIMELINE_MARK names (D83) carry its label and small line
+// drawings instead.
 import { CARE_SKETCHES, CARE_SKETCH_HEIGHT, type CareSketchId } from '../../data/care-sketches.ts';
 import { PUB_TIMELINE_MARK } from '../../data/figures.ts';
 import type { Publication } from '../../lib/content.ts';
+import { facetsOf } from '../../lib/publications.ts';
 import CareSketch from './CareSketch.astro';
 
 interface Props {
@@ -49,19 +53,32 @@ const nextStart = () => 0.3 * drawing++;
         <span class="pubtl__label">{year}</span>
         {pubs.length > 0 ? (
           <ul class="pubtl__pubs">
-            {pubs.map((pub) => (
-              <li>
-                <a
-                  class:list={['pubtl__chip', { 'pubtl__chip--first': pub.firstAuthor }]}
-                  href={`#${pub.id}`}
+            {pubs.map((pub) => {
+              const facets = facetsOf(pub);
+              return (
+                <li
+                  data-pub-chip={pub.id}
+                  data-pub-theme={facets.theme}
+                  data-pub-role={facets.role}
+                  data-pub-type={facets.type}
+                  data-pub-year={facets.year}
                 >
-                  {pub.venueShort ?? pub.venue}
-                  <span class="visually-hidden">
-                    : {pub.title} ({pub.firstAuthor ? 'first author' : 'co-author'})
-                  </span>
-                </a>
-              </li>
-            ))}
+                  <a
+                    class:list={['pubtl__chip', { 'pubtl__chip--first': pub.firstAuthor }]}
+                    href={`#${pub.id}`}
+                  >
+                    <span
+                      class:list={['pubtl__dot', { 'pubtl__dot--first': pub.firstAuthor }]}
+                      aria-hidden="true"
+                    />
+                    {pub.venueShort ?? pub.venue}
+                    <span class="visually-hidden">
+                      : {pub.title} ({pub.firstAuthor ? 'first author' : 'co-author'})
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         ) : sketches ? (
           <span class="pubtl__mark">
@@ -79,8 +96,15 @@ const nextStart = () => 0.3 * drawing++;
     ))}
   </ol>
   <p class="pubtl__key" aria-hidden="true">
-    <span class="pubtl__chip pubtl__chip--first">Filled</span> first author
-    <span class="pubtl__chip">Outlined</span> co-author
+    <span class="pubtl__key-item">
+      <span class="pubtl__dot pubtl__dot--first"></span>Filled circle: first author
+    </span>
+    <span class="pubtl__key-item">
+      <span class="pubtl__dot"></span>Hollow circle: co-author
+    </span>
+  </p>
+  <p class="pubtl__out" data-pubs-out hidden>
+    A dashed outline keeps the place of a paper the filters leave out.
   </p>
 </div>
 
@@ -93,11 +117,14 @@ const nextStart = () => 0.3 * drawing++;
     list-style: none;
   }
 
+  /* A phone's row: the year, then its chips (or its mark) in the rest of the row. They go under
+     the year only when the widest of them does not fit beside it, as with large text on a narrow
+     screen, so the page never scrolls sideways. */
   .pubtl__year {
-    display: grid;
-    grid-template-columns: 3rem 1fr;
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-3);
+    gap: var(--space-2) var(--space-3);
     margin: 0;
     min-height: 2rem;
     border-bottom: 1px solid var(--color-rule);
@@ -105,6 +132,8 @@ const nextStart = () => 0.3 * drawing++;
   }
 
   .pubtl__label {
+    flex: none;
+    width: 3rem;
     font-size: var(--text-sm);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -113,6 +142,7 @@ const nextStart = () => 0.3 * drawing++;
 
   .pubtl__pubs {
     display: flex;
+    flex: 1 1 0;
     flex-wrap: wrap;
     gap: var(--space-2);
     margin: 0;
@@ -120,8 +150,24 @@ const nextStart = () => 0.3 * drawing++;
     list-style: none;
   }
 
+  /* A chip's item is exactly as large as its chip, so the outline that keeps the place of a chip
+     the filters leave out (D112) is the chip's own size. */
   .pubtl__pubs li {
+    position: relative;
+    display: flex;
     margin: 0;
+  }
+
+  .pubtl__pubs li[data-out] > .pubtl__chip {
+    visibility: hidden;
+  }
+
+  .pubtl__pubs li[data-out]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 2px dashed var(--color-border);
+    border-radius: var(--radius);
   }
 
   /* A marked year (D83): its label, then its drawings, as tall as a chip (line, padding and
@@ -138,6 +184,7 @@ const nextStart = () => 0.3 * drawing++;
     --care-stroke-thin: 2.3;
 
     display: flex;
+    flex: 1 1 0;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-1) var(--space-3);
@@ -153,6 +200,7 @@ const nextStart = () => 0.3 * drawing++;
 
   .pubtl__sketches {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-1);
     margin-block: calc((2rem - var(--space-2) - 1px - var(--care-h)) / 2);
   }
@@ -167,6 +215,7 @@ const nextStart = () => 0.3 * drawing++;
     }
 
     .pubtl__year {
+      display: grid;
       grid-template-columns: 1fr;
       grid-template-rows: auto auto;
       align-items: end;
@@ -185,14 +234,16 @@ const nextStart = () => 0.3 * drawing++;
 
     .pubtl__label {
       grid-row: 2;
+      width: auto;
       padding-top: var(--space-2);
       border-top: 2px solid var(--color-text-muted);
       text-align: center;
     }
 
     .pubtl__chip {
-      display: block;
-      text-align: center;
+      display: flex;
+      flex: 1;
+      justify-content: center;
     }
 
     /* The label over the drawings, which stand at the foot of the column like its chips. The
@@ -211,6 +262,7 @@ const nextStart = () => 0.3 * drawing++;
     }
 
     .pubtl__sketches {
+      flex-wrap: nowrap;
       justify-content: center;
       margin-block: 0;
     }
@@ -250,9 +302,13 @@ const nextStart = () => 0.3 * drawing++;
     }
   }
 
+  /* A chip: the circle, then the venue. Every chip is outlined alike; the circle tells first
+     authorship (filled) from co-authorship (hollow), and so does the text screen readers hear. */
   .pubtl__chip {
-    display: inline-block;
-    padding: 0.2rem 0.55rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    padding: 0.2rem 0.5rem 0.2rem 0.4rem;
     border: 2px solid var(--color-series-a);
     border-radius: var(--radius);
     font-size: var(--text-sm);
@@ -263,31 +319,66 @@ const nextStart = () => 0.3 * drawing++;
     white-space: nowrap;
   }
 
-  .pubtl__chip--first {
-    background: var(--color-series-a);
-    color: var(--color-bg);
-  }
-
   a.pubtl__chip:hover {
     text-decoration: underline;
+    background: var(--color-surface);
+  }
+
+  .pubtl__dot {
+    flex: none;
+    display: inline-block;
+    box-sizing: border-box;
+    width: 0.75em;
+    height: 0.75em;
+    border: 2px solid var(--color-series-a);
+    border-radius: 50%;
+  }
+
+  .pubtl__dot--first {
+    background: var(--color-series-a);
   }
 
   .pubtl__key {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--space-2) var(--space-5);
     margin: var(--space-4) 0 0;
     font-size: var(--text-sm);
     color: var(--color-text-muted);
   }
 
-  .pubtl__key .pubtl__chip {
-    display: inline-block;
-    margin-left: var(--space-2);
+  .pubtl__key-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
   }
 
-  .pubtl__key .pubtl__chip:first-child {
-    margin-left: 0;
+  .pubtl__key .pubtl__dot {
+    width: 0.85em;
+    height: 0.85em;
+  }
+
+  .pubtl__out {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  /* Forced colors: the circles in the system's own colors, filled or hollow as before. */
+  @media (forced-colors: active) {
+    .pubtl__dot {
+      forced-color-adjust: none;
+      border-color: currentColor;
+      background: Canvas;
+    }
+
+    .pubtl__dot--first {
+      background: currentColor;
+    }
+
+    .pubtl__pubs li[data-out]::after {
+      border-color: GrayText;
+    }
   }
 </style>
