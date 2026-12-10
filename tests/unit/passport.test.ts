@@ -1,4 +1,4 @@
-// The project passport (D110) at the top of every build page, built by src/lib/passport.ts from
+// The project passport (D111) at the top of every build page, built by src/lib/passport.ts from
 // the build's front matter: the question, my role, the years, the status and the build it is part
 // of, then the evidence row, Paper · Demo · Code · Video · Notes, and the hardest bug (D29).
 // Every word of its rows comes from content/facts.md (CLAUDE.md content rule 1), every link leads
@@ -76,7 +76,7 @@ const SOURCES: PassportSources = {
 };
 const PASSPORTS = BUILDS.map((build) => ({ build, passport: buildPassport(build, SOURCES) }));
 
-/** What each build's evidence row links, as the front matter has it today (D110). */
+/** What each build's evidence row links, as the front matter has it today (D111). */
 const LINKED: Record<string, EvidenceKind[]> = {
   'pair-audit': ['demo'],
   'cs-udt': ['paper', 'demo'],
@@ -147,7 +147,7 @@ const FROM_FACTS: Record<string, string[]> = {
 /** The rows whose words must come from facts.md. */
 const FACT_ROWS = new Set(['question', 'role', 'status']);
 
-describe('the project passport on every build page (D110)', () => {
+describe('the project passport on every build page (D111)', () => {
   it('has every build page, each with its years and the five evidence items in order', () => {
     expect(Object.keys(LINKED).sort()).toEqual(BUILDS.map((build) => build.id).sort());
     for (const { build, passport } of PASSPORTS) {
@@ -336,7 +336,7 @@ describe('the project passport on every build page (D110)', () => {
   });
 });
 
-describe('one name for each build on /try/ and the home page (D110: no drift)', () => {
+describe('one name for each build on /try/ and the home page (D111: no drift)', () => {
   /** The halves of a build's title around its colon: "PairAudit", "Spatial Reading". */
   const names = (title: string) => title.split(/:\s+/).map((part) => part.toLowerCase());
   /** The /try/ card that names a demo differently from its build page, on purpose. */

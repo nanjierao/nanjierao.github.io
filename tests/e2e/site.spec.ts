@@ -163,7 +163,7 @@ test('theme toggle switches to dark and remembers the choice', async ({ page }) 
   await isolate(page);
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
-  // D110: the theme button is in the header's Settings.
+  // D111: the theme button is in the header's Settings.
   await page.locator('[data-settings] > summary').click();
   const toggle = page.getByRole('button', { name: 'Dark theme' });
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
@@ -690,7 +690,7 @@ test.describe('Blog & notes (D90)', () => {
       return ids.filter((id, i) => ids.indexOf(id) !== i);
     });
 
-  test('the tab reads "Writing" (D110) and is current on /blog/, its posts and /notes/', async ({
+  test('the tab reads "Writing" (D111) and is current on /blog/, its posts and /notes/', async ({
     page,
   }) => {
     await isolate(page);
@@ -713,7 +713,7 @@ test.describe('Blog & notes (D90)', () => {
     }
   });
 
-  test('the header keeps the name and its controls on one row, at every width (D110)', async ({
+  test('the header keeps the name and its controls on one row, at every width (D111)', async ({
     page,
   }) => {
     await isolate(page);
@@ -1156,7 +1156,7 @@ test.describe('learners and teachers on the research overview (D66, D109)', () =
       'Supporting breadth',
     ]);
     // The research overview ends with Experiments, this section and the key to the marks (D109;
-    // since D110 the map and the keyword index come first).
+    // since D111 the map and the keyword index come first).
     const headings = await page.locator('main h2').allTextContents();
     expect(headings.slice(-3)).toEqual([
       'Experiments',
@@ -1181,7 +1181,7 @@ test.describe('learners and teachers on the research overview (D66, D109)', () =
     await expect(section.locator('.study cite')).toHaveCount(4);
     await expect(section.locator('#teachers-heading ~ .pub-list .pub')).toHaveCount(3);
     await expect(section.locator('#breadth-heading ~ .pub-list .pub')).toHaveCount(4);
-    // The home page (D109, reordered by D110): the intro strip, then these.
+    // The home page (D109, reordered by D111): the intro strip, then these.
     await page.goto('/');
     await expect(page.locator('main h2')).toHaveText([
       'How AI learns about people and places',
@@ -1194,7 +1194,7 @@ test.describe('learners and teachers on the research overview (D66, D109)', () =
   test('has no tab and no page of its own', async ({ page }) => {
     await isolate(page);
     await page.goto('/research/');
-    // D110: six tabs; CV is a button beside them.
+    // D111: six tabs; CV is a button beside them.
     await expect(page.locator('.site-nav a')).toHaveText([
       'Research',
       'Builds',
@@ -2097,7 +2097,7 @@ test.describe('sketch scenes on /scenes/ (D68, D109)', () => {
     );
   });
 
-  test('the home page has all eleven scenes under the intro, switching in place, and links /scenes/ (D110)', async ({
+  test('the home page has all eleven scenes under the intro, switching in place, and links /scenes/ (D111)', async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -3548,7 +3548,7 @@ test.describe('the Experiments page (D74)', () => {
     for (const [path, id, at] of [
       ['/scenes/#sk-puppet', 'puppet', '/scenes/'],
       ['/scenes/#sk-dining', 'dining', '/scenes/'],
-      // Since D110 every scene is on the home page again, so its links open it there.
+      // Since D111 every scene is on the home page again, so its links open it there.
       ['/#sk-zoom', 'zoom', '/'],
       ['/#sk-home', 'home', '/'],
       // Links from before D76, when the teacher scenes had a page of their own, open them on
@@ -3845,7 +3845,7 @@ test.describe('the ongoing class study (D69)', () => {
   }) => {
     await isolate(page);
     await page.goto(PATH);
-    // D110: the trail, then "Ongoing" where the page fits.
+    // D111: the trail, then "Ongoing" where the page fits.
     await expect(page.locator('.crumbs li')).toHaveText(['Home', 'Research', TITLE]);
     await expect(page.locator('.where__context')).toHaveText('Ongoing ·');
     await expect(page.locator('h1')).toHaveText(TITLE);
@@ -4102,7 +4102,7 @@ test.describe('who and where in the intro strip (D64)', () => {
   });
 });
 
-test.describe('the research map and the keyword index on the research overview (D110)', () => {
+test.describe('the research map and the keyword index on the research overview (D111)', () => {
   const words = (
     parseYaml(readFileSync(new URL('../../content/wordcloud.yaml', import.meta.url), 'utf8')) as {
       words: Array<{ text: string; link: string; portal: string; blurb?: string; cell?: string }>;

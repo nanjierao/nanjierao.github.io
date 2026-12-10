@@ -1,4 +1,4 @@
-// The research map's filters (D110; src/components/ResearchMap.astro). Three sets of toggle
+// The research map's filters (D111; src/components/ResearchMap.astro). Three sets of toggle
 // buttons (context, type, year), all pressed at first: an item stays in view while its context,
 // its type and its year are all pressed. A status line says how many items are shown, and a
 // cell whose items are all filtered out says so. Nothing moves on its own, and nothing is stored.

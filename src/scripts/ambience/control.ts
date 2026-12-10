@@ -1,5 +1,5 @@
 // The background control (D80), loaded on every page after the page's own scripts: the radio
-// group in the header's Settings (D110) and "Show a finding" in the band. It is
+// group in the header's Settings (D111) and "Show a finding" in the band. It is
 // all a visitor on Plain pays for. The art (art.ts) loads after first paint only for Sea life
 // and Memory pieces; the findings load with it only where margins with carriers are drawn. The
 // card (card.ts) loads when a visitor asks for a finding, here or on a carrier (open.ts). No

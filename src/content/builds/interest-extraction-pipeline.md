@@ -11,12 +11,12 @@ datasheet:
 tags: [LLM pipeline, study platform]
 areas: [ai, web, study]
 themes: [interest-identification, grounding]
-# D110: the question is Study 2's, as facts.md §5.1 puts it ("Study 2 asks how accurately an LLM
+# D111: the question is Study 2's, as facts.md §5.1 puts it ("Study 2 asks how accurately an LLM
 # reads those interests from students' browsing history and social media posts"); the paper is
 # §6 [2], Study 2 at IEEE ICALT 2026.
 question: How accurately does an LLM read students’ interests from their browsing history and social media posts?
 papers: [icalt-2026-interest-extraction]
-# TODO(jimmy): passport (D110): my role and status.
+# TODO(jimmy): passport (D111): my role and status.
 # facts.md has nothing to quote for them, so the passport leaves them out.
 facts: ['7', '5.1']
 # TODO(jimmy): a diagram of the pipeline (facts.md §7 media).

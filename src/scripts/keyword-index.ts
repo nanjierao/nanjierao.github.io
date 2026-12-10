@@ -1,4 +1,4 @@
-// The keyword index (D110; src/components/KeywordIndex.astro). Pointing at or focusing a keyword
+// The keyword index (D111; src/components/KeywordIndex.astro). Pointing at or focusing a keyword
 // shows its sentence under the index and, for a keyword that belongs to a cell of the research
 // map, outlines that cell. Its link and its description for screen readers are in the page
 // already, so this only adds what a pointer or the focus can show. Nothing moves on its own.

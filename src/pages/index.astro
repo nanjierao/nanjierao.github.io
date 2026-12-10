@@ -1,5 +1,5 @@
 ---
-// The home page (D109, reordered by D110). First screen: a compact intro strip, with the core
+// The home page (D109, reordered by D111). First screen: a compact intro strip, with the core
 // claim (facts.md §3) and three pieces of evidence, each a claim with its source card, and under
 // it the sketch scenes' stage, where all eleven switch in place. Then three featured builds, the
 // research in brief, and Recent with GitHub. The topics and the learner and teacher studies are
@@ -142,7 +142,7 @@ const buildCount = (await getBuilds()).length;
     </div>
   </section>
 
-  {/* The sketch scenes (D110): all eleven, right under the intro strip, so the first screen
+  {/* The sketch scenes (D111): all eleven, right under the intro strip, so the first screen
       shows the stage and its buttons. */}
   <section class="scenes" id="scenes" aria-labelledby="scenes-heading">
     <h2 id="scenes-heading">{SCENES_TITLE}</h2>
@@ -360,8 +360,8 @@ const buildCount = (await getBuilds()).length;
     </div>
   </section>
 
-  {/* Old links to what moved off this page (D109): the topics, now the keyword index (D110),
-      and the learner and teacher studies to /research/. Every scene is here again since D110;
+  {/* Old links to what moved off this page (D109): the topics, now the keyword index (D111),
+      and the learner and teacher studies to /research/. Every scene is here again since D111;
       an unknown scene goes to /scenes/. */}
   <script is:inline>
     (function () {
@@ -472,7 +472,7 @@ const buildCount = (await getBuilds()).length;
     }
   }
 
-  /* A phone's strip is tighter too (D110), so the sketch scenes' heading shows at the foot of
+  /* A phone's strip is tighter too (D111), so the sketch scenes' heading shows at the foot of
      its first screen: smaller gaps, and the three claims in the small size, each on one line. */
   @media (max-width: 47.99rem) {
     .intro {
@@ -552,7 +552,7 @@ const buildCount = (await getBuilds()).length;
     margin: 0;
   }
 
-  /* A wide screen gets the compact strip (D110): the photo beside the name, role and claim, the
+  /* A wide screen gets the compact strip (D111): the photo beside the name, role and claim, the
      Elsewhere links on the buttons' row and the key beside the three claims, so the strip stays
      about 300 px tall and the sketch scenes start in the first screen. */
   @media (min-width: 62rem) {
@@ -641,7 +641,7 @@ const buildCount = (await getBuilds()).length;
     margin-top: var(--space-4);
   }
 
-  /* The scenes' stage (D110), right under the intro strip's rule and closed by one of its own,
+  /* The scenes' stage (D111), right under the intro strip's rule and closed by one of its own,
      so the featured builds read as the next block. */
   .scenes {
     padding-bottom: var(--space-5);

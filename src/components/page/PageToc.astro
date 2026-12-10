@@ -1,5 +1,5 @@
 ---
-// A long page's contents (D110): on a wide screen a list beside the text that stays in view
+// A long page's contents (D111): on a wide screen a list beside the text that stays in view
 // ("On this page"), on a narrower one a "Contents" button that opens the same list. Both are plain
 // links, so they work without JavaScript; with it, src/scripts/toc.ts marks the section being
 // read with a bar on its left and bold words, never by color alone.
@@ -73,7 +73,7 @@ const { items } = Astro.props;
     text-decoration: underline;
   }
 
-  /* The section being read: a solid bar and bold words (D110, never color alone). */
+  /* The section being read: a solid bar and bold words (D111, never color alone). */
   .toc__list a[aria-current] {
     border-left-color: var(--color-text);
     font-weight: 600;

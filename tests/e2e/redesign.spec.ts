@@ -104,7 +104,7 @@ test.describe('the home page in three layers (D109, brief 02)', () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/');
     // 8,358 px on the live site before D109 at this width, 3,885 after with the fixtures
-    // (D109); with the scenes first again (D110), Jimmy accepted about 3,900 to 4,050.
+    // (D109); with the scenes first again (D111), Jimmy accepted about 3,900 to 4,050.
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(4100);
     const scripts = await page
       .locator('script[src]')
@@ -124,7 +124,7 @@ test.describe('the home page in three layers (D109, brief 02)', () => {
     await isolate(page);
     await page.goto('/#learners-and-teachers');
     await expect(page).toHaveURL(/\/research\/#learners-and-teachers$/);
-    // D110: every scene is on the home page again, so its old links stay here and open it.
+    // D111: every scene is on the home page again, so its old links stay here and open it.
     for (const id of ['tracker', 'dorm', 'home', 'zoom']) {
       await page.goto(`/#sk-${id}`);
       await expect(page, id).toHaveURL(new RegExp(`/#sk-${id}$`));
@@ -136,7 +136,7 @@ test.describe('the home page in three layers (D109, brief 02)', () => {
   });
 });
 
-test.describe('the sketch scenes on the first screen (D110)', () => {
+test.describe('the sketch scenes on the first screen (D111)', () => {
   test('come right after the intro strip, with all eleven to switch in place', async ({ page }) => {
     await isolate(page);
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -242,7 +242,7 @@ test.describe('the key to the marks and the source cards (D109, brief 05)', () =
       '/research/interest-identification/',
     ]) {
       await page.goto(path);
-      // D110: on a long page the key closes the page's head, under the title and its subtitle;
+      // D111: on a long page the key closes the page's head, under the title and its subtitle;
       // elsewhere it is first in the content. Either way, before the first section.
       const key = page.locator('main .mark-legend').first();
       await expect(key, path).toHaveText(KEY);

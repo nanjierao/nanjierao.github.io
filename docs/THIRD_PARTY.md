@@ -10,7 +10,7 @@ entry that ships goes on `/credits`.
 
 | Use | Project | License | Latest release (checked) | Notes |
 |---|---|---|---|---|
-| Home word-cloud layout | `d3-cloud` (Jason Davies) | BSD-3-Clause | 1.2.9 · 2026-03 | Proven layout; animate with Motion. Small. Shipped from 28 Oct 2026 until D110 (Dec 2026) replaced the word cloud with a keyword index. |
+| Home word-cloud layout | `d3-cloud` (Jason Davies) | BSD-3-Clause | 1.2.9 · 2026-03 | Proven layout; animate with Motion. Small. Shipped from 28 Oct 2026 until D111 (Dec 2026) replaced the word cloud with a keyword index. |
 | Animation | `motion` (motion.dev) | MIT | 14.6.0 · 2026-10 | Springs, layout and scroll animation; respects reduced motion. |
 | Left portal starting point | collidingScopes/threejs-handtracking-101 | MIT | GitHub (no release) | three.js + MediaPipe hand tracking in the browser. Fork/vendor with LICENSE kept. |
 | Hand tracking | `@mediapipe/tasks-vision` (HandLandmarker) | Apache-2.0 | 1.1.1 · 2026-10 | Self-host the WASM files and `hand_landmarker.task` under `public/mediapipe/`. |
@@ -63,7 +63,7 @@ Compared and not used:
   light and dark from the same tokens, and layouts that reflow on a phone.
 - **Word cloud.** `wordcloud` (wordcloud2.js, MIT) draws on a canvas, so its words aren't links
   a keyboard can reach; `TagCloud` (MIT) spins a 3D sphere that moves on its own. `d3-cloud`
-  only computes positions, which lets the page place its own links, and it shipped until D110
+  only computes positions, which lets the page place its own links, and it shipped until D111
   (Dec 2026): a packed cloud gave its smaller words targets under 24 px, so the research
   overview now lists the same words as a keyword index of plain links (no library) beside a
   research map.

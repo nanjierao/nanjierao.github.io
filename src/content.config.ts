@@ -67,7 +67,7 @@ const notes = defineCollection({
   schema: ({ image }) => noteSchemaWith(image),
 });
 
-// The keyword index's words (D110; the word cloud's until then) live with the other editable
+// The keyword index's words (D111; the word cloud's until then) live with the other editable
 // drafts in content/.
 const words = defineCollection({
   loader: file('content/wordcloud.yaml', {

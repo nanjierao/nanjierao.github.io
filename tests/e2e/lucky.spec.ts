@@ -31,7 +31,7 @@ test.describe("the Lucky's Purple Adventure build page (D96)", () => {
     await expect(play).toHaveAccessibleDescription(
       'Opens the game on Google AI Studio, where it is hosted. It loads its fonts from Google.',
     );
-    // D110: the passport has the date; the game is its one item of evidence.
+    // D111: the passport has the date; the game is its one item of evidence.
     const passport = page.getByRole('region', { name: 'Project passport' });
     await expect(passport.locator('dt')).toHaveText(['Years', 'Evidence']);
     await expect(passport.locator('dd').first()).toHaveText('Dec 2, 2026');

@@ -31,7 +31,7 @@ const publications = await getPublicationsByIds(theme.data.publications);
 const builds = await getBuildsByIds(theme.data.builds);
 /** The teacher scenes, which live on /scenes/ (D76, D109); this page lists them. */
 const teacherScenes = TEACHER_SCENES.map((id) => SCENES.find((scene) => scene.id === id)!);
-// The long-page skeleton (D110): the text's own sections, then the lists under it; Previous and
+// The long-page skeleton (D111): the text's own sections, then the lists under it; Previous and
 // Next follow the topics' order on /research/.
 const toc = tocItems(headings, [
   theme.data.scenes === 'teachers' && {

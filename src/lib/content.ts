@@ -54,7 +54,7 @@ export async function getThemesByContext(): Promise<
   }));
 }
 
-/** The research section's pages in reading order (D110): the topics as /research/ lists them,
+/** The research section's pages in reading order (D111): the topics as /research/ lists them,
  *  then the experiments. Previous and Next on each follow it. */
 export async function getResearchPages(): Promise<Array<{ href: string; label: string }>> {
   const { HREF, TITLE } = await import('../data/experiments.ts');

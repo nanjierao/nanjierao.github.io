@@ -119,7 +119,7 @@ describe('the home page’s three layers (D109, brief 02)', () => {
     for (const card of FEATURED) for (const part of card.parts) expect(ids).toContain(part);
   });
 
-  it('shows all eleven scenes right after the intro strip (D110), and links /scenes/', () => {
+  it('shows all eleven scenes right after the intro strip (D111), and links /scenes/', () => {
     const home = read('src', 'pages', 'index.astro');
     // The default groups: every scene, switched in place.
     expect(home).toMatch(/<SketchScenes skipTo="#featured-heading" \/>/);

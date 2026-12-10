@@ -1,4 +1,4 @@
-// The research map on /research/ (D110, Wave 2 brief 03): a 4 × 4 grid of where knowledge of a
+// The research map on /research/ (D111, Wave 2 brief 03): a 4 × 4 grid of where knowledge of a
 // person or place comes from (columns) by what the research asks about it (rows), with the
 // research items placed in its cells. Each item is a node, shown three ways at once: its shape
 // is its type (circle = paper or study, square = project, triangle = demo), its label is its

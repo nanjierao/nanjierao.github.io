@@ -1,6 +1,6 @@
 // Figures and the keyword index (once the homepage word cloud): every number they show must be in
 // content/facts.md, the parts of each bar must add up, and every word must link to a page that
-// exists today, and to a cell of the research map where it names one (D110).
+// exists today, and to a cell of the research map where it names one (D111).
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -245,7 +245,7 @@ describe('keyword index, once the word cloud (content/wordcloud.yaml)', () => {
     }
   });
 
-  it('gives a map cell only where the research map has that cell, with items in it (D110)', () => {
+  it('gives a map cell only where the research map has that cell, with items in it (D111)', () => {
     const cells = words.filter((word) => word.cell !== undefined);
     expect(cells.length).toBeGreaterThan(0);
     for (const word of cells) {

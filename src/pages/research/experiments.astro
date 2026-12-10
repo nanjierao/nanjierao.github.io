@@ -59,7 +59,7 @@ function citation(row: ExperimentRow) {
 }
 
 const [, ...labels] = COLUMNS;
-// The long-page skeleton (D110): the notes under the table are its sections (two, so no
+// The long-page skeleton (D111): the notes under the table are its sections (two, so no
 // contents list takes width from the table); Previous and Next follow the research section's
 // order, where this page comes last.
 const toc = tocItems(NOTES.map((note) => ({ id: `exp-${note.id}`, text: note.title })));

@@ -41,7 +41,7 @@ async function choose(page: Page, kind: Kind): Promise<void> {
   }, kind);
 }
 
-/** Opens the header's Settings (D110), where the Background choices are, if it is closed. */
+/** Opens the header's Settings (D111), where the Background choices are, if it is closed. */
 async function openSettings(page: Page): Promise<void> {
   const settings = page.locator('[data-settings]');
   if (!(await settings.evaluate((el) => (el as HTMLDetailsElement).open)))
@@ -529,7 +529,7 @@ test.describe('the control (D80)', () => {
     await isolate(page);
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
-    // D110: the choices are in the header's Settings.
+    // D111: the choices are in the header's Settings.
     await openSettings(page);
     const group = page.locator('[data-settings]').getByRole('radiogroup', { name: 'Background' });
     await expect(group.getByRole('radio')).toHaveCount(3);
@@ -574,7 +574,7 @@ test.describe('the control (D80)', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     await artShown(page);
-    // D110: Settings opens with Enter; the checked choice is a few Tabs in.
+    // D111: Settings opens with Enter; the checked choice is a few Tabs in.
     await page.locator('[data-settings] > summary').focus();
     await page.keyboard.press('Enter');
     const sea = page.getByRole('radio', { name: 'Sea life' });
@@ -637,7 +637,7 @@ test.describe('the control (D80)', () => {
     expect(await (await page.request.get(order.src)).text()).toContain('data-amb-band');
   });
 
-  test('is in the header’s Settings, which opens with Enter and closes with Escape (D110)', async ({
+  test('is in the header’s Settings, which opens with Enter and closes with Escape (D111)', async ({
     page,
   }) => {
     await isolate(page);
@@ -805,11 +805,11 @@ test.describe('the art stays in free space (D80)', () => {
 test.describe('on a phone (D80)', () => {
   test.use({ storageState: stored('pieces') });
 
-  test('a small motif in the band, beside its button, at every phone width (D110)', async ({
+  test('a small motif in the band, beside its button, at every phone width (D111)', async ({
     page,
   }) => {
     await isolate(page);
-    // 3rem free beside the button holds a motif. Since D110 the band holds "Show a finding"
+    // 3rem free beside the button holds a motif. Since D111 the band holds "Show a finding"
     // alone (the choice moved into Settings), so a 320 px phone has 143 px free and 390 px 213.
     for (const [width, motif] of [
       [390, 1],

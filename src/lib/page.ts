@@ -1,4 +1,4 @@
-// The long-page skeleton (D110): what LongPage.astro needs from a page, and the helpers that
+// The long-page skeleton (D111): what LongPage.astro needs from a page, and the helpers that
 // work it out from the page's own data, so no page types its trail, contents or neighbours by
 // hand.
 

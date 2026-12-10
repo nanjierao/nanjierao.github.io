@@ -57,7 +57,7 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   The home page itself has no island: React's client runtime is about 68 KB gzipped, more than
   the page's JavaScript budget, so its interactive pieces (the sketch scenes, D68) are small
   plain scripts over HTML that is complete without them; so are the research map and the keyword
-  index (D110).
+  index (D111).
 - Styling: plain CSS with design tokens as custom properties (`src/styles/tokens.css`).
   No Tailwind, no CSS-in-JS, no UI kit. Each page carries its CSS inline
   (`build.inlineStylesheets: 'always'`, D73), so no page waits for a stylesheet.
@@ -179,7 +179,7 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
 ## Design rules
 
 - Follow `docs/DESIGN.md`. Until it exists, use the neutral baseline in SITE_PLAN §8.
-- Homepage (D110, amending D109's order): the compact intro strip first, about 300 px high at
+- Homepage (D111, amending D109's order): the compact intro strip first, about 300 px high at
   1280 px (name with 饶楠杰, headshot, role line from facts.md §2, then the core claim, the
   positioning line of facts.md §3 (D82); CV / Publications / Try it / Email and the Elsewhere
   links; the key to the marks and three evidence pills, each a solid-line claim with its source
@@ -195,7 +195,7 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   each with one hands-on step (the home's has two) and, when it comes from a paper, that paper's
   reference with, where facts.md §6 has one, its DOI link; `/#sk-<id>` opens a scene on the home
   page. /research/teacher-support/ lists the teacher scenes and links each to /scenes/. The
-  research overview holds the research map (D110: a 4 × 4 table of where knowledge of a person or
+  research overview holds the research map (D111: a 4 × 4 table of where knowledge of a person or
   place comes from by what the research asks, `src/data/research-map.ts`, `#research-map`), the
   keyword index under it (it replaced the word cloud; every keyword at least 28 px high), the
   learner and teacher studies (D66, under their original title "Modeling learners and teachers")
@@ -207,7 +207,7 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   which links to /notes/ and shows the newest note: a note in pairs by its opening pair, in
   Chinese and in English (D99); a note of items by each item, one with a bold lead by its lead
   alone (D71).
-- The header (D110): the name, six tabs (Research, Builds, Publications, Teaching, Writing,
+- The header (D111): the name, six tabs (Research, Builds, Publications, Teaching, Writing,
   About; `src/data/site.ts`), a CV button and Settings, a popover (`SiteSettings.astro`) with the
   theme, the language (Translate, D95) and the background (D80); Enter opens it, Escape closes
   it and returns to its button. Below 56rem the tabs fold into "Menu"; the name and its controls
@@ -216,7 +216,7 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   with each day linking to `/notes/#<date>`, then the posts (D98, D99: the full versions of
   notes; a post and its note link each other). /notes/ stays the full archive at its address, and
   the tab is current there too.
-- Long pages (D110): the research topics, the build pages, /publications/ and /teaching/ use
+- Long pages (D111): the research topics, the build pages, /publications/ and /teaching/ use
   `src/layouts/LongPage.astro`: a breadcrumb trail, the title with a one-sentence subtitle,
   "Where this fits" (the research map's cells, `WhereFits.astro`), "Updated <month>" only where a
   page carries a date set by hand (a build's `updated`), the key to the marks, "On this page"
@@ -259,11 +259,11 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   `tests/unit/pair-audit-figures.test.ts` checks every number against facts.md and the copy
   against the data, so a change goes into both. /scenes/ carries all eleven sketch scenes and
   may go over the LCP budget (D76: Jimmy accepted a slower page for them); the home page carries
-  them too, switching in place (D110).
+  them too, switching in place (D111).
 - Backgrounds (D80, D84): Plain, Sea life and Memory pieces. The head script (BaseHead) picks one
   before first paint: the visitor's stored choice, else one at random for the visit; Plain under
   forced colors, Save-Data, print and blocked storage, and nothing of it without JavaScript. The
-  choice is in the header's Settings (D110); the band under the header's rule
+  choice is in the header's Settings (D111); the band under the header's rule
   (`AmbienceBand.astro`, with "Show a finding"; its script runs at the end of the body, from
   BaseLayout) is 2rem over 0.5rem of main's own padding: with scripts every page
   sits 0.5rem lower than without, the same on every background and set before first paint, so no

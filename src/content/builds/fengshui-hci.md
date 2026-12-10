@@ -2,7 +2,7 @@
 title: 'Feng Shui × HCI: Spatial Reading'
 when: '2026'
 order: 3
-# D110: the page's words were last revised then (D104).
+# D111: the page's words were last revised then (D104).
 updated: '2026-12-05'
 summary: A controlled reading of one photo of a room. Claude sets it beside classical Chinese texts on the home (feng shui) and beside environmental-psychology and HCI research, and cites only a checked knowledge base.
 datasheet:
@@ -22,10 +22,10 @@ areas: [ai, sensing, web]
 live:
   href: https://locivision-demo.raon-3fc.workers.dev/demos/fengshui/
   note: 'Opens the spatial reading on its own page of the public demo: a sample photo and a reading that Claude made in advance, ready to read. Send a photo of your own room for a live reading through a Cloudflare Worker, within the limit it shares with LociVision: 10 per hour per IP address. In English and Chinese.'
-# D104, D110: the spatial reading was split from LociVision, so its passport says "Part of
+# D104, D111: the spatial reading was split from LociVision, so its passport says "Part of
 # LociVision". Status: the datasheet's.
 partOf: locivision
-# TODO(jimmy): passport (D110): question for fengshui-hci and my role.
+# TODO(jimmy): passport (D111): question for fengshui-hci and my role.
 # facts.md has nothing to quote for them, so the passport leaves them out.
 facts: ['7']
 # The body (D102, D104): Jimmy's Build Fact Sheet of Dec 4, 2026, with his updates that night

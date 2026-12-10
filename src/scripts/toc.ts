@@ -1,4 +1,4 @@
-// A long page's contents (D110, PageToc.astro): marks the section being read in both lists (the
+// A long page's contents (D111, PageToc.astro): marks the section being read in both lists (the
 // side list and the Contents drawer) with aria-current, which the CSS shows as a bar and bold
 // words, and closes the drawer once a visitor picks a section. Without this script the lists
 // are plain links.

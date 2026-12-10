@@ -1,4 +1,4 @@
-// The research map and the keyword index on the research overview (D110): the map's grid, its
+// The research map and the keyword index on the research overview (D111): the map's grid, its
 // items and where they sit, the work listed under it, the keyword index's links into it, and its
 // context colors. Every link leads to a page or a demo of this site, every paper is a listed
 // publication with its year, every number is in content/facts.md, and nothing hidden, in
@@ -95,7 +95,7 @@ function demoHref(card: string): string | undefined {
 const hrefOf = (node: (typeof MAP_NODES)[number]) =>
   typeof node.href === 'string' ? node.href : demoHref(node.href.tryCard);
 
-describe('the research map’s grid (D110)', () => {
+describe('the research map’s grid (D111)', () => {
   it('has Jimmy’s four columns and four rows, in his order', () => {
     expect(MAP_COLUMNS.map((column) => [column.id, column.label])).toEqual([
       ['ask', 'Asking the person'],
@@ -147,7 +147,7 @@ describe('the research map’s grid (D110)', () => {
   });
 });
 
-describe('the research map’s items (D110)', () => {
+describe('the research map’s items (D111)', () => {
   it('has unique ids, a known type and context, cells of the grid, a reason and its sources', () => {
     expect(new Set(MAP_NODES.map((node) => node.id)).size).toBe(MAP_NODES.length);
     for (const node of MAP_NODES) {
@@ -319,7 +319,7 @@ describe('the research map’s items (D110)', () => {
   });
 });
 
-describe('the work listed under the map (D110)', () => {
+describe('the work listed under the map (D111)', () => {
   it('lists each paper, build and research page of the overview that has no cell', () => {
     const onMap = new Set(MAP_NODES.flatMap((node) => node.publication ?? []));
     const also = new Set(
@@ -376,7 +376,7 @@ describe('the work listed under the map (D110)', () => {
   });
 });
 
-describe('links into the map (D110)', () => {
+describe('links into the map (D111)', () => {
   it('gives the cells of a paper, a build or a research page, in the table’s order', () => {
     expect(mapCellsFor('publication', 'icalt-2026-interest-extraction')).toEqual([
       'map-records-rely',
@@ -400,7 +400,7 @@ describe('links into the map (D110)', () => {
   });
 });
 
-describe('the keyword index (D110, content/wordcloud.yaml)', () => {
+describe('the keyword index (D111, content/wordcloud.yaml)', () => {
   const words = (
     parseYaml(read('content', 'wordcloud.yaml')) as {
       words: Array<{ text: string; link: string; cell?: string }>;
@@ -440,7 +440,7 @@ describe('the keyword index (D110, content/wordcloud.yaml)', () => {
   });
 });
 
-describe('the context colors (D110, src/styles/tokens.css)', () => {
+describe('the context colors (D111, src/styles/tokens.css)', () => {
   const css = read('src', 'styles', 'tokens.css');
   const values = (name: string) =>
     [...css.matchAll(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, 'gi'))].map((m) =>

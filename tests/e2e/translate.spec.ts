@@ -57,7 +57,7 @@ async function fakeWidget(page: Page): Promise<string[]> {
 const menu = (page: Page) => page.locator('[data-translate]');
 const toggle = (page: Page) => menu(page).locator('summary');
 
-/** D110: the Translate menu is in the header's Settings; this opens Settings if it is closed. */
+/** D111: the Translate menu is in the header's Settings; this opens Settings if it is closed. */
 async function openSettings(page: Page): Promise<void> {
   const settings = page.locator('[data-settings]');
   if (!(await settings.evaluate((el) => (el as HTMLDetailsElement).open)))
@@ -194,7 +194,7 @@ test.describe('the Translate menu (D95)', () => {
     await expect(page.locator('body > .skiptranslate')).toBeHidden();
     expect(await page.evaluate(() => getComputedStyle(document.body).top)).toBe('0px');
     // The translated tabs take a row of their own, under the name and the buttons, where the
-    // tabs show (on a phone they are in the Menu, D110).
+    // tabs show (on a phone they are in the Menu, D111).
     if (await page.locator('.site-nav').isVisible()) {
       const nameBox = (await page.locator('.site-header__name').boundingBox())!;
       const tabsBox = (await page.locator('.site-nav').boundingBox())!;

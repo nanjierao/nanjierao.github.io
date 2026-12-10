@@ -1,5 +1,5 @@
 ---
-// The header (D110, brief 01): the name, six tabs, the CV button and Settings (theme, language,
+// The header (D111, brief 01): the name, six tabs, the CV button and Settings (theme, language,
 // background). Below 56rem the tabs fold into a "Menu" disclosure, so one row holds the name and
 // three controls; it works without JavaScript. The background band (D80) sits under the rule.
 import { CV_LINK, NAV, PERSON, type NavItem } from '../data/site.ts';
@@ -249,7 +249,7 @@ const current = ({ href, also = [] }: NavItem) =>
   }
 
   /* A phone keeps the name and the three buttons on one row (390 px and up), so the first
-     screen reaches the sketch scenes (D110). */
+     screen reaches the sketch scenes (D111). */
   @media (max-width: 30rem) {
     .site-header__name {
       font-size: 1.05rem;

@@ -33,7 +33,7 @@ const { build } = Astro.props;
 const { title, summary, video, images, links, live, code } = build.data;
 const { Content, headings } = await render(build);
 const themes = (await getThemes()).filter((theme) => build.data.themes.includes(theme.id));
-// The research contexts of the build's topics, for "Where this fits" (D110).
+// The research contexts of the build's topics, for "Where this fits" (D111).
 const contexts = [
   ...new Set(
     themes.flatMap((theme) => (theme.data.context ? [CONTEXT_LABELS[theme.data.context]] : [])),
@@ -43,7 +43,7 @@ const contextPhrase = contexts.length > 0 ? `${contexts.join(' and ')} context` 
 /** Short clips on the YouTube channel (D85), listed as links after the video. */
 const clips = clipsFor(build.id);
 /**
- * D110: the project passport, under the buttons. It shows the years, the Role and Status rows of
+ * D111: the project passport, under the buttons. It shows the years, the Role and Status rows of
  * the datasheet and the hardest bug, so the datasheet below leaves those rows out.
  */
 const passport = buildPassport(build, {
@@ -52,7 +52,7 @@ const passport = buildPassport(build, {
   noteDates: (await getNotes()).map((note) => note.id),
   builds: await getBuilds(),
 });
-// The long-page skeleton (D110): the page's sections in order, and Previous and Next in the
+// The long-page skeleton (D111): the page's sections in order, and Previous and Next in the
 // order /builds/ lists the builds.
 const toc = tocItems(
   [passport.datasheet.length > 0 && { id: 'datasheet-heading', text: 'Datasheet' }],
@@ -196,7 +196,7 @@ const { prev, next } = neighbours(
   }
 
   /* The button and its note side by side where they fit, the note under the button where not.
-     The passport's Demo and Code items lead here (D110), so it keeps a little room above it. */
+     The passport's Demo and Code items lead here (D111), so it keeps a little room above it. */
   .build-demo {
     display: flex;
     flex-wrap: wrap;

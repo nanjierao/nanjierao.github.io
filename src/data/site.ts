@@ -91,7 +91,7 @@ export interface NavItem {
 }
 
 /**
- * The tabs (D110, brief 01): six, with the CV as a button beside them (CV_LINK). "Writing" holds
+ * The tabs (D111, brief 01): six, with the CV as a button beside them (CV_LINK). "Writing" holds
  * the blog and the daily notes, whose archive is /notes/ (D90 named the tab "Blog & notes").
  * /scenes/ and /try/ belong to Research and Builds.
  */
@@ -104,7 +104,7 @@ export const NAV: readonly NavItem[] = [
   { href: '/about/', label: 'About' },
 ];
 
-/** The header's CV button (D110). */
+/** The header's CV button (D111). */
 export const CV_LINK: NavItem = { href: '/cv/', label: 'CV' };
 
 /** Switches for content that waits on Jimmy's approval. */

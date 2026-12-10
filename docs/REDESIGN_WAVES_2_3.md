@@ -1,12 +1,14 @@
 <!--
-Jimmy's plan for redesign waves 2 and 3, as he sent it on Dec 9, 2026 (D110, D111), committed
-unchanged below this note. Notes added when committed:
+Jimmy's plan for redesign waves 2 and 3, as he sent it on Dec 9, 2026, committed unchanged below
+this note. Notes added when committed:
+- The plan's D110 and D111 are recorded as D111 and D112: D110 went to the word cloud's fix,
+  merged earlier the same day. The plan's "PR #53" became pull request 54.
 - Study 1's "29% name-only (19/65)" is not in content/facts.md: §5.1 says 29% of participants
   said nothing beyond the interest's name, and lists "18% name-only" under retired framing. Wave 3
   uses facts.md's words and numbers (rule 1), not the plan's.
 - Wave 2 kept the tab name "Builds" (the plan allows "Projects" or "Builds"), so the tab, /builds/
   and "Featured builds" use one word.
-- What each wave did is in docs/DECISIONS.md (D110, D111); this file is the plan, not the record.
+- What each wave did is in docs/DECISIONS.md (D111, D112); this file is the plan, not the record.
 -->
 
 # Information Architecture Plan: Homepage Scene-First Refinement + Waves 2 and 3

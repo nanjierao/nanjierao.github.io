@@ -8,7 +8,7 @@
 // The few sentences and notes written here put those modules' numbers into words, or use a
 // number that tests/unit/ambience.test.ts finds in facts.md; that test also holds what each of
 // them says, and in which order, to facts.md's own sentence. Thread names are terms of the keyword
-// index (content/wordcloud.yaml; the word cloud's until D110), with its blurbs where they fit. Left out on purpose: the
+// index (content/wordcloud.yaml; the word cloud's until D111), with its blurbs where they fit. Left out on purpose: the
 // IEEE VR 2020 study, whose quiz result waits on Jimmy (experiments.ts), and the class study
 // (facts.md §5.9, CLAUDE.md rule 12). No participant quotation: the one quotation is the
 // dissertation's own takeaway, which facts.md §5.1 allows.

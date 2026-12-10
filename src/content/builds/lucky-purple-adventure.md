@@ -16,7 +16,7 @@ live:
   href: https://lucky-s-purple-adventure.ai.studio
   label: Play the game
   note: Opens the game on Google AI Studio, where it is hosted. It loads its fonts from Google.
-# TODO(jimmy): passport (D110): question for lucky-purple-adventure, my role and status.
+# TODO(jimmy): passport (D111): question for lucky-purple-adventure, my role and status.
 # facts.md has nothing to quote for them, so the passport leaves them out.
 facts: ['7']
 # D96 (Jimmy, Dec 3, 2026; facts.md §7 and §15): the story below is his, in his voice, with

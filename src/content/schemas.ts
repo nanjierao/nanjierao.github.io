@@ -177,7 +177,7 @@ export const buildSchema = <T extends z.ZodType>(image: ImageValidator<T>) =>
     /** D107: shown at the top of /builds with its demo button. At most one build is featured. */
     featured: z.boolean().default(false),
     /*
-     * The project passport (D110, src/lib/passport.ts), the card at the top of the build page.
+     * The project passport (D111, src/lib/passport.ts), the card at the top of the build page.
      * Its Role and Status are the datasheet's rows of those names, shown there and not repeated
      * in the datasheet; its years are `when`. Every field below is left out where facts.md has
      * nothing for it (a TODO(jimmy) comment in the file says what is missing).
@@ -206,7 +206,7 @@ export const buildSchema = <T extends z.ZodType>(image: ImageValidator<T>) =>
       .string()
       .regex(/^[a-z0-9-]+$/)
       .optional(),
-    /** D110: when the page's own words were last revised (YYYY-MM-DD), shown as "Updated
+    /** D111: when the page's own words were last revised (YYYY-MM-DD), shown as "Updated
      *  December 2026". Set by hand with a revision of substance, never for a formatting pass. */
     updated: isoDay.optional(),
     facts: factsRefs,
@@ -411,7 +411,7 @@ export const WORD_GROUP_LABELS: Record<(typeof WORD_GROUPS)[number], string> = {
   life: 'Teaching and life',
 };
 
-/** The keyword index on the research overview (content/wordcloud.yaml; D110). */
+/** The keyword index on the research overview (content/wordcloud.yaml; D111). */
 export const wordSchema = z.object({
   text: z.string().min(1).max(40),
   weight: z.number().int().min(1).max(5),

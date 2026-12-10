@@ -1273,7 +1273,7 @@ describe('publications and links in the learners-and-teachers section', () => {
   });
 
   it('is a section of the research overview, with no tab of its own', () => {
-    // D110: six tabs; the CV is a button beside them (CV_LINK).
+    // D111: six tabs; the CV is a button beside them (CV_LINK).
     expect(NAV.map((item) => item.href)).toEqual([
       '/research/',
       '/builds/',
@@ -1283,7 +1283,7 @@ describe('publications and links in the learners-and-teachers section', () => {
       '/about/',
     ]);
     expect(CV_LINK).toEqual({ href: '/cv/', label: 'CV' });
-    // D90, D110: the blog's tab, "Writing", holds the daily notes too, and is current on /notes/.
+    // D90, D111: the blog's tab, "Writing", holds the daily notes too, and is current on /notes/.
     expect(NAV.find((item) => item.href === '/blog/')).toEqual({
       href: '/blog/',
       label: 'Writing',
@@ -1291,7 +1291,7 @@ describe('publications and links in the learners-and-teachers section', () => {
     });
     expect(existsSync(join(ROOT, 'src', 'pages', 'learners-and-teachers.astro'))).toBe(false);
     const home = readFileSync(join(ROOT, 'src', 'pages', 'index.astro'), 'utf8');
-    // D110: the compact intro strip, then the scenes (all eleven, switching in place), the
+    // D111: the compact intro strip, then the scenes (all eleven, switching in place), the
     // featured builds, Research and Recent. The studies moved to the research overview (D109).
     const order = [
       'class="intro"',
@@ -1305,7 +1305,7 @@ describe('publications and links in the learners-and-teachers section', () => {
     expect(home).not.toContain('<WordCloud');
     expect(home).not.toContain('<LearnersTeachers');
     const research = readFileSync(join(ROOT, 'src', 'pages', 'research', 'index.astro'), 'utf8');
-    // D110: the research map and the keyword index (the word cloud's words) come first, and the
+    // D111: the research map and the keyword index (the word cloud's words) come first, and the
     // studies follow Experiments.
     expect(research).not.toContain('<WordCloud');
     expect(research.indexOf('<ResearchMap />')).toBeGreaterThan(-1);

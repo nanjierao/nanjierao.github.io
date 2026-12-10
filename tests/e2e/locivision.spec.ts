@@ -124,7 +124,7 @@ test.describe('the LociVision build page (D92)', () => {
     await expect(tryIt).toHaveAccessibleDescription(
       'Opens the public demo: a made-up household and floor plan, preloaded with sample pictures (four real photos of everyday spaces and six illustrations) and records that Claude made in advance, ready to browse. Send a photo of your own and Claude reads it through a Cloudflare Worker: up to 10 per hour per IP address. In English and Chinese.',
     );
-    // D110: the passport has the question (facts.md §5.8), the year Jimmy gave on Dec 1, 2026
+    // D111: the passport has the question (facts.md §5.8), the year Jimmy gave on Dec 1, 2026
     // (§7) and the status; its Demo and Code lead to the two buttons, so the Worker and the AWS
     // repository stay linked once.
     const passport = page.getByRole('region', { name: 'Project passport' });
@@ -333,7 +333,7 @@ test.describe("the spatial reading's build page (D104)", () => {
   }) => {
     await page.goto('/builds/fengshui-hci/');
     await expect(page.locator('h1')).toHaveText('Feng Shui × HCI: Spatial Reading');
-    // D104, D110: the passport says it is part of LociVision, with the year and the status.
+    // D104, D111: the passport says it is part of LociVision, with the year and the status.
     const passport = page.getByRole('region', { name: 'Project passport' });
     await expect(passport.locator('dt')).toHaveText(['Years', 'Status', 'Part of', 'Evidence']);
     await expect(passport.locator('dd').nth(0)).toHaveText('2026');

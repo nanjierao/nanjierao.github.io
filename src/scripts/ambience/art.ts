@@ -157,7 +157,7 @@ function plan(): Plan {
   const first = Math.min(...controls.map((c) => c.getBoundingClientRect().left - bandBox.left));
   const room = first - start - 0.75 * unit;
   // One line of controls only: a wrapped band has no empty start to speak of. 3rem holds one
-  // creature or a small chandelier (since D110 the band holds one button: a 320 px phone has
+  // creature or a small chandelier (since D111 the band holds one button: a 320 px phone has
   // 143 px). Sea life's
   // window of the sea grows to 16rem; Memory pieces' chandelier keeps a phone's proportions,
   // about 3:1, up to 5.25rem.

@@ -2,7 +2,7 @@
 title: LociVision
 when: '2026'
 order: 2
-# D110: the page's words were last revised then (D102).
+# D111: the page's words were last revised then (D102).
 updated: '2026-12-04'
 summary: LociVision is a home memory for where things are. Pins on a floor plan keep dated photo layers; Claude reads each photo and proposes what is there, and nothing is saved until the owner confirms.
 datasheet:
@@ -32,10 +32,10 @@ code:
   href: https://github.com/JimmyRaoUF/locivision-aws-bedrock
   label: 'AWS Enterprise Backend (Code & Kiro Specs)'
   note: Beside the browser and edge demos, LociVision has an enterprise backend built with Python FastAPI, Amazon Bedrock (Claude Sonnet 4.6), Bedrock Guardrails for personal data (PII), CloudWatch observability and Qdrant vector search, on synthetic demo data only.
-# D110: the question is the problem Jimmy named for LociVision's scene (Dec 1, 2026; facts.md
+# D111: the question is the problem Jimmy named for LociVision's scene (Dec 1, 2026; facts.md
 # §5.8): "knowing you have something at home and not finding it". Status: the datasheet's.
 question: How do you find something you know you have at home?
-# TODO(jimmy): passport (D110): my role.
+# TODO(jimmy): passport (D111): my role.
 # facts.md has nothing to quote for it, so the passport leaves it out.
 facts: ['7']
 # D92: Jimmy's LociVision handoff of Nov 29, 2026 (facts.md §7). The year: Jimmy, Dec 1, 2026.

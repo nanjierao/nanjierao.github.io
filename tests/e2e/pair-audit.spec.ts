@@ -371,7 +371,7 @@ test.describe('PairAudit on the site (D107)', () => {
     const sandbox = page.getByRole('link', { name: 'Try the interactive sandbox' });
     await expect(sandbox).toHaveAttribute('href', DEMO);
     await expect(sandbox).toHaveClass(/button--primary/);
-    // D110: the passport has the year and the status, and the datasheet the rest of its lines.
+    // D111: the passport has the year and the status, and the datasheet the rest of its lines.
     const passport = page.getByRole('region', { name: 'Project passport' });
     await expect(passport.locator('dt')).toHaveText(['Years', 'Status', 'Evidence']);
     await expect(passport.locator('dd').nth(0)).toHaveText('Dec 2026');
