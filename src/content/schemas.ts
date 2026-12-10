@@ -369,7 +369,8 @@ export const blogSchema = z
     error: 'Only a post written for this site is the full version of a daily note',
   });
 
-/** Homepage word-cloud groups, named after the planned portals (SITE_PLAN §4). */
+/** Keyword-index groups (once the homepage word cloud's), named after the planned portals
+ *  (SITE_PLAN §4). */
 export const WORD_GROUPS = ['ask', 'hands', 'life'] as const;
 export const WORD_GROUP_LABELS: Record<(typeof WORD_GROUPS)[number], string> = {
   ask: 'Research',
@@ -377,13 +378,21 @@ export const WORD_GROUP_LABELS: Record<(typeof WORD_GROUPS)[number], string> = {
   life: 'Teaching and life',
 };
 
-/** Homepage word cloud (content/wordcloud.yaml). */
+/** The keyword index on the research overview (content/wordcloud.yaml; D110). */
 export const wordSchema = z.object({
   text: z.string().min(1).max(40),
   weight: z.number().int().min(1).max(5),
   portal: z.enum(WORD_GROUPS),
   /** A page on this site. */
   link: z.string().regex(/^\/(?:[a-z0-9-]+\/)*$/, { error: 'Use a site path like /research/' }),
+  /** The research map's cell the word belongs to (src/data/research-map.ts), as
+   *  <column>-<row>; the keyword then links to that cell. */
+  cell: z
+    .string()
+    .regex(/^(?:ask|records|body|places)-(?:rely|accuracy|privacy|teachers)$/, {
+      error: 'Use a research-map cell like records-accuracy',
+    })
+    .optional(),
   /** At most 15 words; true per facts.md. */
   blurb: z
     .string()

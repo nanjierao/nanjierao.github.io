@@ -1304,11 +1304,18 @@ describe('publications and links in the learners-and-teachers section', () => {
     expect(home).not.toContain('<WordCloud');
     expect(home).not.toContain('<LearnersTeachers');
     const research = readFileSync(join(ROOT, 'src', 'pages', 'research', 'index.astro'), 'utf8');
-    expect(research.indexOf('<WordCloud />')).toBeGreaterThan(
+    // D110: the research map and the keyword index (the word cloud's words) come first, and the
+    // studies follow Experiments.
+    expect(research).not.toContain('<WordCloud');
+    expect(research.indexOf('<ResearchMap />')).toBeGreaterThan(-1);
+    expect(research.indexOf('<KeywordIndex />')).toBeGreaterThan(
+      research.indexOf('<ResearchMap />'),
+    );
+    expect(research.indexOf('<KeywordIndex />')).toBeLessThan(
       research.indexOf('id="research-experiments"'),
     );
-    expect(research.indexOf('<WordCloud />')).toBeLessThan(
-      research.indexOf('<LearnersTeachers />'),
+    expect(research.indexOf('<LearnersTeachers />')).toBeGreaterThan(
+      research.indexOf('id="research-experiments"'),
     );
     expect(research.indexOf('<LearnersTeachers />')).toBeLessThan(
       research.indexOf('id="how-to-read"'),

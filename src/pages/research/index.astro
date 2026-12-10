@@ -1,11 +1,14 @@
 ---
-// The research overview. Since D109 it also holds what left the home page: the topics (word
-// cloud) and the learner and teacher studies, and it explains the site's two marks (D30) under
-// "How to read this site", which the key on top of every marked page links.
+// The research overview. Since D109 it also holds what left the home page: the topics and the
+// learner and teacher studies, and it explains the site's two marks (D30) under "How to read
+// this site", which the key on top of every marked page links. Since D110 the research map (a
+// table of where knowledge comes from by what the research asks) and the keyword index (the
+// topics, which were a word cloud) come right after the question behind the work.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Claim from '../../components/Claim.astro';
 import LearnersTeachers from '../../components/LearnersTeachers.astro';
-import WordCloud from '../../components/WordCloud.astro';
+import KeywordIndex from '../../components/KeywordIndex.astro';
+import ResearchMap from '../../components/ResearchMap.astro';
 import Figure from '../../components/figures/Figure.astro';
 import Flow from '../../components/figures/Flow.astro';
 import { UMBRELLA } from '../../data/site.ts';
@@ -25,7 +28,7 @@ const ongoing = await getOngoingThemes();
   <h1>Research</h1>
   <p class="visually-hidden">{UMBRELLA}</p>
 
-  <div class="research-map">
+  <div class="research-question">
     <Figure title="The question behind the work">
       <Flow
         label="The question behind the work"
@@ -54,6 +57,10 @@ const ongoing = await getOngoingThemes();
     embodied (learning through hands, puppets, avatars and devices), and civic (crowd-sourced urban
     digital twins).
   </p>
+
+  {/* The research map and the keyword index (D110). */}
+  <ResearchMap />
+  <KeywordIndex />
 
   {contexts.map(({ context, themes }) => (
     <section aria-labelledby={`context-${context}`}>
@@ -117,11 +124,6 @@ const ongoing = await getOngoingThemes();
     </p>
   </section>
 
-  <section aria-labelledby="topics-heading">
-    <h2 id="topics-heading">Topics</h2>
-    <WordCloud />
-  </section>
-
   <LearnersTeachers />
 
   {/* The site's two marks (D30), explained once (D109, redesign brief 05). */}
@@ -183,7 +185,7 @@ const ongoing = await getOngoingThemes();
     overflow-wrap: break-word;
   }
 
-  .research-map {
+  .research-question {
     max-width: 48rem;
   }
 
