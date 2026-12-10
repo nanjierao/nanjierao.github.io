@@ -178,36 +178,55 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
 ## Design rules
 
 - Follow `docs/DESIGN.md`. Until it exists, use the neutral baseline in SITE_PLAN §8.
-- Homepage (D109, three layers; it replaced the order of D21, D79 and D82): the intro strip first
-  (name with 饶楠杰, headshot, role line from facts.md §2, then the core claim, the positioning line
-  of facts.md §3 (D82); CV / Publications / Try it / Email and the Elsewhere links; the key to the
-  marks and three evidence pills, each a solid-line claim with its source card,
-  `src/data/home.ts`), then Research (the contexts, Ongoing and Experiments in one grid, D74, and
-  the Research overview link), then "Featured builds" (PairAudit, LociVision with the spatial
-  reading, CS-UDT; their links come from the /try/ hub's data), then one sketch scene (the browser
-  tracker) under "How AI learns about people and places" (D68) with a link to all eleven on
-  /scenes/, then Recent. /scenes/ holds the eleven scenes under that heading and the positioning
-  line: the seven on learners, hands (the puppet and Hands as Narrators, D89), a city and a home
-  (LociVision's garage shelf, D94) and then the four teacher scenes (D73, D75, D76), each with one
-  hands-on step (the home's has two) and, when it comes from a paper, that paper's reference with,
-  where facts.md §6 has one, its DOI link. /research/teacher-support/ lists the teacher scenes and
-  links each to /scenes/. The research overview holds the word cloud ("Topics"), the learner and
-  teacher studies (D66, under their original title "Modeling learners and teachers") and "How to
-  read this site", the explainer of the solid and dotted marks (`#how-to-read`). Old links to the
-  home page's scenes and sections go on to their new pages (a small script at the end of the home
-  page). /try/ is the "Try it" hub: every demo with its time, data and what leaves the browser.
-  The footer carries the annotation legend (D30), the public email address (D70) and a link to
-  the Daily notes. In Recent, the cards after the three news items start with Daily notes, which
-  links to /notes/ and shows the newest note: a note in pairs by its opening pair, in Chinese and
-  in English (D99); a note of items by each item, one with a bold lead by its lead alone (D71).
-- The tab "Blog & notes" (D90) leads to /blog/: the newest five days of notes, drawn by the
-  component /notes/ uses (`NoteDay.astro`) with each day linking to `/notes/#<date>`, then the
-  posts (D98, D99: the full versions of notes; a post and its note link each other). /notes/ stays the
-  full archive at its address, and the tab is current there too. Below 61rem the header puts the
-  tabs on a row of their own, under the name and the Translate and theme buttons; from 61rem to
-  69rem the two buttons show icons alone (D95).
-- Translate (D95): the header's menu (`TranslateMenu.astro`, `src/scripts/translate.ts`,
-  `src/data/translate.ts`) loads nothing from Google until a visitor picks a language; then
+- Homepage (D110, amending D109's order): the compact intro strip first, about 300 px high at
+  1280 px (name with 饶楠杰, headshot, role line from facts.md §2, then the core claim, the
+  positioning line of facts.md §3 (D82); CV / Publications / Try it / Email and the Elsewhere
+  links; the key to the marks and three evidence pills, each a solid-line claim with its source
+  card, `src/data/home.ts`), then "How AI learns about people and places" (D68): all eleven sketch
+  scenes switching in place under their group tabs (Learners · Hands · City · Home · Teachers),
+  its heading in the lower half of a 1280 × 800 first screen and showing at the foot of a phone's,
+  with a link to /scenes/; then "Featured builds" (PairAudit, LociVision with the spatial reading,
+  CS-UDT; their links come from the /try/ hub's data), then Research (the contexts, Ongoing and
+  Experiments in one grid, D74, and the Research overview link), then Recent. No island: the
+  scenes stay the plain script of D68. /scenes/ holds the eleven scenes under that heading and the
+  positioning line: the seven on learners, hands (the puppet and Hands as Narrators, D89), a city
+  and a home (LociVision's garage shelf, D94) and then the four teacher scenes (D73, D75, D76),
+  each with one hands-on step (the home's has two) and, when it comes from a paper, that paper's
+  reference with, where facts.md §6 has one, its DOI link; `/#sk-<id>` opens a scene on the home
+  page. /research/teacher-support/ lists the teacher scenes and links each to /scenes/. The
+  research overview holds the research map (D110: a 4 × 4 table of where knowledge of a person or
+  place comes from by what the research asks, `src/data/research-map.ts`, `#research-map`), the
+  keyword index under it (it replaced the word cloud; every keyword at least 28 px high), the
+  learner and teacher studies (D66, under their original title "Modeling learners and teachers")
+  and "How to read this site", the explainer of the solid and dotted marks (`#how-to-read`). Old
+  links to the home page's sections go on to their new pages (a small script at the end of the
+  home page). /try/ is the "Try it" hub: every demo with its time, data and what leaves the
+  browser. The footer carries the annotation legend (D30), the public email address (D70) and a
+  link to the Daily notes. In Recent, the cards after the three news items start with Daily notes,
+  which links to /notes/ and shows the newest note: a note in pairs by its opening pair, in
+  Chinese and in English (D99); a note of items by each item, one with a bold lead by its lead
+  alone (D71).
+- The header (D110): the name, six tabs (Research, Builds, Publications, Teaching, Writing,
+  About; `src/data/site.ts`), a CV button and Settings, a popover (`SiteSettings.astro`) with the
+  theme, the language (Translate, D95) and the background (D80); Enter opens it, Escape closes
+  it and returns to its button. Below 56rem the tabs fold into "Menu"; the name and its controls
+  keep one row at every width down to 320 px. The tab "Writing" (D90's "Blog & notes") leads to
+  /blog/: the newest five days of notes, drawn by the component /notes/ uses (`NoteDay.astro`)
+  with each day linking to `/notes/#<date>`, then the posts (D98, D99: the full versions of
+  notes; a post and its note link each other). /notes/ stays the full archive at its address, and
+  the tab is current there too.
+- Long pages (D110): the research topics, the build pages, /publications/ and /teaching/ use
+  `src/layouts/LongPage.astro`: a breadcrumb trail, the title with a one-sentence subtitle,
+  "Where this fits" (the research map's cells, `WhereFits.astro`), "Updated <month>" only where a
+  page carries a date set by hand (a build's `updated`), the key to the marks, "On this page"
+  beside the text from 64rem and behind a "Contents" button below it (only with three sections
+  or more; the current section marked by a bar and bold type, never color alone), and at the
+  foot the previous and next pages and "Back to the research map". Every build page carries a
+  Project Passport (`ProjectPassport.astro`, `src/lib/passport.ts`): the question it was built
+  for, my role, its years and status, then a fixed row Paper · Demo · Code · Video · Notes, a
+  link where there is one and muted, saying so, where there is none; every word in facts.md.
+- Translate (D95): the language menu in the header's Settings (`TranslateMenu.astro`,
+  `src/scripts/translate.ts`, `src/data/translate.ts`) loads nothing from Google until a visitor picks a language; then
   Google's page widget translates the page in place for the rest of the visit, and "Original
   English" ends it. Without scripts, or when the widget fails, each language is a link to the page
   on Google Translate's site. The name, author lists and venues carry `translate="no"` in the
@@ -239,12 +258,13 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   `tests/unit/pair-audit-figures.test.ts` checks every number against facts.md and the copy
   against the data, so a change goes into both. /scenes/ carries all eleven sketch scenes and
   may go over the LCP budget (D76: Jimmy accepted a slower page for them); the home page carries
-  one (D109).
+  them too, switching in place (D110).
 - Backgrounds (D80, D84): Plain, Sea life and Memory pieces. The head script (BaseHead) picks one
   before first paint: the visitor's stored choice, else one at random for the visit; Plain under
   forced colors, Save-Data, print and blocked storage, and nothing of it without JavaScript. The
-  control is the band under the header's rule (`AmbienceBand.astro`; its script runs at the end
-  of the body, from BaseLayout), 2rem over 0.5rem of main's own padding: with scripts every page
+  choice is in the header's Settings (D110); the band under the header's rule
+  (`AmbienceBand.astro`, with "Show a finding"; its script runs at the end of the body, from
+  BaseLayout) is 2rem over 0.5rem of main's own padding: with scripts every page
   sits 0.5rem lower than without, the same on every background and set before first paint, so no
   page moves once drawn. Art goes only where the art module (`src/scripts/ambience/art.ts`)
   measures free margin around the boxes marked `data-amb-content`, never by window width alone,

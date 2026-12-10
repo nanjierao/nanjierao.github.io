@@ -2,6 +2,8 @@
 title: LociVision
 when: '2026'
 order: 2
+# D110: the page's words were last revised then (D102).
+updated: '2026-12-04'
 summary: LociVision is a home memory for where things are. Pins on a floor plan keep dated photo layers; Claude reads each photo and proposes what is there, and nothing is saved until the owner confirms.
 datasheet:
   - { label: Built with, value: 'Claude Code' }

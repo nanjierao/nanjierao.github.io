@@ -2,8 +2,9 @@
 import type { GetStaticPaths } from 'astro';
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import LongPage from '../../layouts/LongPage.astro';
 import ProjectPassport from '../../components/ProjectPassport.astro';
+import WhereFits from '../../components/page/WhereFits.astro';
 import YouTubeFacade from '../../components/YouTubeFacade.astro';
 import { clipsFor } from '../../data/clips.ts';
 import {
@@ -15,6 +16,7 @@ import {
   type Build,
 } from '../../lib/content.ts';
 import { BUILD_ANCHORS, buildPassport } from '../../lib/passport.ts';
+import { neighbours, tocItems } from '../../lib/page.ts';
 import { isoDuration, watchUrl } from '../../lib/youtube.ts';
 
 export const getStaticPaths = (async () => {
@@ -28,7 +30,7 @@ interface Props {
 
 const { build } = Astro.props;
 const { title, summary, video, images, links, live, code } = build.data;
-const { Content } = await render(build);
+const { Content, headings } = await render(build);
 const themes = (await getThemes()).filter((theme) => build.data.themes.includes(theme.id));
 /** Short clips on the YouTube channel (D85), listed as links after the video. */
 const clips = clipsFor(build.id);
@@ -42,15 +44,36 @@ const passport = buildPassport(build, {
   noteDates: (await getNotes()).map((note) => note.id),
   builds: await getBuilds(),
 });
+// The long-page skeleton (D110): the page's sections in order, and Previous and Next in the
+// order /builds/ lists the builds.
+const toc = tocItems(
+  [passport.datasheet.length > 0 && { id: 'datasheet-heading', text: 'Datasheet' }],
+  headings,
+  [
+    video && { id: BUILD_ANCHORS.video, text: 'Video' },
+    clips && { id: BUILD_ANCHORS.clips, text: clips.heading },
+    (links.length > 0 || themes.length > 0) && { id: 'related-heading', text: 'Related' },
+  ],
+);
+const builds = await getBuilds();
+const { prev, next } = neighbours(
+  builds,
+  builds.findIndex((item) => item.id === build.id),
+  (item) => ({ href: `/builds/${item.id}/`, label: item.data.title }),
+);
 ---
 
-<BaseLayout title={title} description={summary}>
-  <p class="breadcrumb">
-    <a href="/builds/">Builds</a>
-  </p>
-  <h1>{title}</h1>
-  <p class="lede">{summary}</p>
-
+<LongPage
+  title={title}
+  description={summary}
+  trail={[{ href: '/builds/', label: 'Builds' }]}
+  subtitle={summary}
+  updated={build.data.updated}
+  toc={toc}
+  prev={prev}
+  next={next}
+>
+  <WhereFits slot="where" kind="build" id={build.id} />
   {/*
     D93, D101: the build's demo, run elsewhere, as the page's one primary button, with what it
     does. (D92's demo served from this site is retired.)
@@ -157,7 +180,7 @@ const passport = buildPassport(build, {
       </ul>
     </section>
   )}
-</BaseLayout>
+</LongPage>
 
 <style>
   .build-figure {

@@ -104,8 +104,8 @@ test.describe('the home page in three layers (D109, brief 02)', () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/');
     // 8,358 px on the live site before D109 at this width, 3,885 after with the fixtures
-    // (D109); the brief aimed at about 3,600 to 3,800.
-    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(4000);
+    // (D109); with the scenes first again (D110), Jimmy accepted about 3,900 to 4,050.
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(4100);
     const scripts = await page
       .locator('script[src]')
       .evaluateAll((list) => list.map((s) => s.getAttribute('src')!));
@@ -122,18 +122,58 @@ test.describe('the home page in three layers (D109, brief 02)', () => {
 
   test('sends old links on to where their sections went', async ({ page }) => {
     await isolate(page);
-    for (const [from, to] of [
-      ['/#sk-dorm', /\/scenes\/#sk-dorm$/],
-      ['/#learners-and-teachers', /\/research\/#learners-and-teachers$/],
-      ['/#scenes', /\/scenes\/$/],
-    ] as const) {
-      await page.goto(from);
-      await expect(page, from).toHaveURL(to);
+    await page.goto('/#learners-and-teachers');
+    await expect(page).toHaveURL(/\/research\/#learners-and-teachers$/);
+    // D110: every scene is on the home page again, so its old links stay here and open it.
+    for (const id of ['tracker', 'dorm', 'home', 'zoom']) {
+      await page.goto(`/#sk-${id}`);
+      await expect(page, id).toHaveURL(new RegExp(`/#sk-${id}$`));
+      await expect(page.locator(`.sk__scene[data-scene="${id}"]`)).toHaveClass(/is-active/);
     }
-    // The scene the home page shows stays there.
-    await page.goto('/#sk-tracker');
-    await expect(page).toHaveURL(/\/#sk-tracker$/);
-    await expect(page.locator('#research-heading')).toHaveCount(1);
+    await page.goto('/#scenes');
+    await expect(page).toHaveURL(/\/#scenes$/);
+    await expect(page.locator('#scenes')).toBeInViewport();
+  });
+});
+
+test.describe('the sketch scenes on the first screen (D110)', () => {
+  test('come right after the intro strip, with all eleven to switch in place', async ({ page }) => {
+    await isolate(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    const intro = (await page.locator('.intro').boundingBox())!;
+    // The compact strip: about 280 to 330 px at 1280.
+    expect(intro.height).toBeGreaterThanOrEqual(260);
+    expect(intro.height).toBeLessThanOrEqual(340);
+    // In the first screen's lower half: the heading and the buttons for every scene.
+    const heading = (await page.locator('#scenes-heading').boundingBox())!;
+    expect(heading.y).toBeGreaterThan(400);
+    expect(heading.y + heading.height).toBeLessThan(800);
+    const tabs = page.locator('.sk__tabs button[data-scene-button]');
+    await expect(tabs).toHaveCount(11);
+    const lastTab = (await tabs.last().boundingBox())!;
+    expect(lastTab.y + lastTab.height).toBeLessThan(800);
+    await expect(page.locator('.sk__group-label')).toHaveText([
+      'Learners',
+      'Hands',
+      'City',
+      'Home',
+      'Teachers',
+    ]);
+    // A scene switches in place: the page does not move.
+    const before = await page.evaluate(() => window.scrollY);
+    await page.locator('[data-scene-button="home"]').click();
+    await expect(page.locator('.sk__scene[data-scene="home"]')).toHaveClass(/is-active/);
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+    await expect(page.locator('.scenes__all a')).toHaveAttribute('href', '/scenes/');
+  });
+
+  test('peek in at the foot of a phone’s first screen', async ({ page }) => {
+    await isolate(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    const heading = (await page.locator('#scenes-heading').boundingBox())!;
+    expect(heading.y).toBeLessThan(844);
   });
 });
 
@@ -202,16 +242,29 @@ test.describe('the key to the marks and the source cards (D109, brief 05)', () =
       '/research/interest-identification/',
     ]) {
       await page.goto(path);
-      const key = page.locator('main > .mark-legend');
+      // D110: on a long page the key closes the page's head, under the title and its subtitle;
+      // elsewhere it is first in the content. Either way, before the first section.
+      const key = page.locator('main .mark-legend').first();
       await expect(key, path).toHaveText(KEY);
-      // First in the page's content, before its heading.
       expect(
         await page.evaluate(() => {
           const main = document.querySelector('main')!;
-          return main.firstElementChild?.classList.contains('mark-legend');
+          const legend = main.querySelector('.mark-legend')!;
+          const head = main.querySelector('.long__head');
+          const firstSection = main.querySelector('h2');
+          return {
+            placed: head
+              ? legend.parentElement === head && !legend.nextElementSibling
+              : main.firstElementChild === legend,
+            beforeSections:
+              !firstSection ||
+              Boolean(
+                legend.compareDocumentPosition(firstSection) & Node.DOCUMENT_POSITION_FOLLOWING,
+              ),
+          };
         }),
         path,
-      ).toBe(true);
+      ).toEqual({ placed: true, beforeSections: true });
       // Line style and label as well as color.
       await expect(key.locator('.mark--grounded')).toHaveCSS('text-decoration-style', 'solid');
       await expect(key.locator('.mark--inferred')).toHaveCSS('text-decoration-style', 'dotted');
@@ -227,7 +280,7 @@ test.describe('the key to the marks and the source cards (D109, brief 05)', () =
   }) => {
     await isolate(page);
     await page.goto('/research/grounding/');
-    await page.locator('main > .mark-legend').getByRole('link').click();
+    await page.locator('main .mark-legend').first().getByRole('link').click();
     await expect(page).toHaveURL(/\/research\/#how-to-read$/);
     const section = page.locator('#how-to-read');
     await expect(section.locator('h2')).toHaveText('How to read this site');

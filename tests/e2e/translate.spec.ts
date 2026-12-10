@@ -57,11 +57,19 @@ async function fakeWidget(page: Page): Promise<string[]> {
 const menu = (page: Page) => page.locator('[data-translate]');
 const toggle = (page: Page) => menu(page).locator('summary');
 
+/** D110: the Translate menu is in the header's Settings; this opens Settings if it is closed. */
+async function openSettings(page: Page): Promise<void> {
+  const settings = page.locator('[data-settings]');
+  if (!(await settings.evaluate((el) => (el as HTMLDetailsElement).open)))
+    await settings.locator('> summary').click();
+}
+
 test.describe('the Translate menu (D95)', () => {
   test('loads nothing from Google on any page until a language is picked', async ({ page }) => {
     const external = await isolate(page);
     for (const path of ['/', '/about/', '/publications/', '/blog/', '/privacy/', '/builds/']) {
       await page.goto(path);
+      await openSettings(page);
       await expect(toggle(page), path).toBeVisible();
       await toggle(page).click();
       await expect(menu(page).getByRole('link', { name: 'Español' }), path).toBeVisible();
@@ -77,6 +85,7 @@ test.describe('the Translate menu (D95)', () => {
   }) => {
     await isolate(page);
     await page.goto('/publications/');
+    await openSettings(page);
     await expect(toggle(page)).toHaveAccessibleName('Translate');
     await expect(menu(page)).toHaveAttribute('translate', 'no');
     await toggle(page).click();
@@ -101,6 +110,7 @@ test.describe('the Translate menu (D95)', () => {
   test('closes on Escape, back to its button, and on a click elsewhere', async ({ page }) => {
     await isolate(page);
     await page.goto('/about/');
+    await openSettings(page);
     await toggle(page).focus();
     await page.keyboard.press('Enter');
     await expect(menu(page)).toHaveAttribute('open', '');
@@ -119,6 +129,7 @@ test.describe('the Translate menu (D95)', () => {
       await isolate(page);
       await page.emulateMedia({ colorScheme: scheme });
       await page.goto('/about/');
+      await openSettings(page);
       await toggle(page).click();
       await expect(menu(page).locator('.translate__panel')).toBeVisible();
       const results = await new AxeBuilder({ page })
@@ -151,6 +162,7 @@ test.describe('the Translate menu (D95)', () => {
     const external = await isolate(page);
     const loads = await fakeWidget(page);
     await page.goto('/about/');
+    await openSettings(page);
     await toggle(page).click();
     await menu(page).getByRole('link', { name: '中文（简体）' }).click();
 
@@ -181,10 +193,13 @@ test.describe('the Translate menu (D95)', () => {
     // Google's own bar is hidden, and the page is not pushed down for it.
     await expect(page.locator('body > .skiptranslate')).toBeHidden();
     expect(await page.evaluate(() => getComputedStyle(document.body).top)).toBe('0px');
-    // The translated tabs take a row of their own, under the name and the buttons.
-    const nameBox = (await page.locator('.site-header__name').boundingBox())!;
-    const tabsBox = (await page.locator('.site-nav').boundingBox())!;
-    expect(tabsBox.y).toBeGreaterThanOrEqual(nameBox.y + nameBox.height - 1);
+    // The translated tabs take a row of their own, under the name and the buttons, where the
+    // tabs show (on a phone they are in the Menu, D110).
+    if (await page.locator('.site-nav').isVisible()) {
+      const nameBox = (await page.locator('.site-header__name').boundingBox())!;
+      const tabsBox = (await page.locator('.site-nav').boundingBox())!;
+      expect(tabsBox.y).toBeGreaterThanOrEqual(nameBox.y + nameBox.height - 1);
+    }
 
     // The next page is translated too, with no new pick.
     await page.goto('/publications/');
@@ -192,6 +207,7 @@ test.describe('the Translate menu (D95)', () => {
     expect(loads).toHaveLength(2);
 
     // "Original English" ends it: the page reloads with nothing from Google.
+    await openSettings(page);
     await toggle(page).click();
     await Promise.all([
       page.waitForEvent('load'),
@@ -213,6 +229,7 @@ test.describe('the Translate menu (D95)', () => {
     await isolate(page);
     await page.route(`${WIDGET_SCRIPT}?*`, (route) => route.abort());
     await page.goto('/about/');
+    await openSettings(page);
     await toggle(page).click();
     await menu(page).getByRole('link', { name: 'Español' }).click();
     const status = menu(page).locator('[data-translate-status]');
@@ -236,6 +253,7 @@ test.describe('the Translate menu without JavaScript (D95)', () => {
   test('opens as a list of links to the page on Google Translate’s site', async ({ page }) => {
     await isolate(page);
     await page.goto('/about/');
+    await openSettings(page);
     await toggle(page).click();
     await expect(menu(page).locator('.translate__note:visible')).toHaveText(
       'Each language opens this page on Google Translate’s site, translated.',

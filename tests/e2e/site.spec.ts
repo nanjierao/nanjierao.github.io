@@ -160,6 +160,8 @@ test('theme toggle switches to dark and remembers the choice', async ({ page }) 
   await isolate(page);
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
+  // D110: the theme button is in the header's Settings.
+  await page.locator('[data-settings] > summary').click();
   const toggle = page.getByRole('button', { name: 'Dark theme' });
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   await toggle.click();
@@ -685,13 +687,13 @@ test.describe('Blog & notes (D90)', () => {
       return ids.filter((id, i) => ids.indexOf(id) !== i);
     });
 
-  test('the tab reads "Blog & notes" and is current on /blog/, its posts and /notes/', async ({
+  test('the tab reads "Writing" (D110) and is current on /blog/, its posts and /notes/', async ({
     page,
   }) => {
     await isolate(page);
     const tab = page.locator(TAB);
     await page.goto('/blog/');
-    await expect(tab).toHaveText('Blog & notes');
+    await expect(tab).toHaveText('Writing');
     await expect(tab).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('.site-nav a[aria-current]')).toHaveCount(1);
     await page.goto('/notes/');
@@ -708,28 +710,33 @@ test.describe('Blog & notes (D90)', () => {
     }
   });
 
-  test('the header keeps every tab whole and on screen, at every width', async ({ page }) => {
+  test('the header keeps the name and its controls on one row, at every width (D110)', async ({
+    page,
+  }) => {
     await isolate(page);
-    // D95: the Translate button joins the row; the buttons show icons alone from 61rem to 69rem.
     for (const width of [
-      320, 360, 390, 430, 480, 560, 640, 641, 700, 768, 900, 976, 990, 1087, 1104, 1105, 1200, 1440,
+      320, 360, 383, 384, 390, 430, 480, 560, 640, 700, 768, 800, 880, 895, 896, 900, 976, 1024,
+      1104, 1200, 1440,
     ]) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto('/blog/');
       const layout = await page.evaluate(() => {
         const rect = (el: Element) => el.getBoundingClientRect();
+        const shown = (el: Element | null): el is Element => !!el && rect(el).width > 0;
         const lines = (el: Element) => {
           const range = document.createRange();
           range.selectNodeContents(el);
           return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
         };
-        const links = [...document.querySelectorAll('.site-nav a')];
-        const others = [
+        const links = [...document.querySelectorAll('.site-nav a')].filter(shown);
+        const menu = document.querySelector('.menu > summary');
+        const controls = [
           document.querySelector('.site-header__name')!,
-          document.querySelector('[data-theme-toggle]')!,
-          document.querySelector('[data-translate] summary')!,
+          document.querySelector('.site-header__cv')!,
+          document.querySelector('[data-settings] > summary')!,
+          ...(shown(menu) ? [menu] : []),
         ];
-        const boxes = [...links, ...others].map(rect);
+        const boxes = [...links, ...controls].map(rect);
         const overlaps = boxes.some((a, i) =>
           boxes.some(
             (b, j) =>
@@ -740,24 +747,28 @@ test.describe('Blog & notes (D90)', () => {
               b.top < a.bottom - 0.5,
           ),
         );
-        // The name and the theme button share the first row; the tabs never push either of them
-        // to a row below the tabs.
-        const firstTab = rect(links[0]!);
+        const tops = controls.map((el) => Math.round(rect(el).top + rect(el).height / 2));
         return {
           scrollWidth: document.documentElement.scrollWidth,
-          belowTabs: others.filter((el) => rect(el).top >= firstTab.bottom).length,
+          tabs: links.length,
+          menu: shown(menu),
+          rows: Math.max(...tops) - Math.min(...tops),
           split: links.filter((link) => lines(link) > 1).map((link) => link.textContent),
-          outside: links
-            .filter((link) => rect(link).left < 0 || rect(link).right > window.innerWidth)
-            .map((link) => link.textContent),
+          outside: [...links, ...controls]
+            .filter((el) => rect(el).left < 0 || rect(el).right > window.innerWidth)
+            .map((el) => el.textContent?.trim()),
           overlaps,
         };
       });
       expect(layout.scrollWidth, `${width}px`).toBeLessThanOrEqual(width);
+      // Six tabs from 56rem (896 px); below that, the Menu holds them.
+      expect(layout.tabs, `${width}px`).toBe(width >= 896 ? 6 : 0);
+      expect(layout.menu, `${width}px`).toBe(width < 896);
+      // The name, CV, Settings (and Menu) share one row: their middles within a few pixels.
+      expect(layout.rows, `${width}px`).toBeLessThanOrEqual(12);
       expect(layout.split, `${width}px`).toEqual([]);
       expect(layout.outside, `${width}px`).toEqual([]);
       expect(layout.overlaps, `${width}px`).toBe(false);
-      expect(layout.belowTabs, `${width}px`).toBe(0);
     }
   });
 
@@ -1166,12 +1177,12 @@ test.describe('learners and teachers on the research overview (D66, D109)', () =
     await expect(section.locator('.study cite')).toHaveCount(4);
     await expect(section.locator('#teachers-heading ~ .pub-list .pub')).toHaveCount(3);
     await expect(section.locator('#breadth-heading ~ .pub-list .pub')).toHaveCount(4);
-    // The home page in three layers (D109): the intro strip, then these.
+    // The home page (D109, reordered by D110): the intro strip, then these.
     await page.goto('/');
     await expect(page.locator('main h2')).toHaveText([
-      'Research',
-      'Featured builds',
       'How AI learns about people and places',
+      'Featured builds',
+      'Research',
       'Recent',
     ]);
   });
@@ -1179,15 +1190,16 @@ test.describe('learners and teachers on the research overview (D66, D109)', () =
   test('has no tab and no page of its own', async ({ page }) => {
     await isolate(page);
     await page.goto('/research/');
+    // D110: six tabs; CV is a button beside them.
     await expect(page.locator('.site-nav a')).toHaveText([
       'Research',
-      'Publications',
       'Builds',
+      'Publications',
       'Teaching',
-      'CV',
-      'Blog & notes',
+      'Writing',
       'About',
     ]);
+    await expect(page.locator('.site-header__cv')).toHaveText('CV');
     const response = await page.goto('/learners-and-teachers/');
     expect(response?.status()).toBe(404);
   });

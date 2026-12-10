@@ -4,6 +4,7 @@ import { render } from 'astro:content';
 import LongPage from '../../layouts/LongPage.astro';
 import BuildCard from '../../components/BuildCard.astro';
 import PublicationList from '../../components/PublicationList.astro';
+import WhereFits from '../../components/page/WhereFits.astro';
 import { SCENES, TEACHER_SCENES, TEACHER_SCENES_NOTE } from '../../data/sketch-scenes.ts';
 import {
   getBuildsByIds,
@@ -57,6 +58,7 @@ const { prev, next } = neighbours(
   prev={prev}
   next={next}
 >
+  <WhereFits slot="where" kind="theme" id={theme.id} />
   <div class="prose prose--wide">
     <Content />
   </div>

@@ -2,6 +2,8 @@
 title: 'Feng Shui × HCI: Spatial Reading'
 when: '2026'
 order: 3
+# D110: the page's words were last revised then (D104).
+updated: '2026-12-05'
 summary: A controlled reading of one photo of a room. Claude sets it beside classical Chinese texts on the home (feng shui) and beside environmental-psychology and HCI research, and cites only a checked knowledge base.
 datasheet:
   - { label: Stack, value: 'LociVision''s code. The FastAPI and SQLite backend runs in your browser via Pyodide; only the live readings stream through the same Cloudflare Worker as LociVision''s photo readings. The knowledge base is built once, on my machine, with a lexical search (BM25 and reciprocal rank fusion); a local MCP server checks quotations' }

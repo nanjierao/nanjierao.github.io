@@ -1,6 +1,6 @@
 ---
 // The header (D110, brief 01): the name, six tabs, the CV button and Settings (theme, language,
-// background). Below 48rem the tabs fold into a "Menu" disclosure, so one row holds the name and
+// background). Below 56rem the tabs fold into a "Menu" disclosure, so one row holds the name and
 // three controls; it works without JavaScript. The background band (D80) sits under the rule.
 import { CV_LINK, NAV, PERSON, type NavItem } from '../data/site.ts';
 import AmbienceBand from './AmbienceBand.astro';
@@ -167,7 +167,8 @@ const current = ({ href, also = [] }: NavItem) =>
     font-weight: 600;
   }
 
-  /* The menu: only below 48rem, where the tabs fold into it. */
+  /* The menu: only below 56rem (896 px), where the six tabs, CV and Settings no longer fit one row
+     beside the name. */
   .menu {
     display: none;
   }
@@ -232,7 +233,7 @@ const current = ({ href, also = [] }: NavItem) =>
     font-size: var(--text-base);
   }
 
-  @media (max-width: 47.99rem) {
+  @media (max-width: 55.99rem) {
     .site-nav {
       display: none;
     }
@@ -265,9 +266,9 @@ const current = ({ href, also = [] }: NavItem) =>
     }
   }
 
-  /* Narrower still (a 320 px phone), the menu shows its icon alone; its name stays for screen
-     readers. */
-  @media (max-width: 22.49rem) {
+  /* Narrower still (a 320 or 360 px phone), the menu shows its icon alone; its name stays for
+     screen readers. */
+  @media (max-width: 23.99rem) {
     .site-header__inner {
       column-gap: var(--space-1);
     }
@@ -288,7 +289,7 @@ const current = ({ href, also = [] }: NavItem) =>
 
   /* While Google translates the page (D95) the tabs' words grow, so on a wide screen they take a
      row of their own, under the name and the two buttons. */
-  @media (min-width: 48rem) {
+  @media (min-width: 56rem) {
     :global(html.translated-ltr) .site-nav-wrap {
       order: 3;
       width: 100%;

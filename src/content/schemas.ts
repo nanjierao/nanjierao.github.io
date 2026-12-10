@@ -206,6 +206,9 @@ export const buildSchema = <T extends z.ZodType>(image: ImageValidator<T>) =>
       .string()
       .regex(/^[a-z0-9-]+$/)
       .optional(),
+    /** D110: when the page's own words were last revised (YYYY-MM-DD), shown as "Updated
+     *  December 2026". Set by hand with a revision of substance, never for a formatting pass. */
+    updated: isoDay.optional(),
     facts: factsRefs,
     /** Hidden until the missing facts arrive (TODO(jimmy) in the file). */
     draft: z.boolean().default(false),

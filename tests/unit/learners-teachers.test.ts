@@ -12,7 +12,7 @@ import * as page from '../../src/data/learners-teachers.ts';
 import * as sketch from '../../src/data/sketch-scenes.ts';
 import { CANVAS, DRAWINGS } from '../../src/data/sketch-drawings.ts';
 import { GLYPHS } from '../../src/data/sketch-glyphs.ts';
-import { NAV } from '../../src/data/site.ts';
+import { CV_LINK, NAV } from '../../src/data/site.ts';
 import { HONORS, TIMELINE } from '../../src/data/cv.ts';
 
 const ROOT = join(import.meta.dirname, '..', '..');
@@ -1273,30 +1273,31 @@ describe('publications and links in the learners-and-teachers section', () => {
   });
 
   it('is a section of the research overview, with no tab of its own', () => {
+    // D110: six tabs; the CV is a button beside them (CV_LINK).
     expect(NAV.map((item) => item.href)).toEqual([
       '/research/',
-      '/publications/',
       '/builds/',
+      '/publications/',
       '/teaching/',
-      '/cv/',
       '/blog/',
       '/about/',
     ]);
-    // D90: the blog's tab holds the daily notes too, and is current on /notes/.
+    expect(CV_LINK).toEqual({ href: '/cv/', label: 'CV' });
+    // D90, D110: the blog's tab, "Writing", holds the daily notes too, and is current on /notes/.
     expect(NAV.find((item) => item.href === '/blog/')).toEqual({
       href: '/blog/',
-      label: 'Blog & notes',
+      label: 'Writing',
       also: ['/notes/'],
     });
     expect(existsSync(join(ROOT, 'src', 'pages', 'learners-and-teachers.astro'))).toBe(false);
     const home = readFileSync(join(ROOT, 'src', 'pages', 'index.astro'), 'utf8');
-    // D109: three layers. The intro strip, Research and the featured builds, then one scene and
-    // Recent. The word cloud and the studies moved to the research overview.
+    // D110: the compact intro strip, then the scenes (all eleven, switching in place), the
+    // featured builds, Research and Recent. The studies moved to the research overview (D109).
     const order = [
       'class="intro"',
-      'id="research-heading"',
-      'id="featured-heading"',
       'id="scenes-heading"',
+      'id="featured-heading"',
+      'id="research-heading"',
       'id="recent-heading"',
     ].map((marker) => home.indexOf(marker));
     expect(order.every((at) => at > -1)).toBe(true);
