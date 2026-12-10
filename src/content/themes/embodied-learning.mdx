@@ -15,22 +15,16 @@ publications:
 builds: [gaze-log-platform, puppet-system, ar-smart-glasses, xprize-avatar-robot]
 ---
 
-import Stats from '../../components/figures/Stats.astro';
+import StudyCard from '../../components/figures/StudyCard.astro';
+import { STUDY_CARDS } from '../../data/study-cards.ts';
 
 ## Hands as Narrators (ICIDS 2026)
+
+<StudyCard card={STUDY_CARDS.hands} />
 
 A full paper on how writers use hand enactment in story writing. I built a remote web platform
 that logged every video scrub and keystroke alongside a WebGazer.js gaze stream, for a two-part
 study.
-
-<Stats
-  stats={[
-    { value: '24', label: 'participants' },
-    { value: 'about ¼', label: 'of writing time went to returning to recorded hand enactments' },
-    { value: '4', label: 'strategies the paper describes' },
-    { value: '5', label: 'behaviorally inferred reasons' },
-  ]}
-/>
 
 The paper ends with design implications for authoring tools.
 
@@ -44,17 +38,11 @@ The paper ends with design implications for authoring tools.
 
 ## AR smart glasses for everyday learning (IEEE VR 2020)
 
+<StudyCard card={STUDY_CARDS.arGlasses} />
+
 A Latin-square, within-subjects study with 25 participants compared two ways for the glasses to
-show information. See the [AR smart-glasses build](/builds/ar-smart-glasses/).
-
-<div class="table-wrap">
-
-| Display shown on…                  | Produced                        |
-| ---------------------------------- | ------------------------------- |
-| spoken request (speech-triggered)  | better learning and task scores |
-| object detection (object-anchored) | higher immersion and usability  |
-
-</div>
+show information: on a spoken request, or on object detection. See the
+[AR smart-glasses build](/builds/ar-smart-glasses/).
 
 ## A humanoid telepresence robot
 

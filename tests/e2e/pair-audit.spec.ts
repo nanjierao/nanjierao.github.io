@@ -392,8 +392,11 @@ test.describe('PairAudit on the site (D107)', () => {
       'Comparisons',
       'Sandbox',
     ]);
-    // The findings table; the figures' data tables are counted in their own test.
-    await expect(page.locator('main table:not(figure table) tbody tr')).toHaveCount(8);
+    // The findings table; the figures' data tables are counted in their own test, and the
+    // "at a glance" card's in tests/e2e/study-cards.spec.ts (D112).
+    await expect(
+      page.locator('main table:not(figure table, [data-glance] table) tbody tr'),
+    ).toHaveCount(8);
     await expect(passport.getByRole('heading', { name: /Hardest bug/ })).toBeVisible();
     await expect(passport).toContainText('2,145 JSON turns');
     await expect(page.locator('main')).toContainText(

@@ -47,11 +47,15 @@ facts: ['5.11', '7']
 ---
 
 import PairAuditFigure from '../../components/figures/PairAuditFigure.astro';
+import StudyCard from '../../components/figures/StudyCard.astro';
 import { PAIRAUDIT_FIGURES } from '../../data/pair-audit-figures.ts';
+import { STUDY_CARDS } from '../../data/study-cards.ts';
 
 Chat logs and thumbs-up ratings see only the chat. Across 5,344 of my own prompts outside teaching, I gave 5 thumbs-up (0.09%) and 0 thumbs-down. PairAudit joins the chat log with my other records, on my own computer, to see what happened after each answer.
 
 ## What the joined records showed
+
+<StudyCard card={STUDY_CARDS.pairAudit} />
 
 One person's records (N = 1), observed rather than set up as an experiment. Each rate is compared with the same measure shifted in time (a placebo).
 
