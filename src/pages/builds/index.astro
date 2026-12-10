@@ -2,15 +2,18 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BuildCard from '../../components/BuildCard.astro';
 import BuildMatrix from '../../components/figures/BuildMatrix.astro';
+import BuildTimeline from '../../components/figures/BuildTimeline.astro';
 import Figure from '../../components/figures/Figure.astro';
 import RepoList from '../../components/RepoList.astro';
-import { getBuilds } from '../../lib/content.ts';
+import { getBuilds, getPosts } from '../../lib/content.ts';
 import { getExternalData } from '../../lib/external.ts';
 
 const builds = await getBuilds();
 const external = getExternalData();
 /** D107: one build, featured above the list with its demo (src/content/schemas.ts `featured`). */
 const featured = builds.find((build) => build.data.featured && build.data.live);
+/** D112: a page-less build on the timeline links its blog post when the site has it. */
+const posts = (await getPosts()).map((post) => post.id);
 ---
 
 <BaseLayout
@@ -48,9 +51,71 @@ const featured = builds.find((build) => build.data.featured && build.data.live);
     </section>
   )}
 
-  <Figure title="At a glance: what each build involved">
-    <BuildMatrix builds={builds} />
-  </Figure>
+  {/*
+    D112 (brief 08): two views of the same builds, "Timeline | Table". With scripts, the two
+    buttons switch between them, the timeline first; `?view=table` opens the table. Without
+    scripts (or before the script below has run) both show, the table first, and the buttons
+    stay hidden, so nothing is out of reach.
+  */}
+  <section class="build-views" aria-labelledby="build-views-heading" data-build-views>
+    <div class="build-views__head">
+      <h2 id="build-views-heading">At a glance</h2>
+      <div class="build-views__toggle" role="group" aria-label="Show the builds as">
+        <button
+          type="button"
+          class="build-views__button"
+          aria-pressed="true"
+          data-view-button="timeline"
+        >
+          Timeline
+        </button>
+        <button
+          type="button"
+          class="build-views__button"
+          aria-pressed="false"
+          data-view-button="table"
+        >
+          Table
+        </button>
+      </div>
+    </div>
+    <script is:inline>
+      // The view toggle (D112), run as the page is read, before either view is drawn, so the
+      // page does not move. It keeps the choice in the address (?view=table) and nowhere else.
+      (() => {
+        const root = document.currentScript?.closest('[data-build-views]');
+        if (!root) return;
+        const buttons = [...root.querySelectorAll('[data-view-button]')];
+        const show = (view, remember) => {
+          root.setAttribute('data-view', view);
+          for (const button of buttons)
+            button.setAttribute('aria-pressed', String(button.dataset.viewButton === view));
+          if (!remember) return;
+          const url = new URL(location.href);
+          if (view === 'table') url.searchParams.set('view', 'table');
+          else url.searchParams.delete('view');
+          history.replaceState(history.state, '', url);
+        };
+        show(new URLSearchParams(location.search).get('view') === 'table' ? 'table' : 'timeline');
+        for (const button of buttons)
+          button.addEventListener('click', () => show(button.dataset.viewButton, true));
+        root.setAttribute('data-ready', '');
+      })();
+    </script>
+    <div class="build-views__panel" data-view-panel="table">
+      <Figure title="Table: what each build involved">
+        <BuildMatrix builds={builds} />
+      </Figure>
+    </div>
+    <div class="build-views__panel" data-view-panel="timeline">
+      <Figure
+        title="Timeline: my builds from 2012 to 2026, in the areas each involved"
+        note="A build appears in every area it involved, so some appear in more than one lane."
+      >
+        <BuildTimeline builds={builds} posts={posts} />
+      </Figure>
+    </div>
+  </section>
 
   <section aria-labelledby="builds-heading">
     <h2 id="builds-heading" class="visually-hidden">
@@ -65,13 +130,115 @@ const featured = builds.find((build) => build.data.featured && build.data.live);
     </ul>
   </section>
 
-  <section aria-labelledby="github-heading">
+  <section class="builds-github" aria-labelledby="github-heading">
     <h2 id="github-heading">On GitHub</h2>
     <RepoList repos={external.github?.repos ?? null} />
   </section>
 </BaseLayout>
 
 <style>
+  .build-views__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .build-views__head h2 {
+    margin: 0;
+  }
+
+  /* Wraps only when text is very large in a narrow window (200% text at 320 px). */
+  .build-views__toggle {
+    display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+
+  /* Each button is 2.75rem high; the pressed one is bold, filled and underlined by a bar, so
+     its state never rests on color alone. */
+  .build-views__button {
+    position: relative;
+    min-height: 2.75rem;
+    min-width: 5rem;
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: calc(var(--radius) - 1px);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+
+  .build-views__button + .build-views__button {
+    border-left: 1px solid var(--color-border);
+    border-radius: 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0;
+  }
+
+  .build-views__button:first-child {
+    border-radius: calc(var(--radius) - 1px) 0 0 calc(var(--radius) - 1px);
+  }
+
+  .build-views__button:hover {
+    background: var(--color-surface);
+    text-decoration: underline;
+  }
+
+  .build-views__button[aria-pressed='true'] {
+    background: var(--color-surface);
+    font-weight: 700;
+  }
+
+  .build-views__button[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    right: var(--space-3);
+    bottom: 0.35rem;
+    left: var(--space-3);
+    height: 3px;
+    border-radius: 2px;
+    background: currentColor;
+  }
+
+  /* Before the script has run, and without scripts: both views, the table first, no buttons. */
+  [data-build-views]:not([data-ready]) .build-views__toggle {
+    display: none;
+  }
+
+  [data-build-views][data-ready]:not([data-view='table']) [data-view-panel='table'],
+  [data-build-views][data-ready][data-view='table'] [data-view-panel='timeline'] {
+    display: none;
+  }
+
+  @media (forced-colors: active) {
+    .build-views__button[aria-pressed='true']::after {
+      background: CanvasText;
+    }
+  }
+
+  @media print {
+    .build-views__toggle {
+      display: none;
+    }
+
+    [data-build-views] [data-view-panel] {
+      display: block !important;
+    }
+  }
+
+  /* Long words and addresses break rather than push a 320 px window sideways at 200% text
+     (D112). At any usual size nothing changes: a word breaks only where it cannot fit a line. */
+  .featured-build,
+  .build-views,
+  .card-grid,
+  .builds-github {
+    overflow-wrap: anywhere;
+  }
+
   .featured-build {
     margin: 0 0 var(--space-6);
   }

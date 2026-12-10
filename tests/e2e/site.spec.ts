@@ -1118,8 +1118,9 @@ test('the CS-UDT pages say what the live demo did and what the replay shows (D86
   );
   await expect(page.locator('main')).not.toContainText('In the design');
 
-  // On /builds the prototype has the "AI and LLMs" mark and the "LLM pipeline" tag (D61, D87).
-  await page.goto('/builds/');
+  // On /builds the prototype has the "AI and LLMs" mark and the "LLM pipeline" tag (D61, D87);
+  // the matrix is the Table view since D112.
+  await page.goto('/builds/?view=table');
   const row = page
     .locator('.matrix tbody tr')
     .filter({ has: page.getByRole('link', { name: 'CS-UDT flood digital twin' }) });
