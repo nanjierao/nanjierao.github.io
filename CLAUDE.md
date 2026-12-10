@@ -216,6 +216,10 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
 - Accessibility: WCAG 2.2 AA. Keyboard reachable, visible focus, semantic landmarks, skip link,
   alt text for every meaningful image, `prefers-reduced-motion` respected, color never the only
   carrier of meaning. The grounded/inferred convention always uses line style + label + color.
+  Under reduced motion `global.css` gives every element a 0.01 ms transition of every property,
+  so a script that sets a size or position and measures it in the same frame reads the old value
+  unless what it measures has `transition-property: none` (the word cloud, D110). Run axe with
+  reduced motion too where a page lays itself out with a script.
 - Light and dark themes from the same tokens: respect `prefers-color-scheme` and offer a toggle.
 - Performance budgets on content pages (mobile Lighthouse): Performance ≥ 95,
   Accessibility 100, Best Practices ≥ 95, SEO 100; ≤ 50 KB gzipped JS; LCP < 2.0 s; CLS < 0.05.

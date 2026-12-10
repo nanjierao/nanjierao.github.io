@@ -1,11 +1,12 @@
 ---
-// Homepage word cloud (D03, D04; content/wordcloud.yaml). The page ships three headed lists of
-// links, sized by weight: that is the whole cloud without JavaScript, on a phone, and in a
-// screen reader. On wider screens d3-cloud packs the same links into one cloud (no new
-// elements, so focus order and link text stay as they are). Every word stays a 24 px target
-// (WCAG 2.5.8). Each group has its own typeface as well as its own color, and the legend names
-// both. Hover or focus shows a word's blurb below the cloud; screen readers get the blurb as
-// the link's description. Nothing moves on its own.
+// Word cloud (D03, D04, D60; content/wordcloud.yaml; on /research/ since D109). The page ships
+// three headed lists of links, sized by weight: that is the whole cloud without JavaScript, on a
+// phone, and in a screen reader. On wider screens d3-cloud packs the same links into one cloud
+// (no new elements, so focus order and link text stay as they are). Every word stays a 24 px
+// target (WCAG 2.5.8): the script checks the links as drawn, and where no layout keeps every
+// target clear, the lists stay (D110). Each group has its own typeface as well as its own color,
+// and the legend names both. Hover or focus shows a word's blurb below the cloud; screen readers
+// get the blurb as the link's description. Nothing moves on its own.
 import { getCollection } from 'astro:content';
 import { WORD_GROUPS, WORD_GROUP_LABELS } from '../content/schemas.ts';
 
@@ -60,6 +61,7 @@ const HINT = 'Point at or focus a word to read about it. Each word links to a pa
 
 <script>
   import cloud from 'd3-cloud';
+  import { coveredTargets, TARGET_SIZE, type Box } from '../lib/target-size.ts';
 
   interface Placed {
     text: string;
@@ -70,9 +72,6 @@ const HINT = 'Point at or focus a word to read about it. Each word links to a pa
     x?: number;
     y?: number;
   }
-
-  /** Smallest pointer target, in CSS px (WCAG 2.2, 2.5.8). */
-  const TARGET = 24;
 
   /** Small seeded generator, so the cloud keeps the same shape on every visit. */
   function seeded(seed: number): () => number {
@@ -92,7 +91,7 @@ const HINT = 'Point at or focus a word to read about it. Each word links to a pa
         .words(words.map((word) => ({ ...word })))
         .timeInterval(Infinity)
         // Room around small words, so every link keeps a 24 px target (WCAG 2.5.8).
-        .padding((word) => Math.max(4, Math.ceil((TARGET - word.size * 0.75) / 2)))
+        .padding((word) => Math.max(4, Math.ceil((TARGET_SIZE - word.size * 0.75) / 2)))
         .rotate(0)
         .font((word) => word.font)
         .fontWeight((word) => word.weight)
@@ -112,6 +111,12 @@ const HINT = 'Point at or focus a word to read about it. Each word links to a pa
     const offset = probe.getBoundingClientRect().top - el.getBoundingClientRect().top;
     probe.remove();
     return offset;
+  }
+
+  /** A plain copy of an element's box: a DOMRect's sides are getters, which spreading drops. */
+  function boxOf(el: Element): Box {
+    const { left, top, right, bottom } = el.getBoundingClientRect();
+    return { left, top, right, bottom };
   }
 
   function reset(root: HTMLElement, box: HTMLElement, items: HTMLLIElement[]): void {
@@ -167,7 +172,28 @@ const HINT = 'Point at or focus a word to read about it. Each word links to a pa
         for (const word of placed) {
           word.el.style.transform = `translate(-50%, -${baselineOffset(word.el)}px)`;
         }
-        return;
+        // Check the links as drawn. d3-cloud packs letters, but a link's box is as tall as its
+        // type, so a word can sit in the space under a word without descenders, over part of its
+        // box: every link must keep a 24 px square that no word drawn over it (later in the page)
+        // covers, as WCAG 2.5.8 asks and axe measures. None may run past the sides.
+        const edge = boxOf(box);
+        const links = items.map((el) => boxOf(el.querySelector('a')!));
+        const sideways = links.some(
+          (link) => link.left < edge.left - 0.5 || link.right > edge.right + 0.5,
+        );
+        if (!sideways && coveredTargets(links).length === 0) {
+          // d3-cloud keeps the letters inside the cloud, but gives a word room only as tall as
+          // twice its type, so a small word's 24 px box can reach a few pixels past the top or
+          // the bottom: grow the cloud to hold every box.
+          const overflow = (px: number) => Math.max(0, Math.ceil(px - 0.01));
+          const above = overflow(edge.top - Math.min(...links.map((link) => link.top)));
+          const below = overflow(Math.max(...links.map((link) => link.bottom)) - edge.bottom);
+          box.style.height = `${height + above + below}px`;
+          if (above)
+            for (const word of placed)
+              word.el.style.top = `${height / 2 + above + (word.y ?? 0)}px`;
+          return;
+        }
       }
       // Smaller type needs relatively more room around it for its 24 px target, so make the
       // cloud taller before making the type smaller.
@@ -295,6 +321,15 @@ const HINT = 'Point at or focus a word to read about it. Each word links to a pa
     position: relative;
   }
 
+  /* The script sets each word's size and place and then measures the word to lift it onto its
+     baseline. Under reduced motion the site's rule (global.css) gives every element a 0.01 ms
+     transition of every property, so that measure would read the word at its old size and lift
+     it too little, into its neighbour's target. The cloud's layout never transitions. */
+  .wc__cloud,
+  .wc__cloud * {
+    transition-property: none;
+  }
+
   /* The lists (phone, no JavaScript): three small clouds, centered. */
   .wc__group-title {
     margin: var(--space-4) 0 var(--space-1);
@@ -349,10 +384,12 @@ const HINT = 'Point at or focus a word to read about it. Each word links to a pa
     font-size: 1.6rem;
   }
 
-  /* Every word is at least a 24 px target (WCAG 2.5.8). */
+  /* Every word is at least a 24 px target (WCAG 2.5.8), a short one ("MCP") too. */
   .wc__word a {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    min-width: 24px;
     min-height: 24px;
     font-family: var(--face);
     font-weight: var(--face-weight);

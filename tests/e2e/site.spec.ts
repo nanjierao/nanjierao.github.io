@@ -4128,6 +4128,101 @@ test.describe('the word cloud on the research overview (D109)', () => {
     });
   }
 
+  /** Each link's box once the cloud has settled, to the half pixel. */
+  async function cloudBoxes(page: Page): Promise<string[]> {
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForFunction(() =>
+      document.getAnimations().every((a) => a.playState !== 'running'),
+    );
+    return page.locator('.wc__word a').evaluateAll((links) =>
+      links.map((link) => {
+        const r = link.getBoundingClientRect();
+        const half = (n: number) => Math.round(n * 2) / 2;
+        return `${link.textContent}: ${half(r.x)} ${half(r.y)} ${half(r.width)}×${half(r.height)}`;
+      }),
+    );
+  }
+
+  // Under reduced motion the site gives every element a 0.01 ms transition (global.css), so a
+  // word set to its size in the cloud kept its list size for a moment, and the script lifted it
+  // onto its baseline by too little, into its neighbour's target: axe's target-size rule (WCAG
+  // 2.5.8) failed at 1280 px. The cloud's layout no longer transitions.
+  for (const viewport of [
+    { width: 1280, height: 720 },
+    { width: 1440, height: 900 },
+    { width: 1024, height: 768 },
+    { width: 800, height: 900 },
+  ]) {
+    test(`has no axe violations under reduced motion at ${viewport.width} px, laid out as with motion`, async ({
+      page,
+    }) => {
+      await isolate(page);
+      await page.setViewportSize(viewport);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto('/research/');
+      await expect(page.locator('[data-wordcloud]')).toHaveClass(/is-cloud/);
+      const reduced = await cloudBoxes(page);
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.failureSummary ?? n.target).join(' / ')}`,
+        ),
+      ).toEqual([]);
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.reload();
+      await expect(page.locator('[data-wordcloud]')).toHaveClass(/is-cloud/);
+      expect(await cloudBoxes(page)).toEqual(reduced);
+    });
+  }
+
+  // d3-cloud packs letters, but a link's box is as tall as its type: the script checks the links
+  // as drawn and takes the next layout (or keeps the lists) until every word keeps a 24 px
+  // target and lies inside the cloud. Before that check, 660, 680, 740 and 920 px failed.
+  test('keeps every word a 24 px target inside the cloud at any width', async ({ page }) => {
+    await isolate(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const clouds: number[] = [];
+    for (let width = 620; width <= 1400; width += 60) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/research/');
+      await cloudBoxes(page);
+      const results = await new AxeBuilder({ page })
+        .include('[data-wordcloud]')
+        .withRules(['target-size'])
+        .analyze();
+      expect(
+        results.violations.flatMap((v) => v.nodes.map((n) => n.failureSummary)),
+        `${width} px`,
+      ).toEqual([]);
+      if (
+        !(await page
+          .locator('[data-wordcloud]')
+          .evaluate((el) => el.classList.contains('is-cloud')))
+      )
+        continue;
+      clouds.push(width);
+      const outside = await page.evaluate(() => {
+        const cloud = document.querySelector('[data-cloud]')!.getBoundingClientRect();
+        return [...document.querySelectorAll('.wc__word a')]
+          .filter((link) => {
+            const r = link.getBoundingClientRect();
+            return (
+              r.left < cloud.left - 1 ||
+              r.top < cloud.top - 1 ||
+              r.right > cloud.right + 1 ||
+              r.bottom > cloud.bottom + 1
+            );
+          })
+          .map((link) => link.textContent);
+      });
+      expect(outside, `${width} px`).toEqual([]);
+    }
+    // The packed cloud from 800 px windows up, whatever the narrower ones keep.
+    expect(clouds).toEqual(expect.arrayContaining([800, 860, 920, 980, 1040, 1100, 1160, 1400]));
+  });
+
   test('keeps three lists of 24 px targets on a phone', async ({ page }) => {
     await isolate(page);
     await page.setViewportSize({ width: 390, height: 844 });

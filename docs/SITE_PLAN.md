@@ -148,7 +148,9 @@ takes in within ten seconds, within a minute, and within ten minutes.
   it. Clicking a word opens a one-line blurb with a link. Under reduced motion it is static; it is
   also rendered as an HTML list for screen readers. On a phone it stays three centered lists of
   all the words, so each keeps a 24 px target (D60); a phrase wider than the column (a 320 px
-  phone, enlarged text) wraps inside it (D91).
+  phone, enlarged text) wraps inside it (D91). In the packed cloud the script checks the links as
+  drawn: each keeps a 24 px square no other word covers and stays inside the cloud, with or
+  without reduced motion, and where no layout does, the lists stay (D110).
 - **Three portals** under or around the cloud: Hands (camera glyph), Ask (speech glyph),
   Life & You (spark glyph). Each has one line of copy and a clear action. Desktop: left, middle,
   right. Mobile: stacked in the same order. Not built yet; /try/ lists them as coming.
