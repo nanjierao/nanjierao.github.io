@@ -5,6 +5,7 @@ import { render } from 'astro:content';
 import LongPage from '../../layouts/LongPage.astro';
 import ProjectPassport from '../../components/ProjectPassport.astro';
 import WhereFits from '../../components/page/WhereFits.astro';
+import { CONTEXT_LABELS } from '../../content/schemas.ts';
 import YouTubeFacade from '../../components/YouTubeFacade.astro';
 import { clipsFor } from '../../data/clips.ts';
 import {
@@ -32,6 +33,13 @@ const { build } = Astro.props;
 const { title, summary, video, images, links, live, code } = build.data;
 const { Content, headings } = await render(build);
 const themes = (await getThemes()).filter((theme) => build.data.themes.includes(theme.id));
+// The research contexts of the build's topics, for "Where this fits" (D110).
+const contexts = [
+  ...new Set(
+    themes.flatMap((theme) => (theme.data.context ? [CONTEXT_LABELS[theme.data.context]] : [])),
+  ),
+];
+const contextPhrase = contexts.length > 0 ? `${contexts.join(' and ')} context` : undefined;
 /** Short clips on the YouTube channel (D85), listed as links after the video. */
 const clips = clipsFor(build.id);
 /**
@@ -73,7 +81,7 @@ const { prev, next } = neighbours(
   prev={prev}
   next={next}
 >
-  <WhereFits slot="where" kind="build" id={build.id} />
+  <WhereFits slot="where" kind="build" id={build.id} context={contextPhrase} />
   {/*
     D93, D101: the build's demo, run elsewhere, as the page's one primary button, with what it
     does. (D92's demo served from this site is retired.)

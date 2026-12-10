@@ -2093,7 +2093,7 @@ test.describe('sketch scenes on /scenes/ (D68, D109)', () => {
     );
   });
 
-  test('the home page has the first scene alone, after the featured builds, and links the rest (D109)', async ({
+  test('the home page has all eleven scenes under the intro, switching in place, and links /scenes/ (D110)', async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -2104,22 +2104,25 @@ test.describe('sketch scenes on /scenes/ (D68, D109)', () => {
       .evaluateAll((sections) => sections.map((el) => el.getAttribute('aria-labelledby')));
     expect(ids).toEqual([
       'intro-name',
-      'research-heading',
-      'featured-heading',
       'scenes-heading',
+      'featured-heading',
+      'research-heading',
       'recent-heading',
     ]);
     const home = page.locator('section[aria-labelledby="scenes-heading"]');
     await expect(home.locator('h2')).toHaveText('How AI learns about people and places');
-    await expect(home.locator('.sk__scene')).toHaveCount(1);
-    await expect(home.locator('.sk__heading')).toHaveText(
+    await expect(home.locator('.sk__scene')).toHaveCount(11);
+    // The first scene is open; the buttons pick another in place.
+    await expect(home.locator('[data-scene-button]')).toHaveCount(11);
+    await expect(home.locator('[data-scene-button="tracker"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(home.locator('.sk__scene.is-active .sk__heading')).toHaveText(
       'Clicks, scrolls, searches and gaze in a browser',
     );
-    // One scene: no buttons to pick one, and no cue for them; Replay and Show all stay.
-    await expect(home.locator('[data-scene-button]')).toHaveCount(0);
-    await expect(home.locator('.sk__cue')).toHaveCount(0);
     await expect(home.getByRole('button', { name: 'Replay' })).toBeVisible();
-    await expect(home.getByRole('link', { name: 'See all 11 scenes' })).toHaveAttribute(
+    await expect(home.getByRole('link', { name: `All 11 scenes on one page` })).toHaveAttribute(
       'href',
       '/scenes/',
     );
@@ -3538,18 +3541,19 @@ test.describe('the Experiments page (D74)', () => {
   }) => {
     await isolate(page);
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    for (const [path, id] of [
-      ['/scenes/#sk-puppet', 'puppet'],
-      ['/scenes/#sk-dining', 'dining'],
-      // Links from before D109, when every scene was on the home page, and from before D76,
-      // when the teacher scenes had a page of their own, open them on /scenes/.
-      ['/#sk-zoom', 'zoom'],
-      ['/#sk-home', 'home'],
-      ['/research/teacher-support/#sk-pris', 'pris'],
-      ['/research/teacher-support/#sk-zoom', 'zoom'],
+    for (const [path, id, at] of [
+      ['/scenes/#sk-puppet', 'puppet', '/scenes/'],
+      ['/scenes/#sk-dining', 'dining', '/scenes/'],
+      // Since D110 every scene is on the home page again, so its links open it there.
+      ['/#sk-zoom', 'zoom', '/'],
+      ['/#sk-home', 'home', '/'],
+      // Links from before D76, when the teacher scenes had a page of their own, open them on
+      // /scenes/.
+      ['/research/teacher-support/#sk-pris', 'pris', '/scenes/'],
+      ['/research/teacher-support/#sk-zoom', 'zoom', '/scenes/'],
     ]) {
       await page.goto(path);
-      await expect(page, path).toHaveURL(new RegExp(`/scenes/#sk-${id}$`));
+      await expect(page, path).toHaveURL(new RegExp(`^https?://[^/]+${at}#sk-${id}$`));
       await expect(page.locator(`[data-scene-button="${id}"]`), path).toHaveAttribute(
         'aria-pressed',
         'true',
@@ -3837,7 +3841,9 @@ test.describe('the ongoing class study (D69)', () => {
   }) => {
     await isolate(page);
     await page.goto(PATH);
-    await expect(page.locator('.breadcrumb')).toHaveText('Research · Ongoing');
+    // D110: the trail, then "Ongoing" where the page fits.
+    await expect(page.locator('.crumbs li')).toHaveText(['Home', 'Research', TITLE]);
+    await expect(page.locator('.where__context')).toHaveText('Ongoing ·');
     await expect(page.locator('h1')).toHaveText(TITLE);
     await expect(page.locator('main .lede')).toHaveCount(0);
     await expect(page.locator('main .prose > p').first()).toHaveText(

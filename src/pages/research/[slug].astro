@@ -5,6 +5,7 @@ import LongPage from '../../layouts/LongPage.astro';
 import BuildCard from '../../components/BuildCard.astro';
 import PublicationList from '../../components/PublicationList.astro';
 import WhereFits from '../../components/page/WhereFits.astro';
+import { CONTEXT_LABELS, ONGOING_LABEL } from '../../content/schemas.ts';
 import { SCENES, TEACHER_SCENES, TEACHER_SCENES_NOTE } from '../../data/sketch-scenes.ts';
 import {
   getBuildsByIds,
@@ -58,7 +59,12 @@ const { prev, next } = neighbours(
   prev={prev}
   next={next}
 >
-  <WhereFits slot="where" kind="theme" id={theme.id} />
+  <WhereFits
+    slot="where"
+    kind="theme"
+    id={theme.id}
+    context={theme.data.context ? `${CONTEXT_LABELS[theme.data.context]} context` : ONGOING_LABEL}
+  />
   <div class="prose prose--wide">
     <Content />
   </div>
