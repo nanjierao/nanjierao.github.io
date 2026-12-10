@@ -465,6 +465,9 @@ test.describe('Save-Data, forced colors, print and no JavaScript (D80)', () => {
     await expect(page.locator('html')).toHaveAttribute('data-ambience', 'plain');
     await openSettings(page);
     await expect(page.locator('[data-amb-pick]')).toBeHidden();
+    // The open panel hangs over the band; Escape closes it.
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[data-settings]')).not.toHaveAttribute('open', '');
     await expect(page.locator('.amb-art')).toHaveCount(0);
     const find = page.getByRole('button', { name: 'Show a finding' });
     await find.click();

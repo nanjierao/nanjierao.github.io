@@ -282,6 +282,18 @@ const CHOICES = [
     .settings__toggle {
       padding: 0 var(--space-2);
     }
+
+    /* A narrow window, or large text: each row's name goes above its controls, so the
+       controls have the panel's whole width. */
+    .settings__row,
+    :global(html.js) .settings__row--js {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-1);
+    }
+
+    .settings__name {
+      padding-top: 0;
+    }
   }
 
   @media print {

@@ -360,8 +360,9 @@ const buildCount = (await getBuilds()).length;
     </div>
   </section>
 
-  {/* Old links to what moved off this page (D109): the learner and teacher studies to
-      /research/. Every scene is here again since D110; an unknown scene goes to /scenes/. */}
+  {/* Old links to what moved off this page (D109): the topics, now the keyword index (D110),
+      and the learner and teacher studies to /research/. Every scene is here again since D110;
+      an unknown scene goes to /scenes/. */}
   <script is:inline>
     (function () {
       const hash = location.hash;
@@ -369,6 +370,8 @@ const buildCount = (await getBuilds()).length;
         location.replace('/scenes/' + hash);
       } else if (hash === '#learners-and-teachers' || hash === '#lt-heading') {
         location.replace('/research/#learners-and-teachers');
+      } else if (hash === '#topics-heading') {
+        location.replace('/research/#topics-heading');
       }
     })();
   </script>

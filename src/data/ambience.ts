@@ -7,8 +7,8 @@
 // (figures.ts), the sketch scenes (sketch-scenes.ts) and the Experiments page (experiments.ts).
 // The few sentences and notes written here put those modules' numbers into words, or use a
 // number that tests/unit/ambience.test.ts finds in facts.md; that test also holds what each of
-// them says, and in which order, to facts.md's own sentence. Thread names are terms of the word
-// cloud (content/wordcloud.yaml), with its blurbs where they fit. Left out on purpose: the
+// them says, and in which order, to facts.md's own sentence. Thread names are terms of the keyword
+// index (content/wordcloud.yaml; the word cloud's until D110), with its blurbs where they fit. Left out on purpose: the
 // IEEE VR 2020 study, whose quiz result waits on Jimmy (experiments.ts), and the class study
 // (facts.md §5.9, CLAUDE.md rule 12). No participant quotation: the one quotation is the
 // dissertation's own takeaway, which facts.md §5.1 allows.
@@ -63,9 +63,9 @@ export const WORKS = [
 export type WorkId = (typeof WORKS)[number]['id'];
 
 export interface Thread {
-  /** A term of the word cloud. */
+  /** A term of the keyword index (once the word cloud). */
   term: string;
-  /** Written here where the word cloud's blurb speaks of one paper only; otherwise its blurb. */
+  /** Written here where the keyword's blurb speaks of one paper only; otherwise its blurb. */
   line?: string;
 }
 
@@ -77,7 +77,7 @@ export const THREADS: Thread[] = [
   { term: 'interest phases' },
   {
     term: 'social media posts',
-    // The word cloud's blurb compares posts with browsing history in IEEE ICALT 2026 only. For
+    // The keyword's blurb compares posts with browsing history in IEEE ICALT 2026 only. For
     // the flood twin the line says only that posts are one of its three channels (D86): the live
     // demo parsed them with Claude, the copy on this site with keyword rules (facts.md §5.3, D87).
     line: 'An LLM reads posts for a student’s interests; in a flood twin, posts are one of three channels.',
@@ -400,7 +400,7 @@ export interface AmbiencePayload {
 }
 
 /**
- * The payload, from the publications the site lists, the word cloud's words and the research
+ * The payload, from the publications the site lists, the keyword index's words and the research
  * pages. A finding whose work the site does not list (a VERIFY entry, for one) is left out.
  */
 export function ambiencePayload(
@@ -452,7 +452,7 @@ export function ambiencePayload(
   }
   const threads = THREADS.map((thread) => {
     const word = words.find((item) => item.text === thread.term);
-    if (!word) throw new Error(`"${thread.term}" is not a word of the word cloud`);
+    if (!word) throw new Error(`"${thread.term}" is not a word of the keyword index`);
     const line = thread.line ?? word.blurb;
     if (!line) throw new Error(`"${thread.term}" needs a line: its word has no blurb`);
     return { term: thread.term, line, href: word.link };

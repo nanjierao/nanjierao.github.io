@@ -1355,7 +1355,6 @@ describe('publications and links in the learners-and-teachers section', () => {
       '@fontsource-variable/source-serif-4',
       '@fontsource/ibm-plex-mono',
       'astro',
-      'd3-cloud',
       'fast-xml-parser',
       'react',
       'react-dom',

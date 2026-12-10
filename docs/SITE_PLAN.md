@@ -156,7 +156,7 @@ the first screen. The page is about 3,900 px high on a wide screen.
   sensing hands and gaze, sensing places), rows what the research asks (which to rely on, how
   accurate, what it costs in privacy, how teachers use it); each paper, project and demo is a node
   in its cells, its type a shape and its context a color with a word (`src/data/research-map.ts`).
-  Under it the keyword index: the old word cloud's words as pills at least 28 px high, in a plain
+  Under it the keyword index: the old word cloud's words as pills 32 px high (28 at least), in a plain
   wrapping list. Every theme and build page links its cells ("Where this fits").
 - **Word cloud** (retired in D110; it lived on the research overview from D109, under "Topics"):
   ~40 terms weighted by prominence and tagged by portal (hands / ask / life). Layout `d3-cloud`,

@@ -55,8 +55,9 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   `client:idle`. Pages that don't need JavaScript ship none. Heavy libraries (three.js, MediaPipe,
   WebGL particles) load only inside their portal (/hands, /life), never on the homepage.
   The home page itself has no island: React's client runtime is about 68 KB gzipped, more than
-  the page's JavaScript budget, so its interactive pieces (the word cloud, D60; the sketch scenes,
-  D68) are small plain scripts over HTML that is complete without them.
+  the page's JavaScript budget, so its interactive pieces (the sketch scenes, D68) are small
+  plain scripts over HTML that is complete without them; so are the research map and the keyword
+  index (D110).
 - Styling: plain CSS with design tokens as custom properties (`src/styles/tokens.css`).
   No Tailwind, no CSS-in-JS, no UI kit. Each page carries its CSS inline
   (`build.inlineStylesheets: 'always'`, D73), so no page waits for a stylesheet.
@@ -291,7 +292,7 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
 - Prefer a figure or a table to a paragraph of numbers (D59). Figures are build-time HTML/CSS
   components in `src/components/figures/` (no JavaScript); research pages are MDX so figures
   sit in the text. Figure numbers live in `src/data/figures.ts`, and tests check that every
-  number a figure, theme page or word-cloud blurb shows is in `content/facts.md`.
+  number a figure, theme page or keyword blurb shows is in `content/facts.md`.
 
 ## Images and media (D31)
 
