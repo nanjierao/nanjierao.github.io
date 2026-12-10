@@ -71,10 +71,14 @@ teaching (teaching assistant for eight courses at UF, Fall 2021 to Fall 2026, D8
                        `learners-and-teachers`) and "How to read this site" (the explainer of
                        the solid and dotted marks, id `how-to-read`). Theme pages, build pages,
                        /publications and /teaching share the long-page skeleton (D111)
-/publications          Filterable list, TL;DRs, links, BibTeX
+/publications          Timeline (first author filled, co-author hollow) and filters kept in the
+                       address; DOI · Video · Project · Code · Copy citation; BibTeX; Working
+                       papers at the foot (D112)
 /builds, /builds/[slug] Datasheet cards + "On GitHub" (JimmyRaoUF's public repositories); the
                        puppet system lists its development clips on YouTube as links (D85);
                        each build page opens with its Project Passport (D111)
+                       /builds ends on "At a glance": a 2012–2026 timeline in six lanes, or the
+                       build matrix as its Table view (D112)
 /blog, /blog/[slug]    Tab "Writing" (D111; "Blog & notes" from D90): the newest five days of daily notes in full,
                        each linking to its day on /notes, then Zhihu answers in Chinese, each
                        with an English title and summary (while there are none, a line linking
@@ -274,14 +278,23 @@ Full spec and copy: `content/life-portal.md`. Five acts:
   on its line or, with JavaScript, opens the scene. A study that is still running gets its own page,
   listed after the contexts under "Ongoing" on the overview, the home page and the CV page (D69). The first one is the class study
   (facts.md §5.9): Jimmy's words, design only, no names and no course number.
-- **Publications**: from facts.md §6, a TL;DR under first-author papers once approved (D28),
-  filters that work without JS, BibTeX copy; Working papers only if approved. Each paper links
+- **Publications**: from facts.md §6, a TL;DR under first-author papers once approved (D28);
+  a timeline marking each paper first-authored (filled) or co-authored (hollow); filters for
+  Theme, My role, Type and Year, kept in the address, with the whole list shown without JS;
+  DOI · Video · Project · Code · Copy citation where each exists, and BibTeX built from the
+  entry; Working papers at the foot, only what facts.md calls one (PairAudit; D112). Each paper links
   its DOI where facts.md has one, and a hosted copy (`/papers/<id>.pdf`) where the publisher and
   facts.md §15 allow it (D78; none is hosted yet). The timeline above the lists marks 2024 and
   2025, which have no paper, "Full-time dad", with small line drawings of everyday care that
   draw themselves, move for a few seconds and rest within 5 s (D83). ICIDS 2026 and DTRUE 2026
   also link their video on Jimmy's YouTube channel, as "Video (m:ss)" (D85).
-- **Builds**: datasheet cards with an optional "Hardest bug & fix" (D29), plus "On GitHub". The
+- **Builds**: datasheet cards with an optional "Hardest bug & fix" (D29), plus "On GitHub".
+  "At a glance" shows the builds on a 2012–2026 timeline in six lanes by area, under three eras
+  (Hardware & robots 2012–2016 · Sensing & study platforms 2018–2022 · LLM & evaluation systems
+  2026), with an Undated column for years facts.md leaves open, or as the build matrix (Table;
+  D112). Each empirical study, on its research page or build page, opens with a "Study at a
+  glance" card: the question, the design, what was measured, the findings as small multiples
+  with a data table, the caveats, and its links (D112). The
   puppet system's page lists five "Development clips" as plain links with their lengths, and the
   home page's Kinect scene two clips of an early in-person classroom prototype (D85,
   `src/data/clips.ts`): no thumbnail, no player, no script. A build's page may go deeper in its

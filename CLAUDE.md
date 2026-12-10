@@ -226,6 +226,21 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   Project Passport (`ProjectPassport.astro`, `src/lib/passport.ts`): the question it was built
   for, my role, its years and status, then a fixed row Paper · Demo · Code · Video · Notes, a
   link where there is one and muted, saying so, where there is none; every word in facts.md.
+- Publications (D112): the head of /publications/ holds a 2019–2026 timeline (a filled circle
+  for a first-author paper, a hollow one for a co-authored paper, the key in words; D83's marks
+  unchanged) and filters, Theme · My role · Type · Year (`PublicationFilters.astro`,
+  `src/scripts/publications-filter.ts`), kept in the address with `replaceState`; without
+  scripts there are no filters and the whole list shows. Each entry shows only the actions it
+  has, DOI · Video · Project · Code · Copy citation, then BibTeX built from its own fields
+  (`src/lib/publications.ts`); a TL;DR only from a facts.md §6 line without DRAFT. "Working
+  papers" at the foot holds only what facts.md calls a working paper (PairAudit, its status
+  exactly as §5.11 gives it), outside the filters.
+- /builds/ (D112): the featured build, the cards, then "At a glance": a 2012–2026 timeline
+  (`BuildTimeline.astro`, `src/data/build-timeline.ts`) in six lanes by area, three eras, and an
+  "Undated" column for every build whose year facts.md §7 leaves as `TODO`, never a guessed
+  year; a "Timeline | Table" toggle (`?view=table`) whose Table is the build matrix. Without
+  scripts both show, the table first; below a 50rem container the timeline is a list, newest
+  first. A build without a page appears only where §7 gives its year.
 - Translate (D95): the language menu in the header's Settings (`TranslateMenu.astro`,
   `src/scripts/translate.ts`, `src/data/translate.ts`) loads nothing from Google until a visitor picks a language; then
   Google's page widget translates the page in place for the rest of the visit, and "Original
@@ -298,6 +313,14 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   components in `src/components/figures/` (no JavaScript); research pages are MDX so figures
   sit in the text. Figure numbers live in `src/data/figures.ts`, and tests check that every
   number a figure, theme page or keyword blurb shows is in `content/facts.md`.
+- Study at a glance (D112): each empirical study's section, or its build page, opens with a card
+  (`StudyCard.astro`, `src/data/study-cards.ts`): Question · Design · Measured · Found · Caveat ·
+  Links (Paper · Figure data · Related project), then a closed "Figure data" table with every
+  number it draws. Found is small multiples, each panel on its own scale from zero ("Each panel
+  has its own scale, starting at zero."), values printed beside the bars; grounded and inferred
+  parts keep D30's marks and the facts.md §5.2 caveat; a link with nothing behind it is muted
+  and says "none yet". A new empirical study gets a card; `tests/unit/study-cards.test.ts` pins
+  its numbers and sentences to facts.md.
 
 ## Images and media (D31)
 
