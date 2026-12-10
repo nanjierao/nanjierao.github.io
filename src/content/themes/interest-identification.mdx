@@ -16,15 +16,10 @@ builds: [interest-extraction-pipeline]
 
 import Figure from '../../components/figures/Figure.astro';
 import Flow from '../../components/figures/Flow.astro';
-import PairedBars from '../../components/figures/PairedBars.astro';
-import SplitBar from '../../components/figures/SplitBar.astro';
 import Stats from '../../components/figures/Stats.astro';
-import {
-  STUDY1_KNOWLEDGE,
-  STUDY1_STATS,
-  STUDY2_SOURCES,
-  STUDY2_STATS,
-} from '../../data/figures.ts';
+import StudyCard from '../../components/figures/StudyCard.astro';
+import { STUDY2_STATS } from '../../data/figures.ts';
+import { STUDY_CARDS } from '../../data/study-cards.ts';
 
 Interest-based learning connects instruction to topics each student cares about. Large language
 model (LLM) tutors could scale it if they identified students’ interests automatically and
@@ -79,17 +74,7 @@ tutor. So I compared where that information comes from and measured what each so
 
 ## Study 1: asking
 
-Existing transcripts of college students tutored by an interest-based LLM tutor (Dr. Abhishek
-Kulkarni’s dataset). Every participant named an interest.
-
-<Stats stats={STUDY1_STATS} />
-
-How much of what students said was knowledge of the interest’s domain, before and after the tutor
-used the interest in teaching:
-
-<Figure title="Share of units that were knowledge of the interest’s domain">
-  <SplitBar rows={STUDY1_KNOWLEDGE} />
-</Figure>
+<StudyCard card={STUDY_CARDS.study1} />
 
 - More disclosure went with higher perceived usefulness of the interest-based session (r = .34;
   0.11 points per unit on a seven-point scale, adjusted), but not significantly with motivation,
@@ -101,15 +86,7 @@ used the interest in teaching:
 
 ## Study 2: reading records (IEEE ICALT 2026)
 
-A within-subjects study. An LLM extracted interests, with explanations, from each student’s
-samples of browsing history and social-media posts, and students confirmed or rejected each one.
-
-<Figure
-  title="Browsing history vs. social-media posts"
-  note="Each panel has its own scale, starting at zero."
->
-  <PairedBars series={STUDY2_SOURCES.series} metrics={STUDY2_SOURCES.metrics} />
-</Figure>
+<StudyCard card={STUDY_CARDS.study2} />
 
 <Stats stats={STUDY2_STATS} />
 
