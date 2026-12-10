@@ -1,9 +1,9 @@
 ---
-// The home page in three layers (D109, redesign brief 02). Ten seconds: the intro strip, with the
-// core claim (facts.md §3) and three pieces of evidence, each a claim with its source card. One
-// minute: the research in brief and three featured builds. Ten minutes: one sketch scene (all
-// eleven are on /scenes/), Recent and GitHub. The word cloud and the learner and teacher studies
-// moved to /research/, so nothing left the site.
+// The home page (D109, reordered by D110). First screen: a compact intro strip, with the core
+// claim (facts.md §3) and three pieces of evidence, each a claim with its source card, and under
+// it the sketch scenes' stage, where all eleven switch in place. Then three featured builds, the
+// research in brief, and Recent with GitHub. The topics and the learner and teacher studies are
+// on /research/, and /scenes/ keeps all eleven scenes at its own address.
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ChineseName from '../components/ChineseName.astro';
@@ -17,7 +17,7 @@ import TimeAware from '../components/TimeAware.astro';
 import { HEADSHOT_ALT, PERSON, POSITIONING, UMBRELLA } from '../data/site.ts';
 import { TITLE as SCENES_TITLE } from '../data/learners-teachers.ts';
 import { SCENES } from '../data/sketch-scenes.ts';
-import { FEATURED, FEATURED_TITLE, HOME_SCENE, evidence } from '../data/home.ts';
+import { FEATURED, FEATURED_TITLE, evidence } from '../data/home.ts';
 import { getTryCards } from '../lib/try.ts';
 import { STATUS } from '../data/cv.ts';
 import * as EXPERIMENTS from '../data/experiments.ts';
@@ -142,46 +142,13 @@ const buildCount = (await getBuilds()).length;
     </div>
   </section>
 
-  <section aria-labelledby="research-heading">
-    <h2 id="research-heading">Research</h2>
-    <p class="prose">{UMBRELLA}</p>
-    <div class="contexts">
-      {contexts.map(({ context, themes }) => (
-        <section class="context" aria-labelledby={`context-${context}`}>
-          <h3 id={`context-${context}`}>{CONTEXT_LABELS[context]}</h3>
-          <ul class="plain-list">
-            {themes.map((theme) => (
-              <li>
-                <a href={`/research/${theme.id}/`}>{theme.data.title}</a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-      {/* In the same grid since D109, so the three contexts, the study still running and the
-          experiments take two rows on a wide screen. */}
-      {ongoing.length > 0 && (
-        <section class="context" aria-labelledby="context-ongoing">
-          <h3 id="context-ongoing">{ONGOING_LABEL}</h3>
-          <ul class="plain-list">
-            {ongoing.map((theme) => (
-              <li>
-                <a href={`/research/${theme.id}/`}>{theme.data.title}</a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      <section class="context" aria-labelledby="context-experiments">
-        <h3 id="context-experiments">{EXPERIMENTS.TITLE}</h3>
-        <p>
-          {EXPERIMENTS.SUMMARY_LINE} <a href={EXPERIMENTS.HREF}>{EXPERIMENTS.LINK_LABEL}</a>
-        </p>
-      </section>
-    </div>
-    <p>
-      <a href="/research/">Research overview</a>, with the topics and the learner and teacher
-      studies
+  {/* The sketch scenes (D110): all eleven, right under the intro strip, so the first screen
+      shows the stage and its buttons. */}
+  <section class="scenes" id="scenes" aria-labelledby="scenes-heading">
+    <h2 id="scenes-heading">{SCENES_TITLE}</h2>
+    <SketchScenes skipTo="#featured-heading" />
+    <p class="scenes__all">
+      <a href="/scenes/">All {SCENES.length} scenes on one page</a>, with how they were made
     </p>
   </section>
 
@@ -221,11 +188,46 @@ const buildCount = (await getBuilds()).length;
     </p>
   </section>
 
-  <section class="scenes" aria-labelledby="scenes-heading">
-    <h2 id="scenes-heading">{SCENES_TITLE}</h2>
-    <SketchScenes groups={[{ label: 'Learners', scenes: [HOME_SCENE] }]} skipTo="#recent-heading" />
-    <p class="scenes__all">
-      <a href="/scenes/">See all {SCENES.length} scenes</a>
+  <section aria-labelledby="research-heading">
+    <h2 id="research-heading">Research</h2>
+    <p class="prose">{UMBRELLA}</p>
+    <div class="contexts">
+      {contexts.map(({ context, themes }) => (
+        <section class="context" aria-labelledby={`context-${context}`}>
+          <h3 id={`context-${context}`}>{CONTEXT_LABELS[context]}</h3>
+          <ul class="plain-list">
+            {themes.map((theme) => (
+              <li>
+                <a href={`/research/${theme.id}/`}>{theme.data.title}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      {/* In the same grid since D109, so the three contexts, the study still running and the
+          experiments take two rows on a wide screen. */}
+      {ongoing.length > 0 && (
+        <section class="context" aria-labelledby="context-ongoing">
+          <h3 id="context-ongoing">{ONGOING_LABEL}</h3>
+          <ul class="plain-list">
+            {ongoing.map((theme) => (
+              <li>
+                <a href={`/research/${theme.id}/`}>{theme.data.title}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <section class="context" aria-labelledby="context-experiments">
+        <h3 id="context-experiments">{EXPERIMENTS.TITLE}</h3>
+        <p>
+          {EXPERIMENTS.SUMMARY_LINE} <a href={EXPERIMENTS.HREF}>{EXPERIMENTS.LINK_LABEL}</a>
+        </p>
+      </section>
+    </div>
+    <p>
+      <a href="/research/">Research overview</a>, with the research map, the keyword index and the
+      learner and teacher studies
     </p>
   </section>
 
@@ -358,8 +360,8 @@ const buildCount = (await getBuilds()).length;
     </div>
   </section>
 
-  {/* Old links to what moved off this page (D109): a scene other than this one to /scenes/,
-      the learner and teacher studies to /research/. */}
+  {/* Old links to what moved off this page (D109): the learner and teacher studies to
+      /research/. Every scene is here again since D110; an unknown scene goes to /scenes/. */}
   <script is:inline>
     (function () {
       const hash = location.hash;
@@ -367,8 +369,6 @@ const buildCount = (await getBuilds()).length;
         location.replace('/scenes/' + hash);
       } else if (hash === '#learners-and-teachers' || hash === '#lt-heading') {
         location.replace('/research/#learners-and-teachers');
-      } else if (hash === '#scenes') {
-        location.replace('/scenes/');
       }
     })();
   </script>
@@ -469,6 +469,42 @@ const buildCount = (await getBuilds()).length;
     }
   }
 
+  /* A phone's strip is tighter too (D110), so the sketch scenes' heading shows at the foot of
+     its first screen: smaller gaps, and the three claims in the small size, each on one line. */
+  @media (max-width: 47.99rem) {
+    .intro {
+      padding-bottom: var(--space-4);
+    }
+
+    .intro__role {
+      margin-block: var(--space-2);
+    }
+
+    .intro__claim {
+      margin-bottom: var(--space-3);
+    }
+
+    .intro__actions {
+      margin-bottom: var(--space-2);
+    }
+
+    .intro__evidence {
+      margin-top: var(--space-3);
+    }
+
+    .intro__evidence :global(.mark-legend) {
+      margin-bottom: var(--space-2);
+    }
+
+    .evidence {
+      gap: var(--space-2);
+    }
+
+    .evidence :global(.claim__summary) {
+      font-size: var(--text-sm);
+    }
+  }
+
   @media (min-width: 48rem) {
     .intro__claim {
       margin-bottom: var(--space-5);
@@ -513,7 +549,9 @@ const buildCount = (await getBuilds()).length;
     margin: 0;
   }
 
-  /* On a wide screen the Elsewhere links sit on the buttons' row, so the scenes start higher. */
+  /* A wide screen gets the compact strip (D110): the photo beside the name, role and claim, the
+     Elsewhere links on the buttons' row and the key beside the three claims, so the strip stays
+     about 300 px tall and the sketch scenes start in the first screen. */
   @media (min-width: 62rem) {
     .intro {
       grid-template-columns: auto minmax(0, 1fr) auto;
@@ -521,8 +559,24 @@ const buildCount = (await getBuilds()).length;
         'name name photo'
         'role role photo'
         'claim claim photo'
-        'actions links photo'
+        'actions links links'
         'evidence evidence evidence';
+      row-gap: 0;
+      padding-bottom: var(--space-4);
+    }
+
+    .intro :global(.intro__photo) {
+      width: 7.5rem;
+    }
+
+    .intro__role {
+      max-width: none;
+      margin: var(--space-2) 0;
+    }
+
+    .intro__claim {
+      max-width: none;
+      margin-bottom: var(--space-4);
     }
 
     .intro__actions {
@@ -531,6 +585,18 @@ const buildCount = (await getBuilds()).length;
 
     .intro__links {
       align-self: center;
+    }
+
+    .intro__evidence {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2) var(--space-5);
+      margin-top: var(--space-4);
+    }
+
+    .intro__evidence :global(.mark-legend) {
+      margin: 0;
     }
   }
 
@@ -572,11 +638,15 @@ const buildCount = (await getBuilds()).length;
     margin-top: var(--space-4);
   }
 
-  /* The one scene (D109), between two rules like the intro strip, so Recent reads as its own block. */
+  /* The scenes' stage (D110), right under the intro strip's rule and closed by one of its own,
+     so the featured builds read as the next block. */
   .scenes {
-    margin-top: var(--space-6);
-    padding-top: var(--space-2);
-    border-top: 1px solid var(--color-rule);
+    padding-bottom: var(--space-5);
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .scenes h2 {
+    margin-top: var(--space-4);
   }
 
   .scenes :global(.sk) {
@@ -586,6 +656,9 @@ const buildCount = (await getBuilds()).length;
 
   .scenes__all {
     margin: var(--space-3) 0 0;
+  }
+
+  .scenes__all a {
     font-weight: 600;
   }
 

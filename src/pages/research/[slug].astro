@@ -1,12 +1,18 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import LongPage from '../../layouts/LongPage.astro';
 import BuildCard from '../../components/BuildCard.astro';
 import PublicationList from '../../components/PublicationList.astro';
 import { SCENES, TEACHER_SCENES, TEACHER_SCENES_NOTE } from '../../data/sketch-scenes.ts';
-import { CONTEXT_LABELS, ONGOING_LABEL } from '../../content/schemas.ts';
-import { getBuildsByIds, getPublicationsByIds, getThemes, type Theme } from '../../lib/content.ts';
+import {
+  getBuildsByIds,
+  getPublicationsByIds,
+  getResearchPages,
+  getThemes,
+  type Theme,
+} from '../../lib/content.ts';
+import { neighbours, tocItems } from '../../lib/page.ts';
 
 export const getStaticPaths = (async () => {
   const themes = await getThemes();
@@ -18,20 +24,39 @@ interface Props {
 }
 
 const { theme } = Astro.props;
-const { Content } = await render(theme);
+const { Content, headings } = await render(theme);
 const publications = await getPublicationsByIds(theme.data.publications);
 const builds = await getBuildsByIds(theme.data.builds);
 /** The teacher scenes, which live on /scenes/ (D76, D109); this page lists them. */
 const teacherScenes = TEACHER_SCENES.map((id) => SCENES.find((scene) => scene.id === id)!);
+// The long-page skeleton (D110): the text's own sections, then the lists under it; Previous and
+// Next follow the topics' order on /research/.
+const toc = tocItems(headings, [
+  theme.data.scenes === 'teachers' && {
+    id: 'theme-scenes',
+    text: 'One scene per paper, and a pilot',
+  },
+  publications.length > 0 && { id: 'theme-publications', text: 'Publications' },
+  builds.length > 0 && { id: 'theme-builds', text: 'Builds' },
+]);
+const pages = await getResearchPages();
+const { prev, next } = neighbours(
+  pages,
+  pages.findIndex((page) => page.href === `/research/${theme.id}/`),
+  (page) => page,
+);
 ---
 
-<BaseLayout title={theme.data.title} description={theme.data.summary} marks={theme.data.marks}>
-  <p class="breadcrumb">
-    <a href="/research/">Research</a> ·{' '}
-    {theme.data.context ? CONTEXT_LABELS[theme.data.context] : ONGOING_LABEL}
-  </p>
-  <h1>{theme.data.title}</h1>
-  {theme.data.lede && <p class="lede">{theme.data.summary}</p>}
+<LongPage
+  title={theme.data.title}
+  description={theme.data.summary}
+  marks={theme.data.marks}
+  trail={[{ href: '/research/', label: 'Research' }]}
+  subtitle={theme.data.lede ? theme.data.summary : undefined}
+  toc={toc}
+  prev={prev}
+  next={next}
+>
   <div class="prose prose--wide">
     <Content />
   </div>
@@ -75,7 +100,7 @@ const teacherScenes = TEACHER_SCENES.map((id) => SCENES.find((scene) => scene.id
       </ul>
     </section>
   )}
-</BaseLayout>
+</LongPage>
 
 <style>
   /* An old link to a teacher scene on this page (#sk-zoom) lands on its line: room above it,

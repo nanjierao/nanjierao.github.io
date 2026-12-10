@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
 import { TRY_CARDS, TRY_LATER, TRY_LEDE } from '../../src/data/try.ts';
-import { FEATURED, HOME_SCENE, evidence } from '../../src/data/home.ts';
+import { FEATURED, evidence } from '../../src/data/home.ts';
 import { SCENE_GROUPS } from '../../src/data/sketch-scenes.ts';
 
 const ROOT = join(import.meta.dirname, '..', '..');
@@ -123,10 +123,21 @@ describe('the home page’s three layers (D109, brief 02)', () => {
     for (const card of FEATURED) for (const part of card.parts) expect(ids).toContain(part);
   });
 
-  it('shows the first of the eleven scenes, and links the rest', () => {
-    expect(HOME_SCENE).toBe(SCENE_GROUPS[0]!.scenes[0]);
-    expect(HOME_SCENE).toBe('tracker');
+  it('shows all eleven scenes right after the intro strip (D110), and links /scenes/', () => {
     const home = read('src', 'pages', 'index.astro');
+    // The default groups: every scene, switched in place.
+    expect(home).toMatch(/<SketchScenes skipTo="#featured-heading" \/>/);
+    expect(SCENE_GROUPS.flatMap((group) => group.scenes)).toHaveLength(11);
+    const order = [
+      'intro-name',
+      'scenes-heading',
+      'featured-heading',
+      'research-heading',
+      'recent-heading',
+    ];
+    const at = order.map((id) => home.indexOf(`id="${id}"`));
+    expect(at.every((i) => i > 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
     expect(home).toContain('href="/scenes/"');
     expect(home).toContain('href="/try/"');
   });

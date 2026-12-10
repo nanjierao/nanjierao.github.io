@@ -90,16 +90,22 @@ export interface NavItem {
   also?: readonly string[];
 }
 
-/** The tabs. D90: "Blog & notes" holds the blog and the daily notes, whose archive is /notes/. */
+/**
+ * The tabs (D110, brief 01): six, with the CV as a button beside them (CV_LINK). "Writing" holds
+ * the blog and the daily notes, whose archive is /notes/ (D90 named the tab "Blog & notes").
+ * /scenes/ and /try/ belong to Research and Builds.
+ */
 export const NAV: readonly NavItem[] = [
-  { href: '/research/', label: 'Research' },
+  { href: '/research/', label: 'Research', also: ['/scenes/'] },
+  { href: '/builds/', label: 'Builds', also: ['/try/'] },
   { href: '/publications/', label: 'Publications' },
-  { href: '/builds/', label: 'Builds' },
   { href: '/teaching/', label: 'Teaching' },
-  { href: '/cv/', label: 'CV' },
-  { href: '/blog/', label: 'Blog & notes', also: ['/notes/'] },
+  { href: '/blog/', label: 'Writing', also: ['/notes/'] },
   { href: '/about/', label: 'About' },
 ];
+
+/** The header's CV button (D110). */
+export const CV_LINK: NavItem = { href: '/cv/', label: 'CV' };
 
 /** Switches for content that waits on Jimmy's approval. */
 export const FLAGS = {

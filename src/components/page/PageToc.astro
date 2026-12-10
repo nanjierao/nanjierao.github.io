@@ -1,0 +1,162 @@
+---
+// A long page's contents (D110): on a wide screen a list beside the text that stays in view
+// ("On this page"), on a narrower one a "Contents" button that opens the same list. Both are plain
+// links, so they work without JavaScript; with it, src/scripts/toc.ts marks the section being
+// read with a bar on its left and bold words, never by color alone.
+import type { TocItem } from '../../lib/page.ts';
+
+interface Props {
+  items: readonly TocItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<details class="toc-drawer" data-toc>
+  <summary class="toc-drawer__toggle">
+    <svg class="toc__icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <path d="M5 7h14M5 12h14M5 17h9"></path>
+    </svg>
+    Contents
+  </summary>
+  <nav aria-label="Contents">
+    <ol class="toc__list">
+      {items.map((item) => (
+        <li>
+          <a href={`#${item.id}`}>{item.text}</a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+</details>
+
+<nav class="toc-side" aria-labelledby="toc-side-title" data-toc>
+  <p class="toc-side__title" id="toc-side-title">
+    On this page
+  </p>
+  <ol class="toc__list">
+    {items.map((item) => (
+      <li>
+        <a href={`#${item.id}`}>{item.text}</a>
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<script>
+  import '../../scripts/toc.ts';
+</script>
+
+<style>
+  .toc__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .toc__list li {
+    margin: 0;
+  }
+
+  /* Every line keeps a bar's room, so marking one moves nothing. */
+  .toc__list a {
+    display: block;
+    padding: 0.3rem 0 0.3rem var(--space-3);
+    border-left: 3px solid var(--color-rule);
+    color: var(--color-text);
+    text-decoration: none;
+    font-size: var(--text-sm);
+    line-height: 1.35;
+  }
+
+  .toc__list a:hover {
+    text-decoration: underline;
+  }
+
+  /* The section being read: a solid bar and bold words (D110, never color alone). */
+  .toc__list a[aria-current] {
+    border-left-color: var(--color-text);
+    font-weight: 600;
+  }
+
+  .toc-drawer {
+    margin: 0 0 var(--space-5);
+  }
+
+  .toc-drawer__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    font-size: var(--text-sm);
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .toc-drawer__toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  .toc-drawer__toggle:hover,
+  .toc-drawer[open] > .toc-drawer__toggle {
+    border-color: var(--color-text);
+  }
+
+  .toc-drawer__toggle:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .toc__icon {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+  }
+
+  .toc-drawer nav {
+    margin-top: var(--space-3);
+    max-width: 24rem;
+  }
+
+  .toc-side {
+    display: none;
+  }
+
+  .toc-side__title {
+    margin: 0 0 var(--space-2);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  /* From 64rem the list sits beside the text (LongPage.astro gives it the column) and stays in
+     view while the page scrolls; the drawer goes. */
+  @media (min-width: 64rem) {
+    .toc-drawer {
+      display: none;
+    }
+
+    .toc-side {
+      display: block;
+      position: sticky;
+      top: var(--space-5);
+      max-height: calc(100vh - 2 * var(--space-5));
+      overflow-y: auto;
+    }
+  }
+
+  @media print {
+    .toc-drawer,
+    .toc-side {
+      display: none;
+    }
+  }
+</style>

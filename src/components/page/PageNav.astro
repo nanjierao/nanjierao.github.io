@@ -1,0 +1,121 @@
+---
+// The foot of a long page (D110): the pages before and after it in its section, and the way
+// back to the research map.
+import type { PageLink } from '../../lib/page.ts';
+
+interface Props {
+  prev?: PageLink;
+  next?: PageLink;
+  /** Where "back" goes: the research map unless given. */
+  back?: PageLink;
+}
+
+const {
+  prev,
+  next,
+  back = { href: '/research/#research-map', label: 'Back to the research map' },
+} = Astro.props;
+---
+
+<nav class="page-nav" aria-label="More pages">
+  {(prev || next) && (
+    <ul class="page-nav__pair">
+      {prev && (
+        <li class="page-nav__prev">
+          <a href={prev.href} rel="prev">
+            <span class="page-nav__dir">
+              <span aria-hidden="true">← </span>Previous
+            </span>
+            <span class="page-nav__title">{prev.label}</span>
+          </a>
+        </li>
+      )}
+      {next && (
+        <li class="page-nav__next">
+          <a href={next.href} rel="next">
+            <span class="page-nav__dir">
+              Next<span aria-hidden="true"> →</span>
+            </span>
+            <span class="page-nav__title">{next.label}</span>
+          </a>
+        </li>
+      )}
+    </ul>
+  )}
+  <p class="page-nav__back">
+    <a href={back.href}>{back.label}</a>
+  </p>
+</nav>
+
+<style>
+  .page-nav {
+    margin-top: var(--space-7);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .page-nav__pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .page-nav__pair li {
+    margin: 0;
+  }
+
+  .page-nav__next {
+    grid-column: -2;
+    text-align: right;
+  }
+
+  .page-nav__pair a {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    height: 100%;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .page-nav__pair a:hover {
+    border-color: var(--color-text);
+  }
+
+  .page-nav__pair a:hover .page-nav__title {
+    text-decoration: underline;
+  }
+
+  .page-nav__dir {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .page-nav__title {
+    font-weight: 600;
+    color: var(--color-link);
+  }
+
+  .page-nav__back {
+    margin: var(--space-4) 0 0;
+    font-weight: 600;
+  }
+
+  @media (max-width: 33.99rem) {
+    .page-nav__next {
+      grid-column: auto;
+    }
+  }
+
+  @media print {
+    .page-nav {
+      display: none;
+    }
+  }
+</style>

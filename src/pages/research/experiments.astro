@@ -8,8 +8,9 @@
 // some browsers (Safari) drop a table's semantics once its CSS display changes. The roles are
 // redundant for the linter, which is why its two rules about them are off in this file.
 /* eslint-disable astro/jsx-a11y/no-redundant-roles, astro/jsx-a11y/no-interactive-element-to-noninteractive-role */
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getPublicationsByIds } from '../../lib/content.ts';
+import LongPage from '../../layouts/LongPage.astro';
+import { getPublicationsByIds, getResearchPages } from '../../lib/content.ts';
+import { neighbours, tocItems } from '../../lib/page.ts';
 import { authorParts, isSelf } from '../../lib/format.ts';
 import {
   CAPTION,
@@ -58,13 +59,26 @@ function citation(row: ExperimentRow) {
 }
 
 const [, ...labels] = COLUMNS;
+// The long-page skeleton (D110): the notes under the table are its sections (two, so no
+// contents list takes width from the table); Previous and Next follow the research section's
+// order, where this page comes last.
+const toc = tocItems(NOTES.map((note) => ({ id: `exp-${note.id}`, text: note.title })));
+const pages = await getResearchPages();
+const { prev, next } = neighbours(
+  pages,
+  pages.findIndex((page) => page.href === '/research/experiments/'),
+  (page) => page,
+);
 ---
 
-<BaseLayout title={TITLE} description={DESCRIPTION}>
-  <p class="breadcrumb">
-    <a href="/research/">Research</a>
-  </p>
-  <h1>{TITLE}</h1>
+<LongPage
+  title={TITLE}
+  description={DESCRIPTION}
+  trail={[{ href: '/research/', label: 'Research' }]}
+  toc={toc}
+  prev={prev}
+  next={next}
+>
   <div class="prose">
     {INTRO.map((paragraph) => (
       <p>{paragraph}</p>
@@ -149,7 +163,7 @@ const [, ...labels] = COLUMNS;
       </div>
     </section>
   ))}
-</BaseLayout>
+</LongPage>
 
 <style>
   .exp {
