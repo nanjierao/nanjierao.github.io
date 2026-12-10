@@ -653,7 +653,8 @@ const countLine = `Showing all ${TOTAL} items.`;
       color: var(--color-text);
     }
 
-    .rmap__cell--empty:not(:target) {
+    /* As specific as the rule above that makes every cell a block. */
+    .rmap__table td.rmap__cell--empty:not(:target) {
       display: none;
     }
   }
@@ -671,9 +672,11 @@ const countLine = `Showing all ${TOTAL} items.`;
     margin-bottom: var(--space-2);
   }
 
+  /* A long title breaks inside a word rather than past a 320 px phone with large text. */
   .rmap__also-list {
     margin: 0 0 var(--space-4);
     padding-left: 1.2rem;
+    overflow-wrap: anywhere;
   }
 
   .rmap__also-list li + li {

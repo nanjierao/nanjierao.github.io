@@ -805,18 +805,18 @@ test.describe('the art stays in free space (D80)', () => {
 test.describe('on a phone (D80)', () => {
   test.use({ storageState: stored('pieces') });
 
-  test('a small motif in the band, beside its buttons, or nothing where it does not fit', async ({
+  test('a small motif in the band, beside its button, at every phone width (D110)', async ({
     page,
   }) => {
     await isolate(page);
-    // 3rem free beside the buttons holds a motif: 52 px at 360 px, 67 at 375, 82 at 390; a
-    // 344 px phone has 36 px and a 320 px phone 12, and show the buttons alone.
+    // 3rem free beside the button holds a motif. Since D110 the band holds "Show a finding"
+    // alone (the choice moved into Settings), so a 320 px phone has 143 px free and 390 px 213.
     for (const [width, motif] of [
       [390, 1],
       [375, 1],
       [360, 1],
-      [344, 0],
-      [320, 0],
+      [344, 1],
+      [320, 1],
     ] as const) {
       await page.setViewportSize({ width, height: 844 });
       await page.goto('/');

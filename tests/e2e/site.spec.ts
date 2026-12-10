@@ -2131,7 +2131,7 @@ test.describe('sketch scenes on /scenes/ (D68, D109)', () => {
       '/scenes/',
     );
     // The home page's step works there as on /scenes/.
-    await home.locator('.sk__scene').scrollIntoViewIfNeeded();
+    await home.locator('.sk__scene.is-active').scrollIntoViewIfNeeded();
     await expect(home.locator('[data-scene="tracker"]')).toBeVisible();
     // /scenes/ has all eleven, under the title and the positioning line.
     await openStill(page);
