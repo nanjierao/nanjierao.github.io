@@ -64,11 +64,14 @@ test.describe('paper videos in the publication lists (D85)', () => {
         await expect(item.locator('.pub__video')).toHaveText(`Video (${length})`);
       }
       // ICIDS 2026 has a DOI: "Paper · Video (4:19)". DTRUE 2026 has none: "Video (0:50)".
-      await expect(page.locator('li[id="icids-2026-hands-as-narrators"] .pub__links')).toHaveText(
-        'Paper · Video (4:19)',
+      // On /publications/ (D112) the row names the DOI and goes on to the paper's other actions.
+      const full = path === '/publications/';
+      const links = full ? '.pub__actions' : '.pub__links';
+      await expect(page.locator(`li[id="icids-2026-hands-as-narrators"] ${links}`)).toHaveText(
+        full ? /^DOI\s*·\s*Video \(4:19\)\s*·\s*Project/ : 'Paper · Video (4:19)',
       );
-      await expect(page.locator('li[id="dtrue-2026-csudt-framework"] .pub__links')).toHaveText(
-        'Video (0:50)',
+      await expect(page.locator(`li[id="dtrue-2026-csudt-framework"] ${links}`)).toHaveText(
+        full ? /^Video \(0:50\)\s*·\s*Project/ : 'Video (0:50)',
       );
       // The puppet and AR papers' videos stay on their build pages.
       for (const entry of ['hcii-2021-puppet-system', 'ieeevr-2020-ar-smart-glasses'])

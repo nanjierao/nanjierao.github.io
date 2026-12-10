@@ -1118,8 +1118,9 @@ test('the CS-UDT pages say what the live demo did and what the replay shows (D86
   );
   await expect(page.locator('main')).not.toContainText('In the design');
 
-  // On /builds the prototype has the "AI and LLMs" mark and the "LLM pipeline" tag (D61, D87).
-  await page.goto('/builds/');
+  // On /builds the prototype has the "AI and LLMs" mark and the "LLM pipeline" tag (D61, D87);
+  // the matrix is the Table view since D112.
+  await page.goto('/builds/?view=table');
   const row = page
     .locator('.matrix tbody tr')
     .filter({ has: page.getByRole('link', { name: 'CS-UDT flood digital twin' }) });
@@ -3642,8 +3643,9 @@ test.describe('the publication timeline marks 2024 and 2025 "Full-time dad" (D83
     expect(tree).not.toMatch(/\bimg\b/);
     // The rest of the timeline is as it was: twelve chips, the key, and the span of years.
     await expect(page.locator('.pubtl a.pubtl__chip')).toHaveCount(12);
+    // D112: the key names the circles (tests/e2e/publications.spec.ts tests them).
     await expect(page.locator('.pubtl__key')).toHaveText(
-      /^Filled\s*first author\s*Outlined\s*co-author$/,
+      /^Filled circle: first author\s*Hollow circle: co-author$/,
     );
     await expect(page.locator('.stats__item', { hasText: 'years' })).toHaveText(/2019–2026/);
   });
@@ -4174,21 +4176,34 @@ test.describe('the research map and the keyword index on the research overview (
     expect(await map.locator('.rmap__also-list a').count()).toBeGreaterThan(3);
   });
 
-  /** The map's cells and the index's links as drawn once the page has settled, to the half pixel. */
+  /**
+   * The map's cells and the index's links as drawn once the page has settled, to the half pixel:
+   * read until two readings a quarter second apart agree, since on a busy machine a late font can
+   * still move the lines under the map after `document.fonts.ready`.
+   */
   async function mapBoxes(page: Page): Promise<string[]> {
     await page.evaluate(() => document.fonts.ready);
     await page.waitForFunction(() =>
       document.getAnimations().every((a) => a.playState !== 'running'),
     );
-    return page
-      .locator('#research-map th, #research-map td, #keyword-index .kw__list a')
-      .evaluateAll((nodes) =>
-        nodes.map((node) => {
-          const r = node.getBoundingClientRect();
-          const half = (n: number) => Math.round(n * 2) / 2;
-          return `${node.id || node.textContent?.trim().slice(0, 24)}: ${half(r.x)} ${half(r.y)} ${half(r.width)}×${half(r.height)}`;
-        }),
-      );
+    const read = () =>
+      page
+        .locator('#research-map th, #research-map td, #keyword-index .kw__list a')
+        .evaluateAll((nodes) =>
+          nodes.map((node) => {
+            const r = node.getBoundingClientRect();
+            const half = (n: number) => Math.round(n * 2) / 2;
+            return `${node.id || node.textContent?.trim().slice(0, 24)}: ${half(r.x)} ${half(r.y)} ${half(r.width)}×${half(r.height)}`;
+          }),
+        );
+    let last = await read();
+    for (let i = 0; i < 12; i++) {
+      await page.waitForTimeout(250);
+      const next = await read();
+      if (next.join('\n') === last.join('\n')) return next;
+      last = next;
+    }
+    return last;
   }
 
   // D110's lesson, kept when the word cloud went (D111): under reduced motion the site gives

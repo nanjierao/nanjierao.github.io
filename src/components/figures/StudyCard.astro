@@ -1,0 +1,660 @@
+---
+// "Study at a glance" (D112, brief 06): a card at the top of an empirical study's section, from
+// src/data/study-cards.ts. Question, Design, Measured, Found, Caveat and Links, then the numbers
+// in a "Figure data" table. Found is small multiples drawn at build time in HTML and CSS (D59):
+// one panel per measure, each on its own scale from zero, every value printed at its bar's tip in
+// the text color. The second series is hatched, a placebo muted, and grounded and inferred parts
+// keep the site's convention (solid vs. hatched with a dotted edge, plus their words, D30), so
+// color never carries a meaning alone. A link with nothing behind it is muted and says "none yet"
+// in text, as the Project Passport does. The one script opens the table when its link is used;
+// without it the link still lands on the table, closed.
+import { getBuilds, getPublications } from '../../lib/content.ts';
+import {
+  figureData,
+  scaleCaption,
+  type BarsPanel,
+  type StudyCard,
+} from '../../data/study-cards.ts';
+
+interface Props {
+  card: StudyCard;
+}
+
+const { card } = Astro.props;
+const id = `glance-${card.id}`;
+const dataId = `${id}-data`;
+const panels = card.found.panels;
+const data = figureData(card);
+const tableName = `Figure data: ${card.title}`;
+
+// The paper's DOI, as the publication list has it; a card never names a paper that is not listed.
+let paperHref: string | undefined;
+if (card.paper) {
+  const paper = (await getPublications()).find((pub) => pub.id === card.paper);
+  if (!paper?.url?.startsWith('https://doi.org/'))
+    throw new Error(`${card.id}: no listed publication with a DOI for "${card.paper}"`);
+  paperHref = paper.url;
+}
+// A related build must have a page.
+if (card.related?.href.startsWith('/builds/')) {
+  const slug = card.related.href.split('/')[2];
+  if (!(await getBuilds()).some((build) => build.id === slug))
+    throw new Error(`${card.id}: no build page at ${card.related.href}`);
+}
+
+/** Room after the longest bar for its printed value, in ems of the value's own type. */
+const room = (panel: BarsPanel) =>
+  `${(Math.max(...panel.bars.map((bar) => bar.display.length)) * 0.62 + 0.7).toFixed(2)}em`;
+const share = (value: number, max: number) => Math.min(1, value / max).toFixed(4);
+/** Two columns for two or four panels, three otherwise, and one on a narrow screen. */
+const columns = panels.length === 2 || panels.length === 4 ? 2 : 3;
+
+const links = [
+  { label: 'Paper', href: paperHref },
+  { label: 'Figure data', href: panels.length > 0 ? `#${dataId}` : undefined, opens: true },
+  {
+    label: 'Related project',
+    href: card.related?.href,
+    target: card.related?.label,
+  },
+];
+---
+
+<section class="glance" id={id} aria-labelledby={`${id}-title`} data-glance>
+  <h3 class="glance__title" id={`${id}-title`}>
+    {card.title}
+  </h3>
+  <p class="glance__where">{card.where}</p>
+  <dl class="glance__rows">
+    <dt>Question</dt>
+    <dd>{card.question}</dd>
+    <dt>Design</dt>
+    <dd>{card.design}</dd>
+    <dt>Measured</dt>
+    <dd>{card.measured}</dd>
+    <dt class="glance__wide">Found</dt>
+    <dd class="glance__wide">
+      {card.found.lead && <p class="glance__lead">{card.found.lead}</p>}
+      {card.found.text && (
+        <ul class="glance__said">
+          {card.found.text.map((line) => (
+            <li>{line}</li>
+          ))}
+        </ul>
+      )}
+      {panels.length > 0 && (
+        <ul class="glance__panels" style={`--cols: ${columns}`}>
+          {panels.map((panel) => (
+            <li class="glance__panel">
+              <p class="glance__ptitle">{panel.title}</p>
+              {panel.kind === 'bars' ? (
+                <>
+                  <ul class="glance__bars" style={`--room: ${room(panel)}`}>
+                    {panel.bars.map((bar) => (
+                      <li class={`glance__bar glance--${bar.tone ?? 'a'}`}>
+                        <span class="glance__blabel">
+                          {bar.label}
+                          {bar.base && <span class="glance__base"> ({bar.base})</span>}
+                        </span>
+                        <span class="glance__plot" style={`--v: ${share(bar.value, panel.max)}`}>
+                          <span class="glance__track" aria-hidden="true">
+                            <span class="glance__fill" />
+                          </span>
+                          <span class="glance__value">{bar.display}</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p class="glance__scale">{scaleCaption(panel)}</p>
+                </>
+              ) : (
+                <>
+                  <p class="glance__total">
+                    {panel.row.total.display} {panel.row.total.unit}
+                  </p>
+                  <span class="glance__split" aria-hidden="true">
+                    {panel.row.segments.map((part) => (
+                      <span
+                        class={`glance__seg glance__seg--${part.kind}`}
+                        style={`flex-grow: ${part.value}`}
+                      />
+                    ))}
+                  </span>
+                  <ul class="glance__parts">
+                    {panel.row.segments.map((part) => (
+                      <li class={`glance__part glance__seg--${part.kind}`}>
+                        <span class="glance__swatch" aria-hidden="true" />{' '}
+                        {part.display && <strong>{part.display}</strong>}{' '}
+                        {part.kind === 'grounded' || part.kind === 'inferred' ? (
+                          <span class={`mark mark--${part.kind}`}>{part.label}</span>
+                        ) : (
+                          part.label
+                        )}
+                        {part.share && <span class="glance__base"> {part.share}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {panel.note && <p class="glance__note">{panel.note}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </dd>
+    <dt>Caveat</dt>
+    <dd>
+      {card.caveats.map((caveat) => (
+        <p class="glance__caveat">{caveat}</p>
+      ))}
+    </dd>
+    <dt>Links</dt>
+    <dd>
+      <ul class="glance__links">
+        {links.map((link) => (
+          <li>
+            {link.href ? (
+              <a
+                class="glance__link glance__link--on"
+                href={link.href}
+                data-glance-open={link.opens ? '' : undefined}
+              >
+                <span>
+                  {link.label}
+                  {link.target && ':'}
+                </span>
+                {link.target && ' '}
+                {link.target && <span class="glance__target">{link.target}</span>}
+              </a>
+            ) : (
+              <span class="glance__link glance__link--off">
+                <span>{link.label}</span> <span class="glance__none">none yet</span>
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+      {card.figures && (
+        <div class="glance__figures">
+          <p id={`${id}-figures`}>The full figures on this page:</p>
+          <ul class="glance__links" aria-labelledby={`${id}-figures`}>
+            {card.figures.map((figure) => (
+              // The pill shows "Figure 1"; its name adds the figure's title, after the words shown.
+              <li>
+                <a
+                  class="glance__link glance__link--on"
+                  href={figure.href}
+                  aria-label={figure.label}
+                >
+                  {figure.label.match(/^Figure \d+/)![0]}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </dd>
+  </dl>
+  {panels.length > 0 && (
+    <details class="glance__data" id={dataId} data-glance-data>
+      <summary>Figure data</summary>
+      {/* eslint-disable-next-line astro/jsx-a11y/no-noninteractive-tabindex -- a table that scrolls sideways must be reachable by keyboard (axe: scrollable-region-focusable), as in PairAuditFigure.astro */}
+      <div class="glance__scroll" tabindex="0" role="region" aria-label={tableName}>
+        <table class="data-table">
+          <thead>
+            <tr>
+              {data.head.map((cell) => (
+                <th scope="col">{cell}</th>
+              ))}
+            </tr>
+          </thead>
+          {data.groups.map((group) => (
+            <tbody>
+              <tr class="glance__group">
+                <th scope="rowgroup" colspan="3">
+                  {group.title}
+                </th>
+              </tr>
+              {group.rows.map(([label, value, detail]) => (
+                <tr>
+                  <th scope="row">{label}</th>
+                  <td class="glance__num">{value}</td>
+                  <td>{detail}</td>
+                </tr>
+              ))}
+              {group.note && (
+                <tr class="glance__noterow">
+                  <td colspan="3">Note: {group.note}</td>
+                </tr>
+              )}
+            </tbody>
+          ))}
+        </table>
+      </div>
+    </details>
+  )}
+</section>
+
+<script>
+  // "Figure data" opens the card's table, on a click and when the page opens at its address.
+  function openTable(hash: string): void {
+    if (hash.length < 2) return;
+    const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (target instanceof HTMLDetailsElement && target.hasAttribute('data-glance-data'))
+      target.open = true;
+  }
+  document.addEventListener('click', (event) => {
+    const link =
+      event.target instanceof Element
+        ? event.target.closest<HTMLAnchorElement>('a[data-glance-open]')
+        : null;
+    if (link) openTable(link.hash);
+  });
+  window.addEventListener('hashchange', () => openTable(location.hash));
+  openTable(location.hash);
+</script>
+
+<style>
+  .glance {
+    margin: var(--space-4) 0 var(--space-6);
+    padding: var(--space-4);
+    border: 1px solid var(--color-rule);
+    border-top: 3px solid var(--color-link);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    scroll-margin-top: var(--space-4);
+    /* A long word ("t_reply_done", "2016–2026,") breaks rather than leave the card on a narrow
+       window with large text; the table keeps its columns and scrolls in its own frame. */
+    overflow-wrap: break-word;
+  }
+
+  @media (min-width: 36rem) {
+    .glance {
+      padding: var(--space-4) var(--space-5);
+    }
+  }
+
+  .glance ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .glance li {
+    margin: 0;
+  }
+
+  .glance__title {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    font-weight: 650;
+  }
+
+  .glance__where {
+    margin: var(--space-1) 0 var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  /* Each label beside its value, as in the passport; on a phone, above it. Found runs the card's
+     whole width under its label, so the panels have room. */
+  .glance__rows {
+    display: grid;
+    grid-template-columns: minmax(5.5rem, max-content) minmax(0, 1fr);
+    gap: var(--space-3) var(--space-5);
+    margin: 0;
+  }
+
+  .glance__rows > dt {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    padding-top: 0.15em;
+  }
+
+  .glance__rows > dd {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .glance__rows > .glance__wide {
+    grid-column: 1 / -1;
+  }
+
+  dd.glance__wide {
+    margin-top: calc(-1 * var(--space-2));
+  }
+
+  @media (max-width: 36rem) {
+    .glance__rows {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .glance__rows > dd + dt {
+      margin-top: var(--space-3);
+    }
+
+    dd.glance__wide {
+      margin-top: 0;
+    }
+  }
+
+  .glance__lead {
+    margin: 0 0 var(--space-3);
+  }
+
+  .glance__said li + li {
+    margin-top: var(--space-1);
+  }
+
+  /* Small multiples: up to --cols columns, each at least 13rem wide, one on a narrow screen. */
+  .glance__panels {
+    --gap: var(--space-5);
+    display: grid;
+    gap: var(--space-4) var(--gap);
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(100%, max(13rem, (100% - (var(--cols) - 1) * var(--gap)) / var(--cols))), 1fr)
+    );
+  }
+
+  .glance__panel {
+    min-width: 0;
+    padding: var(--space-3) var(--space-3) var(--space-2);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+  }
+
+  .glance__ptitle {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .glance__bar {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-sm);
+    line-height: 1.35;
+  }
+
+  .glance__base {
+    color: var(--color-text-muted);
+  }
+
+  /* The plot: the track runs from the zero line to the scale's end, leaving room after it for
+     the longest value; each value sits just past its own bar's tip. */
+  .glance__plot {
+    position: relative;
+    display: block;
+    height: 1.35em;
+    margin-top: 0.15rem;
+  }
+
+  .glance__track {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: var(--room);
+    height: 0.75rem;
+    transform: translateY(-50%);
+    border-left: 1px solid var(--color-text-muted);
+    background: var(--color-track);
+  }
+
+  .glance__fill {
+    display: block;
+    width: calc(var(--v) * 100%);
+    height: 100%;
+    border-radius: 0 4px 4px 0;
+  }
+
+  .glance__value {
+    position: absolute;
+    top: 0;
+    left: calc((100% - var(--room)) * var(--v) + 0.35em);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .glance--a .glance__fill {
+    background: var(--color-series-a);
+  }
+
+  .glance--b .glance__fill {
+    background: repeating-linear-gradient(135deg, var(--color-series-b) 0 2px, transparent 2px 5px);
+    box-shadow: inset 0 0 0 2px var(--color-series-b);
+  }
+
+  .glance--base .glance__fill {
+    background: var(--color-text-muted);
+  }
+
+  .glance__scale,
+  .glance__note {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+  }
+
+  .glance__note {
+    margin-top: var(--space-1);
+    color: var(--color-text);
+  }
+
+  /* One whole in parts (src/components/figures/SplitBar.astro's look): grounded solid, inferred
+     hatched with a dotted edge, each part named under the bar with its count and the mark. */
+  .glance__total {
+    margin: 0 0 var(--space-1);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .glance__split {
+    display: flex;
+    gap: 2px;
+    height: 1.25rem;
+  }
+
+  .glance__seg {
+    flex-basis: 0;
+    min-width: 4px;
+    border-radius: 2px;
+  }
+
+  .glance__parts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin-top: var(--space-2) !important;
+    font-size: var(--text-sm);
+    line-height: 1.35;
+  }
+
+  .glance__swatch {
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    vertical-align: -0.05em;
+    border-radius: 2px;
+  }
+
+  .glance__seg--grounded.glance__seg,
+  .glance__seg--grounded .glance__swatch {
+    background: var(--color-grounded);
+  }
+
+  .glance__seg--inferred.glance__seg,
+  .glance__seg--inferred .glance__swatch {
+    background: repeating-linear-gradient(135deg, var(--color-inferred) 0 2px, transparent 2px 6px);
+    outline: 2px dotted var(--color-inferred);
+    outline-offset: -2px;
+  }
+
+  .glance__seg--focus.glance__seg,
+  .glance__seg--focus .glance__swatch {
+    background: var(--color-series-a);
+  }
+
+  .glance__seg--rest.glance__seg,
+  .glance__seg--rest .glance__swatch {
+    background: var(--color-track);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+  }
+
+  .glance__caveat {
+    margin: 0;
+  }
+
+  .glance__caveat + .glance__caveat {
+    margin-top: var(--space-2);
+  }
+
+  .glance__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  /* Each item is at least 32 px tall, past the 24 px target size (WCAG 2.2, 2.5.8). */
+  .glance__link {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.3em;
+    min-height: 2rem;
+    padding: 0.15rem var(--space-3);
+    border-radius: 999px;
+    font-size: var(--text-sm);
+    line-height: 1.3;
+  }
+
+  /* Something behind it: a link with a solid outline. */
+  .glance__link--on {
+    border: 1px solid var(--color-link);
+    background: var(--color-bg);
+    color: var(--color-link);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .glance__link--on:hover {
+    color: var(--color-link-hover);
+    text-decoration: underline;
+  }
+
+  .glance__link--on:focus-visible {
+    border-radius: 999px;
+  }
+
+  .glance__target {
+    font-weight: 400;
+  }
+
+  /* Nothing behind it: plain text with a dashed outline, and the words "none yet". */
+  .glance__link--off {
+    border: 1px dashed var(--color-border);
+    color: var(--color-text-muted);
+  }
+
+  .glance__none {
+    font-style: italic;
+  }
+
+  .glance__figures {
+    margin-top: var(--space-3);
+  }
+
+  .glance__figures p {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-sm);
+  }
+
+  .glance__data {
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-rule);
+    font-size: var(--text-sm);
+    scroll-margin-top: var(--space-4);
+  }
+
+  .glance__data summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .glance__scroll {
+    overflow-x: auto;
+    margin-top: var(--space-2);
+  }
+
+  .glance__scroll table {
+    margin: 0;
+  }
+
+  /* Each panel's title heads its group of rows across the table; its bars sit indented under it,
+     so the table needs three columns, not four, and keeps readable columns on a phone. */
+  .glance__group th {
+    padding-top: var(--space-3);
+    font-weight: 650;
+  }
+
+  .glance__scroll tbody th[scope='row'],
+  .glance__scroll .glance__noterow td {
+    padding-left: var(--space-3);
+    font-weight: normal;
+  }
+
+  .glance__scroll tbody + tbody {
+    border-top: 2px solid var(--color-rule);
+  }
+
+  .glance__num {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Forced colors: every bar in the text color; the second series keeps its hatching and a
+     placebo its dashes, so the kinds stay apart without color. */
+  @media (forced-colors: active) {
+    .glance__fill {
+      forced-color-adjust: none;
+      background: CanvasText !important;
+      box-shadow: none !important;
+    }
+
+    .glance--b .glance__fill {
+      background: repeating-linear-gradient(135deg, CanvasText 0 2px, Canvas 2px 5px) !important;
+      outline: 1px solid CanvasText;
+    }
+
+    .glance--base .glance__fill {
+      background: GrayText !important;
+    }
+
+    .glance__track {
+      forced-color-adjust: none;
+      background: Canvas;
+      outline: 1px solid GrayText;
+    }
+
+    .glance__seg,
+    .glance__swatch {
+      forced-color-adjust: none;
+      background: CanvasText !important;
+    }
+
+    .glance__seg--inferred.glance__seg,
+    .glance__seg--inferred .glance__swatch {
+      background: Canvas !important;
+      outline: 2px dotted CanvasText;
+    }
+  }
+</style>

@@ -1072,8 +1072,8 @@ test.describe('the finding card (D80)', () => {
         const label = `${width} px, ${font} px text`;
         await page.setViewportSize({ width, height: 800 });
         await defaultFontSize(page, font);
-        // /about/ fits a 320 px window at 200% text before the card opens (/publications/ does
-        // not: its timeline of papers widens the page).
+        // /about/ fits a 320 px window at 200% text before the card opens (so does
+        // /publications/ since D112, whose timeline drops a year's papers under the year).
         await page.goto('/about/');
         await page.getByRole('button', { name: 'Show a finding' }).click();
         await expect(page.locator('.amb-card__text')).toBeFocused();

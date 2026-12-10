@@ -86,9 +86,9 @@ async function tablesOnAPhone(
   }
 }
 
-/** The /builds matrix's marks for one build, by area name. */
+/** The /builds matrix's marks for one build, by area name (the Table view since D112). */
 async function marks(page: Page, name: string): Promise<string[]> {
-  await page.goto('/builds/');
+  await page.goto('/builds/?view=table');
   const areas = (await page.locator('.matrix thead th.matrix__area').allTextContents()).map(
     (text) => text.trim(),
   );

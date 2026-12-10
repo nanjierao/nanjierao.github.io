@@ -1,22 +1,26 @@
 ---
 import LongPage from '../layouts/LongPage.astro';
+import PublicationFilters from '../components/PublicationFilters.astro';
 import PublicationList from '../components/PublicationList.astro';
 import Figure from '../components/figures/Figure.astro';
 import PubTimeline from '../components/figures/PubTimeline.astro';
 import Stats from '../components/figures/Stats.astro';
-import { getPublications, getWorkingPapers } from '../lib/content.ts';
-import { tocItems } from '../lib/page.ts';
+import { WORKING_PAPERS, WORKING_PAPER_STATUS } from '../data/publications-page.ts';
+import { getBuilds, getPublications, getThemes, getWorkingPapers } from '../lib/content.ts';
+import { tocItems, type PageLink } from '../lib/page.ts';
 import { ELSEWHERE, NAV } from '../data/site.ts';
 
 const publications = await getPublications();
 const conference = publications.filter((pub) => pub.type === 'conference');
 const extended = publications.filter((pub) => pub.type === 'extended-abstract');
-const workingPapers = await getWorkingPapers();
+// D28's manuscripts in preparation, only once Jimmy approves them (FLAGS.showWorkingPapers).
+const inPreparation = await getWorkingPapers();
 const scholar = ELSEWHERE.find((link) => link.id === 'scholar')!;
 // Counted from the listed items and labeled that way: all 12 of facts.md §6, since DTRUE 2026
 // [10] was verified (Nov 25, 2026). An item marked VERIFY would stay hidden and out of the count.
 const published = [...conference, ...extended];
 const years = published.map((pub) => pub.year!);
+const span = `${Math.min(...years)}–${Math.max(...years)}`;
 const stats = [
   { value: String(published.length), label: 'peer-reviewed publications listed below' },
   {
@@ -24,50 +28,161 @@ const stats = [
     label: 'of them first-authored',
   },
   { value: String(new Set(published.map((pub) => pub.venueShort)).size), label: 'venues' },
-  { value: `${Math.min(...years)}–${Math.max(...years)}`, label: 'years' },
+  { value: span, label: 'years' },
 ];
+
+// D112: each paper's "Project", its build page (a build whose `papers` names it) or else its
+// research page, and its "Code", the public repository that build links (none does today).
+const builds = await getBuilds();
+const themes = await getThemes();
+const related: Record<string, { project?: PageLink; code?: PageLink }> = {};
+for (const pub of published) {
+  const build = builds.find((item) => item.data.papers.includes(pub.id));
+  const theme = themes.find(
+    (item) => item.data.publications.includes(pub.id) || pub.themes[0] === item.id,
+  );
+  const repository =
+    build?.data.code?.href ??
+    build?.data.links.find((link) => /^https:\/\/github\.com\//.test(link.href))?.href;
+  related[pub.id] = {
+    ...(build
+      ? { project: { href: `/builds/${build.id}/`, label: build.data.title } }
+      : theme
+        ? { project: { href: `/research/${theme.id}/`, label: theme.data.title } }
+        : {}),
+    ...(build && repository ? { code: { href: repository, label: build.data.title } } : {}),
+  };
+}
+
+// D112: work facts.md calls a working paper, with its status exactly as its build page has it.
+const workingPapers = WORKING_PAPERS.map((paper) => {
+  const build = builds.find((item) => item.id === paper.build);
+  const status = build?.data.datasheet.find((row) => row.label === 'Status')?.value;
+  if (!build || status !== WORKING_PAPER_STATUS)
+    throw new Error(
+      `Working paper ${paper.id}: its build's status is not "${WORKING_PAPER_STATUS}"`,
+    );
+  return { ...paper, status, project: { href: `/builds/${build.id}/`, label: build.data.title } };
+});
+
 // The long-page skeleton (D111): its sections, and its neighbours in the header's tabs.
 const toc = tocItems([
   { id: 'pubs-conference', text: 'Refereed conference papers' },
   { id: 'pubs-extended', text: 'Extended abstracts, posters, and workshop papers' },
-  workingPapers.length > 0 && { id: 'pubs-working', text: 'Working papers' },
+  (workingPapers.length > 0 || inPreparation.length > 0) && {
+    id: 'pubs-working',
+    text: 'Working papers',
+  },
 ]);
 const tab = NAV.findIndex((item) => item.href === '/publications/');
 ---
 
 <LongPage
   title="Publications"
-  description="Peer-reviewed publications by Nanjie Rao: conference papers, extended abstracts, posters and workshop papers."
+  description="Peer-reviewed publications by Nanjie Rao: conference papers, extended abstracts, posters and workshop papers, on a timeline that filters by theme, role, type and year, with DOI links and BibTeX."
   trail={[]}
   toc={toc}
   prev={NAV[tab - 1]}
   next={NAV[tab + 1]}
 >
-  <p class="lede" slot="head">
-    Peer-reviewed work, newest first. My name is in bold. Citation counts are on{' '}
-    <a href={scholar.href}>Google Scholar</a>.
-  </p>
+  <Fragment slot="head">
+    <p class="lede">
+      Peer-reviewed work, newest first. My name is in bold. Citation counts are on{' '}
+      <a href={scholar.href}>Google Scholar</a>.
+    </p>
 
-  <Stats stats={stats} />
+    <Stats stats={stats} />
 
-  <Figure title="Publications by year and venue">
-    <PubTimeline publications={published} />
-  </Figure>
+    <div id="pubs-timeline">
+      <Figure title={`Publications by year and venue, ${span}`}>
+        <PubTimeline publications={published} />
+      </Figure>
+    </div>
+
+    <PublicationFilters publications={published} />
+  </Fragment>
 
   <section aria-labelledby="pubs-conference">
     <h2 id="pubs-conference">Refereed conference papers</h2>
-    <PublicationList publications={conference} />
+    <PublicationList publications={conference} full related={related} />
+    <p class="pubs__none" data-pub-none hidden>
+      None of these papers match the filters.
+    </p>
   </section>
 
   <section aria-labelledby="pubs-extended">
     <h2 id="pubs-extended">Extended abstracts, posters, and workshop papers</h2>
-    <PublicationList publications={extended} />
+    <PublicationList publications={extended} full related={related} />
+    <p class="pubs__none" data-pub-none hidden>
+      None of these papers match the filters.
+    </p>
   </section>
 
-  {workingPapers.length > 0 && (
+  {(workingPapers.length > 0 || inPreparation.length > 0) && (
     <section aria-labelledby="pubs-working">
       <h2 id="pubs-working">Working papers</h2>
-      <PublicationList publications={workingPapers} />
+      <p class="pubs__note">
+        Listed apart from the peer-reviewed papers above, which are what the filters cover.
+      </p>
+      <ol class="wp-list">
+        {workingPapers.map((paper) => (
+          <li class="wp" id={paper.id}>
+            <strong>{paper.name}</strong>: {paper.description}.{' '}
+            <span class="wp__status">{paper.status}.</span>
+            <span class="wp__actions">
+              <a href={paper.project.href}>
+                Project<span class="visually-hidden">: {paper.project.label}</span>
+              </a>
+            </span>
+          </li>
+        ))}
+      </ol>
+      {inPreparation.length > 0 && <PublicationList publications={inPreparation} />}
     </section>
   )}
 </LongPage>
+
+<style>
+  /* The figure's wrapper only carries its anchor. */
+  #pubs-timeline {
+    scroll-margin-top: var(--space-4);
+  }
+
+  .pubs__none,
+  .pubs__note {
+    max-width: var(--measure);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .wp-list {
+    max-width: var(--measure);
+    margin: 0 0 var(--space-4);
+    padding: 0;
+    list-style: none;
+  }
+
+  .wp {
+    padding-left: var(--space-4);
+    border-left: 3px solid var(--color-rule);
+    overflow-wrap: break-word;
+  }
+
+  .wp__status {
+    color: var(--color-text-muted);
+  }
+
+  .wp__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-1);
+    font-size: var(--text-sm);
+  }
+
+  .wp__actions a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+  }
+</style>

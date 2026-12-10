@@ -50,7 +50,10 @@ const { builds } = Astro.props;
 </div>
 
 <style>
+  /* Positioned, so the cells' text for screen readers (absolutely placed) scrolls with the
+     table instead of widening the page when the table is wider than its column (D112). */
   .matrix-wrap {
+    position: relative;
     max-width: 100%;
     overflow-x: auto;
   }

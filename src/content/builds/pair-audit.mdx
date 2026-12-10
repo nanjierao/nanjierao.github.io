@@ -47,13 +47,19 @@ facts: ['5.11', '7']
 ---
 
 import PairAuditFigure from '../../components/figures/PairAuditFigure.astro';
+import StudyCard from '../../components/figures/StudyCard.astro';
 import { PAIRAUDIT_FIGURES } from '../../data/pair-audit-figures.ts';
+import { STUDY_CARDS } from '../../data/study-cards.ts';
 
 Chat logs and thumbs-up ratings see only the chat. Across 5,344 of my own prompts outside teaching, I gave 5 thumbs-up (0.09%) and 0 thumbs-down. PairAudit joins the chat log with my other records, on my own computer, to see what happened after each answer.
 
 ## What the joined records showed
 
+<StudyCard card={STUDY_CARDS.pairAudit} />
+
 One person's records (N = 1), observed rather than set up as an experiment. Each rate is compared with the same measure shifted in time (a placebo).
+
+<div class="table-wrap" role="region" aria-label="What the joined records showed, measured and compared" tabindex="0">
 
 | What                                                                                | Measured                                       | Compared with                               |
 | ----------------------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------- |
@@ -65,6 +71,8 @@ One person's records (N = 1), observed rather than set up as an experiment. Each
 | Matched fall-semester daily searches (ten-year time series)                         | 33.0 → 18.3 per day (44.6% fewer)              | AI topic entropy flat: 1.87 → 1.94 bits     |
 | Ungrounded inference on short prompts                                               | 7.21% (15 of 208)                              | 1.69%, within the same strata (4.26×)       |
 | Three-word sequences from an AI reply that reappeared in my own text within 30 days | 11.01% (519 of 4,713 turns)                    | 0.233% for the +60-day placebo (47.3×)      |
+
+</div>
 
 - 8 of the 9 YouTube checks were missing from the paused YouTube watch history; they survived only in Chrome's URLs.
 - The two vendors' logs alone disagreed on what I used them for: research and writing looked like 6.3% of the traffic in one and 24.8% in the other, with 3.38 MB copied and pasted by hand across 266 turns between them.
