@@ -176,6 +176,36 @@ export const buildSchema = <T extends z.ZodType>(image: ImageValidator<T>) =>
     themes: z.array(z.string()).default([]),
     /** D107: shown at the top of /builds with its demo button. At most one build is featured. */
     featured: z.boolean().default(false),
+    /*
+     * The project passport (D110, src/lib/passport.ts), the card at the top of the build page.
+     * Its Role and Status are the datasheet's rows of those names, shown there and not repeated
+     * in the datasheet; its years are `when`. Every field below is left out where facts.md has
+     * nothing for it (a TODO(jimmy) comment in the file says what is missing).
+     */
+    /** What the build was for, as a question in facts.md's words (§7, or its research section). */
+    question: z
+      .string()
+      .min(1)
+      .refine((text) => text.endsWith('?'), { error: 'The passport’s question ends with “?”' })
+      .optional(),
+    /** The peer-reviewed papers facts.md ties the build to, by their id in publications.yaml. */
+    papers: z.array(z.string().regex(/^[a-z0-9-]+$/)).default([]),
+    /**
+     * Daily notes (by date) and blog posts (by folder name) about this build, and only those
+     * whose subject is the build.
+     */
+    notes: z
+      .array(
+        z.string().regex(/^\d{4}-\d{2}-\d{2}(?:-[a-z0-9]+(?:-[a-z0-9]+)*)?$/, {
+          error: 'A note’s date (YYYY-MM-DD) or a blog post’s folder name',
+        }),
+      )
+      .default([]),
+    /** D104: the build this one was split from, by its id (the spatial reading: LociVision). */
+    partOf: z
+      .string()
+      .regex(/^[a-z0-9-]+$/)
+      .optional(),
     facts: factsRefs,
     /** Hidden until the missing facts arrive (TODO(jimmy) in the file). */
     draft: z.boolean().default(false),
