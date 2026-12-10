@@ -4174,6 +4174,54 @@ test.describe('the research map and the keyword index on the research overview (
     expect(await map.locator('.rmap__also-list a').count()).toBeGreaterThan(3);
   });
 
+  /** The map's cells and the index's links as drawn once the page has settled, to the half pixel. */
+  async function mapBoxes(page: Page): Promise<string[]> {
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForFunction(() =>
+      document.getAnimations().every((a) => a.playState !== 'running'),
+    );
+    return page
+      .locator('#research-map th, #research-map td, #keyword-index .kw__list a')
+      .evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const r = node.getBoundingClientRect();
+          const half = (n: number) => Math.round(n * 2) / 2;
+          return `${node.id || node.textContent?.trim().slice(0, 24)}: ${half(r.x)} ${half(r.y)} ${half(r.width)}×${half(r.height)}`;
+        }),
+      );
+  }
+
+  // D110's lesson, kept when the word cloud went (D111): under reduced motion the site gives
+  // every element a 0.01 ms transition (global.css), so a page that lays itself out with a
+  // script is checked with axe under reduced motion too, and must draw the same as with motion.
+  for (const viewport of [
+    { width: 1280, height: 720 },
+    { width: 1440, height: 900 },
+    { width: 1024, height: 768 },
+    { width: 800, height: 900 },
+  ]) {
+    test(`has no axe violations under reduced motion at ${viewport.width} px, laid out as with motion`, async ({
+      page,
+    }) => {
+      await isolate(page);
+      await page.setViewportSize(viewport);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto('/research/');
+      const reduced = await mapBoxes(page);
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.failureSummary ?? n.target).join(' / ')}`,
+        ),
+      ).toEqual([]);
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.reload();
+      expect(await mapBoxes(page)).toEqual(reduced);
+    });
+  }
+
   test('turns into a list of named cells on a phone', async ({ page }) => {
     await isolate(page);
     await page.setViewportSize({ width: 390, height: 844 });
