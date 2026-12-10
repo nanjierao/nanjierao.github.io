@@ -1,0 +1,113 @@
+---
+// "Where this fits" (D111, redesign brief 10): under a long page's title, the cells of the
+// research map (/research/#research-map) the page's work sits in, each a link to its cell, with
+// a small picture of the 4 × 4 map that fills those cells. The picture only repeats the links,
+// so it is hidden from screen readers. Work that sits in no cell links to the list under the map.
+// The context (Personal, Embodied, Civic, or Ongoing) comes first, as the old breadcrumb had it.
+import {
+  MAP_CELLS,
+  MAP_COLUMNS,
+  MAP_ROWS,
+  cellLabel,
+  isMapCell,
+  mapCellsFor,
+  type MapCell,
+} from '../../data/research-map.ts';
+
+interface Props {
+  kind: 'theme' | 'build' | 'publication';
+  id: string;
+  /** Where the work sits among the research pages, such as "Personal context" or "Ongoing". */
+  context?: string;
+}
+
+const { kind, id, context } = Astro.props;
+const cells: MapCell[] = mapCellsFor(kind, id)
+  .map((anchor) => anchor.replace(/^map-/, ''))
+  .filter(isMapCell);
+const filled = new Set<string>(cells);
+const SIZE = 5;
+const GAP = 1;
+const side = MAP_COLUMNS.length * SIZE + (MAP_COLUMNS.length - 1) * GAP;
+---
+
+<div class="where">
+  <svg
+    class="where__map"
+    viewBox={`0 0 ${side} ${MAP_ROWS.length * SIZE + (MAP_ROWS.length - 1) * GAP}`}
+    width="28"
+    height="28"
+    aria-hidden="true"
+    focusable="false"
+  >
+    {MAP_CELLS.map((cell, index) => (
+      <rect
+        x={(index % MAP_COLUMNS.length) * (SIZE + GAP)}
+        y={Math.floor(index / MAP_COLUMNS.length) * (SIZE + GAP)}
+        width={SIZE}
+        height={SIZE}
+        rx="1"
+        class:list={['where__cell', { 'where__cell--on': filled.has(cell) }]}
+      />
+    ))}
+  </svg>
+  <p class="where__text">
+    <span class="where__label">Where this fits:</span>{' '}
+    {context && <span class="where__context">{context} · </span>}
+    {cells.length > 0 ? (
+      cells.map((cell, index) => (
+        <>
+          {index > 0 && '; '}
+          <a href={`/research/#map-${cell}`}>{cellLabel(cell)}</a>
+        </>
+      ))
+    ) : (
+      <a href="/research/#research-map-also">beside the research map</a>
+    )}
+  </p>
+</div>
+
+<style>
+  .where {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .where__map {
+    flex: none;
+    margin-top: 0.1rem;
+  }
+
+  .where__cell {
+    fill: none;
+    stroke: var(--color-rule);
+    stroke-width: 0.8;
+  }
+
+  .where__cell--on {
+    fill: var(--color-text);
+    stroke: var(--color-text);
+  }
+
+  .where__text {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .where__label {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  @media (forced-colors: active) {
+    .where__cell {
+      stroke: CanvasText;
+    }
+
+    .where__cell--on {
+      fill: CanvasText;
+    }
+  }
+</style>

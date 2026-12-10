@@ -8,6 +8,13 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import sharp from 'sharp';
 import { parse as parseYaml } from 'yaml';
 import { BLOG_NOTE_DAYS } from '../../src/lib/notes.ts';
+import {
+  MAP_COLUMNS,
+  MAP_NODES,
+  MAP_ROWS,
+  cellLabel,
+  type MapCell,
+} from '../../src/data/research-map.ts';
 
 const PAGES = [
   '/',
@@ -118,15 +125,11 @@ test.describe('every page', () => {
         await isolate(page);
         await page.emulateMedia({ colorScheme: scheme });
         await page.goto(path);
-        // Check the page as a visitor sees it once it has settled: the homepage word cloud is
-        // laid out after the fonts load and then fades in for 0.4 s, and axe would otherwise
-        // measure the half-transparent words.
-        await page.waitForFunction(() => {
-          const cloud = document.querySelector('[data-wordcloud]');
-          const box = cloud?.querySelector<HTMLElement>('[data-cloud]');
-          const laidOut = !box || box.clientWidth < 600 || cloud!.classList.contains('is-cloud');
-          return laidOut && document.getAnimations().every((a) => a.playState !== 'running');
-        });
+        // Check the page as a visitor sees it once it has settled, so axe never measures
+        // something half-way through a transition.
+        await page.waitForFunction(() =>
+          document.getAnimations().every((a) => a.playState !== 'running'),
+        );
         const results = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
           .analyze();
@@ -160,6 +163,8 @@ test('theme toggle switches to dark and remembers the choice', async ({ page }) 
   await isolate(page);
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
+  // D111: the theme button is in the header's Settings.
+  await page.locator('[data-settings] > summary').click();
   const toggle = page.getByRole('button', { name: 'Dark theme' });
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   await toggle.click();
@@ -685,13 +690,13 @@ test.describe('Blog & notes (D90)', () => {
       return ids.filter((id, i) => ids.indexOf(id) !== i);
     });
 
-  test('the tab reads "Blog & notes" and is current on /blog/, its posts and /notes/', async ({
+  test('the tab reads "Writing" (D111) and is current on /blog/, its posts and /notes/', async ({
     page,
   }) => {
     await isolate(page);
     const tab = page.locator(TAB);
     await page.goto('/blog/');
-    await expect(tab).toHaveText('Blog & notes');
+    await expect(tab).toHaveText('Writing');
     await expect(tab).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('.site-nav a[aria-current]')).toHaveCount(1);
     await page.goto('/notes/');
@@ -708,28 +713,33 @@ test.describe('Blog & notes (D90)', () => {
     }
   });
 
-  test('the header keeps every tab whole and on screen, at every width', async ({ page }) => {
+  test('the header keeps the name and its controls on one row, at every width (D111)', async ({
+    page,
+  }) => {
     await isolate(page);
-    // D95: the Translate button joins the row; the buttons show icons alone from 61rem to 69rem.
     for (const width of [
-      320, 360, 390, 430, 480, 560, 640, 641, 700, 768, 900, 976, 990, 1087, 1104, 1105, 1200, 1440,
+      320, 360, 383, 384, 390, 430, 480, 560, 640, 700, 768, 800, 880, 895, 896, 900, 976, 1024,
+      1104, 1200, 1440,
     ]) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto('/blog/');
       const layout = await page.evaluate(() => {
         const rect = (el: Element) => el.getBoundingClientRect();
+        const shown = (el: Element | null): el is Element => !!el && rect(el).width > 0;
         const lines = (el: Element) => {
           const range = document.createRange();
           range.selectNodeContents(el);
           return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
         };
-        const links = [...document.querySelectorAll('.site-nav a')];
-        const others = [
+        const links = [...document.querySelectorAll('.site-nav a')].filter(shown);
+        const menu = document.querySelector('.menu > summary');
+        const controls = [
           document.querySelector('.site-header__name')!,
-          document.querySelector('[data-theme-toggle]')!,
-          document.querySelector('[data-translate] summary')!,
+          document.querySelector('.site-header__cv')!,
+          document.querySelector('[data-settings] > summary')!,
+          ...(shown(menu) ? [menu] : []),
         ];
-        const boxes = [...links, ...others].map(rect);
+        const boxes = [...links, ...controls].map(rect);
         const overlaps = boxes.some((a, i) =>
           boxes.some(
             (b, j) =>
@@ -740,24 +750,28 @@ test.describe('Blog & notes (D90)', () => {
               b.top < a.bottom - 0.5,
           ),
         );
-        // The name and the theme button share the first row; the tabs never push either of them
-        // to a row below the tabs.
-        const firstTab = rect(links[0]!);
+        const tops = controls.map((el) => Math.round(rect(el).top + rect(el).height / 2));
         return {
           scrollWidth: document.documentElement.scrollWidth,
-          belowTabs: others.filter((el) => rect(el).top >= firstTab.bottom).length,
+          tabs: links.length,
+          menu: shown(menu),
+          rows: Math.max(...tops) - Math.min(...tops),
           split: links.filter((link) => lines(link) > 1).map((link) => link.textContent),
-          outside: links
-            .filter((link) => rect(link).left < 0 || rect(link).right > window.innerWidth)
-            .map((link) => link.textContent),
+          outside: [...links, ...controls]
+            .filter((el) => rect(el).left < 0 || rect(el).right > window.innerWidth)
+            .map((el) => el.textContent?.trim()),
           overlaps,
         };
       });
       expect(layout.scrollWidth, `${width}px`).toBeLessThanOrEqual(width);
+      // Six tabs from 56rem (896 px); below that, the Menu holds them.
+      expect(layout.tabs, `${width}px`).toBe(width >= 896 ? 6 : 0);
+      expect(layout.menu, `${width}px`).toBe(width < 896);
+      // The name, CV, Settings (and Menu) share one row: their middles within a few pixels.
+      expect(layout.rows, `${width}px`).toBeLessThanOrEqual(12);
       expect(layout.split, `${width}px`).toEqual([]);
       expect(layout.outside, `${width}px`).toEqual([]);
       expect(layout.overlaps, `${width}px`).toBe(false);
-      expect(layout.belowTabs, `${width}px`).toBe(0);
     }
   });
 
@@ -1129,7 +1143,7 @@ test('the CS-UDT pages say what the live demo did and what the replay shows (D86
 test.describe('learners and teachers on the research overview (D66, D109)', () => {
   const SECTION = '#learners-and-teachers';
 
-  test('is a section after the word cloud, with its parts in order and the shared citations', async ({
+  test('is a section after Experiments, with its parts in order and the shared citations', async ({
     page,
   }) => {
     await isolate(page);
@@ -1141,10 +1155,11 @@ test.describe('learners and teachers on the research overview (D66, D109)', () =
       'Modeling teachers',
       'Supporting breadth',
     ]);
-    // The research overview ends with the topics, this section and the key to the marks (D109).
+    // The research overview ends with Experiments, this section and the key to the marks (D109;
+    // since D111 the map and the keyword index come first).
     const headings = await page.locator('main h2').allTextContents();
     expect(headings.slice(-3)).toEqual([
-      'Topics',
+      'Experiments',
       'Modeling learners and teachers',
       'How to read this site',
     ]);
@@ -1166,12 +1181,12 @@ test.describe('learners and teachers on the research overview (D66, D109)', () =
     await expect(section.locator('.study cite')).toHaveCount(4);
     await expect(section.locator('#teachers-heading ~ .pub-list .pub')).toHaveCount(3);
     await expect(section.locator('#breadth-heading ~ .pub-list .pub')).toHaveCount(4);
-    // The home page in three layers (D109): the intro strip, then these.
+    // The home page (D109, reordered by D111): the intro strip, then these.
     await page.goto('/');
     await expect(page.locator('main h2')).toHaveText([
-      'Research',
-      'Featured builds',
       'How AI learns about people and places',
+      'Featured builds',
+      'Research',
       'Recent',
     ]);
   });
@@ -1179,15 +1194,16 @@ test.describe('learners and teachers on the research overview (D66, D109)', () =
   test('has no tab and no page of its own', async ({ page }) => {
     await isolate(page);
     await page.goto('/research/');
+    // D111: six tabs; CV is a button beside them.
     await expect(page.locator('.site-nav a')).toHaveText([
       'Research',
-      'Publications',
       'Builds',
+      'Publications',
       'Teaching',
-      'CV',
-      'Blog & notes',
+      'Writing',
       'About',
     ]);
+    await expect(page.locator('.site-header__cv')).toHaveText('CV');
     const response = await page.goto('/learners-and-teachers/');
     expect(response?.status()).toBe(404);
   });
@@ -2081,7 +2097,7 @@ test.describe('sketch scenes on /scenes/ (D68, D109)', () => {
     );
   });
 
-  test('the home page has the first scene alone, after the featured builds, and links the rest (D109)', async ({
+  test('the home page has all eleven scenes under the intro, switching in place, and links /scenes/ (D111)', async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -2092,27 +2108,30 @@ test.describe('sketch scenes on /scenes/ (D68, D109)', () => {
       .evaluateAll((sections) => sections.map((el) => el.getAttribute('aria-labelledby')));
     expect(ids).toEqual([
       'intro-name',
-      'research-heading',
-      'featured-heading',
       'scenes-heading',
+      'featured-heading',
+      'research-heading',
       'recent-heading',
     ]);
     const home = page.locator('section[aria-labelledby="scenes-heading"]');
     await expect(home.locator('h2')).toHaveText('How AI learns about people and places');
-    await expect(home.locator('.sk__scene')).toHaveCount(1);
-    await expect(home.locator('.sk__heading')).toHaveText(
+    await expect(home.locator('.sk__scene')).toHaveCount(11);
+    // The first scene is open; the buttons pick another in place.
+    await expect(home.locator('[data-scene-button]')).toHaveCount(11);
+    await expect(home.locator('[data-scene-button="tracker"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(home.locator('.sk__scene.is-active .sk__heading')).toHaveText(
       'Clicks, scrolls, searches and gaze in a browser',
     );
-    // One scene: no buttons to pick one, and no cue for them; Replay and Show all stay.
-    await expect(home.locator('[data-scene-button]')).toHaveCount(0);
-    await expect(home.locator('.sk__cue')).toHaveCount(0);
     await expect(home.getByRole('button', { name: 'Replay' })).toBeVisible();
-    await expect(home.getByRole('link', { name: 'See all 11 scenes' })).toHaveAttribute(
+    await expect(home.getByRole('link', { name: `All 11 scenes on one page` })).toHaveAttribute(
       'href',
       '/scenes/',
     );
     // The home page's step works there as on /scenes/.
-    await home.locator('.sk__scene').scrollIntoViewIfNeeded();
+    await home.locator('.sk__scene.is-active').scrollIntoViewIfNeeded();
     await expect(home.locator('[data-scene="tracker"]')).toBeVisible();
     // /scenes/ has all eleven, under the title and the positioning line.
     await openStill(page);
@@ -2262,7 +2281,7 @@ test.describe('sketch scenes on /scenes/ (D68, D109)', () => {
       expect(place.belowTiles, `${width}px`).toBe(true);
       expect(place.besideHeading, `${width}px`).toBe(width >= 992);
       // The tiles and the page as a whole fit the window at every width, even below 320 px, the
-      // narrowest the page is made for (the word cloud's phrases wrap when they must).
+      // narrowest the page is made for.
       expect(
         await page.locator(`${SK} .sk__tabs`).evaluate((el) => el.getBoundingClientRect().right),
         `${width}px`,
@@ -3526,18 +3545,19 @@ test.describe('the Experiments page (D74)', () => {
   }) => {
     await isolate(page);
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    for (const [path, id] of [
-      ['/scenes/#sk-puppet', 'puppet'],
-      ['/scenes/#sk-dining', 'dining'],
-      // Links from before D109, when every scene was on the home page, and from before D76,
-      // when the teacher scenes had a page of their own, open them on /scenes/.
-      ['/#sk-zoom', 'zoom'],
-      ['/#sk-home', 'home'],
-      ['/research/teacher-support/#sk-pris', 'pris'],
-      ['/research/teacher-support/#sk-zoom', 'zoom'],
+    for (const [path, id, at] of [
+      ['/scenes/#sk-puppet', 'puppet', '/scenes/'],
+      ['/scenes/#sk-dining', 'dining', '/scenes/'],
+      // Since D111 every scene is on the home page again, so its links open it there.
+      ['/#sk-zoom', 'zoom', '/'],
+      ['/#sk-home', 'home', '/'],
+      // Links from before D76, when the teacher scenes had a page of their own, open them on
+      // /scenes/.
+      ['/research/teacher-support/#sk-pris', 'pris', '/scenes/'],
+      ['/research/teacher-support/#sk-zoom', 'zoom', '/scenes/'],
     ]) {
       await page.goto(path);
-      await expect(page, path).toHaveURL(new RegExp(`/scenes/#sk-${id}$`));
+      await expect(page, path).toHaveURL(new RegExp(`^https?://[^/]+${at}#sk-${id}$`));
       await expect(page.locator(`[data-scene-button="${id}"]`), path).toHaveAttribute(
         'aria-pressed',
         'true',
@@ -3825,7 +3845,9 @@ test.describe('the ongoing class study (D69)', () => {
   }) => {
     await isolate(page);
     await page.goto(PATH);
-    await expect(page.locator('.breadcrumb')).toHaveText('Research · Ongoing');
+    // D111: the trail, then "Ongoing" where the page fits.
+    await expect(page.locator('.crumbs li')).toHaveText(['Home', 'Research', TITLE]);
+    await expect(page.locator('.where__context')).toHaveText('Ongoing ·');
     await expect(page.locator('h1')).toHaveText(TITLE);
     await expect(page.locator('main .lede')).toHaveCount(0);
     await expect(page.locator('main .prose > p').first()).toHaveText(
@@ -3891,12 +3913,13 @@ test.describe('the ongoing class study (D69)', () => {
     await isolate(page);
     await page.goto('/research/');
     await expect(page.locator('main h2')).toHaveText([
+      'Research map',
+      'Keyword index',
       'Personal',
       'Embodied',
       'Civic',
       'Ongoing',
       'Experiments',
-      'Topics',
       'Modeling learners and teachers',
       'How to read this site',
     ]);
@@ -4079,74 +4102,98 @@ test.describe('who and where in the intro strip (D64)', () => {
   });
 });
 
-test.describe('the word cloud on the research overview (D109)', () => {
+test.describe('the research map and the keyword index on the research overview (D111)', () => {
   const words = (
     parseYaml(readFileSync(new URL('../../content/wordcloud.yaml', import.meta.url), 'utf8')) as {
-      words: Array<{ text: string; blurb?: string }>;
+      words: Array<{ text: string; link: string; portal: string; blurb?: string; cell?: string }>;
     }
   ).words;
+  /** The keywords in the index's order: one list per group, each in the file's order. */
+  const ORDERED = ['ask', 'hands', 'life'].flatMap((group) =>
+    words.filter((word) => word.portal === group),
+  );
+  const TOTAL = MAP_NODES.length;
+  const CONTEXT_WORDS = { personal: 'Personal', embodied: 'Embodied', civic: 'Civic' } as const;
+  /** The status line for the items that pass a filter. */
+  const shown = (keep: (node: (typeof MAP_NODES)[number]) => boolean) => {
+    const count = MAP_NODES.filter(keep).length;
+    return count === TOTAL ? `Showing all ${TOTAL} items.` : `Showing ${count} of ${TOTAL} items.`;
+  };
+  /** The width of a cell's name: about 1 px while it is only for screen readers. */
+  const labelWidth = (page: Page, cell: string) =>
+    page
+      .locator(`#map-${cell} .rmap__cell-label`)
+      .evaluate((el) => el.getBoundingClientRect().width);
 
-  for (const viewport of [
-    { width: 1440, height: 900 },
-    { width: 1024, height: 768 },
-    { width: 800, height: 900 },
-  ]) {
-    test(`packs every word inside the cloud at ${viewport.width} px`, async ({ page }) => {
-      await isolate(page);
-      await page.setViewportSize(viewport);
-      await page.goto('/research/');
-      await expect(page.locator('[data-wordcloud]')).toHaveClass(/is-cloud/);
-      const { box, rects } = await page.evaluate(() => {
-        const cloud = document.querySelector('[data-cloud]')!.getBoundingClientRect();
-        return {
-          box: { x: cloud.x, y: cloud.y, right: cloud.right, bottom: cloud.bottom },
-          rects: [...document.querySelectorAll('.wc__word a')].map((link) => {
-            const r = link.getBoundingClientRect();
-            return { text: link.textContent ?? '', x: r.x, y: r.y, w: r.width, h: r.height };
-          }),
-        };
-      });
-      expect(rects).toHaveLength(words.length);
-      for (const r of rects) {
-        expect(r.w, r.text).toBeGreaterThan(0);
-        expect(r.x, r.text).toBeGreaterThanOrEqual(box.x - 1);
-        expect(r.y, r.text).toBeGreaterThanOrEqual(box.y - 1);
-        expect(r.x + r.w, r.text).toBeLessThanOrEqual(box.right + 1);
-        expect(r.y + r.h, r.text).toBeLessThanOrEqual(box.bottom + 1);
-      }
-      // d3-cloud packs glyphs, so link boxes may touch where ascenders and descenders sit, but
-      // every word can still be pointed at: the middle of each word hits that word.
-      const hits = await page.evaluate(() =>
-        [...document.querySelectorAll<HTMLAnchorElement>('.wc__word a')].map((link) => {
-          link.scrollIntoView({ block: 'center', behavior: 'instant' });
-          const r = link.getBoundingClientRect();
-          const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
-          return { text: link.textContent ?? '', ok: Boolean(hit && link.contains(hit)) };
-        }),
+  test('is a table with its headers on a wide screen, each item saying its type and context', async ({
+    page,
+  }) => {
+    await isolate(page);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/research/');
+    const map = page.locator('#research-map');
+    await expect(map.locator('h2')).toHaveText('Research map');
+    await expect(map.locator('thead')).toBeVisible();
+    await expect(map.locator('th[scope="col"]')).toHaveText(MAP_COLUMNS.map((c) => c.label));
+    await expect(map.locator('th[scope="row"]')).toHaveText(MAP_ROWS.map((r) => r.label));
+    await expect(map.locator('caption')).toHaveText(/^Research map: rows are/);
+    // Every item is a link whose name gives its type, its context and its year in words.
+    const items = await map.locator('[data-node]').evaluateAll((els) =>
+      els.map((el) => ({
+        id: (el as HTMLElement).dataset.node!,
+        context: (el as HTMLElement).dataset.context!,
+        cell: el.closest('td')!.id,
+        name: el.querySelector('a')!.textContent!.replace(/\s+/g, ' ').trim(),
+        shapeHidden: el.querySelector('svg')!.getAttribute('aria-hidden') === 'true',
+      })),
+    );
+    expect(new Set(items.map((item) => item.id)).size).toBe(TOTAL);
+    expect(items).toHaveLength(MAP_NODES.reduce((sum, node) => sum + node.cells.length, 0));
+    for (const item of items) {
+      const node = MAP_NODES.find((entry) => entry.id === item.id)!;
+      expect(
+        node.cells.map((cell) => `map-${cell}`),
+        item.id,
+      ).toContain(item.cell);
+      expect(item.name, item.id).toMatch(
+        new RegExp(
+          `: (?:Paper|Study|Project|Demo), ${CONTEXT_WORDS[node.context]}, ${node.year}(?:, on its own site)?$`,
+        ),
       );
-      for (const { text, ok } of hits) expect(ok, text).toBe(true);
-    });
-  }
+      expect(item.context, item.id).toBe(node.context);
+      expect(item.shapeHidden, item.id).toBe(true);
+    }
+    // Every item is at least 28 px high, and an empty cell says so in words.
+    for (const box of await map
+      .locator('.rmap__link')
+      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height)))
+      expect(box).toBeGreaterThanOrEqual(28);
+    await expect(map.locator('#map-ask-privacy')).toContainText('No items');
+    // The work with no cell is listed under the map.
+    await expect(map.locator('.rmap__also h3')).toHaveText('Also in this research');
+    expect(await map.locator('.rmap__also-list a').count()).toBeGreaterThan(3);
+  });
 
-  /** Each link's box once the cloud has settled, to the half pixel. */
-  async function cloudBoxes(page: Page): Promise<string[]> {
+  /** The map's cells and the index's links as drawn once the page has settled, to the half pixel. */
+  async function mapBoxes(page: Page): Promise<string[]> {
     await page.evaluate(() => document.fonts.ready);
     await page.waitForFunction(() =>
       document.getAnimations().every((a) => a.playState !== 'running'),
     );
-    return page.locator('.wc__word a').evaluateAll((links) =>
-      links.map((link) => {
-        const r = link.getBoundingClientRect();
-        const half = (n: number) => Math.round(n * 2) / 2;
-        return `${link.textContent}: ${half(r.x)} ${half(r.y)} ${half(r.width)}×${half(r.height)}`;
-      }),
-    );
+    return page
+      .locator('#research-map th, #research-map td, #keyword-index .kw__list a')
+      .evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const r = node.getBoundingClientRect();
+          const half = (n: number) => Math.round(n * 2) / 2;
+          return `${node.id || node.textContent?.trim().slice(0, 24)}: ${half(r.x)} ${half(r.y)} ${half(r.width)}×${half(r.height)}`;
+        }),
+      );
   }
 
-  // Under reduced motion the site gives every element a 0.01 ms transition (global.css), so a
-  // word set to its size in the cloud kept its list size for a moment, and the script lifted it
-  // onto its baseline by too little, into its neighbour's target: axe's target-size rule (WCAG
-  // 2.5.8) failed at 1280 px. The cloud's layout no longer transitions.
+  // D110's lesson, kept when the word cloud went (D111): under reduced motion the site gives
+  // every element a 0.01 ms transition (global.css), so a page that lays itself out with a
+  // script is checked with axe under reduced motion too, and must draw the same as with motion.
   for (const viewport of [
     { width: 1280, height: 720 },
     { width: 1440, height: 900 },
@@ -4160,8 +4207,7 @@ test.describe('the word cloud on the research overview (D109)', () => {
       await page.setViewportSize(viewport);
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto('/research/');
-      await expect(page.locator('[data-wordcloud]')).toHaveClass(/is-cloud/);
-      const reduced = await cloudBoxes(page);
+      const reduced = await mapBoxes(page);
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
         .analyze();
@@ -4172,83 +4218,275 @@ test.describe('the word cloud on the research overview (D109)', () => {
       ).toEqual([]);
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       await page.reload();
-      await expect(page.locator('[data-wordcloud]')).toHaveClass(/is-cloud/);
-      expect(await cloudBoxes(page)).toEqual(reduced);
+      expect(await mapBoxes(page)).toEqual(reduced);
     });
   }
 
-  // d3-cloud packs letters, but a link's box is as tall as its type: the script checks the links
-  // as drawn and takes the next layout (or keeps the lists) until every word keeps a 24 px
-  // target and lies inside the cloud. Before that check, 660, 680, 740 and 920 px failed.
-  test('keeps every word a 24 px target inside the cloud at any width', async ({ page }) => {
-    await isolate(page);
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    const clouds: number[] = [];
-    for (let width = 620; width <= 1400; width += 60) {
-      await page.setViewportSize({ width, height: 800 });
-      await page.goto('/research/');
-      await cloudBoxes(page);
-      const results = await new AxeBuilder({ page })
-        .include('[data-wordcloud]')
-        .withRules(['target-size'])
-        .analyze();
-      expect(
-        results.violations.flatMap((v) => v.nodes.map((n) => n.failureSummary)),
-        `${width} px`,
-      ).toEqual([]);
-      if (
-        !(await page
-          .locator('[data-wordcloud]')
-          .evaluate((el) => el.classList.contains('is-cloud')))
-      )
-        continue;
-      clouds.push(width);
-      const outside = await page.evaluate(() => {
-        const cloud = document.querySelector('[data-cloud]')!.getBoundingClientRect();
-        return [...document.querySelectorAll('.wc__word a')]
-          .filter((link) => {
-            const r = link.getBoundingClientRect();
-            return (
-              r.left < cloud.left - 1 ||
-              r.top < cloud.top - 1 ||
-              r.right > cloud.right + 1 ||
-              r.bottom > cloud.bottom + 1
-            );
-          })
-          .map((link) => link.textContent);
-      });
-      expect(outside, `${width} px`).toEqual([]);
-    }
-    // The packed cloud from 800 px windows up, whatever the narrower ones keep.
-    expect(clouds).toEqual(expect.arrayContaining([800, 860, 920, 980, 1040, 1100, 1160, 1400]));
-  });
-
-  test('keeps three lists of 24 px targets on a phone', async ({ page }) => {
+  test('turns into a list of named cells on a phone', async ({ page }) => {
     await isolate(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/research/');
-    await page.evaluate(() => document.fonts.ready);
-    await expect(page.locator('[data-wordcloud]')).not.toHaveClass(/is-cloud/);
-    await expect(page.locator('.wc__group-title').first()).toBeVisible();
-    for (const link of await page.locator('.wc__word a').all()) {
-      const box = (await link.boundingBox())!;
-      expect(box.height).toBeGreaterThanOrEqual(24);
-      expect(box.x + box.width).toBeLessThanOrEqual(390);
-      // Every phrase fits a 390 px column, so none wraps inside (D91).
-      const tops = await link.evaluate((el) => {
-        const text = document.createRange();
-        text.selectNodeContents(el);
-        return [...text.getClientRects()]
-          .filter((rect) => rect.width > 0)
-          .map((rect) => Math.round(rect.top));
+    const map = page.locator('#research-map');
+    await expect(map.locator('thead')).toBeHidden();
+    expect(await labelWidth(page, 'records-accuracy')).toBeGreaterThan(100);
+    await expect(map.locator('#map-records-accuracy .rmap__cell-label')).toContainText(
+      'Reading their records',
+    );
+    await expect(map.locator('#map-records-accuracy .rmap__cell-label')).toContainText(
+      'How accurate and well grounded?',
+    );
+    // Empty cells drop out of the list.
+    await expect(map.locator('#map-ask-privacy')).toBeHidden();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      390,
+    );
+  });
+
+  test('filters by context, type and year, and says how many items are shown', async ({ page }) => {
+    await isolate(page);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/research/');
+    const map = page.locator('#research-map');
+    await expect(map).toHaveAttribute('data-enhanced', '');
+    const count = map.locator('[data-count]');
+    await expect(count).toHaveText(`Showing all ${TOTAL} items.`);
+    // The key without scripts gives way to the buttons.
+    await expect(map.locator('[data-static-key]').first()).toBeHidden();
+    const button = (name: string) => map.getByRole('button', { name, exact: true });
+    const check = (name: string) =>
+      button(name).evaluate(
+        (el) => getComputedStyle(el.querySelector('.rmap__check')!, '::before').content,
+      );
+    // Every toggle is a target of 28 px or more, and its state shows as a check mark.
+    for (const box of await map
+      .locator('button')
+      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect()))) {
+      expect(box.height).toBeGreaterThanOrEqual(28);
+      expect(box.width).toBeGreaterThanOrEqual(28);
+    }
+    expect(await check('Civic')).toBe('"✓"');
+
+    await button('Civic').click();
+    await expect(button('Civic')).toHaveAttribute('aria-pressed', 'false');
+    expect(await check('Civic')).toBe('none');
+    await expect(count).toHaveText(shown((node) => node.context !== 'civic'));
+    await expect(map.locator('[data-context="civic"][data-node]').first()).toBeHidden();
+    // A cell whose items are all filtered out says so.
+    await expect(map.locator('#map-places-rely [data-none]')).toBeVisible();
+    await expect(map.locator('#map-places-rely [data-none]')).toHaveText('None with these filters');
+    await expect(map.locator('#map-places-privacy [data-none]')).toBeHidden();
+
+    await button('Demo').click();
+    await expect(count).toHaveText(
+      shown((node) => node.context !== 'civic' && node.type !== 'demo'),
+    );
+    await button('2026').click();
+    await expect(count).toHaveText(
+      shown((node) => node.context !== 'civic' && node.type !== 'demo' && node.year !== 2026),
+    );
+    // By keyboard: Space and Enter press a toggle.
+    await button('2026').focus();
+    await page.keyboard.press('Space');
+    await expect(button('2026')).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Enter');
+    await expect(button('2026')).toHaveAttribute('aria-pressed', 'false');
+
+    await button('Show all').click();
+    await expect(count).toHaveText(`Showing all ${TOTAL} items.`);
+    for (const toggle of await map.locator('button[data-filter]').all())
+      await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await expect(map.locator('#map-places-rely [data-none]')).toBeHidden();
+  });
+
+  test('outlines and names the cell a link points to', async ({ page }) => {
+    await isolate(page);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/research/#map-records-accuracy');
+    const cell = page.locator('#map-records-accuracy');
+    await expect(cell).toHaveCSS('outline-style', 'solid');
+    await expect(cell).toHaveCSS('outline-width', '3px');
+    await expect(cell.locator('.rmap__cell-label')).toContainText('Reading their records');
+    expect(await labelWidth(page, 'records-accuracy')).toBeGreaterThan(50);
+    // Other cells keep their names for screen readers only.
+    await expect(page.locator('#map-ask-rely')).toHaveCSS('outline-style', 'none');
+    expect(await labelWidth(page, 'ask-rely')).toBeLessThanOrEqual(1);
+  });
+
+  for (const scheme of ['light', 'dark'] as const)
+    test(`has no axe violations with a cell targeted and a filter set (${scheme})`, async ({
+      page,
+    }) => {
+      await isolate(page);
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+      await page.goto('/research/#map-places-privacy');
+      await page.locator('#research-map').getByRole('button', { name: 'Embodied' }).click();
+      await page.locator('.kw__pill[data-text="eye tracking"]').focus();
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(results.violations.map((v) => `${v.id}: ${v.nodes.length} node(s)`)).toEqual([]);
+    });
+
+  test('lists every keyword as a pill of 28 px or more, under the map, also with reduced motion', async ({
+    browser,
+  }) => {
+    for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+      const context = await browser.newContext({
+        reducedMotion,
+        viewport: { width: 1280, height: 900 },
       });
-      expect(new Set(tops).size, (await link.textContent()) ?? '').toBe(1);
+      const page = await context.newPage();
+      await isolate(page);
+      await page.goto('/research/');
+      const index = page.locator('#keyword-index');
+      await expect(index.locator('h2')).toHaveText('Keyword index');
+      await expect(index.locator('h2')).toHaveId('topics-heading');
+      await expect(index.locator('.kw__group-title')).toHaveText([
+        'Research',
+        'Building and sensing',
+        'Teaching and life',
+      ]);
+      // The index follows the map.
+      expect(
+        await page.evaluate(
+          () =>
+            document
+              .querySelector('#research-map')!
+              .compareDocumentPosition(document.querySelector('#keyword-index')!) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        ),
+      ).toBeTruthy();
+      const boxes = await index.locator('.kw__pill').evaluateAll((els) =>
+        els.map((el) => {
+          const r = el.getBoundingClientRect();
+          return {
+            text: (el as HTMLElement).dataset.text!,
+            x: r.x,
+            y: r.y,
+            w: r.width,
+            h: r.height,
+          };
+        }),
+      );
+      expect(boxes.map((box) => box.text)).toEqual(ORDERED.map((word) => word.text));
+      for (const box of boxes) {
+        expect(box.h, `${reducedMotion}: ${box.text}`).toBeGreaterThanOrEqual(28);
+        expect(box.w, `${reducedMotion}: ${box.text}`).toBeGreaterThanOrEqual(28);
+      }
+      // No two pills overlap.
+      for (const [i, a] of boxes.entries())
+        for (const b of boxes.slice(i + 1))
+          expect(
+            a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y,
+            `${a.text} / ${b.text}`,
+          ).toBe(true);
+      await context.close();
     }
   });
 
+  test('links a keyword to its map cell or its page, and describes it to screen readers', async ({
+    page,
+  }) => {
+    await isolate(page);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/research/');
+    for (const word of words) {
+      const pill = page.locator(`.kw__pill[data-text="${word.text}"]`);
+      await expect(pill, word.text).toHaveAttribute(
+        'href',
+        word.cell ? `#map-${word.cell}` : word.link,
+      );
+      if (word.blurb)
+        await expect(pill, word.text).toHaveAccessibleDescription(
+          word.cell
+            ? `${word.blurb} On the map: ${cellLabel(word.cell as MapCell, ', ')}`
+            : word.blurb,
+        );
+    }
+    // Following a keyword with a cell lands on that cell, outlined and named.
+    await page.locator('.kw__pill[data-text="browsing history"]').click();
+    await expect(page).toHaveURL(/#map-records-accuracy$/);
+    await expect(page.locator('#map-records-accuracy')).toHaveCSS('outline-style', 'solid');
+  });
+
+  test('shows a keyword’s sentence and outlines its cell on focus and on pointing', async ({
+    page,
+  }) => {
+    await isolate(page);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/research/');
+    const index = page.locator('#keyword-index');
+    await expect(index).toHaveAttribute('data-enhanced', '');
+    const detail = index.locator('[data-detail]');
+    await expect(detail).toHaveText('Point at or focus a keyword to read about it.');
+    const word = words.find((w) => w.text === 'browsing history')!;
+    // By keyboard: Tab from the pill before it.
+    const pills = index.locator('.kw__pill');
+    const at = ORDERED.indexOf(word);
+    await pills.nth(at - 1).focus();
+    await page.keyboard.press('Tab');
+    const pill = pills.nth(at);
+    await expect(pill).toBeFocused();
+    expect(await pill.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
+    await expect(detail).toContainText(word.blurb!);
+    await expect(page.locator('#map-records-accuracy')).toHaveAttribute('data-hl', '');
+    await pill.blur();
+    await expect(detail).toHaveText('Point at or focus a keyword to read about it.');
+    await expect(page.locator('#map-records-accuracy')).not.toHaveAttribute('data-hl');
+    // By pointing.
+    await index.locator('.kw__pill[data-text="eye tracking"]').hover();
+    await expect(page.locator('#map-body-accuracy')).toHaveAttribute('data-hl', '');
+    await expect(page.locator('#map-body-accuracy')).toHaveCSS('outline-style', 'solid');
+    await expect(detail).toContainText('eye tracking');
+    await page.mouse.move(1, 1);
+    await expect(page.locator('#map-body-accuracy')).not.toHaveAttribute('data-hl');
+  });
+
+  test('lists every keyword with its sentence and its page, for any visitor', async ({ page }) => {
+    await isolate(page);
+    await page.goto('/research/');
+    const all = page.locator('#keyword-index details.kw__all');
+    await all.locator('summary').click();
+    const rows = await all.locator('.kw__all-list li').evaluateAll((els) =>
+      els.map((el) => ({
+        text: el.querySelector('a')!.textContent!,
+        href: el.querySelector('a')!.getAttribute('href')!,
+        line: el.textContent!.replace(/\s+/g, ' ').trim(),
+      })),
+    );
+    expect(rows.map((row) => row.text)).toEqual(ORDERED.map((word) => word.text));
+    for (const row of rows) {
+      const word = words.find((w) => w.text === row.text)!;
+      expect(row.href, row.text).toBe(word.link);
+      expect(row.line, row.text).toBe(word.blurb ? `${word.text}: ${word.blurb}` : word.text);
+    }
+  });
+
+  test('is all there without JavaScript: the key, the map and the index', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await isolate(page);
+    await page.goto('/research/');
+    const map = page.locator('#research-map');
+    for (const key of await map.locator('[data-static-key]').all()) await expect(key).toBeVisible();
+    await expect(map.locator('[data-static-key]').first()).toContainText('Personal');
+    await expect(map.locator('[data-static-key]').nth(1)).toContainText('Circle: Paper or study');
+    for (const button of await map.locator('button').all()) await expect(button).toBeHidden();
+    await expect(map.locator('[data-count]')).toBeHidden();
+    for (const item of await map.locator('[data-node]').all()) await expect(item).toBeVisible();
+    await expect(page.locator('#keyword-index .kw__group-title')).toHaveText([
+      'Research',
+      'Building and sensing',
+      'Teaching and life',
+    ]);
+    await expect(page.locator('#keyword-index .kw__pill')).toHaveCount(words.length);
+    await expect(page.locator('#keyword-index [data-detail]')).toBeHidden();
+    await context.close();
+  });
+
   // Text at twice its size (WCAG 1.4.4) and the text-spacing overrides (WCAG 1.4.12) on the
-  // narrowest phone the page is made for: a phrase wider than the column wraps inside it (D91),
-  // and the page never scrolls sideways.
+  // narrowest phone the page is made for: the map is a list, a keyword longer than the column
+  // wraps inside its pill, and the page never scrolls sideways.
   const TEXT_SETTINGS = [
     ['default text', ''],
     ['text at 200%', 'html { font-size: 200% !important; }'],
@@ -4278,17 +4516,26 @@ test.describe('the word cloud on the research overview (D109)', () => {
           document.head.append(style);
         }, css);
         await page.evaluate(() => document.fonts.ready);
-        await expect(page.locator('[data-wordcloud]')).not.toHaveClass(/is-cloud/);
-        const links = await page.locator('.wc__word a').evaluateAll((els) =>
-          els.map((link) => {
-            const box = link.getBoundingClientRect();
-            return { text: link.textContent ?? '', left: box.left, right: box.right };
-          }),
-        );
-        expect(links).toHaveLength(words.length);
-        for (const link of links) {
-          expect(link.left, `${setting}: ${link.text}`).toBeGreaterThanOrEqual(0);
-          expect(link.right, `${setting}: ${link.text}`).toBeLessThanOrEqual(320);
+        await expect(page.locator('#research-map thead'), setting).toBeHidden();
+        const boxes = await page
+          .locator('#keyword-index .kw__pill, #research-map .rmap__link, #research-map button')
+          .evaluateAll((els) =>
+            els
+              .map((el) => {
+                const box = el.getBoundingClientRect();
+                return {
+                  text: el.textContent ?? '',
+                  left: box.left,
+                  right: box.right,
+                  w: box.width,
+                };
+              })
+              .filter((box) => box.w > 0),
+          );
+        expect(boxes.length).toBeGreaterThan(words.length);
+        for (const box of boxes) {
+          expect(box.left, `${setting}: ${box.text}`).toBeGreaterThanOrEqual(0);
+          expect(box.right, `${setting}: ${box.text}`).toBeLessThanOrEqual(320);
         }
         // The studies' facts keep room to read: with enlarged text each label goes over its text.
         const facts = await page
@@ -4326,33 +4573,6 @@ test.describe('the word cloud on the research overview (D109)', () => {
       }
     });
   }
-
-  test('shows the blurb on focus and gives it to screen readers', async ({ page }) => {
-    await isolate(page);
-    await page.goto('/research/');
-    const word = words.find((w) => w.text === 'grounded vs. inferred')!;
-    const link = page.getByRole('link', { name: word.text, exact: true });
-    await expect(link).toHaveAccessibleDescription(word.blurb!);
-    await link.focus();
-    await expect(page.locator('[data-detail]')).toContainText(word.blurb!);
-    await link.blur();
-    await expect(page.locator('[data-detail]')).toContainText('Point at or focus a word');
-  });
-
-  test('is three headed lists of links without JavaScript', async ({ browser }) => {
-    const context = await browser.newContext({ javaScriptEnabled: false });
-    const page = await context.newPage();
-    await page.goto('/research/');
-    await expect(page.locator('.wc__group-title')).toHaveText([
-      'Research',
-      'Building and sensing',
-      'Teaching and life',
-    ]);
-    await expect(page.locator('.wc__word a')).toHaveCount(words.length);
-    for (const title of await page.locator('.wc__group-title').all())
-      await expect(title).toBeVisible();
-    await context.close();
-  });
 });
 
 test.describe('the Teaching page (D88)', () => {

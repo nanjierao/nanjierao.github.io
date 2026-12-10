@@ -1,0 +1,147 @@
+---
+// The skeleton of a long page (D111, redesign brief 10): the research topics, the builds,
+// /publications/ and /teaching/. On top, the trail (Home › section › page), the title with a
+// one-sentence subtitle, where the page fits on the research map and, where the page carries a
+// date, when it was last updated. Beside the text from 64rem, "On this page", which follows the
+// reader; below 64rem the same list behind a "Contents" button. At the foot, the pages before
+// and after this one in its section and the way back to the research map.
+import BaseLayout from './BaseLayout.astro';
+import MarkLegend from '../components/MarkLegend.astro';
+import Breadcrumbs from '../components/page/Breadcrumbs.astro';
+import PageNav from '../components/page/PageNav.astro';
+import PageToc from '../components/page/PageToc.astro';
+import { breadcrumbJsonLd } from '../lib/seo.ts';
+import { updatedMonth, type PageLink, type TocItem } from '../lib/page.ts';
+
+interface Props {
+  /** The page's title and its h1. */
+  title: string;
+  description?: string;
+  /** The pages above this one, without Home, which always comes first. */
+  trail: readonly PageLink[];
+  /** One sentence under the title. */
+  subtitle?: string;
+  /** When the page was last updated (YYYY-MM-DD), for a page that carries a date. */
+  updated?: string;
+  /** The page's sections; fewer than three, and it has no contents list. */
+  toc?: readonly TocItem[];
+  prev?: PageLink;
+  next?: PageLink;
+  back?: PageLink;
+  /** The page marks claims grounded or inferred (D30): the key goes under its head. */
+  marks?: boolean;
+  noEmDash?: boolean;
+}
+
+const {
+  title,
+  description,
+  trail,
+  subtitle,
+  updated,
+  toc = [],
+  prev,
+  next,
+  back,
+  marks,
+  noEmDash,
+} = Astro.props;
+const fullTrail: PageLink[] = [{ href: '/', label: 'Home' }, ...trail];
+const showToc = toc.length >= 3;
+const hasWhere = Astro.slots.has('where');
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  noEmDash={noEmDash}
+  jsonLd={breadcrumbJsonLd(fullTrail, { href: Astro.url.pathname, label: title })}
+>
+  <div class:list={['long', { 'long--toc': showToc }]}>
+    <header class="long__head">
+      <Breadcrumbs trail={fullTrail} current={title} />
+      <h1>{title}</h1>
+      {subtitle && <p class="lede long__sub">{subtitle}</p>}
+      {(hasWhere || updated) && (
+        <div class="long__meta">
+          <slot name="where" />
+          {updated && (
+            <p class="long__updated">
+              Updated <time datetime={updated.slice(0, 7)}>{updatedMonth(updated)}</time>
+            </p>
+          )}
+        </div>
+      )}
+      <slot name="head" />
+      {marks && <MarkLegend />}
+    </header>
+    {showToc && <PageToc items={toc} />}
+    <div class="long__body">
+      <slot />
+    </div>
+    <PageNav prev={prev} next={next} back={back} />
+  </div>
+</BaseLayout>
+
+<style>
+  .long__head h1 {
+    margin-bottom: var(--space-2);
+  }
+
+  .long__sub {
+    margin: 0 0 var(--space-4);
+    text-wrap: pretty;
+  }
+
+  .long__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-5);
+    margin: 0 0 var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .long__updated {
+    margin: 0;
+  }
+
+  .long__head :global(.mark-legend) {
+    margin-bottom: var(--space-4);
+  }
+
+  /* The body's first heading sits closer to the head than h2's usual space. */
+  .long__body > :global(:first-child),
+  .long__body > :global(:first-child > h2:first-child) {
+    margin-top: var(--space-5);
+  }
+
+  /* From 64rem the contents list takes a column of its own beside the text, from the body's top
+     to its foot, and stays in view in it. */
+  @media (min-width: 64rem) {
+    .long--toc {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 13rem;
+      column-gap: var(--space-7);
+    }
+
+    .long--toc > .long__head,
+    .long--toc > :global(.page-nav) {
+      grid-column: 1 / -1;
+    }
+
+    .long--toc > .long__body {
+      grid-column: 1;
+      grid-row: 2;
+      min-width: 0;
+    }
+
+    .long--toc > :global(.toc-side) {
+      grid-column: 2;
+      grid-row: 2;
+      align-self: start;
+      margin-top: var(--space-5);
+    }
+  }
+</style>

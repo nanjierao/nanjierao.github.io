@@ -1,5 +1,5 @@
 // The background control (D80), loaded on every page after the page's own scripts: the radio
-// group, the "Background" button that shows it on narrow screens, and "Show a finding". It is
+// group in the header's Settings (D111) and "Show a finding" in the band. It is
 // all a visitor on Plain pays for. The art (art.ts) loads after first paint only for Sea life
 // and Memory pieces; the findings load with it only where margins with carriers are drawn. The
 // card (card.ts) loads when a visitor asks for a finding, here or on a carrier (open.ts). No
@@ -8,12 +8,6 @@ import { loadCard, openFinding } from './open.ts';
 import type { Ambience } from './types.ts';
 
 const KINDS: readonly Ambience[] = ['plain', 'sea', 'pieces'];
-const NAMES: Record<Ambience, string> = {
-  plain: 'Plain',
-  sea: 'Sea life',
-  pieces: 'Memory pieces',
-};
-
 const root = document.documentElement;
 const band = document.querySelector<HTMLElement>('[data-amb-band]');
 const isKind = (value: unknown): value is Ambience => KINDS.includes(value as Ambience);
@@ -30,22 +24,13 @@ function applyArt(kind: Ambience): void {
 
 function init(band: HTMLElement): void {
   const find = band.querySelector<HTMLButtonElement>('[data-amb-find]')!;
-  const pick = band.querySelector<HTMLElement>('[data-amb-pick]')!;
-  const toggle = band.querySelector<HTMLButtonElement>('[data-amb-toggle]')!;
-  const radios = [...band.querySelectorAll<HTMLInputElement>('input[name="ambience"]')];
+  const radios = [
+    ...document.querySelectorAll<HTMLInputElement>('[data-amb-pick] input[name="ambience"]'),
+  ];
   let kind: Ambience = isKind(root.dataset.ambience) ? root.dataset.ambience : 'plain';
 
   const sync = () => {
     for (const radio of radios) radio.checked = radio.value === kind;
-    // The button's name says which background is on; its visible word is the start of it.
-    toggle.setAttribute('aria-label', `Background: ${NAMES[kind]}`);
-  };
-
-  const open = (value: boolean, focusBack = false) => {
-    pick.classList.toggle('is-open', value);
-    toggle.setAttribute('aria-expanded', String(value));
-    if (value) radios.find((radio) => radio.checked)?.focus();
-    else if (focusBack) toggle.focus();
   };
 
   for (const radio of radios)
@@ -61,20 +46,6 @@ function init(band: HTMLElement): void {
       sync();
       applyArt(kind);
     });
-
-  toggle.addEventListener('click', () => open(!pick.classList.contains('is-open')));
-  pick.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && pick.classList.contains('is-open')) {
-      event.preventDefault();
-      open(false, true);
-    }
-  });
-  pick.addEventListener('focusout', (event) => {
-    if (!pick.contains(event.relatedTarget as Node | null)) open(false);
-  });
-  document.addEventListener('pointerdown', (event) => {
-    if (!pick.contains(event.target as Node)) open(false);
-  });
 
   // The card and its findings load on the first request; hovering or focusing the button
   // starts the card's download a moment early.

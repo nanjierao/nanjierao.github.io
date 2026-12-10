@@ -41,6 +41,19 @@ async function choose(page: Page, kind: Kind): Promise<void> {
   }, kind);
 }
 
+/** Opens the header's Settings (D111), where the Background choices are, if it is closed. */
+async function openSettings(page: Page): Promise<void> {
+  const settings = page.locator('[data-settings]');
+  if (!(await settings.evaluate((el) => (el as HTMLDetailsElement).open)))
+    await settings.locator('> summary').click();
+}
+
+/** Picks a background in Settings, as a visitor does. */
+async function pick(page: Page, kind: Kind): Promise<void> {
+  await openSettings(page);
+  await page.locator(`[data-amb-choice="${kind}"]`).click();
+}
+
 /** The browser's default text size, as a visitor sets it in the browser's settings. */
 async function defaultFontSize(page: Page, size: number): Promise<void> {
   const cdp = await page.context().newCDPSession(page);
@@ -102,7 +115,8 @@ async function overlaps(page: Page): Promise<string[]> {
       const data = (node as Text).data.trim();
       const el = node.parentElement;
       if (!data || !el || el.closest('.amb-art, script, style, dialog')) continue;
-      // Text clipped to nothing, such as the word cloud's blurbs for screen readers, is not seen.
+      // Text clipped to nothing, such as the research map's cell names for screen readers, is
+      // not seen.
       let clipped = false;
       for (let a: Element | null = el; a && a !== document.body; a = a.parentElement) {
         const style = getComputedStyle(a);
@@ -264,7 +278,7 @@ test.describe('the pick, before first paint (D80)', () => {
     });
     await page.goto('/privacy/');
     await expect(page.locator('html')).toHaveAttribute('data-ambience', 'sea');
-    await page.locator('[data-amb-choice="plain"]').click();
+    await pick(page, 'plain');
     await page.goto('/publications/');
     await expect(page.locator('html')).toHaveAttribute('data-ambience', 'plain');
     expect(
@@ -377,7 +391,7 @@ test.describe('a stored choice (D80)', () => {
         .goto(path)
         .then(() => expect(page.locator('html')).toHaveAttribute('data-ambience', 'pieces'));
     await artShown(page);
-    await page.locator('[data-amb-choice="plain"]').click();
+    await pick(page, 'plain');
     await expect(page.locator('html')).toHaveAttribute('data-ambience', 'plain');
     await expect(page.locator('.amb-art')).toHaveCount(0);
     expect(await page.evaluate(() => localStorage.getItem('ambience'))).toBe('plain');
@@ -437,6 +451,7 @@ test.describe('Save-Data, forced colors, print and no JavaScript (D80)', () => {
     await page.goto('/');
     await page.waitForTimeout(1000);
     await expect(page.locator('html')).toHaveAttribute('data-ambience', 'plain');
+    await openSettings(page);
     await expect(page.locator('[data-amb-pick]')).toBeHidden();
     await expect(page.getByRole('button', { name: 'Show a finding' })).toBeVisible();
     await expect(page.locator('.amb-art')).toHaveCount(0);
@@ -448,7 +463,11 @@ test.describe('Save-Data, forced colors, print and no JavaScript (D80)', () => {
     await page.emulateMedia({ forcedColors: 'active' });
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('data-ambience', 'plain');
+    await openSettings(page);
     await expect(page.locator('[data-amb-pick]')).toBeHidden();
+    // The open panel hangs over the band; Escape closes it.
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[data-settings]')).not.toHaveAttribute('open', '');
     await expect(page.locator('.amb-art')).toHaveCount(0);
     const find = page.getByRole('button', { name: 'Show a finding' });
     await find.click();
@@ -510,7 +529,9 @@ test.describe('the control (D80)', () => {
     await isolate(page);
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
-    const group = page.getByRole('radiogroup', { name: 'Background' });
+    // D111: the choices are in the header's Settings.
+    await openSettings(page);
+    const group = page.locator('[data-settings]').getByRole('radiogroup', { name: 'Background' });
     await expect(group.getByRole('radio')).toHaveCount(3);
     await expect(group.getByRole('radio', { name: 'Sea life' })).toBeChecked();
     // "Show a finding" is not a fourth choice.
@@ -553,9 +574,13 @@ test.describe('the control (D80)', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
     await artShown(page);
-    await page.getByRole('button', { name: 'Show a finding' }).focus();
-    await page.keyboard.press('Tab');
-    await expect(page.getByRole('radio', { name: 'Sea life' })).toBeFocused();
+    // D111: Settings opens with Enter; the checked choice is a few Tabs in.
+    await page.locator('[data-settings] > summary').focus();
+    await page.keyboard.press('Enter');
+    const sea = page.getByRole('radio', { name: 'Sea life' });
+    for (let i = 0; i < 8 && !(await sea.evaluate((el) => el === document.activeElement)); i++)
+      await page.keyboard.press('Tab');
+    await expect(sea).toBeFocused();
     await page.keyboard.press('ArrowRight');
     await expect(page.locator('html')).toHaveAttribute('data-ambience', 'pieces');
     await expect(page.locator('.amb-m .amb-pieces')).toHaveCount(2);
@@ -573,16 +598,18 @@ test.describe('the control (D80)', () => {
     await isolate(page);
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/publications/');
+    await openSettings(page);
     await expect(page.getByRole('radio', { name: 'Sea life' })).toBeChecked();
     await page.goto('/cv/');
-    await page.locator('[data-amb-choice="plain"]').click();
+    await pick(page, 'plain');
     await expect(page.locator('html')).toHaveAttribute('data-ambience', 'plain');
     // The page is loaded again from history, and the browser puts back the radio checked then.
     await page.goBack();
     await expect(page.locator('html')).toHaveAttribute('data-ambience', 'plain');
+    await openSettings(page);
     await expect(page.getByRole('radio', { name: 'Plain' })).toBeChecked();
     await expect(page.getByRole('radio', { name: 'Sea life' })).not.toBeChecked();
-    await page.locator('[data-amb-choice="sea"]').click();
+    await pick(page, 'sea');
     await expect(page.locator('html')).toHaveAttribute('data-ambience', 'sea');
     await expect(page.locator('.amb-m .amb-col')).toHaveCount(2);
   });
@@ -610,23 +637,25 @@ test.describe('the control (D80)', () => {
     expect(await (await page.request.get(order.src)).text()).toContain('data-amb-band');
   });
 
-  test('sits behind a "Background" button on a narrow screen', async ({ page }) => {
+  test('is in the header’s Settings, which opens with Enter and closes with Escape (D111)', async ({
+    page,
+  }) => {
     await isolate(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
-    const toggle = page.locator('[data-amb-toggle]');
-    await expect(toggle).toHaveAccessibleName('Background: Sea life');
+    const toggle = page.locator('[data-settings] > summary');
+    await expect(toggle).toHaveAccessibleName('Settings');
     await expect(page.getByRole('radiogroup', { name: 'Background' })).toBeHidden();
     await toggle.focus();
     await page.keyboard.press('Enter');
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.getByRole('radio', { name: 'Sea life' })).toBeFocused();
+    await expect(page.locator('[data-settings]')).toHaveAttribute('open', '');
+    await expect(page.getByRole('radiogroup', { name: 'Background' })).toBeVisible();
+    await page.getByRole('radio', { name: 'Sea life' }).focus();
     await page.keyboard.press('ArrowDown');
     await expect(page.locator('html')).toHaveAttribute('data-ambience', 'pieces');
     await page.keyboard.press('Escape');
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('[data-settings]')).not.toHaveAttribute('open', '');
     await expect(toggle).toBeFocused();
-    await expect(toggle).toHaveAccessibleName('Background: Memory pieces');
     const box = await page.locator('[data-amb-band]').boundingBox();
     expect(box!.height).toBeLessThanOrEqual(32.5);
   });
@@ -636,9 +665,11 @@ test.describe('the control (D80)', () => {
     const fits = () =>
       page.evaluate(() => {
         const width = document.documentElement.clientWidth;
-        const band = [...document.querySelectorAll('[data-amb-band] *')].filter(
-          (el) => el.getBoundingClientRect().width > 0 && !el.closest('.amb-art'),
-        );
+        const band = [
+          ...document.querySelectorAll(
+            '[data-amb-band] *, [data-settings][open] .settings__panel *',
+          ),
+        ].filter((el) => el.getBoundingClientRect().width > 0 && !el.closest('.amb-art'));
         return {
           scroll: document.documentElement.scrollWidth <= width,
           inside: band.every((el) => {
@@ -650,17 +681,18 @@ test.describe('the control (D80)', () => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto('/');
     expect(await fits()).toEqual({ scroll: true, inside: true });
-    await page.locator('[data-amb-toggle]').click();
+    await openSettings(page);
     expect(await fits()).toEqual({ scroll: true, inside: true });
     for (const width of [390, 1280]) {
       await page.setViewportSize({ width, height: 844 });
       await defaultFontSize(page, 32);
       await page.goto('/publications/');
       expect(await fits(), `${width} px, 200% text`).toEqual({ scroll: true, inside: true });
-      if (width === 390) {
-        await page.locator('[data-amb-toggle]').click();
-        expect(await fits(), 'menu open').toEqual({ scroll: true, inside: true });
-      }
+      await openSettings(page);
+      expect(await fits(), `${width} px, 200% text, Settings open`).toEqual({
+        scroll: true,
+        inside: true,
+      });
     }
   });
 });
@@ -773,18 +805,18 @@ test.describe('the art stays in free space (D80)', () => {
 test.describe('on a phone (D80)', () => {
   test.use({ storageState: stored('pieces') });
 
-  test('a small motif in the band, beside its buttons, or nothing where it does not fit', async ({
+  test('a small motif in the band, beside its button, at every phone width (D111)', async ({
     page,
   }) => {
     await isolate(page);
-    // 3rem free beside the buttons holds a motif: 52 px at 360 px, 67 at 375, 82 at 390; a
-    // 344 px phone has 36 px and a 320 px phone 12, and show the buttons alone.
+    // 3rem free beside the button holds a motif. Since D111 the band holds "Show a finding"
+    // alone (the choice moved into Settings), so a 320 px phone has 143 px free and 390 px 213.
     for (const [width, motif] of [
       [390, 1],
       [375, 1],
       [360, 1],
-      [344, 0],
-      [320, 0],
+      [344, 1],
+      [320, 1],
     ] as const) {
       await page.setViewportSize({ width, height: 844 });
       await page.goto('/');
@@ -1665,11 +1697,6 @@ test.describe('accessibility with the art (D80)', () => {
         await page.emulateMedia({ colorScheme: scheme });
         for (const path of ['/', '/research/', '/publications/']) {
           await page.goto(path);
-          await page.waitForFunction(() => {
-            const cloud = document.querySelector('[data-wordcloud]');
-            const box = cloud?.querySelector<HTMLElement>('[data-cloud]');
-            return !box || box.clientWidth < 600 || cloud!.classList.contains('is-cloud');
-          });
           await page.waitForTimeout(1200);
           const axe = () =>
             new AxeBuilder({ page })
@@ -1923,10 +1950,7 @@ test.describe('painting again, and from page to page (D84)', () => {
         if (/-worker-[\w-]+\.js$/.test(request.url())) workers.push(request.url());
       };
       page.on('request', listen);
-      await page
-        .getByRole('navigation', { name: 'Main' })
-        .getByRole('link', { name: 'CV' })
-        .click();
+      await page.locator('.site-header__cv').click();
       await page.waitForURL('**/cv/');
       const shownAt = await page
         .waitForFunction(() => (window as unknown as { shownAt?: number }).shownAt)

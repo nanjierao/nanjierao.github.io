@@ -9,7 +9,8 @@
 // display changes. The roles are redundant for the linter, which is why its two rules about
 // them are off in this file.
 /* eslint-disable astro/jsx-a11y/no-redundant-roles, astro/jsx-a11y/no-interactive-element-to-noninteractive-role */
-import BaseLayout from '../layouts/BaseLayout.astro';
+import LongPage from '../layouts/LongPage.astro';
+import { NAV } from '../data/site.ts';
 import {
   EARLIER_TEACHING,
   TEACHING_ASSISTANT,
@@ -19,16 +20,26 @@ import {
 
 const ta = TEACHING_ASSISTANT;
 const lede = `${ta.role}, ${ta.where}, ${ta.when}. ${ta.summary}`;
+// The long-page skeleton (D111): the page's four sections, and its neighbours in the header's tabs.
+const toc = [
+  { id: 'uf-heading', text: 'University of Florida' },
+  { id: 'mentoring-heading', text: 'Mentoring' },
+  { id: 'earlier-heading', text: 'Before UF' },
+  { id: 'interests-heading', text: 'Teaching interests' },
+];
+const tab = NAV.findIndex((item) => item.href === '/teaching/');
 ---
 
-<BaseLayout
+<LongPage
   title="Teaching"
   noEmDash
   description="Teaching by Nanjie (Jimmy) Rao: teaching assistant for eight courses in CISE at the University of Florida, Fall 2021 to Fall 2026, plus mentoring, earlier teaching and tutoring."
+  trail={[]}
+  subtitle={lede}
+  toc={toc}
+  prev={NAV[tab - 1]}
+  next={NAV[tab + 1]}
 >
-  <h1>Teaching</h1>
-  <p class="lede">{lede}</p>
-
   <section aria-labelledby="uf-heading">
     <h2 id="uf-heading">University of Florida</h2>
     <table class="ta" role="table" aria-labelledby="uf-heading">
@@ -108,7 +119,7 @@ const lede = `${ta.role}, ${ta.where}, ${ta.when}. ${ta.summary}`;
       ))}
     </ul>
   </section>
-</BaseLayout>
+</LongPage>
 
 <style>
   .ta {

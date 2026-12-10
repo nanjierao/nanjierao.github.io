@@ -10,7 +10,7 @@
  *  city, which that title did not cover (D68). */
 export const TITLE = 'How AI learns about people and places';
 
-/** The heading of the learner and teacher studies, after the word cloud on /research/ (D79, D109): the
+/** The heading of the learner and teacher studies, after Experiments on /research/ (D79, D109, D111): the
  *  section's title from Jimmy's outline (D66), which it kept until the scenes, with a puppet and
  *  a city, joined it (D68). Not every scene comes from these studies, nor every study a scene. */
 export const STUDIES_TITLE = 'Modeling learners and teachers';

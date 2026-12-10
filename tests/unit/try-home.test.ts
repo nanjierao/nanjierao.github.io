@@ -6,20 +6,16 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
 import { TRY_CARDS, TRY_LATER, TRY_LEDE } from '../../src/data/try.ts';
-import { FEATURED, HOME_SCENE, evidence } from '../../src/data/home.ts';
+import { FEATURED, evidence } from '../../src/data/home.ts';
 import { SCENE_GROUPS } from '../../src/data/sketch-scenes.ts';
+import { inFacts as inFactsMd, numbersIn } from './facts-numbers.ts';
 
 const ROOT = join(import.meta.dirname, '..', '..');
 const read = (...parts: string[]) => readFileSync(join(ROOT, ...parts), 'utf8');
 const FACTS = read('content', 'facts.md');
 
-/** Numbers as written: "69.8", ".34", "1,130", "12" (a lone digit is a count on screen). */
-const numbersIn = (text: string) =>
-  (text.match(/(?<![\w.])(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?|\.\d+)/g) ?? []).filter(
-    (n) => !/^\d$/.test(n),
-  );
-const inFacts = (number: string) =>
-  new RegExp(`(?<![\\d.,])${number.replace(/[.]/g, '\\.')}(?![\\d])`).test(FACTS);
+/** Numbers as written (a lone digit is a count on screen), each looked up in facts.md. */
+const inFacts = (number: string) => inFactsMd(number, FACTS);
 
 /** The front matter of a build, which holds its demo's address. */
 function build(id: string): { live?: { href: string } } | undefined {
@@ -123,10 +119,21 @@ describe('the home page’s three layers (D109, brief 02)', () => {
     for (const card of FEATURED) for (const part of card.parts) expect(ids).toContain(part);
   });
 
-  it('shows the first of the eleven scenes, and links the rest', () => {
-    expect(HOME_SCENE).toBe(SCENE_GROUPS[0]!.scenes[0]);
-    expect(HOME_SCENE).toBe('tracker');
+  it('shows all eleven scenes right after the intro strip (D111), and links /scenes/', () => {
     const home = read('src', 'pages', 'index.astro');
+    // The default groups: every scene, switched in place.
+    expect(home).toMatch(/<SketchScenes skipTo="#featured-heading" \/>/);
+    expect(SCENE_GROUPS.flatMap((group) => group.scenes)).toHaveLength(11);
+    const order = [
+      'intro-name',
+      'scenes-heading',
+      'featured-heading',
+      'research-heading',
+      'recent-heading',
+    ];
+    const at = order.map((id) => home.indexOf(`id="${id}"`));
+    expect(at.every((i) => i > 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
     expect(home).toContain('href="/scenes/"');
     expect(home).toContain('href="/try/"');
   });

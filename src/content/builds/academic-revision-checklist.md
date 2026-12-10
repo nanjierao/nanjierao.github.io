@@ -13,10 +13,14 @@ datasheet:
   - { label: Scope, value: '“Reads like AI” here means the places where a first-time reader stops or reads twice. It is not a tool for getting past AI detectors' }
   - { label: Language, value: 'Rules in Chinese with English example sentences; the skill file in English' }
   - { label: License, value: 'Text CC BY 4.0, scripts MIT' }
+  # Shown in the passport (D111), from facts.md §7: "open source", "v1.0.0 published Oct 29, 2026".
+  - { label: Status, value: 'Open source; v1.0.0 published Oct 29, 2026' }
 tags: [academic writing, Claude Code skill, Python, open source]
 areas: [ai]
 links:
   - { label: The repository on GitHub, href: 'https://github.com/JimmyRaoUF/academic-revision-checklist' }
+# TODO(jimmy): passport (D111): question for academic-revision-checklist and my role.
+# facts.md has nothing to quote for them, so the passport leaves them out.
 facts: ['7']
 # TODO(jimmy): a screenshot or two (facts.md §7 media), and the Zhihu answer it first appeared in,
 # if you want it on the blog (/post-zhihu).

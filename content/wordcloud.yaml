@@ -1,8 +1,15 @@
-# Homepage word cloud (D03, D04). Jimmy edits freely; the build checks the rest.
-# weight: 1 (small) … 5 (largest). portal: ask (research) | hands (building and sensing) |
-# life (teaching and life). The portal names match the planned homepage portals (SITE_PLAN §4).
-# blurb: ≤ 15 words, shown on hover or focus; must be true per content/facts.md. Leave it out
+# Keyword index on the research overview (D111; it replaced the word cloud of D03, D04, D60 and
+# D91). Jimmy edits freely; the build checks the rest.
+# weight: 1 (light) … 5 (main topic); weights 4 and 5 are set in bold. portal: ask (research) |
+# hands (building and sensing) | life (teaching and life); the index shows one list per portal,
+# in this order.
+# blurb: ≤ 15 words, true per content/facts.md; it is the keyword's description for screen
+# readers, shown on pointing or focus, and listed with its page under the index. Leave it out
 # rather than write a TODO. link: a page on this site that exists today (tests check both).
+# cell (optional): the research map's cell the keyword belongs to, as <column>-<row> with columns
+# ask | records | body | places and rows rely | accuracy | privacy | teachers
+# (src/data/research-map.ts); the keyword then opens that cell and outlines it, and `link` stays
+# its page in the list under the index. Give one only when the keyword sits in a single cell.
 # Held back until facts.md supports them:
 #   "progress, not perfection" (a line from the dissertation's acknowledgments): TODO(jimmy) add
 #     it to facts.md if you want it here.
@@ -13,14 +20,14 @@ words:
   - { text: 'interest-based learning', weight: 5, portal: ask, link: /research/interest-identification/, blurb: 'Teaching through what each learner already cares about: my dissertation’s starting point.' }
   - { text: 'LLM tutors', weight: 4, portal: ask, link: /research/interest-identification/, blurb: 'What an AI tutor must know about a student, and where it comes from.' }
   - { text: 'asking vs. reading records', weight: 4, portal: ask, link: /research/interest-identification/, blurb: 'Two evaluations of AI in learning: an LLM tutor asking, an LLM reading records.' }
-  - { text: 'browsing history', weight: 3, portal: ask, link: /research/interest-identification/, blurb: 'Higher precision than posts in my ICALT 2026 study: 69.8% of its interests confirmed.' }
-  - { text: 'social media posts', weight: 3, portal: ask, link: /research/interest-identification/, blurb: 'Carried more grounded detail per confirmed interest than browsing history.' }
+  - { text: 'browsing history', weight: 3, portal: ask, cell: records-accuracy, link: /research/interest-identification/, blurb: 'Higher precision than posts in my ICALT 2026 study: 69.8% of its interests confirmed.' }
+  - { text: 'social media posts', weight: 3, portal: ask, cell: records-accuracy, link: /research/interest-identification/, blurb: 'Carried more grounded detail per confirmed interest than browsing history.' }
   - { text: 'Accuracy · Depth · Richness · Phase', weight: 3, portal: ask, link: /research/interest-identification/, blurb: 'The four constructs my dissertation uses to judge interest identification.' }
   - { text: 'grounded vs. inferred', weight: 4, portal: ask, link: /research/grounding/, blurb: 'Checking each claim a model makes about a person against their own material.' }
-  - { text: 'PairAudit benchmark', weight: 4, portal: ask, link: /builds/pair-audit/, blurb: '285,991 events across 18 data streams, and four browser labs on synthetic personas.' }
-  - { text: 'privacy by design', weight: 3, portal: ask, link: /research/interest-identification/, blurb: 'Self-curation, sensitive-content filtering and non-retention, built into my study protocol.' }
+  - { text: 'PairAudit benchmark', weight: 4, portal: ask, cell: records-accuracy, link: /builds/pair-audit/, blurb: '285,991 events across 18 data streams, and four browser labs on synthetic personas.' }
+  - { text: 'privacy by design', weight: 3, portal: ask, cell: records-privacy, link: /research/interest-identification/, blurb: 'Self-curation, sensitive-content filtering and non-retention, built into my study protocol.' }
   - { text: 'urban digital twins', weight: 3, portal: ask, link: /research/civic-digital-twins/, blurb: 'A design framework and a flood prototype; Best Paper Mention at DTRUE 2026.' }
-  - { text: 'crowd-sourced sensing', weight: 2, portal: ask, link: /demos/csudt/, blurb: 'Sensors, residents and posts must agree before a flood event is confirmed.' }
+  - { text: 'crowd-sourced sensing', weight: 2, portal: ask, cell: places-rely, link: /demos/csudt/, blurb: 'Sensors, residents and posts must agree before a flood event is confirmed.' }
   - { text: 'teacher support tools', weight: 2, portal: ask, link: /research/teacher-support/, blurb: 'Three teacher-facing papers: IEEE ICALT 2021, HCII 2022, IEEE ICALT 2023.' }
   - { text: 'recommender explanations', weight: 1, portal: ask, link: /publications/, blurb: 'How explanation types and user motivations shape recommender use (AAAI HCOMP 2020).' }
   - { text: 'HCI', weight: 5, portal: ask, link: /research/, blurb: 'Ph.D., Human-Centered Computing, University of Florida, December 2026.' }
@@ -29,20 +36,20 @@ words:
   - { text: 'interest phases', weight: 2, portal: ask, link: /research/interest-identification/, blurb: 'My Phase construct: where an interest is in its development, situational or individual.' }
   - { text: 'collaborative autoethnography', weight: 2, portal: ask, link: /research/data-analysis-through-ai/, blurb: 'Ongoing: a first-person study of one course where students analyze data through an AI assistant.' }
   # ── Building and sensing (hands) ──────────────────────────────────────
-  - { text: 'hand enactment', weight: 4, portal: hands, link: /research/embodied-learning/, blurb: 'How writers return to recorded hand enactments (ICIDS 2026, N = 24).' }
-  - { text: 'idea reuptake', weight: 2, portal: hands, link: /research/embodied-learning/, blurb: 'Hands as Narrators (ICIDS 2026) characterizes idea reuptake from hand enactment.' }
+  - { text: 'hand enactment', weight: 4, portal: hands, cell: body-accuracy, link: /research/embodied-learning/, blurb: 'How writers return to recorded hand enactments (ICIDS 2026, N = 24).' }
+  - { text: 'idea reuptake', weight: 2, portal: hands, cell: body-accuracy, link: /research/embodied-learning/, blurb: 'Hands as Narrators (ICIDS 2026) characterizes idea reuptake from hand enactment.' }
   - { text: 'embodied learning', weight: 2, portal: hands, link: /research/embodied-learning/, blurb: 'Hands, puppets, avatars and AR glasses in storytelling and everyday learning.' }
-  - { text: 'digital puppets', weight: 4, portal: hands, link: /builds/puppet-system/, blurb: 'A low-cost digital puppet system for an NSF storytelling project (HCII 2021).' }
-  - { text: 'motion tracking', weight: 3, portal: hands, link: /builds/puppet-system/, blurb: 'YOLO vision plus IMU sensors driving puppets in Unity in real time.' }
-  - { text: 'eye tracking', weight: 3, portal: hands, link: /builds/gaze-log-platform/, blurb: 'Webcam gaze (WebGazer.js) and Tobii Pro Glasses 3 in my builds.' }
-  - { text: 'AR smart glasses', weight: 3, portal: hands, link: /builds/ar-smart-glasses/, blurb: 'Two Vuzix Blade apps, compared in a 25-person study (IEEE VR 2020).' }
+  - { text: 'digital puppets', weight: 4, portal: hands, cell: body-rely, link: /builds/puppet-system/, blurb: 'A low-cost digital puppet system for an NSF storytelling project (HCII 2021).' }
+  - { text: 'motion tracking', weight: 3, portal: hands, cell: body-rely, link: /builds/puppet-system/, blurb: 'YOLO vision plus IMU sensors driving puppets in Unity in real time.' }
+  - { text: 'eye tracking', weight: 3, portal: hands, cell: body-accuracy, link: /builds/gaze-log-platform/, blurb: 'Webcam gaze (WebGazer.js) and Tobii Pro Glasses 3 in my builds.' }
+  - { text: 'AR smart glasses', weight: 3, portal: hands, cell: body-rely, link: /builds/ar-smart-glasses/, blurb: 'Two Vuzix Blade apps, compared in a 25-person study (IEEE VR 2020).' }
   - { text: 'telepresence robot', weight: 3, portal: hands, link: /builds/xprize-avatar-robot/, blurb: 'On-site leader of Team Limitless, ANA Avatar XPRIZE semifinalist (2021).' }
   - { text: 'activity recognition', weight: 2, portal: hands, link: /builds/cte-activity-recognition/, blurb: 'Breadboarding and soldering filmed with Tobii glasses; GPT-4o summarized activities from frames.' }
   # LociVision (facts.md §7; D102, D104): the photo reading and the AWS variant link its page; the
   # spatial reading's knowledge base and quotation checks link the spatial reading's own page.
-  - { text: 'vision LLMs', weight: 2, portal: hands, link: /builds/locivision/, blurb: 'LociVision: Claude reads each photo of a home and proposes what is there.' }
-  - { text: 'grounded retrieval', weight: 2, portal: hands, link: /builds/fengshui-hci/, blurb: 'A spatial reading of a room photo that may cite only a checked knowledge base.' }
-  - { text: 'MCP', weight: 1, portal: hands, link: /builds/fengshui-hci/, blurb: 'A local, read-only MCP server that checks quotations against the stored texts.' }
+  - { text: 'vision LLMs', weight: 2, portal: hands, cell: places-accuracy, link: /builds/locivision/, blurb: 'LociVision: Claude reads each photo of a home and proposes what is there.' }
+  - { text: 'grounded retrieval', weight: 2, portal: hands, cell: places-accuracy, link: /builds/fengshui-hci/, blurb: 'A spatial reading of a room photo that may cite only a checked knowledge base.' }
+  - { text: 'MCP', weight: 1, portal: hands, cell: places-accuracy, link: /builds/fengshui-hci/, blurb: 'A local, read-only MCP server that checks quotations against the stored texts.' }
   - { text: 'Amazon Bedrock', weight: 1, portal: hands, link: /builds/locivision/, blurb: 'LociVision’s photo reading, ported to Bedrock with Guardrails, CloudWatch and Qdrant.' }
   - { text: 'Unity 3D', weight: 2, portal: hands, link: /builds/puppet-system/, blurb: 'Real-time puppet animation driven by external tracking.' }
   - { text: 'Kinect', weight: 1, portal: hands, link: /builds/robot-imitation-thesis/, blurb: 'Undergraduate thesis: a humanoid robot imitating human actions.' }

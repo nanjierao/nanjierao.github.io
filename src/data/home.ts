@@ -1,7 +1,7 @@
 // The home page's three layers (D109, redesign brief 02): what a visitor takes in within ten
 // seconds (the intro strip, its core claim and three pieces of evidence), within a minute (the
-// research in brief and three featured builds) and within ten minutes (one sketch scene, Recent,
-// GitHub). The words live here so tests/unit/home.test.ts can check every number against
+// research in brief and three featured builds) and within ten minutes (Recent, GitHub). Since
+// D111 the sketch scenes, all eleven, come right after the intro strip. The words live here so tests/unit/home.test.ts can check every number against
 // content/facts.md; the count of papers is the publication list's own.
 
 /** One piece of evidence under the core claim: a claim shown in its source (Claim.astro). */
@@ -75,6 +75,3 @@ export const FEATURED: readonly Featured[] = [
     parts: ['cs-udt'],
   },
 ];
-
-/** Layer 3: the one sketch scene the home page shows (D109); /scenes/ has all of them. */
-export const HOME_SCENE = 'tracker';

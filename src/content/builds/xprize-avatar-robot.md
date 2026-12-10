@@ -13,5 +13,8 @@ areas: [sensing, spatial, hardware]
 video: { id: u9nYUBc-_s0, title: ANA Avatar XPRIZE, start: 74, channel: XPRIZE }
 hardestBug: 'The power converter failed the night before testing. I disconnected the drive train, ran on a borrowed lower-rated unit, and kept the scored manipulation task.'
 themes: [embodied-learning]
+# D111: the passport's role is the datasheet's Role row (facts.md §7).
+# TODO(jimmy): passport (D111): question for xprize-avatar-robot and status.
+# facts.md has nothing to quote for them, so the passport leaves them out.
 facts: ['7', '10']
 ---

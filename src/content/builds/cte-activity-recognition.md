@@ -11,6 +11,8 @@ datasheet:
 tags: [LLM vision, eye tracking, dashboard]
 areas: [ai, sensing, web]
 themes: []
+# TODO(jimmy): passport (D111): question for cte-activity-recognition, my role and status.
+# facts.md has nothing to quote for them, so the passport leaves them out.
 facts: ['7']
 # TODO(jimmy): when (facts.md §7), media, and "Hardest bug & fix" (D29) if wanted.
 ---

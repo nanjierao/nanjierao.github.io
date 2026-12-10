@@ -1,0 +1,707 @@
+---
+// The research map (D111, src/data/research-map.ts): a table of where knowledge of a person or
+// place comes from (columns) by what the research asks (rows), with the research items in its
+// cells. Each item is a link with a small shape for its type and a color for its context, and
+// says both in words, so neither shape nor color carries anything alone. Without JavaScript the
+// whole map is there, with a key above it; with JavaScript the key becomes filter buttons
+// (context, type, year) and a line says how many items are shown. A narrow column (a phone, or
+// text at 200%) turns the table into a list of cells, each labelled "Column · Row". A cell's id
+// is "map-<column>-<row>", for links from the keyword index and from theme and build pages; the
+// cell a link points to is outlined and labelled.
+import { CONTEXTS, CONTEXT_LABELS } from '../content/schemas.ts';
+import {
+  MAP_ALSO,
+  MAP_AXES,
+  MAP_COLUMNS,
+  MAP_HOW_TO_READ,
+  MAP_NODES,
+  MAP_ROWS,
+  MAP_TITLE,
+  NODE_TYPES,
+  cellAnchor,
+  nodesIn,
+  type MapCell,
+  type NodeType,
+} from '../data/research-map.ts';
+import { getBuilds, getThemes } from '../lib/content.ts';
+import { getTryCards } from '../lib/try.ts';
+
+const demos = new Map((await getTryCards()).map((card) => [card.id, card]));
+const builds = new Map((await getBuilds()).map((build) => [build.id, build]));
+const themes = new Map((await getThemes()).map((theme) => [theme.id, theme]));
+
+/** A node's link: its page, or its demo's address from the "Try it" hub. */
+function linkOf(node: (typeof MAP_NODES)[number]): { href: string; external: boolean } {
+  if (typeof node.href === 'string') return { href: node.href, external: false };
+  const card = demos.get(node.href.tryCard);
+  if (!card) throw new Error(`Research map: no "Try it" card ${node.href.tryCard}`);
+  return { href: card.href, external: card.external };
+}
+
+const nodes = new Map(MAP_NODES.map((node) => [node.id, { ...node, ...linkOf(node) }]));
+const TOTAL = MAP_NODES.length;
+const YEARS = [...new Set(MAP_NODES.map((node) => node.year))].sort((a, b) => a - b);
+const typeLabel = (type: NodeType) => NODE_TYPES.find((item) => item.id === type)!.label;
+const typeWord = (node: (typeof MAP_NODES)[number]) =>
+  node.typeWord ?? typeLabel(node.type).split(' ')[0]!;
+
+/** The three shapes, as one path each in a 14 × 14 box. */
+const SHAPES: Record<NodeType, string> = {
+  paper: 'M1 7a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z',
+  project: 'M1.5 1.5h11v11h-11Z',
+  demo: 'M7 1.2 13.2 12.6H0.8Z',
+};
+
+const also = MAP_ALSO.map((item) => {
+  if (item.kind === 'publication')
+    return { ...item, label: item.label, href: `/publications/#${item.id}` };
+  if (item.kind === 'build') {
+    const build = builds.get(item.id);
+    if (!build) throw new Error(`Research map: no build ${item.id}`);
+    return { ...item, label: build.data.title, href: `/builds/${item.id}/` };
+  }
+  const theme = themes.get(item.id);
+  if (!theme) throw new Error(`Research map: no research page ${item.id}`);
+  return { ...item, label: theme.data.title, href: `/research/${item.id}/` };
+});
+
+const countLine = `Showing all ${TOTAL} items.`;
+---
+
+<section class="rmap" id="research-map" aria-labelledby="research-map-heading" data-research-map>
+  <h2 id="research-map-heading">{MAP_TITLE}</h2>
+  <p class="prose">{MAP_HOW_TO_READ}</p>
+
+  <div class="rmap__controls">
+    <div class="rmap__key" role="group" aria-labelledby="rmap-key-context">
+      <span class="rmap__key-name" id="rmap-key-context">
+        Context
+      </span>
+      <ul class="rmap__key-list" data-static-key>
+        {CONTEXTS.map((context) => (
+          <li class="rmap__ctx" data-context={context}>
+            <span class="rmap__swatch" aria-hidden="true" />
+            {CONTEXT_LABELS[context]}
+          </li>
+        ))}
+      </ul>
+      <span class="rmap__buttons" data-js-only>
+        {CONTEXTS.map((context) => (
+          <button
+            type="button"
+            class="rmap__toggle rmap__ctx"
+            aria-pressed="true"
+            data-context={context}
+            data-filter="context"
+            data-value={context}
+          >
+            <span class="rmap__check" aria-hidden="true" />
+            <span class="rmap__swatch" aria-hidden="true" />
+            {CONTEXT_LABELS[context]}
+          </button>
+        ))}
+      </span>
+    </div>
+    <div class="rmap__key" role="group" aria-labelledby="rmap-key-type">
+      <span class="rmap__key-name" id="rmap-key-type">
+        Type
+      </span>
+      <ul class="rmap__key-list" data-static-key>
+        {NODE_TYPES.map((type) => (
+          <li>
+            <svg class="rmap__shape" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+              <path d={SHAPES[type.id]} />
+            </svg>
+            {type.shape}: {type.label}
+          </li>
+        ))}
+      </ul>
+      <span class="rmap__buttons" data-js-only>
+        {NODE_TYPES.map((type) => (
+          <button
+            type="button"
+            class="rmap__toggle"
+            aria-pressed="true"
+            data-filter="type"
+            data-value={type.id}
+          >
+            <span class="rmap__check" aria-hidden="true" />
+            <svg class="rmap__shape" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+              <path d={SHAPES[type.id]} />
+            </svg>
+            {type.label}
+          </button>
+        ))}
+      </span>
+    </div>
+    <div class="rmap__key" role="group" aria-labelledby="rmap-key-year" data-js-only>
+      <span class="rmap__key-name" id="rmap-key-year">
+        Year
+      </span>
+      <span class="rmap__buttons">
+        {YEARS.map((year) => (
+          <button
+            type="button"
+            class="rmap__toggle"
+            aria-pressed="true"
+            data-filter="year"
+            data-value={String(year)}
+          >
+            <span class="rmap__check" aria-hidden="true" />
+            {year}
+          </button>
+        ))}
+      </span>
+    </div>
+    <p class="rmap__status" data-js-only>
+      <span class="rmap__count" data-count role="status">
+        {countLine}
+      </span>{' '}
+      <button type="button" class="rmap__reset" data-reset>
+        Show all
+      </button>
+    </p>
+  </div>
+
+  <div class="rmap__frame">
+    <table class="rmap__table">
+      <caption class="visually-hidden">
+        {MAP_TITLE}: rows are{MAP_AXES.rows.toLowerCase()}, columns are{' '}
+        {MAP_AXES.columns.toLowerCase()}.
+      </caption>
+      <thead>
+        <tr>
+          <td class="rmap__corner">
+            <span aria-hidden="true">
+              <span class="rmap__axis">Where it comes from →</span>
+              <span class="rmap__axis">What the research asks ↓</span>
+            </span>
+          </td>
+          {MAP_COLUMNS.map((column) => (
+            <th scope="col" id={`map-col-${column.id}`}>
+              {column.label}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {MAP_ROWS.map((row) => (
+          <tr>
+            <th scope="row" id={`map-row-${row.id}`}>
+              {row.label}
+            </th>
+            {MAP_COLUMNS.map((column) => {
+              const cell = `${column.id}-${row.id}` as MapCell;
+              const inCell = nodesIn(cell).map((node) => nodes.get(node.id)!);
+              return (
+                <td
+                  id={cellAnchor(cell)}
+                  class:list={['rmap__cell', { 'rmap__cell--empty': inCell.length === 0 }]}
+                  data-cell={cell}
+                >
+                  <span class="rmap__cell-label">
+                    <span>{column.label}</span>
+                    <span aria-hidden="true"> · </span>
+                    <span class="visually-hidden">, </span>
+                    <span>{row.label}</span>
+                  </span>
+                  {inCell.length > 0 ? (
+                    <>
+                      <ul class="rmap__nodes">
+                        {inCell.map((node) => (
+                          <li
+                            class="rmap__node rmap__ctx"
+                            data-node={node.id}
+                            data-context={node.context}
+                            data-type={node.type}
+                            data-year={String(node.year)}
+                          >
+                            <a class="rmap__link" href={node.href}>
+                              <svg
+                                class="rmap__shape"
+                                viewBox="0 0 14 14"
+                                aria-hidden="true"
+                                focusable="false"
+                              >
+                                <path d={SHAPES[node.type]} />
+                              </svg>
+                              <span class="rmap__text">
+                                <span class="rmap__label">{node.label}</span>
+                                <span class="visually-hidden">: </span>
+                                <span class="rmap__meta">
+                                  {typeWord(node)},{' '}
+                                  <span class="rmap__word">{CONTEXT_LABELS[node.context]}</span>,{' '}
+                                  {node.year}
+                                  {node.external && ', on its own site'}
+                                </span>
+                              </span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                      <p class="rmap__none" data-none hidden>
+                        None with these filters
+                      </p>
+                    </>
+                  ) : (
+                    <p class="rmap__none">
+                      <span aria-hidden="true">–</span>
+                      <span class="visually-hidden">No items</span>
+                    </p>
+                  )}
+                </td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="rmap__also">
+    <h3 id="research-map-also">Also in this research</h3>
+    <p class="small muted">Work that fits no cell of the map clearly.</p>
+    <ul class="rmap__also-list">
+      {also.map((item) => (
+        <li>
+          <a href={item.href}>{item.label}</a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<script is:inline>
+  // If the map's script has not started after a few seconds (blocked, or it failed to load),
+  // show the key instead of filter buttons that would do nothing.
+  setTimeout(function () {
+    const map = document.querySelector('[data-research-map]');
+    if (map && !map.hasAttribute('data-enhanced')) map.setAttribute('data-failed', '');
+  }, 4000);
+</script>
+
+<script>
+  import '../scripts/research-map.ts';
+</script>
+
+<style>
+  .rmap {
+    --rmap-head: 9.5rem;
+  }
+
+  /* Each context's color, from the tokens (light and dark). */
+  .rmap__ctx[data-context='personal'] {
+    --ctx: var(--color-context-personal);
+  }
+
+  .rmap__ctx[data-context='embodied'] {
+    --ctx: var(--color-context-embodied);
+  }
+
+  .rmap__ctx[data-context='civic'] {
+    --ctx: var(--color-context-civic);
+  }
+
+  /* Filter buttons only where scripts run and the map's script started; the key otherwise. Set
+     before first paint (the .js class), so the page does not move when the script starts. */
+  :root:not(.js) .rmap [data-js-only],
+  .rmap[data-failed] [data-js-only],
+  :root.js .rmap:not([data-failed]) [data-static-key] {
+    display: none !important;
+  }
+
+  .rmap__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-5);
+    margin: var(--space-4) 0 var(--space-3);
+  }
+
+  .rmap__key {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    max-width: 100%;
+  }
+
+  .rmap__key-name {
+    font-size: var(--text-sm);
+    font-weight: 650;
+    color: var(--color-text-muted);
+  }
+
+  .rmap__key-list,
+  .rmap__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+  }
+
+  .rmap__key-list li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    margin: 0;
+  }
+
+  .rmap__buttons {
+    gap: var(--space-2);
+  }
+
+  .rmap__swatch {
+    flex: none;
+    display: inline-block;
+    width: 1.1em;
+    height: 0.4em;
+    border-radius: 2px;
+    background: var(--ctx);
+  }
+
+  .rmap__key-list .rmap__ctx,
+  .rmap__toggle.rmap__ctx {
+    font-weight: 600;
+  }
+
+  .rmap__key-list .rmap__ctx {
+    color: var(--ctx);
+  }
+
+  .rmap__shape {
+    flex: none;
+    width: 0.875rem;
+    height: 0.875rem;
+    fill: var(--ctx, var(--color-text));
+  }
+
+  /* A toggle: a box that holds a check mark while its items are shown, so the state reads
+     without color. At least 28 px each way. */
+  .rmap__toggle,
+  .rmap__reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 2rem;
+    min-width: 2rem;
+    padding: 0.15rem 0.6rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--text-sm);
+    line-height: 1.25;
+    cursor: pointer;
+  }
+
+  .rmap__toggle:hover,
+  .rmap__reset:hover {
+    border-color: var(--color-text);
+    background: var(--color-surface);
+  }
+
+  .rmap__toggle[aria-pressed='true'] {
+    border-color: var(--color-text-muted);
+    background: var(--color-surface);
+  }
+
+  .rmap__toggle[aria-pressed='false'] {
+    border-style: dashed;
+    color: var(--color-text-muted);
+  }
+
+  .rmap__check {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 1em;
+    height: 1em;
+    border: 1.5px solid currentColor;
+    border-radius: 2px;
+    font-size: 0.9em;
+    line-height: 1;
+  }
+
+  .rmap__toggle[aria-pressed='true'] .rmap__check::before {
+    content: '✓';
+    font-weight: 700;
+  }
+
+  .rmap__status {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .rmap__reset {
+    margin-left: var(--space-2);
+  }
+
+  /* The table, while its column is wide enough for four columns of items. */
+  .rmap__frame {
+    container: rmap / inline-size;
+    margin: 0 0 var(--space-4);
+  }
+
+  .rmap__table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    line-height: 1.35;
+  }
+
+  .rmap__table th,
+  .rmap__table td {
+    padding: var(--space-2);
+    border: 1px solid var(--color-rule);
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: break-word;
+  }
+
+  .rmap__table thead th {
+    background: var(--color-surface);
+    font-size: var(--text-sm);
+    font-weight: 650;
+    vertical-align: bottom;
+  }
+
+  .rmap__table tbody th {
+    background: var(--color-surface);
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .rmap__table .rmap__corner {
+    width: var(--rmap-head);
+    border-top-color: transparent;
+    border-left-color: transparent;
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+    vertical-align: bottom;
+  }
+
+  .rmap__axis {
+    display: block;
+  }
+
+  .rmap__cell {
+    position: relative;
+    scroll-margin-top: var(--space-6);
+  }
+
+  /* The cell's name: read by screen readers in every view, seen in the list view and on the
+     cell a link points to. */
+  .rmap__cell-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .rmap__nodes {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rmap__nodes li {
+    margin: 0;
+  }
+
+  .rmap__node[hidden] {
+    display: none;
+  }
+
+  /* A whole item is the link, at least 28 px tall. */
+  .rmap__link {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    min-height: 1.75rem;
+    padding: 0.2rem 0.3rem;
+    margin: 0 -0.3rem;
+    border-radius: 4px;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .rmap__link .rmap__shape {
+    margin-top: 0.22em;
+  }
+
+  .rmap__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .rmap__label {
+    color: var(--color-link);
+    font-size: 0.9375rem;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+
+  .rmap__link:hover {
+    background: var(--color-surface);
+  }
+
+  .rmap__link:hover .rmap__label {
+    color: var(--color-link-hover);
+    text-decoration-thickness: 2px;
+  }
+
+  .rmap__meta {
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+  }
+
+  .rmap__word {
+    color: var(--ctx);
+    font-weight: 650;
+  }
+
+  .rmap__none {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  /* The cell a link points to (#map-records-accuracy), or the one a keyword in the index is
+     pointing at: outlined, with a light tint. The linked cell also shows its name. */
+  .rmap__cell:target,
+  .rmap__cell[data-hl] {
+    outline: 3px solid var(--color-focus);
+    outline-offset: -3px;
+    background: color-mix(in srgb, var(--color-focus) 7%, var(--color-bg));
+  }
+
+  .rmap__cell:target .rmap__cell-label {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    margin: 0 0 var(--space-1);
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+    font-size: 0.8125rem;
+    font-weight: 650;
+    color: var(--color-text);
+  }
+
+  .rmap__cell:target .rmap__cell-label::before {
+    content: '▸ ';
+  }
+
+  /* A narrow column (a phone, or text at 200%): the table becomes a list, question by
+     question, each cell a block with its name. */
+  @container rmap (max-width: 50rem) {
+    .rmap__table,
+    .rmap__table tbody,
+    .rmap__table tr,
+    .rmap__table th,
+    .rmap__table td {
+      display: block;
+      width: auto;
+    }
+
+    .rmap__table thead {
+      display: none;
+    }
+
+    .rmap__table tr + tr {
+      margin-top: var(--space-5);
+    }
+
+    .rmap__table tbody th {
+      padding: 0 0 var(--space-1);
+      border: 0;
+      background: none;
+      font-size: var(--text-lg);
+    }
+
+    .rmap__table td {
+      margin-top: var(--space-2);
+      border-radius: var(--radius);
+    }
+
+    .rmap__cell .rmap__cell-label {
+      position: static;
+      display: block;
+      width: auto;
+      height: auto;
+      margin: 0 0 var(--space-1);
+      overflow: visible;
+      clip: auto;
+      white-space: normal;
+      font-size: var(--text-sm);
+      font-weight: 650;
+      color: var(--color-text);
+    }
+
+    /* As specific as the rule above that makes every cell a block. */
+    .rmap__table td.rmap__cell--empty:not(:target) {
+      display: none;
+    }
+  }
+
+  .rmap__also {
+    max-width: var(--measure);
+  }
+
+  .rmap__also h3 {
+    margin-top: var(--space-4);
+    font-size: 1.05rem;
+  }
+
+  .rmap__also p {
+    margin-bottom: var(--space-2);
+  }
+
+  /* A long title breaks inside a word rather than past a 320 px phone with large text. */
+  .rmap__also-list {
+    margin: 0 0 var(--space-4);
+    padding-left: 1.2rem;
+    overflow-wrap: anywhere;
+  }
+
+  .rmap__also-list li + li {
+    margin-top: var(--space-1);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .rmap__cell {
+      transition: background-color 0.15s;
+    }
+  }
+
+  /* Forced colors: the system's own colors; type and context stay in the words. */
+  @media (forced-colors: active) {
+    .rmap__shape {
+      fill: CanvasText;
+    }
+
+    .rmap__swatch {
+      background: CanvasText;
+    }
+
+    .rmap__cell:target,
+    .rmap__cell[data-hl] {
+      outline-color: Highlight;
+    }
+  }
+</style>

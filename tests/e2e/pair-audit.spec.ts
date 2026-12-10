@@ -368,26 +368,34 @@ test.describe('PairAudit on the site (D107)', () => {
     await expect(page.locator('h1')).toHaveText(
       'PairAudit: multi-stream AI grounding and evaluation lab',
     );
-    await expect(page.locator('h1 + p.muted')).toHaveText('Dec 2026');
     const sandbox = page.getByRole('link', { name: 'Try the interactive sandbox' });
     await expect(sandbox).toHaveAttribute('href', DEMO);
     await expect(sandbox).toHaveClass(/button--primary/);
+    // D111: the passport has the year and the status, and the datasheet the rest of its lines.
+    const passport = page.getByRole('region', { name: 'Project passport' });
+    await expect(passport.locator('dt')).toHaveText(['Years', 'Status', 'Evidence']);
+    await expect(passport.locator('dd').nth(0)).toHaveText('Dec 2026');
+    await expect(passport.locator('dd').nth(1)).toHaveText(
+      'Working paper and local evaluation suite, Dec 2026',
+    );
+    // The sandbox is its one item of evidence, and leads to the button above.
+    await expect(passport.locator('.passport__evidence a')).toHaveText(['Demo']);
+    await expect(passport.getByRole('link', { name: 'Demo', exact: true })).toHaveAttribute(
+      'href',
+      '#build-try-it',
+    );
     const rows = page.locator('.datasheet');
     await expect(rows.locator('dt')).toHaveText([
-      'Status',
       'Stack',
       'Data',
       'Coding',
       'Comparisons',
       'Sandbox',
     ]);
-    await expect(rows.locator('dd').first()).toHaveText(
-      'Working paper and local evaluation suite, Dec 2026',
-    );
     // The findings table; the figures' data tables are counted in their own test.
     await expect(page.locator('main table:not(figure table) tbody tr')).toHaveCount(8);
-    await expect(page.getByRole('heading', { name: /Hardest bug/ })).toBeVisible();
-    await expect(page.locator('main')).toContainText('2,145 JSON turns');
+    await expect(passport.getByRole('heading', { name: /Hardest bug/ })).toBeVisible();
+    await expect(passport).toContainText('2,145 JSON turns');
     await expect(page.locator('main')).toContainText(
       '“Inferred” means the student’s material doesn’t show it, not that it is false',
     );

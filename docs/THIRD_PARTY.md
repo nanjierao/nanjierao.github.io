@@ -10,7 +10,7 @@ entry that ships goes on `/credits`.
 
 | Use | Project | License | Latest release (checked) | Notes |
 |---|---|---|---|---|
-| Home word-cloud layout | `d3-cloud` (Jason Davies) | BSD-3-Clause | 1.2.9 · 2026-03 | Proven layout; animate with Motion. Small. |
+| Home word-cloud layout | `d3-cloud` (Jason Davies) | BSD-3-Clause | 1.2.9 · 2026-03 | Proven layout; animate with Motion. Small. Shipped from 28 Oct 2026 until D111 (Dec 2026) replaced the word cloud with a keyword index. |
 | Animation | `motion` (motion.dev) | MIT | 14.6.0 · 2026-10 | Springs, layout and scroll animation; respects reduced motion. |
 | Left portal starting point | collidingScopes/threejs-handtracking-101 | MIT | GitHub (no release) | three.js + MediaPipe hand tracking in the browser. Fork/vendor with LICENSE kept. |
 | Hand tracking | `@mediapipe/tasks-vision` (HandLandmarker) | Apache-2.0 | 1.1.1 · 2026-10 | Self-host the WASM files and `hand_landmarker.task` under `public/mediapipe/`. |
@@ -37,7 +37,6 @@ Shipped or used to build pages (also on `/credits`):
 | `@fontsource-variable/inter`, `@fontsource-variable/source-serif-4`, `@fontsource/ibm-plex-mono` | 5.3.0, 5.3.1, 5.3.0 | OFL-1.1 | Self-hosted fonts (SITE_PLAN §8 baseline). |
 | `fast-xml-parser` | 5.11.2 | MIT | Parses the YouTube RSS feed in the build script. |
 | `sharp` | 0.35.5 | Apache-2.0 | Already Astro's image service; declared so the privacy check can read image metadata (EXIF/XMP/IPTC). |
-| `d3-cloud` (+ its `d3-dispatch` 1.0.6, BSD-3-Clause) | 1.2.9 | BSD-3-Clause | Homepage word cloud (visual pass, 28 Oct 2026): about 4 KB gzipped, loaded only on `/`. Places the same links the page already has, so the cloud stays keyboard- and screen-reader-friendly. |
 | `@astrojs/mdx` | 8.1.1 | MIT | Research pages are MDX so figures can sit inside the text. Official Astro integration. |
 
 Development and CI only (never reach visitors):
@@ -52,7 +51,6 @@ Development and CI only (never reach visitors):
 | `@playwright/test` | 1.64.1 | Apache-2.0 | End-to-end tests (uses the session's pre-installed Chromium when present). |
 | `@axe-core/playwright` (+ `axe-core`) | 4.14.0 | **MPL-2.0** | Accessibility checks; requested by name in the S1 prompt. MPL-2.0 is OSI-approved file-level copyleft; it is a dev dependency and nothing of it is shipped or modified. |
 | `yaml` | 2.9.1 | ISC | Reads content YAML in the content tests and `content/wordcloud.yaml` at build time. |
-| `@types/d3-cloud` | 1.2.9 | MIT | Types for the word-cloud script. |
 
 Compared and not used:
 
@@ -65,7 +63,10 @@ Compared and not used:
   light and dark from the same tokens, and layouts that reflow on a phone.
 - **Word cloud.** `wordcloud` (wordcloud2.js, MIT) draws on a canvas, so its words aren't links
   a keyboard can reach; `TagCloud` (MIT) spins a 3D sphere that moves on its own. `d3-cloud`
-  only computes positions, which lets the page place its own links.
+  only computes positions, which lets the page place its own links, and it shipped until D111
+  (Dec 2026): a packed cloud gave its smaller words targets under 24 px, so the research
+  overview now lists the same words as a keyword index of plain links (no library) beside a
+  research map.
 
 - **YouTube facade.** `lite-youtube-embed` 0.3.4 (Apache-2.0) and `@justinribeiro/lite-youtube`
   1.9.0 (MIT) both load the poster from `i.ytimg.com` as soon as the page renders, and the first

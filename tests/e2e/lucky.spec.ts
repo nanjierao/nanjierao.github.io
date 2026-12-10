@@ -21,7 +21,6 @@ test.describe("the Lucky's Purple Adventure build page (D96)", () => {
     const external = await isolate(page);
     await page.goto('/builds/lucky-purple-adventure/');
     await expect(page.locator('h1')).toHaveText("Lucky's Purple Adventure");
-    await expect(page.locator('h1 + p.muted')).toHaveText('Dec 2, 2026');
     await expect(page.locator('.lede')).toHaveText(
       'A small game I built in Google AI Studio with Gemini so my young daughter could rehearse joining play, taking turns and being okay on her own.',
     );
@@ -32,6 +31,11 @@ test.describe("the Lucky's Purple Adventure build page (D96)", () => {
     await expect(play).toHaveAccessibleDescription(
       'Opens the game on Google AI Studio, where it is hosted. It loads its fonts from Google.',
     );
+    // D111: the passport has the date; the game is its one item of evidence.
+    const passport = page.getByRole('region', { name: 'Project passport' });
+    await expect(passport.locator('dt')).toHaveText(['Years', 'Evidence']);
+    await expect(passport.locator('dd').first()).toHaveText('Dec 2, 2026');
+    await expect(passport.locator('.passport__evidence a')).toHaveText(['Demo']);
     const rows = page.locator('.datasheet');
     await expect(rows.locator('dt')).toHaveText(['Built with', 'Art', 'Scenes', 'Voice']);
     await expect(rows.locator('dd').first()).toHaveText(

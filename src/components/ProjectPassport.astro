@@ -1,0 +1,173 @@
+---
+// The project passport (D111) on a build page: the question, my role, the years, the status and
+// the build it is part of, as far as facts.md has them, then the evidence row and, where facts.md
+// §7 gives one, the hardest bug and its fix (D29). The rows come from src/lib/passport.ts. An
+// evidence item with nothing behind it is not a link: it has a dashed outline instead of a solid
+// one and no fill, and says "(none)" to screen readers, so color never tells it apart alone.
+import type { Passport } from '../lib/passport.ts';
+
+interface Props {
+  passport: Passport;
+}
+
+const { rows, evidence, hardestBug } = Astro.props.passport;
+---
+
+<section class="passport" aria-labelledby="passport-heading">
+  <h2 id="passport-heading" class="passport__heading">
+    Project passport
+  </h2>
+  <dl class="passport__rows">
+    {rows.map((row) => (
+      <>
+        <dt>{row.label}</dt>
+        <dd>{row.href ? <a href={row.href}>{row.text}</a> : row.text}</dd>
+      </>
+    ))}
+    <dt>Evidence</dt>
+    <dd>
+      <ul class="passport__evidence">
+        {evidence.map((item) => (
+          <li>
+            {item.href ? (
+              <a class="passport__item passport__item--on" href={item.href}>
+                {item.label}
+              </a>
+            ) : (
+              <span class="passport__item passport__item--off">
+                {item.label}
+                <span class="visually-hidden">{' (none)'}</span>
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </dd>
+  </dl>
+  {hardestBug && (
+    <div class="passport__bug">
+      <h3 id="bug-heading" class="passport__bug-heading">
+        Hardest bug & fix
+      </h3>
+      <p>{hardestBug}</p>
+    </div>
+  )}
+</section>
+
+<style>
+  /* A card like the datasheet's, marked as the page's summary by a rule in the link color. */
+  .passport {
+    max-width: var(--measure);
+    margin: 0 0 var(--space-6);
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--color-rule);
+    border-top: 3px solid var(--color-link);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  .passport__heading {
+    margin: 0 0 var(--space-3);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .passport__rows {
+    display: grid;
+    grid-template-columns: minmax(6rem, max-content) 1fr;
+    gap: var(--space-2) var(--space-5);
+    margin: 0;
+  }
+
+  .passport__rows dt {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    padding-top: 0.15em;
+  }
+
+  .passport__rows dd {
+    margin: 0;
+  }
+
+  .passport__evidence {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .passport__evidence li {
+    margin: 0;
+  }
+
+  /* Each item is at least 32 px tall, past the 24 px target size (WCAG 2.2, 2.5.8). */
+  .passport__item {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    padding: 0 var(--space-3);
+    border-radius: 999px;
+    font-size: var(--text-sm);
+    line-height: 1.2;
+  }
+
+  /* Something behind it: a link, filled, with a solid outline. */
+  .passport__item--on {
+    border: 1px solid var(--color-link);
+    background: var(--color-bg);
+    color: var(--color-link);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .passport__item--on:hover {
+    color: var(--color-link-hover);
+    text-decoration: underline;
+  }
+
+  /* The focus ring follows the pill's own shape. */
+  .passport__item--on:focus-visible {
+    border-radius: 999px;
+  }
+
+  /* Nothing behind it: plain text, unfilled, with a dashed outline. */
+  .passport__item--off {
+    border: 1px dashed var(--color-border);
+    color: var(--color-text-muted);
+  }
+
+  .passport__bug {
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .passport__bug-heading {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+  }
+
+  .passport__bug p {
+    margin: 0;
+  }
+
+  /* On a phone each label sits over its value, as in the datasheet. */
+  @media (max-width: 36rem) {
+    .passport__rows {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+
+    .passport__rows dd + dt {
+      margin-top: var(--space-3);
+    }
+  }
+</style>

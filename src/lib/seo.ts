@@ -36,3 +36,20 @@ export function personJsonLd(): Record<string, unknown> {
 export function jsonLdString(data: unknown): string {
   return JSON.stringify(data).replace(/</g, '\\u003c');
 }
+
+/** A page's trail (D111), as search engines read breadcrumbs: Home, the section, the page. */
+export function breadcrumbJsonLd(
+  trail: readonly { href: string; label: string }[],
+  current: { href: string; label: string },
+): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [...trail, current].map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.label,
+      item: canonicalUrl(item.href),
+    })),
+  };
+}

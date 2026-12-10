@@ -176,6 +176,39 @@ export const buildSchema = <T extends z.ZodType>(image: ImageValidator<T>) =>
     themes: z.array(z.string()).default([]),
     /** D107: shown at the top of /builds with its demo button. At most one build is featured. */
     featured: z.boolean().default(false),
+    /*
+     * The project passport (D111, src/lib/passport.ts), the card at the top of the build page.
+     * Its Role and Status are the datasheet's rows of those names, shown there and not repeated
+     * in the datasheet; its years are `when`. Every field below is left out where facts.md has
+     * nothing for it (a TODO(jimmy) comment in the file says what is missing).
+     */
+    /** What the build was for, as a question in facts.md's words (§7, or its research section). */
+    question: z
+      .string()
+      .min(1)
+      .refine((text) => text.endsWith('?'), { error: 'The passport’s question ends with “?”' })
+      .optional(),
+    /** The peer-reviewed papers facts.md ties the build to, by their id in publications.yaml. */
+    papers: z.array(z.string().regex(/^[a-z0-9-]+$/)).default([]),
+    /**
+     * Daily notes (by date) and blog posts (by folder name) about this build, and only those
+     * whose subject is the build.
+     */
+    notes: z
+      .array(
+        z.string().regex(/^\d{4}-\d{2}-\d{2}(?:-[a-z0-9]+(?:-[a-z0-9]+)*)?$/, {
+          error: 'A note’s date (YYYY-MM-DD) or a blog post’s folder name',
+        }),
+      )
+      .default([]),
+    /** D104: the build this one was split from, by its id (the spatial reading: LociVision). */
+    partOf: z
+      .string()
+      .regex(/^[a-z0-9-]+$/)
+      .optional(),
+    /** D111: when the page's own words were last revised (YYYY-MM-DD), shown as "Updated
+     *  December 2026". Set by hand with a revision of substance, never for a formatting pass. */
+    updated: isoDay.optional(),
     facts: factsRefs,
     /** Hidden until the missing facts arrive (TODO(jimmy) in the file). */
     draft: z.boolean().default(false),
@@ -369,7 +402,8 @@ export const blogSchema = z
     error: 'Only a post written for this site is the full version of a daily note',
   });
 
-/** Homepage word-cloud groups, named after the planned portals (SITE_PLAN §4). */
+/** Keyword-index groups (once the homepage word cloud's), named after the planned portals
+ *  (SITE_PLAN §4). */
 export const WORD_GROUPS = ['ask', 'hands', 'life'] as const;
 export const WORD_GROUP_LABELS: Record<(typeof WORD_GROUPS)[number], string> = {
   ask: 'Research',
@@ -377,13 +411,21 @@ export const WORD_GROUP_LABELS: Record<(typeof WORD_GROUPS)[number], string> = {
   life: 'Teaching and life',
 };
 
-/** Homepage word cloud (content/wordcloud.yaml). */
+/** The keyword index on the research overview (content/wordcloud.yaml; D111). */
 export const wordSchema = z.object({
   text: z.string().min(1).max(40),
   weight: z.number().int().min(1).max(5),
   portal: z.enum(WORD_GROUPS),
   /** A page on this site. */
   link: z.string().regex(/^\/(?:[a-z0-9-]+\/)*$/, { error: 'Use a site path like /research/' }),
+  /** The research map's cell the word belongs to (src/data/research-map.ts), as
+   *  <column>-<row>; the keyword then links to that cell. */
+  cell: z
+    .string()
+    .regex(/^(?:ask|records|body|places)-(?:rely|accuracy|privacy|teachers)$/, {
+      error: 'Use a research-map cell like records-accuracy',
+    })
+    .optional(),
   /** At most 15 words; true per facts.md. */
   blurb: z
     .string()

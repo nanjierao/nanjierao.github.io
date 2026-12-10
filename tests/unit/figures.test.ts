@@ -1,5 +1,6 @@
-// Figures and the homepage word cloud: every number they show must be in content/facts.md, the
-// parts of each bar must add up, and every word must link to a page that exists today.
+// Figures and the keyword index (once the homepage word cloud): every number they show must be in
+// content/facts.md, the parts of each bar must add up, and every word must link to a page that
+// exists today, and to a cell of the research map where it names one (D111).
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -19,6 +20,7 @@ import {
   type SplitRow,
 } from '../../src/data/figures.ts';
 import { TIMELINE } from '../../src/data/cv.ts';
+import { MAP_CELLS, isMapCell, nodesIn, type MapCell } from '../../src/data/research-map.ts';
 import { isListedPublication } from '../../src/lib/visibility.ts';
 
 const ROOT = join(import.meta.dirname, '..', '..');
@@ -188,7 +190,7 @@ describe('CV timeline (src/data/cv.ts)', () => {
   });
 });
 
-describe('homepage word cloud (content/wordcloud.yaml)', () => {
+describe('keyword index, once the word cloud (content/wordcloud.yaml)', () => {
   const raw = parseYaml(readFileSync(join(ROOT, 'content', 'wordcloud.yaml'), 'utf8')) as {
     words: unknown[];
   };
@@ -241,5 +243,27 @@ describe('homepage word cloud (content/wordcloud.yaml)', () => {
       );
       expectInFacts(word.blurb, word.text);
     }
+  });
+
+  it('gives a map cell only where the research map has that cell, with items in it (D111)', () => {
+    const cells = words.filter((word) => word.cell !== undefined);
+    expect(cells.length).toBeGreaterThan(0);
+    for (const word of cells) {
+      expect(isMapCell(word.cell!), `${word.text} → ${word.cell}`).toBe(true);
+      expect(MAP_CELLS, word.text).toContain(word.cell);
+      expect(nodesIn(word.cell as MapCell).length, `${word.text} → ${word.cell}`).toBeGreaterThan(
+        0,
+      );
+    }
+    // A cell that is not on the map is refused when the content is loaded.
+    expect(() =>
+      wordSchema.parse({
+        text: 'x',
+        weight: 1,
+        portal: 'ask',
+        link: '/research/',
+        cell: 'records',
+      }),
+    ).toThrow();
   });
 });

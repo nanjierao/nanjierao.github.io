@@ -54,6 +54,19 @@ export async function getThemesByContext(): Promise<
   }));
 }
 
+/** The research section's pages in reading order (D111): the topics as /research/ lists them,
+ *  then the experiments. Previous and Next on each follow it. */
+export async function getResearchPages(): Promise<Array<{ href: string; label: string }>> {
+  const { HREF, TITLE } = await import('../data/experiments.ts');
+  return [
+    ...(await getThemes()).map((theme) => ({
+      href: `/research/${theme.id}/`,
+      label: theme.data.title,
+    })),
+    { href: HREF, label: TITLE },
+  ];
+}
+
 /** Studies that are still running (D69), listed after the three contexts. */
 export async function getOngoingThemes(): Promise<Theme[]> {
   return (await getThemes()).filter((theme) => theme.data.status === 'ongoing');

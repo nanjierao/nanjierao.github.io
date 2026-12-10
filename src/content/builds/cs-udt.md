@@ -20,6 +20,10 @@ areas: [ai, web]
 links:
   - { label: Open the demo, href: /demos/csudt/ }
 themes: [civic-digital-twins]
+# D111: the paper is facts.md §6 [10] (§5.3: the prototype is part of it).
+papers: [dtrue-2026-csudt-framework]
+# TODO(jimmy): passport (D111): question for cs-udt, my role and status.
+# facts.md has nothing to quote for them, so the passport leaves them out.
 facts: ['5.3', '7']
 # Coauthored (D46): authors as the DTRUE 2026 certificate gives them (facts.md §6 [10]).
 # TODO(jimmy): screenshots of the demo (facts.md §7 media); S4 adds the explainer and preview image.

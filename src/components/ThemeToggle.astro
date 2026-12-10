@@ -74,16 +74,4 @@
   .theme-toggle:hover {
     border-color: var(--color-text);
   }
-
-  /* Icon only where the header's first row is short of room (Header.astro, D95). */
-  @media (min-width: 61.001rem) and (max-width: 69rem), (max-width: 40rem) {
-    .theme-toggle__label {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-    }
-  }
 </style>
