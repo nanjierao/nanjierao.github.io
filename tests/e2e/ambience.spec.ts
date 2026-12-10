@@ -115,7 +115,8 @@ async function overlaps(page: Page): Promise<string[]> {
       const data = (node as Text).data.trim();
       const el = node.parentElement;
       if (!data || !el || el.closest('.amb-art, script, style, dialog')) continue;
-      // Text clipped to nothing, such as the word cloud's blurbs for screen readers, is not seen.
+      // Text clipped to nothing, such as the research map's cell names for screen readers, is
+      // not seen.
       let clipped = false;
       for (let a: Element | null = el; a && a !== document.body; a = a.parentElement) {
         const style = getComputedStyle(a);
@@ -1693,11 +1694,6 @@ test.describe('accessibility with the art (D80)', () => {
         await page.emulateMedia({ colorScheme: scheme });
         for (const path of ['/', '/research/', '/publications/']) {
           await page.goto(path);
-          await page.waitForFunction(() => {
-            const cloud = document.querySelector('[data-wordcloud]');
-            const box = cloud?.querySelector<HTMLElement>('[data-cloud]');
-            return !box || box.clientWidth < 600 || cloud!.classList.contains('is-cloud');
-          });
           await page.waitForTimeout(1200);
           const axe = () =>
             new AxeBuilder({ page })

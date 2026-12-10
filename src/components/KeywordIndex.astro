@@ -1,0 +1,263 @@
+---
+// The keyword index on the research overview (D110; content/wordcloud.yaml), in place of the
+// word cloud (D03, D04, D60, D91): the same words, as links in three headed lists. A word that
+// belongs to one cell of the research map (its `cell`) goes to that cell, and pointing at it or
+// focusing it outlines the cell; the others go to their page. Every word is at least a 32 px
+// target, with room between them (WCAG 2.5.8). A word's sentence (its blurb) is its link's
+// description for screen readers (from a hidden element, so it is not read twice when a screen
+// reader reads the list); pointing at or focusing a word shows it under the index; and
+// the list after the index gives every word with its sentence and a link to its page, so
+// nothing needs a pointer. Without JavaScript the lists and that list are all there.
+import { getCollection } from 'astro:content';
+import { WORD_GROUPS, WORD_GROUP_LABELS } from '../content/schemas.ts';
+import { cellAnchor, cellLabel, isMapCell } from '../data/research-map.ts';
+
+// In the order content/wordcloud.yaml gives them: its loader numbers them word-1, word-2, …,
+// and the collection does not keep that order by itself.
+const order = (id: string) => Number(id.replace(/^word-/, ''));
+const words = (await getCollection('words'))
+  .sort((a, b) => order(a.id) - order(b.id))
+  .map((entry) => entry.data);
+for (const word of words) {
+  if (word.cell && !isMapCell(word.cell))
+    throw new Error(`Keyword "${word.text}": no map cell ${word.cell}`);
+}
+
+const groups = WORD_GROUPS.map((group) => ({
+  group,
+  label: WORD_GROUP_LABELS[group],
+  words: words
+    .filter((word) => word.portal === group)
+    .map((word, index) => {
+      const cell = word.cell && isMapCell(word.cell) ? word.cell : undefined;
+      // Every row of the map is a question, so the cell's name ends the sentence.
+      const where = cell ? `On the map: ${cellLabel(cell, ', ')}` : undefined;
+      const description = [word.blurb, where].filter(Boolean).join(' ');
+      return {
+        ...word,
+        id: `kw-${group}-${index}`,
+        href: cell ? `#${cellAnchor(cell)}` : word.link,
+        cell,
+        description,
+      };
+    }),
+}));
+const HINT = 'Point at or focus a keyword to read about it.';
+---
+
+<section class="kw" id="keyword-index" aria-labelledby="topics-heading" data-keywords>
+  {/* The heading keeps the id of the "Topics" word cloud it replaces, so old links land here. */}
+  <h2 id="topics-heading">Keyword index</h2>
+  <p class="prose">
+    The topics of my work. A keyword marked with a small grid opens its cell of the map above; the
+    others open their page. The list after the index gives each keyword’s sentence and page.
+  </p>
+  <div class="kw__groups">
+    {groups.map(({ label, words: list }) => (
+      <div class="kw__group">
+        <h3 class="kw__group-title">{label}</h3>
+        <ul class="kw__list">
+          {list.map((word) => (
+            <li>
+              <a
+                class:list={['kw__pill', { 'kw__pill--map': word.cell }]}
+                href={word.href}
+                aria-describedby={word.description ? word.id : undefined}
+                data-text={word.text}
+                data-cell={word.cell}
+                data-weight={word.weight}
+              >
+                {word.cell && (
+                  <svg class="kw__grid" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+                    <path d="M1 1h4v4H1ZM7 1h4v4H7ZM1 7h4v4H1ZM7 7h4v4H7Z" />
+                  </svg>
+                )}
+                {word.text}
+              </a>
+              {word.description && (
+                <span id={word.id} data-blurb hidden>
+                  {word.description}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+  <p class="kw__detail" aria-hidden="true" data-detail data-hint={HINT} data-js-only>
+    {HINT}
+  </p>
+  <details class="kw__all">
+    <summary>Every keyword, with its sentence and its page</summary>
+    {groups.map(({ group, label, words: list }) => (
+      <div class="kw__all-group">
+        <p class="kw__all-title" id={`kw-all-${group}`}>
+          {label}
+        </p>
+        <ul class="kw__all-list" aria-labelledby={`kw-all-${group}`}>
+          {list.map((word) => (
+            <li>
+              <a href={word.link}>{word.text}</a>
+              {word.blurb && <>: {word.blurb}</>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </details>
+</section>
+
+<script is:inline>
+  // If the index's script has not started after a few seconds (blocked, or it failed to load),
+  // take away the line that promises text on pointing.
+  setTimeout(function () {
+    const index = document.querySelector('[data-keywords]');
+    if (index && !index.hasAttribute('data-enhanced')) index.setAttribute('data-failed', '');
+  }, 4000);
+</script>
+
+<script>
+  import '../scripts/keyword-index.ts';
+</script>
+
+<style>
+  .kw {
+    scroll-margin-top: var(--space-4);
+  }
+
+  /* The line under the index shows a keyword's sentence on pointing or focus, so it is there
+     only where scripts run (the .js class, set before first paint, so nothing moves). */
+  :root:not(.js) .kw [data-js-only],
+  .kw[data-failed] [data-js-only] {
+    display: none !important;
+  }
+
+  .kw__groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-2) var(--space-6);
+    margin: var(--space-4) 0 0;
+  }
+
+  .kw__group-title {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    font-weight: 650;
+    color: var(--color-text-muted);
+  }
+
+  /* Pills that wrap: each a 32 px target or more, 8 px apart (WCAG 2.5.8). */
+  .kw__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-4);
+    padding: 0;
+    list-style: none;
+  }
+
+  .kw__list li {
+    margin: 0;
+    max-width: 100%;
+  }
+
+  /* A phrase wider than the column (a 320 px phone, text at 200%) wraps inside its pill, so the
+     page never scrolls sideways (WCAG 1.4.10). */
+  .kw__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 2rem;
+    max-width: 100%;
+    padding: 0.2rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .kw__pill[data-weight='4'],
+  .kw__pill[data-weight='5'] {
+    font-weight: 600;
+  }
+
+  .kw__pill:hover {
+    border-color: var(--color-text);
+    background: var(--color-surface);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .kw__grid {
+    flex: none;
+    width: 0.75rem;
+    height: 0.75rem;
+    fill: var(--color-link);
+  }
+
+  /* Touch screens open the link on tap, so there is no text to show on pointing. */
+  @media (hover: none) {
+    .kw__detail[data-detail] {
+      display: none;
+    }
+  }
+
+  .kw__detail {
+    min-height: 3em;
+    max-width: var(--measure);
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .kw__detail :global(strong) {
+    color: var(--color-text);
+  }
+
+  .kw__all {
+    max-width: var(--measure);
+    margin: 0 0 var(--space-4);
+  }
+
+  .kw__all summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    color: var(--color-link);
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .kw__all summary:hover {
+    color: var(--color-link-hover);
+    text-decoration: underline;
+  }
+
+  .kw__all-title {
+    margin: var(--space-3) 0 var(--space-1);
+    font-size: var(--text-sm);
+    font-weight: 650;
+    color: var(--color-text-muted);
+  }
+
+  .kw__all-list {
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+
+  .kw__all-list li + li {
+    margin-top: var(--space-1);
+  }
+
+  @media (forced-colors: active) {
+    .kw__grid {
+      fill: LinkText;
+    }
+  }
+</style>
