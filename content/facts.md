@@ -1151,7 +1151,9 @@ the words the site uses:
   that pairs classical Chinese texts on the home (feng shui) with environmental psychology and
   HCI research; photo readings and spatial readings together, 10 per hour per IP address (on
   the home page, 10 photos per hour per IP address); past the limit, or after "Not now", a
-  sample result; before the first photo, a one-time notice; the model, claude-sonnet-5-5, for
+  sample result; before a photo is sent, a notice, not shown again in that tab once the visitor
+  agrees (until Dec 11, 2026 the site said "a one-time notice"; see "Observed in the public
+  demo" below); the model, claude-sonnet-5-5, for
   live readings and the photo records and readings made in advance (the sample notes import made
   in advance names claude-opus-5-5: see "Observed in the public demo" below); the FastAPI and
   SQLite backend in the browser via Pyodide, with only the live readings through the Worker (the
@@ -1188,7 +1190,9 @@ the words the site uses:
   reported them on Dec 1, 2026, say the same of training, and that by default it deletes API
   inputs and outputs within 30 days of receipt (longer for inputs flagged under its Usage
   Policy). The build page's Privacy line says this in plain words; /privacy covers this site
-  only, and the live version runs elsewhere.
+  only, and the live version runs elsewhere. (Since Dec 11, 2026, /privacy also names the
+  Worker's host and what a photo sent there does, under "What third parties see", on Jimmy's
+  word of that day: "改掉对不上的说明".)
 - Confirmed for the version of Dec 4, 2026 (Jimmy, that day; D101): the Worker and KV keep no
   photos and no readings, only the hashed counts for an hour; before the first photo the visitor
   sees a one-time notice; a photo goes through the Worker to the Claude API; Anthropic then
@@ -1417,6 +1421,11 @@ the words the site uses:
     click on one of a reading's cards outlines the cells of the photo it is about. The second
     sample photo has no reading made in advance ("This photo has no reading yet." and "Read this
     photo"): reading it is a live send, within the hourly limit.
+  - The notice before a photo is sent, in both demos (the spatial reading's ends "Asked once per
+    visit."): agreeing is kept for the tab's session only, in the browser's session storage.
+    After "Not now", in a new tab or after the browser is restarted, the demo asks again. So
+    the "single notice" of Jimmy's words of Dec 4 (单次知情提示) holds within one tab; the site
+    says "once you agree, it does not ask again in that tab".
 
 Lucky's Purple Adventure (D96). Source: Jimmy's request of Dec 3, 2026, relayed from another of
 his sessions, and his answer the same day.
@@ -1442,6 +1451,13 @@ his sessions, and his answer the same day.
   host (lucky-s-purple-adventure.ai.studio, on Google AI Studio) and Google Fonts receive the
   visitor's address with each request, as any host does. /privacy says so (Jimmy, Dec 11, 2026:
   "改掉对不上的说明").
+  - The voice setting is not remembered: after "Story Voice" is turned off, a reload opens the
+    game with the voice on again, and a line goes to `/api/tts` at once. Stars and finished
+    stories are remembered (in the browser's localStorage).
+  - The game keeps each spoken line in the browser (IndexedDB) and asks its server only for
+    lines it does not hold, so a line it has spoken before in that browser is not sent again.
+  - Its host sets a cookie of its own, GAESA, on its responses, which expires 30 days later.
+    (Its value is not recorded here.)
 
 The "Try it" hub's times (/try/, D109). Measured on Dec 11, 2026, by this site's session in an
 audit of the demos: the words each demo shows along its main path, read at 230 words a minute,
