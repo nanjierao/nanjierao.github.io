@@ -179,9 +179,10 @@ export interface ChooseTask {
   sample: string;
   sampleNote: string;
   /**
-   * Ask before revealing (Dec 11, 2026): the legend asks the visitor to guess, the first pick is
-   * the guess, and the scene says whether it matches the study's answer. Later picks show each
-   * option's outcome, as before.
+   * Ask before revealing (Dec 11, 2026): the legend asks the visitor to guess, and "Check my
+   * guess" (or Enter on an option) takes the option picked as the guess, so moving through the
+   * options with the arrow keys guesses nothing. The scene then says whether the guess matches
+   * the study's answer. Later picks show each option's outcome, as before.
    */
   guess?: Guess;
 }
@@ -193,6 +194,13 @@ export interface Guess {
   said: Record<string, string>;
   /** Said where nobody guessed: without JavaScript, and after "Show all". */
   shown: string;
+  /** The options' outcome lines carry the study's numbers, so they wait for the guess. */
+  outcomesAfter: boolean;
+  /**
+   * Every option's count, shown together with the results once the guess is made, the guess
+   * marked in words (the audit's proposal: "the visitor's pick beside the five counts").
+   */
+  counts?: { caption: string; of: number; values: Record<string, number> };
 }
 
 /**
@@ -282,6 +290,10 @@ export const CONTROLS = {
   /** Ends the drawing and keeps the step for the visitor (Dec 11, 2026); "Show all" also fills
    *  in sample answers and opens the results. */
   skipDrawing: 'Skip drawing',
+  /** Takes the option picked as the visitor's guess (Dec 11, 2026). */
+  check: 'Check my guess',
+  /** Beside the count of the option the visitor guessed. */
+  yourGuess: 'your guess',
   showAll: 'Show all',
   /** Under a scene's results: the next scene, by its button's label. */
   next: 'Next scene',
@@ -637,7 +649,8 @@ export const SCENES: Scene[] = [
     },
     task: {
       kind: 'choose',
-      prompt: 'Guess first. Then pick any reason to see how often the study inferred it.',
+      prompt:
+        'Guess first: pick a reason and check your guess. Then pick any reason to see how often the study inferred it.',
       question: 'Which reason do you think was most common?',
       options: [
         {
@@ -685,6 +698,13 @@ export const SCENES: Scene[] = [
           distraction: missedReason('Distraction'),
         },
         shown: 'The study’s answer: Forgot details, 249 of 397 episodes.',
+        // Each reason's line gives its count, so it waits for the guess.
+        outcomesAfter: true,
+        counts: {
+          caption: 'Reasons the study inferred, of 397 episodes',
+          of: 397,
+          values: { forgot: 249, organize: 55, confirm: 49, quality: 37, distraction: 7 },
+        },
       },
     },
     results: [
@@ -973,7 +993,7 @@ export const SCENES: Scene[] = [
     },
     task: {
       kind: 'choose',
-      prompt: 'You are the teacher. Guess first. Then pick any view to see it.',
+      prompt: 'You are the teacher. Pick a view to see it, then check your guess.',
       question: 'Which view do you expect to take in with the least time and effort?',
       options: [
         {
@@ -1004,6 +1024,8 @@ export const SCENES: Scene[] = [
             'Your guess matches the study: the story illustration lowered the mental effort and the time needed, and the mind map did so to a lesser extent.',
         },
         shown: 'The study’s answer: the story illustration, and to a lesser extent the mind map.',
+        // A view's line only describes it, so the visitor may look at each before guessing.
+        outcomesAfter: false,
       },
     },
     results: [
@@ -1197,7 +1219,7 @@ export const SCENES: Scene[] = [
     label: 'Staff room, focus group',
     heading: 'What teachers draw on to make a lesson relevant',
     badge: 'Synthetic sample',
-    alt: 'Line drawing: teachers sit around a table in a staff room and talk, with a lesson plan in the middle. Three speech bubbles above them hold a clock, a running figure and a map pin; the bubble of the kind of context picked is highlighted.',
+    alt: 'Line drawing: teachers sit around a table in a staff room and talk, with a lesson plan in the middle. Three speech bubbles above them hold a clock, a running figure and a map pin; the bubbles of the kinds the examples are sorted into are highlighted.',
     steps: [
       { line: 'A staff room after school.', draw: 0 },
       { line: 'Teachers meet in a focus group, with a lesson plan on the table.', draw: 1 },
@@ -1244,7 +1266,7 @@ export const SCENES: Scene[] = [
         { value: 'activity', label: 'Activity' },
         { value: 'location', label: 'Location' },
       ],
-      tally: 'You sorted {n} of {total} as each example was written.',
+      tally: 'You sorted {n} of {total} into the kind it was written for.',
       written: 'Written for:',
       sampleNote: 'Samples are shown where you gave no answer.',
     },

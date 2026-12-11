@@ -109,6 +109,12 @@ function longest(template: string, total: number): string {
     .replace('{pct}', '100%');
 }
 
+/** A count's share of the whole, for the length of its bar (a style the stylesheet reads). */
+function barStyle(counts: { of: number; values: Record<string, number> }, value: string): string {
+  const share = (counts.values[value] ?? 0) / counts.of;
+  return `--share: ${share.toFixed(4)}`;
+}
+
 /** The scene after each one, for its "Next scene" button; the last leads back to the first. */
 const nextOf = new Map(
   scenes.map((scene, index) => [scene.id, scenes[(index + 1) % scenes.length]!]),
@@ -207,6 +213,8 @@ const lastId = scenes.at(-1)!.id;
     const pick = task.kind === 'choose' ? task : task.kind === 'find' ? task.find : undefined;
     /** A pick that asks for a guess first (Dec 11, 2026). */
     const guess = task.kind === 'choose' ? task.guess : undefined;
+    /** Every option's count, shown with the results once the guess is made (Dec 11, 2026). */
+    const counts = guess?.counts;
     const next = nextOf.get(scene.id)!;
     return (
       <div
@@ -221,6 +229,7 @@ const lastId = scenes.at(-1)!.id;
         data-count={task.kind === 'toggle' ? task.channels.length : undefined}
         data-choice={sampleChoice(scene)}
         data-guess={guess ? 'shown' : undefined}
+        data-outcomes-after={guess?.outcomesAfter ? '' : undefined}
       >
         <div class="sk__head">
           <SceneHeading class="sk__heading" id={`sk-${scene.id}`}>
@@ -558,6 +567,14 @@ const lastId = scenes.at(-1)!.id;
                   </fieldset>
                   {guess && (
                     <div class="sk__verdict sk__stack">
+                      {/* Before the guess, in the answer's place: the button that makes the option
+                          picked the guess. Moving through the options guesses nothing, so the
+                          arrow keys can reach every option first (Dec 11, 2026). */}
+                      <p class="sk__when sk__check" data-when="none">
+                        <button type="button" class="sk__btn" data-check aria-disabled="true">
+                          {CONTROLS.check}
+                        </button>
+                      </p>
                       {pick.options.map((option) => (
                         <p class="sk__when" data-when={option.value}>
                           {guess.said[option.value]}
@@ -608,6 +625,26 @@ const lastId = scenes.at(-1)!.id;
             {scene.locked}
           </p>
           <div class="sk__results">
+            {counts && pick && (
+              <figure class="sk__counts">
+                <figcaption class="sk__counts-title">{counts.caption}</figcaption>
+                <ol class="sk__count-list">
+                  {pick.options.map((option) => (
+                    <li class="sk__count" data-count-for={option.value}>
+                      <span class="sk__count-name">{option.label}</span>{' '}
+                      <span class="sk__count-n">{counts.values[option.value]}</span>{' '}
+                      {/* Marked in words, not color alone; it holds its room in every row. */}
+                      <span class="sk__count-guess">({CONTROLS.yourGuess})</span>
+                      <span
+                        class="sk__count-bar"
+                        aria-hidden="true"
+                        style={barStyle(counts, option.value)}
+                      />
+                    </li>
+                  ))}
+                </ol>
+              </figure>
+            )}
             {scene.results.map((result) => (
               <p class="sk__result">
                 {result.big && <b class="sk__big">{result.big}</b>} <span>{result.text}</span>
@@ -1878,6 +1915,109 @@ const lastId = scenes.at(-1)!.id;
 
   .sk__verdict + .sk__status {
     margin-top: var(--space-2);
+  }
+
+  /* "Check my guess" holds the answer's place until the guess is made. It is a control, not the
+     study speaking, so it has no rule; until an option is picked it is dimmed, and pressing it
+     takes the focus to the options. */
+  .sk__verdict > .sk__check {
+    padding-left: 0;
+    border-left: 0;
+    font-weight: inherit;
+  }
+
+  .sk__check [aria-disabled='true'] {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  /* Where an option's line gives the study's number away, it waits for the guess. */
+  :root.js .sk:not([data-failed]) .sk__scene[data-outcomes-after][data-guess='none'] .sk__status {
+    visibility: hidden;
+  }
+
+  /* Every option's count, with the results once the guess is made (Dec 11, 2026): values
+     printed, bars on one scale from zero, and the visitor's guess marked in words. It takes the
+     results' whole width: a reason to a line where there is room, else its bar under it. */
+  .sk__counts {
+    grid-column: 1 / -1;
+    container-type: inline-size;
+    margin: 0;
+    padding-left: var(--space-3);
+    border-left: 3px solid var(--color-sketch-yes);
+    font-size: var(--text-sm);
+  }
+
+  .sk__counts-title {
+    margin: 0 0 var(--space-1);
+    font-weight: 600;
+  }
+
+  /* Held to a reading width, so the mark of the guess stays beside its bar. */
+  .sk__count-list {
+    display: grid;
+    gap: var(--space-1);
+    max-width: 44rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sk__count {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    column-gap: 0.35em;
+    align-items: baseline;
+  }
+
+  .sk__count-n {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The mark of the guess holds its room in every row, so no row moves when it shows. */
+  .sk__count-guess {
+    visibility: hidden;
+    font-weight: 600;
+  }
+
+  .sk__count.is-chosen .sk__count-guess {
+    visibility: inherit;
+  }
+
+  /* A border, not a background, so the bar stays in forced colors. */
+  .sk__count-bar {
+    display: block;
+    grid-column: 1 / -1;
+    width: max(2px, calc(var(--share) * 100%));
+    margin-top: 2px;
+    border-top: 6px solid var(--color-ink);
+  }
+
+  @container (min-width: 34rem) {
+    .sk__count {
+      grid-template-columns: 12rem 3.5ch minmax(0, 1fr) 6.5rem;
+      column-gap: var(--space-2);
+      align-items: center;
+    }
+
+    .sk__count-name {
+      grid-area: 1 / 1;
+    }
+
+    .sk__count-n {
+      grid-area: 1 / 2;
+      text-align: end;
+    }
+
+    .sk__count-bar {
+      grid-area: 1 / 3;
+      margin-top: 0;
+    }
+
+    .sk__count-guess {
+      grid-area: 1 / 4;
+    }
   }
 
   .sk__sample-note {

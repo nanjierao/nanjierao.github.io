@@ -12,13 +12,20 @@
 // Since Dec 11, 2026 the results follow the visitor (Jimmy: "让结果跟着访客变"): a scene may ask
 // for a guess before it shows the study's answer, or for a sorting, and says whether the
 // visitor's matched; the address follows the open scene; a tile shows when its step is done.
+// A guess is made with "Check my guess" (or Enter on an option), never by moving through the
+// options, so the keyboard and a screen reader can reach every option before guessing.
 import { TIMING } from './sketch-timing.ts';
 
 const STOP = Symbol('stop');
 const SVG_NS = 'http://www.w3.org/2000/svg';
 /** The share of the first drawing that must be in the window for it to start by itself
- *  (D79 waited for half; Dec 11, 2026: earlier, so the first screen is not blank paper). */
+ *  (D79 waited for half; Dec 11, 2026: earlier, so the first screen is not blank paper)... */
 const START_AT = 0.2;
+/** ...or this height of it, in CSS pixels, whichever comes first: on a wide, short laptop
+ *  window (1366 x 768) the home page's first screen shows less than a fifth under the tiles,
+ *  but enough to see the drawing begin. A thinner strip still waits as blank paper, rather
+ *  than draw almost all of it below the window's edge (D79). */
+const START_PX = 60;
 
 type Kind = 'answer' | 'judge' | 'turn' | 'toggle' | 'choose' | 'find' | 'sort';
 
@@ -393,10 +400,19 @@ function init(root: HTMLElement): void {
       line.classList.toggle('is-chosen', picked.has(line.dataset.when ?? ''));
   }
 
-  /** A guess: the line that answers it ("shown" where nobody guessed), and no other. */
+  /**
+   * A guess: the line that answers it ("shown" where nobody guessed, "none" for the button that
+   * makes the guess), and no other; the guess beside its count; and the button dimmed until an
+   * option is picked.
+   */
   function applyGuess(scene: HTMLElement): void {
     for (const line of all<HTMLElement>(scene, '.sk__verdict [data-when]'))
       line.classList.toggle('is-chosen', line.dataset.when === scene.dataset.guess);
+    for (const row of all<HTMLElement>(scene, '[data-count-for]'))
+      row.classList.toggle('is-chosen', row.dataset.countFor === scene.dataset.guess);
+    scene
+      .querySelector('[data-check]')
+      ?.setAttribute('aria-disabled', String((scene.dataset.choice ?? 'none') === 'none'));
   }
 
   /** The home scene: once the review is done, what it says of the proposal it knows is wrong. */
@@ -643,16 +659,16 @@ function init(root: HTMLElement): void {
     } else if (kind(scene) === 'choose') {
       scene.dataset.choice = input.value;
       scene.removeAttribute('data-sampled');
-      // The first pick of a scene that asks for a guess is the guess (Dec 11, 2026).
-      if (scene.dataset.guess === 'none') scene.dataset.guess = input.value;
       applyChoice(scene);
-      applyGuess(scene);
-      const firstTime = completeTask(scene);
-      sayStep(
-        scene,
-        firstTime ? '.sk__verdict .sk__when, .sk__status .sk__when' : '.sk__status .sk__when',
-        firstTime,
-      );
+      if (scene.dataset.guess === 'none') {
+        // Not the guess yet: the drawing follows the option, and its line where it gives no
+        // number away; "Check my guess" makes it the guess (Dec 11, 2026).
+        applyGuess(scene);
+        const line = visibleText(scene, '.sk__status .sk__when').trim();
+        if (line) say(line);
+        return;
+      }
+      sayStep(scene, '.sk__status .sk__when', completeTask(scene));
     } else if (kind(scene) === 'find') {
       // Two steps (D94): a pick, and a mark for each proposal. The results come once both are
       // done; until then, each answer is read out on its own.
@@ -680,6 +696,29 @@ function init(root: HTMLElement): void {
     }
   }
 
+  /**
+   * "Check my guess", or Enter on an option: the option picked is the guess, and the scene says
+   * whether it matches the study's answer. With nothing picked, the options take the focus.
+   */
+  function checkGuess(scene: HTMLElement): void {
+    if (scene.dataset.guess !== 'none') return;
+    const options = all<HTMLInputElement>(scene, '.sk__pick input');
+    const picked = options.find((input) => input.checked);
+    if (!picked) {
+      options[0]?.focus();
+      return;
+    }
+    if (scene.dataset.state === 'playing') finish(scene);
+    scene.dataset.choice = picked.value;
+    scene.dataset.guess = picked.value;
+    applyChoice(scene);
+    applyGuess(scene);
+    sayStep(scene, '.sk__verdict .sk__when, .sk__status .sk__when', completeTask(scene));
+    // The button gives way to the answer: the option guessed keeps the focus, so the arrow keys
+    // go on to the other options and their counts.
+    picked.focus();
+  }
+
   // ------------------------------------------------------------------ moving between scenes
 
   /** The address names the open scene, so a reload or a shared link reopens it (Dec 11, 2026).
@@ -701,21 +740,35 @@ function init(root: HTMLElement): void {
   /**
    * Brings a scene to the top of the window: with the scene buttons, where they fit in the window
    * with the drawing (D79); in one column, from the row of Replay, Skip drawing and Show all.
+   * Says whether the buttons are in the window afterwards.
    */
-  function bring(scene: HTMLElement, behavior: ScrollBehavior): void {
+  function bring(scene: HTMLElement, behavior: ScrollBehavior): boolean {
     const svg = svgOf(scene);
     const heading = scene.querySelector<HTMLElement>('.sk__heading');
     const tabs = root.querySelector<HTMLElement>('.sk__tabs');
     const ctl = root.querySelector<HTMLElement>('.sk__ctl');
-    if (!svg || !heading) return;
+    if (!svg || !heading) return false;
     const gap = 16;
     let top = heading.getBoundingClientRect().top - gap;
+    let withTabs = false;
     if (narrow.matches && ctl) top = ctl.getBoundingClientRect().top - gap / 2;
     else if (tabs) {
       const above = tabs.getBoundingClientRect().top;
-      if (svg.getBoundingClientRect().bottom - above + gap <= window.innerHeight) top = above - gap;
+      if (svg.getBoundingClientRect().bottom - above + gap <= window.innerHeight) {
+        top = above - gap;
+        withTabs = true;
+      }
     }
     window.scrollTo({ top: Math.max(0, window.scrollY + top), behavior });
+    return withTabs;
+  }
+
+  /** The scene's heading takes the focus, without moving the page (bring() has placed it). */
+  function focusHeading(scene: HTMLElement): void {
+    const heading = scene.querySelector<HTMLElement>('.sk__heading');
+    if (!heading) return;
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
   }
 
   /** The first control of a scene's step that the visitor can reach. */
@@ -763,9 +816,12 @@ function init(root: HTMLElement): void {
       if (!scene) return;
       select(scene);
       remember(scene);
-      // In one column the scene may start a screen below its button: bring it up (Dec 11, 2026).
+      // In one column the scene may start a screen below its button: a tap or a click brings it
+      // up (Dec 11, 2026). From the keyboard (no click count) the page stays, so the focused
+      // button stays in the window; the scene is the next stop down.
       const box = svgOf(scene)?.getBoundingClientRect();
-      if (narrow.matches && box && (box.top < 0 || box.bottom > window.innerHeight))
+      const pointer = (event as MouseEvent).detail > 0;
+      if (pointer && narrow.matches && box && (box.top < 0 || box.bottom > window.innerHeight))
         bring(scene, motion());
       return;
     }
@@ -775,9 +831,11 @@ function init(root: HTMLElement): void {
       if (!scene) return;
       select(scene);
       remember(scene);
-      bring(scene, motion());
-      // The button pressed is gone with its scene; the focus goes to the new scene's button.
-      tabOf(scene)?.focus({ preventScroll: true });
+      // The button pressed is gone with its scene. The focus goes to the new scene's button where
+      // the buttons are in the window with it, else to its heading (in one column the buttons
+      // are a screen above), so it never sits outside the window.
+      if (bring(scene, motion())) tabOf(scene)?.focus({ preventScroll: true });
+      else focusHeading(scene);
       return;
     }
     if (target?.closest('[data-replay]')) {
@@ -792,11 +850,20 @@ function init(root: HTMLElement): void {
     }
     if (target?.closest('[data-skip]')) {
       if (current.dataset.state !== 'playing') return;
+      const had = document.activeElement;
       finish(current);
       say(visibleText(current, '.sk__prompt'));
-      // The button gives way to the prompt now that nothing draws. From the keyboard (no
-      // pointer, so no click count), the step's first control takes the focus.
-      if ((event as MouseEvent).detail === 0) firstControl(current)?.focus();
+      // The button gives way to the prompt now that nothing draws, and would take the focus
+      // with it: the step's first control takes it. A click or a tap leaves the page where it
+      // is; from the keyboard the control comes into the window.
+      if (!had || had === document.body || had.closest('[data-skip]'))
+        firstControl(current)?.focus({ preventScroll: (event as MouseEvent).detail > 0 });
+      return;
+    }
+    const check = target?.closest<HTMLElement>('[data-check]');
+    if (check) {
+      const scene = check.closest<HTMLElement>('[data-scene]');
+      if (scene) checkGuess(scene);
       return;
     }
     if (target?.closest('[data-show-all]')) {
@@ -828,10 +895,26 @@ function init(root: HTMLElement): void {
   });
 
   root.addEventListener('keydown', (event) => {
+    const target = event.target as Element | null;
+    // Enter on an option of a scene that asks for a guess makes it the guess, as the button does.
+    if (event.key === 'Enter' && target instanceof HTMLInputElement && target.type === 'radio') {
+      const scene = target.closest<HTMLElement>('[data-scene]');
+      if (scene?.dataset.guess === 'none' && target.closest('.sk__pick')) {
+        event.preventDefault();
+        if (!target.checked) {
+          target.checked = true;
+          answer(target);
+        }
+        checkGuess(scene);
+      }
+      return;
+    }
     if (event.key !== 'Tab' || event.shiftKey || current.dataset.state !== 'playing') return;
-    // A scene's own controls are out of reach while it draws, so Tab from the last button would
-    // jump past the scene. The drawing ends instead, and the step takes the focus.
-    if ((event.target as Element | null)?.closest('[data-show-all]')) finish(current);
+    // A scene's own controls are out of reach while it draws, so Tab from the last button, or
+    // from the heading that "Next scene" focuses, would jump past the scene. The drawing ends
+    // instead, and the step takes the focus.
+    if (target?.closest('[data-show-all]') || target === current.querySelector('.sk__heading'))
+      finish(current);
   });
 
   window.addEventListener('pageshow', syncInputs);
@@ -847,17 +930,23 @@ function init(root: HTMLElement): void {
   seen.add(first);
 
   if (!reduce.matches && 'IntersectionObserver' in window) {
-    // The first scene waits as blank paper until a fifth of its drawing is in the window, when
-    // the page opens or as it is scrolled to (D79 waited for half; Dec 11, 2026, earlier). The
-    // ratio is checked, not isIntersecting, which is true for any overlap in some browsers.
+    // The first scene waits as blank paper until a fifth of its drawing, or START_PX of it, is in
+    // the window, when the page opens or as it is scrolled to (D79 waited for half; Dec 11,
+    // 2026, earlier). The ratio and the height are checked, not isIntersecting, which is true for
+    // any overlap in some browsers.
     clear(first);
     armed = true;
     new IntersectionObserver(
       (entries) => {
-        if (armed && entries.some((entry) => entry.intersectionRatio >= START_AT))
-          void play(current, false);
+        const shown = entries.some(
+          (entry) =>
+            entry.intersectionRatio >= START_AT ||
+            (entry.intersectionRatio > 0 && entry.intersectionRect.height >= START_PX),
+        );
+        if (armed && shown) void play(current, false);
       },
-      { threshold: START_AT },
+      // Called at every twentieth of the drawing, so the height is checked as it grows.
+      { threshold: Array.from({ length: 11 }, (_, i) => (i * START_AT) / 10) },
     ).observe(svgOf(first) ?? root);
     new IntersectionObserver((entries) => {
       // Scrolled away in the middle of a drawing: show it finished rather than draw unseen.
