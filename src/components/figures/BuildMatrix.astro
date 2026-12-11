@@ -4,8 +4,10 @@
 // text for screen readers; the dot is decoration. Dec 11, 2026: the headers lie flat only when
 // the table's own frame has room for them beside a readable name column (a container query, not
 // the window's width: at 768 to 900 px the names had shrunk to 26 px), and the name column never
-// gets narrower than 7.5rem; where the frame is narrower than that (a 320 px phone) the table
-// scrolls inside its frame, which takes focus so the keyboard can scroll it too.
+// gets narrower than 7.5rem. At ordinary text sizes the area columns give way instead (about
+// 22 px each in a 320 px window), so the table fits its frame at every width from 320 to
+// 1440 px. With larger text (the browser's text size at 200%) the frame can be too narrow; the
+// table then scrolls inside it, and the frame takes focus so the keyboard can scroll it too.
 import { BUILD_AREAS, BUILD_AREA_LABELS } from '../../content/schemas.ts';
 import type { Build } from '../../lib/content.ts';
 
