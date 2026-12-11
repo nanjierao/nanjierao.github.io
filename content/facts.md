@@ -560,7 +560,10 @@ says so.
   the demo audit's proposals: "让结果跟着访客变 - 你说的好，可以照着改" and "把第一次交互提前 -
   这个也需要更多的引导"). Design: the Hands as Narrators and tablet scenes ask for a guess before
   they show the study's answer (the most common reason, §5.4; the study's result, §5.5) and say
-  whether the guess matches; the staff room asks the visitor to sort its three made-up examples
+  whether the guess matches; the guess is made with a "Check my guess" button (or Enter on an
+  option), so moving through the options with the arrow keys guesses nothing; after the guess
+  the Hands as Narrators scene shows the five reasons' counts together (§5.4), the guess marked
+  in words; the staff room asks the visitor to sort its three made-up examples
   into the paper's three kinds of context and counts how many match the kind each was written
   for; the dorm and dining-hall tallies put the visitor's share beside the study's (69.8% and
   56.3%, §5.1); the garage says what saving or discarding the "work gloves", which its own
