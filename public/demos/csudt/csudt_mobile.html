@@ -3,117 +3,148 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
-<meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="theme-color" content="#0e1420"/>
-<title>CS-UDT — Citizen Client (zero install)</title>
+<title>CS-UDT citizen client (zero install, simulated scenario) · Nanjie (Jimmy) Rao</title>
+<meta name="description" content="CS-UDT citizen client: file a flood report in a simulated Hurricane Irma scenario. Reports stay in this browser; the planner dashboard in the same browser counts them."/>
 <style>
   :root{
     --bg:#0e1420; --panel:#161f2e; --panel2:#1c2739; --line:#2a3950;
-    --text:#e8eef7; --muted:#8fa1b8; --accent:#4da3ff; --warn:#ffb347; --bad:#ff5d5d; --good:#43d17c; --purple:#c77dff;
+    --text:#e8eef7; --muted:#9fb0c5; --accent:#4da3ff; --warn:#ffb347; --bad:#ff5d5d; --good:#43d17c; --purple:#c77dff; --you:#ff7ad9;
   }
   *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
-  body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding-bottom:76px;}
-  header{position:sticky; top:0; z-index:5; background:var(--panel); border-bottom:1px solid var(--line); padding:10px 14px; display:flex; align-items:center; gap:10px;}
-  header h1{font-size:15px; font-weight:800;} header h1 span{color:var(--accent);}
-  .hstat{margin-left:auto; display:flex; gap:8px; font-size:12px; font-weight:700;}
-  .hstat b{color:var(--accent);} .hstat .fire{color:var(--warn);}
-  #storm{background:#3a1220; border-bottom:1px solid #5c2233; color:#ffb3b3; font-size:11.5px; font-weight:700; padding:7px 14px;}
-  main{padding:14px; display:flex; flex-direction:column; gap:12px;}
+  body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding-bottom:84px;}
+  a{color:#9fd0ff;}
+  :focus-visible{outline:3px solid #ffd166; outline-offset:2px;}
+  .vh{position:absolute!important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap;}
+  header{background:var(--panel); border-bottom:1px solid var(--line);}
+  .hbar{padding:4px 14px 8px;}
+  .back{display:inline-block; font-size:12px; padding:5px 0; min-height:24px; text-underline-offset:2px;}
+  .hrow{display:flex; align-items:center; gap:10px;}
+  header h1{font-size:15px; font-weight:800;} header h1 span{color:var(--accent);} header h1 small{color:var(--muted); font-size:11px; font-weight:600;}
+  .hstat{margin-left:auto; font-size:13px; font-weight:700;}
+  .hstat b{color:var(--accent);}
+  #storm{background:#3a1220; border-bottom:1px solid #5c2233; color:#ffd0d0; font-size:12px; font-weight:700; padding:7px 14px; line-height:17px;}
+  main{padding:14px; display:flex; flex-direction:column; gap:12px; max-width:640px; margin:0 auto;}
   .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px;}
-  .card h2{font-size:10.5px; text-transform:uppercase; letter-spacing:1.2px; color:var(--muted); margin-bottom:10px; font-weight:800;}
+  .card h2, .card legend, .card .lbl{font-size:11px; text-transform:uppercase; letter-spacing:1.1px; color:var(--muted); margin-bottom:10px; font-weight:800; display:block;}
+  fieldset{border:1px solid var(--line); min-width:0;}
+  legend{float:left; width:100%;}
+  legend + *{clear:both;}
   .big{font-size:40px; font-weight:800; font-variant-numeric:tabular-nums;}
   .unit{color:var(--muted); font-size:14px;}
-  .muted{color:var(--muted); font-size:11.5px; line-height:16px;}
-  .btn{display:block; width:100%; background:var(--accent); color:#04101f; border:none; border-radius:12px; padding:13px; font-size:15px; font-weight:800; cursor:pointer;}
-  .btn.sub{background:var(--panel2); color:var(--text); border:1px solid var(--line); font-weight:600; font-size:13px; padding:10px;}
-  .btn:disabled{opacity:.45;}
+  .muted{color:var(--muted); font-size:12px; line-height:17px;}
+  .intro{border-left:4px solid var(--you); font-size:13.5px; line-height:19px;}
+  .intro strong{color:#ffd1f2;}
+  .btn{display:block; width:100%; background:var(--accent); color:#04101f; border:none; border-radius:12px; padding:13px; font-size:15px; font-weight:800; cursor:pointer; font-family:inherit;}
+  .btn.sub{background:var(--panel2); color:var(--text); border:1px solid var(--line); font-weight:600; font-size:13.5px; padding:11px;}
+  .btn.danger{background:#ffb3b3; color:#3a0a0a;}
+  .row{display:flex; gap:8px;} .row > *{flex:1;}
   .chips{display:flex; flex-wrap:wrap; gap:8px;}
-  .chip{background:var(--panel2); border:1px solid var(--line); border-radius:16px; padding:8px 12px; font-size:13px; color:var(--muted); cursor:pointer;}
-  .chip.on{background:#0d2b4d; border-color:var(--accent); color:#9fd0ff; font-weight:700;}
+  .chip{background:var(--panel2); border:1px solid var(--line); border-radius:16px; padding:8px 12px; font:inherit; font-size:13px; color:var(--text); cursor:pointer; min-height:36px;}
+  .chip[aria-pressed="true"]{background:#0d2b4d; border-color:var(--accent); color:#cfe6ff; font-weight:700;}
+  .chip .ck{display:none;}
+  .chip[aria-pressed="true"] .ck{display:inline;}
   .sevrow{display:flex; gap:8px;}
-  .sev{flex:1; height:38px; border-radius:9px; background:var(--panel2); border:1px solid var(--line); color:var(--text); font-weight:800; cursor:pointer;}
-  .sev.on{background:var(--warn); color:#3a2600; border-color:var(--warn);}
-  .sev.on.hi{background:var(--bad); color:#fff; border-color:var(--bad);}
-  textarea{width:100%; background:var(--panel2); border:1px solid var(--line); border-radius:10px; color:var(--text); padding:11px; min-height:64px; font-size:14px;}
-  select{width:100%; background:var(--panel2); border:1px solid var(--line); border-radius:10px; color:var(--text); padding:11px; font-size:14px;}
+  .sev{flex:1; height:40px; border-radius:9px; background:var(--panel2); border:1px solid var(--line); color:var(--text); font-weight:800; cursor:pointer; font-size:15px; font-family:inherit;}
+  .sev.fill{background:var(--warn); color:#3a2600; border-color:var(--warn);}
+  .sev.fill.hi{background:#ff8080; color:#2a0000; border-color:#ff8080;}
+  .sev[aria-pressed="true"]{text-decoration:underline; text-underline-offset:3px; box-shadow:inset 0 -4px 0 rgba(0,0,0,.35);}
+  textarea, select{width:100%; background:var(--panel2); border:1px solid var(--line); border-radius:10px; color:var(--text); padding:11px; font-size:15px; font-family:inherit;}
+  textarea{min-height:64px;}
+  .rule{display:inline-block; margin-top:8px; font-size:12px; color:#ecd0ff; border:1.5px dotted var(--purple); border-radius:8px; padding:3px 8px;}
   .photo{width:100%; border-radius:10px; max-height:200px; object-fit:cover; display:block;}
-  .filebox{border:1.5px dashed var(--line); border-radius:12px; padding:18px; text-align:center; color:var(--muted); font-size:13px; cursor:pointer;}
-  input[type=file]{display:none;}
+  .filebox{display:block; border:1.5px dashed #51647f; border-radius:12px; padding:16px; text-align:center; color:var(--text); font-size:14px; cursor:pointer;}
+  .filebox .muted{display:block; margin-top:4px;}
+  #photoIn{position:absolute; width:1px; height:1px; opacity:0; overflow:hidden;}
+  #photoIn:focus-visible + .filebox{outline:3px solid #ffd166; outline-offset:2px;}
   .feeditem{display:flex; flex-direction:column; gap:7px;}
-  .fhead{display:flex; align-items:center; gap:8px; font-size:12.5px;}
-  .fuser{font-weight:800;} .ftime{color:#5c6b80; font-size:11px;}
-  .pill{margin-left:auto; font-size:10px; font-weight:800; color:#04101f; border-radius:9px; padding:3px 8px;}
-  .ftxt{font-size:13.5px; line-height:19px; color:#c7d2e0;}
-  .frow{display:flex; align-items:center; gap:8px;}
-  .llm{background:#2a0d3a; color:#e0a8ff; font-size:10px; font-weight:700; border-radius:8px; padding:3px 7px;}
-  .statechip{font-size:10px; font-weight:700; border-radius:8px; padding:3px 7px;}
-  .st1{background:#2a3950; color:#8fa1b8;} .st2{background:#4d3a0d; color:#ffd58a;} .st3{background:#0d3a22; color:#7dffb0;}
-  .pts{margin-left:auto; color:var(--good); font-size:12px; font-weight:800;}
-  .kudos{background:var(--panel2); border:1px solid var(--line); border-radius:10px; color:var(--text); padding:5px 11px; font-size:12.5px; cursor:pointer;}
+  .fhead{display:flex; align-items:center; flex-wrap:wrap; gap:6px 8px; font-size:13px;}
+  .fuser{font-weight:800;} .ftime{color:var(--muted); font-size:12px;}
+  .pill{margin-left:auto; font-size:11px; font-weight:800; color:#04101f; border-radius:9px; padding:3px 8px;}
+  .ftxt{font-size:14px; line-height:20px; color:#d6deea;}
+  .fwhere{font-size:12px; color:var(--muted);}
+  .frow{display:flex; align-items:center; flex-wrap:wrap; gap:8px;}
+  .statechip{font-size:11.5px; font-weight:700; border-radius:8px; padding:3px 8px;}
+  .st0{background:#2a3950; color:#d0dae6;} .st1{background:#2a3950; color:#d0dae6;} .st2{background:#4d3a0d; color:#ffd58a;} .st3{background:#0d3a22; color:#8dffbd;}
+  .pts{margin-left:auto; color:var(--good); font-size:12.5px; font-weight:800;}
+  .kudos{background:var(--panel2); border:1px solid var(--line); border-radius:10px; color:var(--text); padding:6px 11px; font-size:13px; cursor:pointer; min-height:32px; font-family:inherit;}
+  .kudos[aria-pressed="true"]{border-color:var(--good);}
+  .mine{border-color:#6b3a62; box-shadow:inset 4px 0 0 var(--you);}
   .questcard{border-left:4px solid var(--purple);}
+  .questcard h3{font-size:16px; margin:2px 0 4px;}
   .questbtns{display:flex; gap:8px; margin-top:10px;}
-  .qb{flex:1; border-radius:10px; border:1px solid var(--line); background:var(--panel2); color:var(--text); padding:11px 4px; font-size:12.5px; font-weight:700; cursor:pointer;}
-  .qb.yes{background:#0d3a22; border-color:var(--good); color:#7dffb0;}
-  .done{opacity:.55;}
-  nav{position:fixed; bottom:0; left:0; right:0; display:flex; background:var(--panel); border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom);}
-  nav button{flex:1; background:none; border:none; color:var(--muted); font-size:11px; font-weight:700; padding:9px 0 7px; cursor:pointer;}
+  .qb{flex:1; border-radius:10px; border:1px solid var(--line); background:var(--panel2); color:var(--text); padding:11px 4px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit;}
+  .qb.yes{background:#0d3a22; border-color:var(--good); color:#8dffbd;}
+  .qnote{margin-top:8px;}
+  nav{position:fixed; bottom:0; left:0; right:0; display:flex; background:var(--panel); border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); z-index:6;}
+  nav button{flex:1; background:none; border:none; color:var(--muted); font-size:12px; font-weight:700; padding:9px 0 7px; cursor:pointer; font-family:inherit; border-top:3px solid transparent;}
   nav button .ico{display:block; font-size:19px; margin-bottom:2px;}
-  nav button.on{color:var(--accent);}
+  nav button[aria-pressed="true"]{color:#cfe6ff; border-top-color:var(--accent);}
   .view{display:none;} .view.on{display:flex; flex-direction:column; gap:12px;}
-  #toast{position:fixed; left:50%; bottom:86px; transform:translateX(-50%) translateY(20px); background:#0d3a22; color:#7dffb0; border:1px solid var(--good); border-radius:12px; padding:10px 16px; font-size:13.5px; font-weight:800; opacity:0; transition:all .25s; pointer-events:none; z-index:9; max-width:88vw; text-align:center;}
+  .view:focus{outline:none;} .view:focus-visible{outline:3px solid #ffd166; outline-offset:4px;}
+  #toast{position:fixed; left:50%; bottom:92px; transform:translateX(-50%) translateY(20px); background:#0d3a22; color:#b5ffd4; border:1px solid var(--good); border-radius:12px; padding:10px 16px; font-size:14px; font-weight:800; opacity:0; transition:opacity .25s, transform .25s; pointer-events:none; z-index:9; max-width:88vw; text-align:center;}
   #toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+  @media (prefers-reduced-motion: reduce){ #toast{transition:none;} }
   .bars{display:flex; align-items:flex-end; gap:2px; height:34px; margin-top:8px;}
   .bars i{width:5px; background:var(--accent); border-radius:2px; display:block;}
-  .badge{background:#241d10; color:#ffd166; border-radius:9px; padding:5px 9px; font-size:12px; font-weight:700;}
-  #qrmodal{display:none; position:fixed; inset:0; background:rgba(4,8,16,.85); z-index:20; align-items:center; justify-content:center;}
-  .qmbox{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:18px; width:min(86vw,320px); text-align:center;}
-  #qrbox{display:flex; justify-content:center; background:#fff; padding:10px; border-radius:10px; min-height:120px; align-items:center;}
+  .badge{background:#241d10; color:#ffd166; border-radius:9px; padding:5px 9px; font-size:12.5px; font-weight:700;}
+  .badge.locked{color:#c9b98a;}
+  dialog{margin:auto; background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:16px; padding:0; width:min(88vw,340px);}
+  dialog::backdrop{background:rgba(4,8,16,.85);}
+  .qmbox{padding:18px; text-align:center;}
+  .qmbox h2{font-size:15px; margin-bottom:6px;}
+  #qrbox{display:flex; justify-content:center; background:#fff; color:#111; padding:10px; border-radius:10px; min-height:120px; align-items:center; margin-top:10px;}
+  #qrbox input{width:100%; font-size:12px; padding:6px;}
+  #resetConfirm{margin-top:10px;}
+  #resetConfirm p{font-size:13.5px; line-height:19px; margin-bottom:10px;}
 </style>
 </head>
 <body>
 <header>
-  <h1>CS-<span>UDT</span> <span style="color:var(--muted);font-size:10px;font-weight:600">· citizen client</span></h1>
-  <div class="hstat"><span><b id="hpts">0</b> pts</span><span class="fire" id="hstreak">🔥3</span></div>
+  <div class="hbar">
+    <a class="back" href="/demos/csudt/">← CS-UDT demo · Nanjie (Jimmy) Rao</a>
+    <div class="hrow">
+      <h1>CS-<span>UDT</span> <small>· citizen client</small></h1>
+      <div class="hstat"><b id="hpts">120</b> pts</div>
+    </div>
+  </div>
+  <div id="storm">⚡ STORM WATCH · simulated Irma scenario · replay time Sep 11, 11:15 AM EDT (hour 17.25 of 30)</div>
 </header>
-<div id="storm">⚡ STORM WATCH — Irma-scenario demo. Reports earn 2× community impact. <span style="opacity:.7">(simulated scenario)</span></div>
+<noscript><p style="padding:14px; color:#ffb347">This client needs JavaScript. <a href="/demos/csudt/">Read about the CS-UDT demo</a> on Nanjie (Jimmy) Rao’s site.</p></noscript>
 
 <main>
   <!-- SENSE -->
-  <section class="view on" id="v-sense">
+  <section class="view on" id="v-sense" aria-label="Sense" tabindex="-1">
+    <div class="card intro">
+      This is the phone side of the demo. <strong>File a report</strong> on the Report tab: try Southbank, where a social post and a phone sensor already point to flooding but no resident has reported it. Then look at the <a href="csudt_dashboard.html">planner dashboard</a> in this browser: it counts your report.
+    </div>
     <div class="card">
       <h2>Nearest official station · pressure anchor</h2>
       <div style="display:flex; align-items:flex-end; gap:8px;">
         <span class="big" id="stationP">1008.2</span><span class="unit">hPa</span>
-        <span id="ptrend" style="margin-left:auto; font-weight:800; font-size:13px; color:var(--bad)">▼ falling</span>
+        <span id="ptrend" style="margin-left:auto; font-weight:800; font-size:13px; color:#ff9a9a">▼ falling</span>
       </div>
       <div class="muted" style="margin-top:6px">NOAA 8720218 — Mayport (St. Johns R.) · <i>simulated feed for demo</i></div>
-      <div class="muted" style="margin-top:8px">ℹ️ Browsers can't read your phone's barometer — pressure anchors come from official stations. (An optional native companion app can add phone pressure for power users.)</div>
+      <div class="muted" style="margin-top:8px">Browsers can’t read your phone’s barometer, so pressure anchors come from official stations. (An optional native companion app could add phone pressure.)</div>
     </div>
 
     <div class="card">
-      <h2>Your phone's in-browser sensors (real)</h2>
+      <h2>Your phone’s in-browser sensors (real)</h2>
       <div id="motionOff">
-        <button class="btn sub" id="motionBtn">📳 Enable motion sensing</button>
-        <div class="muted" style="margin-top:7px">Uses the accelerometer via your browser — no install. iOS will ask once. Requires HTTPS.</div>
+        <button class="btn sub" id="motionBtn" type="button">📳 Enable motion sensing</button>
+        <div class="muted" style="margin-top:7px">Uses the accelerometer through your browser, no install. The readings stay on this page.</div>
       </div>
       <div id="motionOn" style="display:none">
         <div style="font-weight:800; font-size:15px">Accelerometer <span id="accv" style="color:var(--accent)">—</span> m/s²</div>
-        <div class="bars" id="accbars"></div>
-        <div class="muted" style="margin-top:6px">Live from your device — proof the crowd layer needs zero install.</div>
+        <div class="bars" id="accbars" aria-hidden="true"></div>
+        <div class="muted" style="margin-top:6px">Live from your device: the crowd layer needs no install.</div>
       </div>
     </div>
 
     <div class="card">
       <h2>Location</h2>
-      <button class="btn sub" id="locBtn">📍 Use my location</button>
-      <div style="height:8px"></div>
-      <select id="hoodSel">
-        <option value="">…or pick your neighborhood (fallback)</option>
-        <option>San Marco</option><option>Downtown</option><option>Riverside</option><option>Southbank</option>
-        <option>Springfield</option><option>Avondale</option><option>Ortega</option><option>Jax Beach</option>
-        <option>Arlington</option><option>Murray Hill</option>
-      </select>
-      <div class="muted" id="locStatus" style="margin-top:7px">Geolocation needs HTTPS (see README). Fallback picker always works.</div>
+      <button class="btn sub" id="locBtn" type="button">📍 Use my location</button>
+      <div class="muted" id="locStatus" style="margin-top:7px">Optional. Your location goes only into the reports you file, in this browser. If it is outside the replay area, the dashboard uses the neighbourhood you pick in the report.</div>
     </div>
 
     <div class="card">
@@ -123,118 +154,176 @@
   </section>
 
   <!-- REPORT -->
-  <section class="view" id="v-report">
-    <label class="filebox" for="photoIn" id="photoBox">📷 Tap to add a photo<br/><span class="muted">ground truth beats rumors — camera opens directly, no install</span></label>
+  <section class="view" id="v-report" aria-label="Report" tabindex="-1">
+    <div class="card intro">Your report joins the replay at <strong>Sep 11, 11:15 AM</strong>. The planner dashboard in this browser counts it as a resident’s report.</div>
     <input type="file" id="photoIn" accept="image/*" capture="environment"/>
-    <div class="card">
-      <h2>What are you seeing?</h2>
+    <label class="filebox" for="photoIn" id="photoBox">📷 Add a photo (optional)<span class="muted">It is shrunk in this browser and stays on this device.</span></label>
+    <fieldset class="card">
+      <legend>What are you seeing?</legend>
       <div class="chips" id="typeChips"></div>
-    </div>
+    </fieldset>
     <div class="card">
-      <h2>Severity — <span id="sevLabel">3/5</span></h2>
+      <label class="lbl" for="hoodSel">Where is it?</label>
+      <select id="hoodSel">
+        <option value="">Pick a neighbourhood</option>
+        <option>Southbank</option><option>San Marco</option><option>Downtown</option><option>Riverside</option>
+        <option>Springfield</option><option>Avondale</option><option>Ortega</option><option>Jax Beach</option>
+        <option>Arlington</option><option>Murray Hill</option>
+      </select>
+      <div class="muted" style="margin-top:7px" id="whereNote">Neighbourhoods of the replay in Jacksonville.</div>
+    </div>
+    <fieldset class="card">
+      <legend>Severity: <span id="sevLabel">3/5</span></legend>
       <div class="sevrow" id="sevRow"></div>
-    </div>
+    </fieldset>
     <div class="card">
-      <h2>Note (the LLM structures this)</h2>
-      <textarea id="note" placeholder='e.g. "Water crossing San Marco Blvd, curb-deep"'></textarea>
+      <label class="lbl" for="note">Note (keyword rules label it)</label>
+      <textarea id="note" placeholder='e.g. "Water crossing San Marco Blvd, curb-deep"' aria-describedby="noteRule"></textarea>
+      <span class="rule" id="noteRule">Keyword rule: no match yet</span>
     </div>
-    <button class="btn" id="submitBtn">Share with community →</button>
-    <div class="muted" style="text-align:center">+50 pts · +30 bonus if severity ≥4 · retroactive +25 if your report becomes part of a confirmed triangle</div>
+    <button class="btn" id="submitBtn" type="button">Save report</button>
+    <div class="muted" style="text-align:center">Saved only in this browser. +50 pts · +30 if severity is 4 or 5 · +25 more when the planner dashboard in this browser finds your report in a confirmed triangle.</div>
   </section>
 
   <!-- QUESTS -->
-  <section class="view" id="v-quests">
-    <div class="muted" style="padding:0 2px">When 2 of 3 channels agree but the third is missing, the twin asks nearby people to be <b style="color:var(--text)">the third tape</b>. One tap. +10 pts.</div>
+  <section class="view" id="v-quests" aria-label="Quests" tabindex="-1">
+    <div class="muted" style="padding:0 2px">When two of the three kinds of evidence (a phone-sensor anomaly, a resident’s report, a social post) are in one map cell but the third is missing, the twin asks people nearby to check. These three quests are set in advance, as the replay stands at Sep 11, 11:15 AM. Any answer earns +10.</div>
     <div id="questList"></div>
   </section>
 
   <!-- FEED -->
-  <section class="view" id="v-feed">
+  <section class="view" id="v-feed" aria-label="Community" tabindex="-1">
     <div class="card" style="padding:11px 14px">
       <h2 style="margin-bottom:6px">⛈ Storm leaderboard</h2>
-      <div class="muted">🥇 SquareSquirrel 1240 · 🥈 UrbanCoreUF 980 · 🥉 ParkStPaddler 760 · <b style="color:var(--accent)">You <span id="lbpts">0</span></b></div>
+      <div class="muted" id="leaderboard"></div>
     </div>
     <div id="feedList" style="display:flex; flex-direction:column; gap:12px"></div>
+    <section class="card" id="resetCard" aria-labelledby="resetH">
+      <h2 id="resetH">Your data in this browser</h2>
+      <p class="muted" id="resetSummary"></p>
+      <div style="height:10px"></div>
+      <button class="btn sub" id="resetBtn" type="button" aria-expanded="false" aria-controls="resetConfirm">Start over</button>
+      <div id="resetConfirm" hidden>
+        <p id="resetQ">Remove your reports, photos, points, kudos and quest answers from this browser? The planner dashboard in this browser forgets them too.</p>
+        <div class="row"><button class="btn danger" id="resetYes" type="button">Remove everything</button><button class="btn sub" id="resetNo" type="button">Keep them</button></div>
+      </div>
+    </section>
   </section>
+  <div id="toast" role="status" aria-live="polite"></div>
 </main>
 
-<nav>
-  <button data-v="sense" class="on"><span class="ico">📡</span>Sense</button>
-  <button data-v="report"><span class="ico">📷</span>Report</button>
-  <button data-v="quests"><span class="ico">🧭</span>Quests <b id="qbadge" style="color:var(--purple)"></b></button>
-  <button data-v="feed"><span class="ico">👥</span>Community</button>
+<nav aria-label="Client sections">
+  <button type="button" data-v="sense" aria-pressed="true"><span class="ico" aria-hidden="true">📡</span>Sense</button>
+  <button type="button" data-v="report" aria-pressed="false"><span class="ico" aria-hidden="true">📷</span>Report</button>
+  <button type="button" data-v="quests" aria-pressed="false"><span class="ico" aria-hidden="true">🧭</span>Quests <span id="qbadge" style="color:#e6c2ff"></span></button>
+  <button type="button" data-v="feed" aria-pressed="false"><span class="ico" aria-hidden="true">👥</span>Community</button>
 </nav>
 
-<div id="toast"></div>
 
-<div id="qrmodal">
+<dialog id="qrmodal" aria-labelledby="qrTitle" aria-describedby="qrDesc">
   <div class="qmbox">
-    <h3 style="font-size:14px; margin-bottom:4px">📡 Offline relay QR</h3>
-    <div class="muted" style="margin-bottom:10px">No signal? Anyone who scans this carries your report and delivers it when they find network. Courier earns +5. (Photo stays on your device.)</div>
+    <h2 id="qrTitle">📡 Offline relay QR</h2>
+    <p class="muted" id="qrDesc">No signal? Someone who scans this code carries your report’s text and place to their phone’s browser. This copy has no server, so the report goes into that browser, not to a city. Your photo stays on this device.</p>
     <div id="qrbox"></div>
-    <button class="btn sub" style="margin-top:12px" onclick="document.getElementById('qrmodal').style.display='none'">Close</button>
+    <button class="btn sub" style="margin-top:12px" type="button" id="qrClose">Close</button>
   </div>
-</div>
+</dialog>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="vendor/qrcodejs-1.0.0/qrcode.min.js" defer></script>
 <script>
 "use strict";
-/* CS-UDT zero-install citizen client — demo build.
-   All community content is SYNTHETIC (Irma-style scenario). Your reports stay in
-   this browser (localStorage) — no backend in the demo. */
+/* CS-UDT zero-install citizen client — the copy on this site.
+   All community content is SYNTHETIC (Irma-style scenario). Your reports stay in this browser
+   (localStorage "csudt"); there is no server. The planner dashboard (csudt_dashboard.html) in
+   the same browser reads them, counts them in its replay at the client's moment, and writes back
+   what it found (dash.state; +25 once a report is in a confirmed triangle). */
 
-/* ---------- state ---------- */
-const DEF = {pts:120, streak:3, badges:["First Responder"], reports:[], kudos:{}, quests:{}};
-let S;
-try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem("csudt")||"{}")); }
-catch(e){ S = {...DEF}; }
+const KEY = "csudt";
+const CLIENT_HOUR = 17.25;            // Sep 11, 2017, 11:15 AM EDT in the dashboard's replay
+const REPLAY_TIME = "Sep 11, 11:15 AM";
+
+/* ---------- state: re-read before each change, so two tabs never overwrite each other ---------- */
+const DEF = {pts:120, badges:["First Responder"], reports:[], kudos:{}, quests:{}};
+function readStored(){
+  try { const s = JSON.parse(localStorage.getItem(KEY) || "{}"); return (s && typeof s==="object") ? s : {}; }
+  catch(e){ return {}; }
+}
 // Saved state is data, not trusted markup: keep only the expected shapes.
-if(!Array.isArray(S.reports)) S.reports=[];
-if(!Array.isArray(S.badges)) S.badges=[...DEF.badges];
-if(!S.kudos || typeof S.kudos!=="object") S.kudos={};
-if(!S.quests || typeof S.quests!=="object") S.quests={};
-if(!Number.isFinite(S.pts)) S.pts=DEF.pts;
-if(!Number.isFinite(S.streak)) S.streak=DEF.streak;
-
+function normalize(raw){
+  const S = Object.assign({}, DEF, raw);
+  S.reports = Array.isArray(S.reports) ? S.reports.filter(r => r && typeof r==="object" && typeof r.id==="string") : [];
+  if (!Array.isArray(S.badges)) S.badges = [...DEF.badges];
+  if (!S.kudos || typeof S.kudos!=="object") S.kudos = {};
+  if (!S.quests || typeof S.quests!=="object") S.quests = {};
+  if (!Number.isFinite(S.pts)) S.pts = DEF.pts;
+  return S;
+}
+let memOnly = false;                  // storage refused every write: keep this page's state
+const memPhotos = {};                 // photos that did not fit in storage, until the page closes
+function fresh(){
+  if (memOnly) return S;
+  const s = normalize(readStored());
+  s.reports.forEach(r => { if (!r.photo && memPhotos[r.id]) r.photo = memPhotos[r.id]; });
+  return s;
+}
+let S = normalize(readStored());
 // Storage can fill up (photos are large). Then keep photos only until the page closes and save
 // the rest; if even that fails, keep everything in memory. Returns a warning for the toast.
 function save(){
-  try { localStorage.setItem("csudt", JSON.stringify(S)); return ""; } catch(e){}
+  if (memOnly) return "Couldn't save in this browser: reports stay until you close this page";
+  try { localStorage.setItem(KEY, JSON.stringify(S)); return ""; } catch(e){}
   try {
-    localStorage.setItem("csudt", JSON.stringify({...S, reports:S.reports.map(({photo, ...r})=>r)}));
+    S.reports.forEach(r => { if (r.photo) memPhotos[r.id] = r.photo; });
+    localStorage.setItem(KEY, JSON.stringify({...S, reports:S.reports.map(({photo, ...r})=>r)}));
     return "Storage is full: photos stay until you close this page";
   } catch(e){
+    memOnly = true;
     return "Couldn't save in this browser: reports stay until you close this page";
   }
 }
+function mutate(fn){ S = fresh(); const out = fn(S); const warning = save(); paintAll(); return {warning, out}; }
 
-/* ---------- mock LLM parse (same rules as dashboard) ---------- */
-function llmParse(txt, sev){
-  const t=(txt||"").toLowerCase();
-  const hazard = /flood|water|river|submerg|waist|curb|axle/.test(t) ? "flood"
-    : /wind|tree|palm|lines/.test(t) ? "wind_damage"
-    : /power|dark|lights|outage/.test(t) ? "power_outage"
-    : /shortage|empty|aisle|batter|generator/.test(t) ? "resource_shortage"
-    : /shelter|evac/.test(t) ? "evacuation"
-    : /closed|closure/.test(t) ? "closure" : "other";
-  const s = sev || (/record|waist|unreal|axle|rescue/.test(t)?5:/flood|impassable|closed/.test(t)?4:2);
-  return {hazard, severity:s, confidence:(0.75+(s%3)*0.06).toFixed(2)};
+/* ---------- keyword rules (the same six as the planner dashboard) ----------
+   This copy has no server and no language model: the label is the first rule whose word list
+   matches the note, shown with the word that matched. */
+const RULES = [
+  ["flood", /flood|water|river|submerg|waist|curb|axle/],
+  ["wind damage", /wind|tree|palm|lines/],
+  ["power outage", /power|dark|lights|outage/],
+  ["resource shortage", /shortage|empty|aisle|batter|generator/],
+  ["evacuation", /shelter|evac/],
+  ["closure", /closed|closure/]
+];
+function keywordRule(txt){
+  const t = String(txt||"").toLowerCase();
+  for (const [hazard, re] of RULES){
+    const m = re.exec(t);
+    if (m){ const word = t.split(/[^a-z0-9'-]+/).find(w => w.includes(m[0])) || m[0]; return {hazard, word}; }
+  }
+  return {hazard:"no match", word:""};
 }
+const ruleText = txt => { const k = keywordRule(txt); return `Keyword rule: ${k.hazard}${k.word ? ` · matched “${k.word}”` : ""}`; };
 
-/* ---------- seed community feed ---------- */
+/* ---------- the synthetic community, as the dashboard's replay stands at Sep 11, 11:15 AM ---------- */
 const SEED = [
- {id:"s1", user:"SquareSquirrel", time:"12m", type:"Flooded road", sev:5, txt:"San Marco Blvd is a river. Water entering shops on the square", state:3, k:14, pts:80},
- {id:"s2", user:"UrbanCoreUF", time:"28m", type:"Flooded road", sev:5, txt:"St Johns over the seawall — Water St impassable downtown", state:3, k:11, pts:80},
- {id:"s3", user:"ParkStPaddler", time:"1h", type:"Flooded road", sev:4, txt:"Memorial Park underwater, King St closed at the river", state:2, k:9, pts:65},
- {id:"s4", user:"MainStMike", time:"3h", type:"Store shortage", sev:2, txt:"Publix water aisle completely empty, generators gone too", state:2, k:6, pts:50},
- {id:"s5", user:"RiverRat_Jax", time:"4h", type:"Power outage", sev:3, txt:"Whole block dark on University Blvd N", state:1, k:4, pts:50}
+ {id:"s1", user:"ParkStPaddler", time:"Sep 11, 10:00 AM", type:"Flooded road", sev:4, hood:"Riverside", txt:"Memorial Park underwater, King St closed at the river", state:3, k:9, pts:65},
+ {id:"s2", user:"ShoreWatcher", time:"Sep 11, 8:30 AM", type:"Flooded road", sev:3, hood:"Jax Beach", txt:"Ocean water crossing 1st St S at high tide", state:2, k:7, pts:65},
+ {id:"s3", user:"RiverRat_Jax", time:"Sep 11, 6:00 AM", type:"Power outage", sev:3, hood:"Arlington", txt:"Whole block dark on University Blvd N", state:2, k:4, pts:50},
+ {id:"s4", user:"MainStMike", time:"Sep 11, 3:00 AM", type:"Store shortage", sev:2, hood:"Springfield", txt:"Publix water aisle completely empty, generators gone too", state:3, k:6, pts:50},
+ {id:"s5", user:"ShoreWatcher", time:"Sep 11, 12:30 AM", type:"Wind damage", sev:2, hood:"Jax Beach", txt:"Palm fronds down on 3rd St, wind picking up fast", state:2, k:3, pts:50}
 ];
 
-/* ---------- verification quests (2-of-3 cells needing the third tape) ---------- */
+/* ---------- verification quests: the dashboard's 2-of-3 cells at Sep 11, 11:15 AM, set in advance ---------- */
 const QUESTS = [
- {id:"q1", hood:"San Marco", type:"Flooded road", have:"report + social post", need:"an eyes-on confirm"},
- {id:"q2", hood:"Southbank", type:"Garage flooding", have:"social post + sensor anomaly", need:"a citizen report"},
- {id:"q3", hood:"Springfield", type:"Store shortage", have:"2 reports (same channel)", need:"an independent channel"}
+ {id:"q1", hood:"Southbank", title:"Flooded garages", type:"Flooded road", spot:[30.3140,-81.6560],
+  have:"a social post and a phone-sensor anomaly", need:"a resident’s report",
+  note:"An “I see it” counts as a resident’s report here, the evidence this cell is missing."},
+ {id:"q2", hood:"Arlington", title:"Power outage", type:"Power outage", spot:[30.3282,-81.5872],
+  have:"a resident’s report and a phone-sensor anomaly", need:"a social post",
+  note:"An “I see it” counts as a second resident’s report. The rule still needs a social post here."},
+ {id:"q3", hood:"Jax Beach", title:"Flooded road", type:"Flooded road", spot:[30.2812,-81.3941],
+  have:"a resident’s report and a phone-sensor anomaly", need:"a social post within 4 hours (the last one is from Sep 10, 10:30 PM)",
+  note:"An “I see it” counts as a second resident’s report. The rule still needs a recent social post here."}
 ];
 
 /* ---------- tiny helpers ---------- */
@@ -242,21 +331,37 @@ const $ = id => document.getElementById(id);
 // Report fields come from people (typed notes, relayed QR links, saved state): always text.
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const isPhoto = v => typeof v==="string" && /^data:image\/(?:jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v);
-const toast = (msg) => { const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2200); };
-const sevColor = s => s>=5?"#ff2e2e":s>=4?"#ff5d5d":s>=3?"#ffb347":"#43d17c";
-const stChip = st => st===3?'<span class="statechip st3">▲ CONFIRMED · 3 ch</span>':st===2?'<span class="statechip st2">2/3 · quest open</span>':'<span class="statechip st1">1/3 unverified</span>';
+const toast = (msg) => { const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),3200); };
+const sevColor = s => s>=5?"#ff6b6b":s>=4?"#ff8a8a":s>=3?"#ffb347":"#43d17c";
+const own = r => r.user === "You";
+const seedChip = st => st===3 ? '<span class="statechip st3">▲ Confirmed · 3 of 3</span>'
+  : st===2 ? '<span class="statechip st2">△ 2 of 3 · quest open</span>' : '<span class="statechip st1">○ 1 of 3</span>';
+// What the planner dashboard in this browser last found for one of the visitor's reports.
+const dashChip = r => {
+  const st = r && r.dash && Number.isInteger(r.dash.state) ? r.dash.state : 0;
+  return st===3 ? '<span class="statechip st3">▲ Confirmed on the dashboard · 3 of 3</span>'
+    : st===2 ? '<span class="statechip st2">△ 2 of 3 on the dashboard · quest open</span>'
+    : st===1 ? '<span class="statechip st1">○ 1 of 3 on the dashboard</span>'
+    : '<span class="statechip st0">Not on the dashboard yet</span>';
+};
 
-/* ---------- header / badges ---------- */
-function paintHeader(){ $("hpts").textContent=S.pts; $("hstreak").textContent="🔥"+S.streak; $("lbpts").textContent=S.pts;
-  $("badges").innerHTML = S.badges.map(b=>`<span class="badge">🏅 ${esc(b)}</span>`).join("") + '<span class="badge" style="opacity:.4">🔒 Neighborhood Sentinel</span>';
+/* ---------- header / badges / leaderboard ---------- */
+function paintHeader(){
+  $("hpts").textContent = S.pts;
+  $("badges").innerHTML = S.badges.map(b=>`<span class="badge">🏅 ${esc(b)}</span>`).join("") + '<span class="badge locked">🔒 Neighborhood Sentinel (locked)</span>';
+  const board = [["SquareSquirrel",1240],["UrbanCoreUF",980],["ParkStPaddler",760],["You",S.pts]].sort((a,b)=>b[1]-a[1]);
+  $("leaderboard").innerHTML = board.map(([n,p],i)=>`${["🥇","🥈","🥉",""][i]} ${n==="You"?`<strong style="color:#cfe6ff">You ${esc(p)}</strong>`:`${esc(n)} ${p}`}`).join(" · ");
+  const mine = S.reports.filter(own).length, answered = Object.keys(S.quests).length;
+  $("resetSummary").textContent = `${mine} report${mine===1?"":"s"} of yours, ${S.reports.length-mine} relayed to you, ${answered} quest answer${answered===1?"":"s"}, ${S.pts} points.`;
 }
 
 /* ---------- tabs ---------- */
-document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
-  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));
-  document.querySelectorAll(".view").forEach(x=>x.classList.remove("on"));
-  b.classList.add("on"); $("v-"+b.dataset.v).classList.add("on");
-}));
+function show(view){
+  document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-pressed", String(x.dataset.v===view)));
+  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on", x.id==="v-"+view));
+}
+// A tab button shows its section and moves focus to it, so Tab goes on into that section.
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{ show(b.dataset.v); $("v-"+b.dataset.v).focus(); }));
 
 /* ---------- SENSE: station pressure (simulated), motion (real), location ---------- */
 let p=1008.2;
@@ -282,31 +387,34 @@ $("motionBtn").addEventListener("click", async ()=>{
       els.forEach((el,i)=>{ el.style.height = hist[i]? Math.min(32, Math.abs(hist[i]-9.8)*6+3)+"px" : "3px"; });
     });
     $("motionOff").style.display="none"; $("motionOn").style.display="block";
-  }catch(err){ toast("Motion needs HTTPS (see README)"); }
+  }catch(err){ toast("Motion sensing is not available in this browser"); }
 });
 
 let coords=null;
 $("locBtn").addEventListener("click", ()=>{
-  if(!navigator.geolocation){ $("locStatus").textContent="No geolocation API — use the picker."; return; }
+  if(!navigator.geolocation){ $("locStatus").textContent="This browser has no location service. Pick a neighbourhood in the report."; return; }
   $("locStatus").textContent="Locating…";
   navigator.geolocation.getCurrentPosition(
-    pos=>{ coords=pos.coords; $("locStatus").textContent=`📍 ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)} ✓ attached`; },
-    err=>{ $("locStatus").textContent="Location blocked (HTTPS needed?) — use the neighborhood picker below."; }
+    pos=>{ coords=pos.coords; $("locStatus").textContent=`📍 ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)} attached to your next reports (kept in this browser).`; },
+    ()=>{ $("locStatus").textContent="Location blocked or unavailable. Pick a neighbourhood in the report instead."; }
   );
 });
 
 /* ---------- REPORT ---------- */
 const TYPES=["Flooded road","Downed tree","Power outage","Store shortage","Wind damage","Office closed","Rescue/help"];
 let type=null, sev=3, photoData=null;
-$("typeChips").innerHTML = TYPES.map(t=>`<span class="chip" data-t="${t}">${t}</span>`).join("");
-document.querySelectorAll("#typeChips .chip").forEach(c=>c.addEventListener("click",()=>{
-  document.querySelectorAll("#typeChips .chip").forEach(x=>x.classList.remove("on"));
-  c.classList.add("on"); type=c.dataset.t;
+$("typeChips").innerHTML = TYPES.map(t=>`<button type="button" class="chip" aria-pressed="false" data-t="${t}"><span class="ck" aria-hidden="true">✓ </span>${t}</button>`).join("");
+const chips = () => document.querySelectorAll("#typeChips .chip");
+chips().forEach(c=>c.addEventListener("click",()=>{
+  type = c.getAttribute("aria-pressed")==="true" ? null : c.dataset.t;
+  chips().forEach(x=>x.setAttribute("aria-pressed", String(x.dataset.t===type)));
 }));
-function paintSev(){ $("sevRow").innerHTML=[1,2,3,4,5].map(n=>`<button class="sev ${n<=sev?("on"+(n>=4?" hi":"")):""}" data-n="${n}">${n}</button>`).join("");
+function paintSev(){
+  $("sevRow").innerHTML=[1,2,3,4,5].map(n=>`<button type="button" class="sev${n<=sev?" fill"+(sev>=4?" hi":""):""}" aria-pressed="${n===sev}" data-n="${n}">${n}</button>`).join("");
   $("sevLabel").textContent=sev+"/5"+(sev>=4?" · +30 bonus":"");
-  document.querySelectorAll(".sev").forEach(b=>b.addEventListener("click",()=>{sev=+b.dataset.n; paintSev();}));
+  document.querySelectorAll(".sev").forEach(b=>b.addEventListener("click",()=>{sev=+b.dataset.n; paintSev(); const nb=document.querySelector(`.sev[data-n="${sev}"]`); if(nb) nb.focus();}));
 }
+$("note").addEventListener("input", ()=>{ $("noteRule").textContent = $("note").value.trim() ? ruleText($("note").value) : "Keyword rule: no match yet"; });
 // Phone photos are several MB; shrink them before they are stored. Redrawing on a canvas also
 // drops the camera's metadata (including GPS).
 const MAX_PHOTO_SIDE=1024;
@@ -324,55 +432,66 @@ function shrinkPhoto(file){
     img.src=url;
   });
 }
+const PHOTO_PROMPT = '📷 Add a photo (optional)<span class="muted">It is shrunk in this browser and stays on this device.</span>';
 $("photoIn").addEventListener("change", async e=>{
   const f=e.target.files[0]; if(!f) return;
   try {
     photoData=await shrinkPhoto(f);
-    const img=document.createElement("img"); img.className="photo"; img.src=photoData;
-    $("photoBox").replaceChildren(img);
-  } catch(err){ photoData=null; toast("Couldn't read that photo — try a JPEG or PNG"); }
+    const img=document.createElement("img"); img.className="photo"; img.src=photoData; img.alt="Your photo for this report";
+    const again=document.createElement("span"); again.className="muted"; again.textContent="Change the photo";
+    $("photoBox").replaceChildren(img, again);
+  } catch(err){ photoData=null; toast("Couldn't read that photo. Try a JPEG or PNG."); }
 });
 $("submitBtn").addEventListener("click", ()=>{
-  if(!type){ toast("Pick a hazard type first"); return; }
-  const note=$("note").value, hood=$("hoodSel").value||"your area";
-  const parse=llmParse(note||type, sev);
-  const bonus = sev>=4?30:0;
-  S.pts += 50+bonus;
-  const mine = S.reports.length+1;
-  if(mine>=3 && !S.badges.includes("Storm Chaser")){ S.badges.push("Storm Chaser"); toast("🏅 Badge unlocked: Storm Chaser"); }
-  S.reports.unshift({id:"u"+Date.now(), user:"You", time:"now", type, sev, txt:note||"(photo report)", photo:photoData, state:1, k:0, pts:50+bonus, parse, hood, coords:coords?[coords.latitude,coords.longitude]:null});
-  const warning=save(); paintHeader(); paintFeed();
-  toast(warning || `+${50+bonus} pts! Shared with the community ✓`);
-  type=null; sev=3; photoData=null; $("note").value="";
-  document.querySelectorAll("#typeChips .chip").forEach(x=>x.classList.remove("on"));
-  $("photoBox").innerHTML='📷 Tap to add a photo<br/><span class="muted">ground truth beats rumors — camera opens directly, no install</span>';
+  if(!type){ toast("Pick what you are seeing first"); chips()[0].focus(); return; }
+  const note=$("note").value.trim(), hood=$("hoodSel").value;
+  const bonus = sev>=4?30:0, id="u"+Date.now();
+  const {warning, out:badge} = mutate(S=>{
+    S.pts += 50+bonus;
+    S.reports.unshift({id, user:"You", time:REPLAY_TIME, hour:CLIENT_HOUR, type, sev, txt:note||"(photo report)", photo:photoData, k:0, pts:50+bonus, hood, coords:coords?[coords.latitude,coords.longitude]:null});
+    if(S.reports.filter(own).length>=3 && !S.badges.includes("Storm Chaser")){ S.badges.push("Storm Chaser"); return " · 🏅 Badge: Storm Chaser"; }
+    return "";
+  });
+  const where = hood || coords ? "" : " No place picked, so the dashboard lists it but cannot map it.";
+  toast(warning || `+${50+bonus} pts · Saved in this browser. The planner dashboard here counts it.${where}${badge}`);
+  type=null; sev=3; photoData=null; $("note").value=""; $("noteRule").textContent="Keyword rule: no match yet";
+  chips().forEach(x=>x.setAttribute("aria-pressed","false"));
+  $("photoBox").innerHTML=PHOTO_PROMPT; $("photoIn").value="";
   paintSev();
-  document.querySelector('nav button[data-v="feed"]').click();
+  show("feed");
+  const item=$("f-"+id); if(item) item.focus();
 });
 
 /* ---------- QUESTS ---------- */
 function paintQuests(){
   const open = QUESTS.filter(q=>!S.quests[q.id]);
-  $("qbadge").textContent = open.length? "·"+open.length : "";
+  $("qbadge").innerHTML = open.length ? `·${open.length}<span class="vh"> open</span>` : "";
   $("questList").innerHTML = QUESTS.map(q=>{
-    const done=S.quests[q.id];
-    return `<div class="card questcard ${done?"done":""}" style="margin-bottom:12px">
-      <h2 style="color:var(--purple)">Verification quest · ${q.hood}</h2>
-      <div style="font-weight:800; font-size:15px">${q.type}</div>
-      <div class="muted" style="margin-top:4px">Have: ${q.have} · Missing: ${q.need}</div>
-      ${done
-        ? `<div class="statechip ${done==="yes"?"st3":"st1"}" style="display:inline-block;margin-top:10px">${done==="yes"?"▲ CONFIRMED — you were the third tape (+10)":"Answered — thanks (+10)"}</div>`
-        : `<div class="questbtns">
-            <button class="qb yes" data-q="${q.id}" data-a="yes">👁 I see it</button>
-            <button class="qb" data-q="${q.id}" data-a="clear">All clear</button>
-            <button class="qb" data-q="${q.id}" data-a="na">Can't check</button>
-          </div>`}
+    const a=S.quests[q.id], rep=S.reports.find(r=>r.quest===q.id);
+    const status = a==="yes" ? `Saved as your eyes-on report. ${dashChip(rep)}` : a==="clear" ? "Answered: all clear (saved in this browser, +10)" : "Answered: can’t check (+10)";
+    return `<div class="card questcard" style="margin-bottom:12px">
+      <h2 style="color:#e6c2ff">Verification quest · ${esc(q.hood)}</h2>
+      <h3>${esc(q.title)}</h3>
+      <div class="muted">Have: ${esc(q.have)} · Missing: ${esc(q.need)}</div>
+      ${a ? `<p class="qnote muted" id="qs-${q.id}" tabindex="-1">${status}</p>`
+          : `<div class="questbtns">
+              <button type="button" class="qb yes" data-q="${q.id}" data-a="yes" aria-label="I see it: ${esc(q.hood)}">👁 I see it</button>
+              <button type="button" class="qb" data-q="${q.id}" data-a="clear" aria-label="All clear: ${esc(q.hood)}">All clear</button>
+              <button type="button" class="qb" data-q="${q.id}" data-a="na" aria-label="Can't check: ${esc(q.hood)}">Can't check</button>
+            </div>`}
+      <p class="qnote muted">${esc(q.note)}</p>
     </div>`;
   }).join("");
   document.querySelectorAll(".qb").forEach(b=>b.addEventListener("click",()=>{
-    const {q,a}=b.dataset;
-    S.quests[q]=a; S.pts+=10; const warning=save(); paintHeader(); paintQuests();
-    toast(warning || (a==="yes"?"▲ CONFIRMED — 3 channels converged (+10)":"Thanks — logged (+10)"));
+    const {q,a}=b.dataset, quest=QUESTS.find(x=>x.id===q);
+    const {warning} = mutate(S=>{
+      if(S.quests[q]) return;
+      S.quests[q]=a; S.pts+=10;
+      if(a==="yes") S.reports.unshift({id:"u"+q+Date.now(), user:"You", quest:q, time:REPLAY_TIME, hour:CLIENT_HOUR, type:quest.type, sev:3,
+        txt:"Eyes-on answer to a verification quest", k:0, pts:10, hood:quest.hood, spot:quest.spot, coords:null});
+    });
+    toast(warning || (a==="yes" ? "+10 · Saved as an eyes-on report. The planner dashboard here counts it." : "+10 · Answer saved in this browser"));
+    const st=$("qs-"+q); if(st) st.focus();
   }));
 }
 
@@ -380,49 +499,83 @@ function paintQuests(){
 function paintFeed(){
   const items=[...S.reports, ...SEED];
   $("feedList").innerHTML = items.map(f=>{
-    const parse=(f.parse && typeof f.parse==="object") ? f.parse : llmParse(f.txt,f.sev);
+    const mine = own(f), seeded = SEED.includes(f), relayed = !mine && !seeded;
+    const given = !!S.kudos[f.id];
+    const where = mine ? `${f.hood ? esc(f.hood) : (Array.isArray(f.coords) ? "your location" : "no place picked")} · your report`
+      : relayed ? `${f.hood ? esc(f.hood) : "no place"} · relayed to this browser` : `${esc(f.hood)} · synthetic`;
     return `
-    <div class="card feeditem">
+    <article class="card feeditem${mine?" mine":""}" id="f-${esc(f.id)}" tabindex="-1" aria-label="${mine?"Your report":"Report by "+esc(f.user)}: ${esc(f.type)}">
       <div class="fhead"><span class="fuser">@${esc(f.user)}</span><span class="ftime">${esc(f.time)}</span>
-        <span class="pill" style="background:${sevColor(f.sev)}">${esc(f.type)} · ${esc(f.sev)}/5</span></div>
-      ${isPhoto(f.photo)?`<img class="photo" src="${f.photo}"/>`:""}
-      <div class="ftxt">“${esc(f.txt)}”</div>
+        <span class="pill" style="background:${sevColor(+f.sev)}">${esc(f.type)} · ${esc(f.sev)}/5</span></div>
+      ${isPhoto(f.photo)?`<img class="photo" src="${f.photo}" alt="Photo with this report"/>`:""}
+      <p class="ftxt">“${esc(f.txt)}”</p>
+      <p class="fwhere">${where}</p>
       <div class="frow">
-        <span class="llm">🤖 ${esc(parse.hazard)} · conf ${esc(parse.confidence)}</span>
-        ${stChip(f.state)}
-        <span class="pts">+${esc(f.pts)}</span>
-        ${f.user==="You"?`<button class="kudos" data-r="${esc(f.id)}">📡 QR</button>`:""}
-        <button class="kudos" data-k="${esc(f.id)}">👏 ${esc((+f.k||0) + (S.kudos[f.id]?1:0))}</button>
+        <span class="rule" style="margin-top:0">${esc(ruleText(f.txt))}</span>
+        ${seeded ? seedChip(f.state) : dashChip(f)}
+        <span class="pts">+${esc(f.pts)}${f.bonus?" +25":""}</span>
+        ${mine && !f.quest ? `<button type="button" class="kudos" data-r="${esc(f.id)}" aria-haspopup="dialog">📡 Relay QR</button>` : ""}
+        ${mine ? "" : `<button type="button" class="kudos" data-k="${esc(f.id)}" aria-pressed="${given}" aria-label="Kudos, ${esc((+f.k||0)+(given?1:0))} so far">👏 ${esc((+f.k||0)+(given?1:0))}</button>`}
       </div>
-    </div>`;}).join("");
+    </article>`;}).join("");
   document.querySelectorAll(".kudos[data-k]").forEach(b=>b.addEventListener("click",()=>{
     const id=b.dataset.k;
-    if(S.kudos[id]) return;
-    S.kudos[id]=1; S.pts+=2; const warning=save(); paintHeader(); paintFeed();
-    toast(warning || "👏 Kudos = lightweight verification (+2)");
+    const {warning, out:done} = mutate(S=>{ if(S.kudos[id]) return false; S.kudos[id]=1; S.pts+=2; return true; });
+    if(done) toast(warning || "👏 Kudos: a light check on someone else’s report (+2)");
+    const nb=document.querySelector(`.kudos[data-k="${CSS.escape(id)}"]`); if(nb) nb.focus();
   }));
   document.querySelectorAll(".kudos[data-r]").forEach(b=>b.addEventListener("click",()=>{
-    const rep=S.reports.find(x=>x.id===b.dataset.r); if(rep) showRelayQR(rep);
+    const rep=S.reports.find(x=>x.id===b.dataset.r); if(rep) showRelayQR(rep, b.dataset.r);
   }));
 }
 
+function paintAll(){ paintHeader(); paintQuests(); paintFeed(); }
+
+/* ---------- Start over: clears what this page stored, after an in-page confirmation ---------- */
+$("resetBtn").addEventListener("click", ()=>{
+  $("resetConfirm").hidden=false; $("resetBtn").setAttribute("aria-expanded","true"); $("resetNo").focus();
+});
+$("resetNo").addEventListener("click", ()=>{
+  $("resetConfirm").hidden=true; $("resetBtn").setAttribute("aria-expanded","false"); $("resetBtn").focus();
+});
+$("resetYes").addEventListener("click", ()=>{
+  try { localStorage.removeItem(KEY); } catch(e){}
+  for (const k of Object.keys(memPhotos)) delete memPhotos[k];
+  memOnly=false; S=normalize({}); paintAll();
+  $("resetConfirm").hidden=true; $("resetBtn").setAttribute("aria-expanded","false"); $("resetBtn").focus();
+  toast("Started over: this browser holds none of your reports now");
+});
+
 /* ---------- offline peer relay: report-as-QR "data mule" ----------
-   Networks fail in extreme weather. A report can hop device-to-device as a QR
-   until a phone with connectivity opens the link and delivers it. Encode-only:
-   any native camera app decodes the URL — no scanner library needed. */
-function showRelayQR(rep){
-  const payload={v:1, id:rep.id, user:rep.user, type:rep.type, sev:rep.sev,
+   Networks fail in extreme weather. A report can hop device-to-device as a QR code: any
+   camera app opens the link, and the page that opens it keeps the report in that browser.
+   Encode-only: no scanner library needed. */
+let relayOpener=null;
+function showRelayQR(rep, openerId){
+  const payload={v:1, id:rep.id, user:"A neighbor", type:rep.type, sev:rep.sev,
     txt:rep.txt, hood:rep.hood||"", coords:rep.coords||null, t:Date.now()}; // photo stays on-device
   const url=location.origin+location.pathname+"#relay="+
     encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(payload)))));
-  const box=$("qrbox"); box.innerHTML="";
+  const box=$("qrbox"); box.innerHTML=""; box.removeAttribute("title");
   if(typeof QRCode!=="undefined"){
     new QRCode(box,{text:url,width:220,height:220,correctLevel:QRCode.CorrectLevel.M});
+    box.removeAttribute("title");
+    const img=box.querySelector("img"); if(img) img.alt="QR code that opens this report on another phone";
+    const cv=box.querySelector("canvas"); if(cv) cv.setAttribute("aria-hidden","true");
   } else {
-    box.innerHTML='<div class="muted" style="color:#333">QR library offline — copy the link instead:<br/>'+esc(url.slice(0,90))+'…</div>';
+    box.innerHTML='<label style="display:block; width:100%; text-align:left; font-size:12px">The QR library did not load. Copy the link instead:<input readonly id="relayLink"/></label>';
+    $("relayLink").value=url;
   }
-  $("qrmodal").style.display="flex";
+  relayOpener=openerId;
+  $("qrmodal").showModal();
+  $("qrClose").focus();
 }
+$("qrClose").addEventListener("click", ()=>$("qrmodal").close());
+$("qrmodal").addEventListener("click", e=>{ if(e.target===$("qrmodal")) $("qrmodal").close(); });
+$("qrmodal").addEventListener("close", ()=>{
+  const b = relayOpener && document.querySelector(`.kudos[data-r="${CSS.escape(relayOpener)}"]`);
+  if (b) b.focus();
+});
 // A relay link can come from anyone: accept only the shape showRelayQR writes, with known
 // hazard types, a 1–5 severity, real coordinates and short strings.
 const clip = (v, n) => typeof v==="string" ? v.replace(/[\u0000-\u001f\u007f]/g," ").trim().slice(0,n) : "";
@@ -442,18 +595,29 @@ function validRelay(j){
   if(!location.hash.startsWith("#relay=") || location.hash.length>8000) return;
   try{
     const j=validRelay(JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(location.hash.slice(7)))))));
-    if(!j || S.reports.some(x=>x.id===j.id)) return;
-    S.reports.unshift({id:j.id, user:j.user+" · relayed", time:"relayed", type:j.type,
-      sev:j.sev, txt:j.txt, hood:j.hood, coords:j.coords, state:1, k:0, pts:0,
-      parse:llmParse(j.txt||j.type, j.sev)});
-    S.pts+=5; const warning=save();
+    if(!j) return;
+    const {warning, out:added} = mutate(S=>{
+      if(S.reports.some(x=>x.id===j.id)) return false;
+      S.reports.unshift({id:j.id, user:j.user+" · relayed", time:"relayed", hour:CLIENT_HOUR, type:j.type,
+        sev:j.sev, txt:j.txt, hood:j.hood, coords:j.coords, k:0, pts:0});
+      S.pts+=5; return true;
+    });
     history.replaceState(null,"",location.pathname);
-    setTimeout(()=>toast(warning || "📡 Relayed report delivered — courier +5"),400);
+    if(added) setTimeout(()=>toast(warning || "📡 Relayed report saved in this browser (courier +5)"),400);
   }catch(e){ /* malformed relay payloads are ignored */ }
 })();
 
+/* ---------- the planner dashboard (another tab of this browser) wrote back ---------- */
+const confirmedIds = () => S.reports.filter(r=>own(r) && r.dash && r.dash.state===3).map(r=>r.id);
+window.addEventListener("storage", e=>{
+  if (memOnly || (e.key!==KEY && e.key!==null)) return;
+  const before = confirmedIds();
+  S = fresh(); paintAll();
+  if (confirmedIds().some(id=>!before.includes(id))) toast("▲ The planner dashboard found your report in a confirmed triangle: +25");
+});
+
 /* ---------- boot ---------- */
-paintHeader(); paintSev(); paintQuests(); paintFeed();
+paintSev(); paintAll();
 </script>
 </body>
 </html>
