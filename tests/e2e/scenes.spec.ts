@@ -5,7 +5,9 @@
 // answer, the visitor's counts beside the study's, the garage's word on the "work gloves", the
 // room every one of those lines keeps from the start, "Next scene", the tick on a done scene's
 // tile, the address that follows the open scene, a tile tap on a phone, a sample answer made the
-// visitor's own, the page without JavaScript, and axe in every new state.
+// visitor's own, the page without JavaScript, and axe in every new state. The keyboard paths are
+// tested on their own: a guess made after moving through the options with the arrow keys, the
+// focus after "Next scene" and a tile in one column, and the focus after "Skip drawing".
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { CONTROLS, SCENES, type ChooseTask, type SceneId } from '../../src/data/sketch-scenes.ts';
@@ -13,8 +15,14 @@ import { CONTROLS, SCENES, type ChooseTask, type SceneId } from '../../src/data/
 const SK = '#scenes .sk';
 const scene = (page: Page, id: string) => page.locator(`${SK} [data-scene="${id}"]`);
 const tab = (page: Page, id: string) => page.locator(`${SK} [data-scene-button="${id}"]`);
-/** The answer to a guess that the scene shows, and the outcome of the option picked. */
-const verdict = (scope: Locator) => scope.locator('.sk__verdict .sk__when:visible');
+/** The answer to a guess that the scene shows (not the button that makes the guess), and the
+ *  outcome of the option picked. */
+const verdict = (scope: Locator) => scope.locator('.sk__verdict .sk__when:not(.sk__check):visible');
+/** The button that makes the option picked the guess. */
+const checkButton = (scope: Locator) => scope.getByRole('button', { name: CONTROLS.check });
+/** The counts shown beside the guess, and the row marked as the visitor's guess. */
+const guessed = (scope: Locator) =>
+  scope.locator('.sk__count').filter({ has: scope.page().locator('.sk__count-guess:visible') });
 const outcome = (scope: Locator) => scope.locator('.sk__status .sk__when:visible');
 const heightOf = (scope: Locator) =>
   scope.evaluate((el) => Math.round(el.getBoundingClientRect().height * 10) / 10);
@@ -60,6 +68,19 @@ async function open(page: Page, id: string) {
   await expect(scene(page, id)).toHaveAttribute('data-state', 'ready');
 }
 
+/** Picks an option of a scene that asks for a guess, and makes it the guess. */
+async function guess(scope: Locator, name: string) {
+  await scope.getByRole('radio', { name, exact: true }).check();
+  await checkButton(scope).click();
+}
+
+/** Whether the element that has the focus is inside the window. */
+const focusInWindow = (page: Page) =>
+  page.evaluate(() => {
+    const box = document.activeElement!.getBoundingClientRect();
+    return box.height > 0 && box.top >= 0 && box.bottom <= window.innerHeight;
+  });
+
 /** Records every line the live region is given from now on. */
 async function listen(page: Page) {
   await page.locator(`${SK} [data-live]`).evaluate((el) => {
@@ -100,6 +121,9 @@ test.describe('sketch scenes: guidance and the first interaction (Dec 11, 2026)'
     const said = await listen(page);
     await skip.click();
     await expect(tracker).toHaveAttribute('data-state', 'ready');
+    // The button gives way to the prompt; the focus does not fall to the page but goes to the
+    // step's first control, also after a click.
+    await expect(tracker.getByRole('radio', { name: 'Yes' })).toBeFocused();
     expect(await undrawn(tracker)).toBe(0);
     await expect(skip).toHaveCount(0);
     await expect(tracker.locator('.sk__prompt')).toBeVisible();
@@ -160,10 +184,44 @@ test.describe('sketch scenes: guidance and the first interaction (Dec 11, 2026)'
     await expect(page.locator(`${SK} .sk__guide`)).toBeInViewport({ ratio: 1 });
     await expect(page.locator(`${SK} .sk__tabs`)).toBeInViewport({ ratio: 1 });
   });
+
+  test('on a wide, short laptop window the first drawing starts too, from 60 px of it; a thinner strip waits', async ({
+    page,
+  }) => {
+    await isolate(page);
+    const tracker = scene(page, 'tracker');
+    /** The height of the first drawing inside the window, in CSS pixels, and its share. */
+    const strip = () =>
+      tracker.locator('svg[data-svg]').evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const px = Math.max(0, Math.min(window.innerHeight, box.bottom) - box.top);
+        return { px, share: px / box.height };
+      });
+    // 1366 × 768: less than a fifth of the drawing shows under the tiles, but enough to see it
+    // begin.
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.goto('/');
+    const wide = await strip();
+    expect(wide.share).toBeLessThan(0.2);
+    expect(wide.px).toBeGreaterThanOrEqual(60);
+    await expect(tracker.locator('[data-step][data-on]').first()).toBeVisible();
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    // 1536 × 730: a strip of about 30 px waits as blank paper, rather than draw almost all of it
+    // below the window's edge (D79), and starts once scrolled to.
+    await page.setViewportSize({ width: 1536, height: 730 });
+    await page.goto('/');
+    const thin = await strip();
+    expect(thin.px).toBeGreaterThan(0);
+    expect(thin.px).toBeLessThan(60);
+    await page.waitForTimeout(600);
+    await expect(tracker.locator('[data-step][data-on]')).toHaveCount(0);
+    await page.mouse.wheel(0, 200);
+    await expect(tracker.locator('[data-step][data-on]').first()).toBeVisible();
+  });
 });
 
 test.describe('sketch scenes: results that follow the visitor (Dec 11, 2026)', () => {
-  test('Hands as Narrators asks for a guess, says whether it matches, and still shows each count', async ({
+  test('Hands as Narrators asks for a guess, says whether it matches, shows every count, and still shows each count on its own', async ({
     page,
   }) => {
     await openStill(page);
@@ -174,21 +232,56 @@ test.describe('sketch scenes: results that follow the visitor (Dec 11, 2026)', (
       active.getByRole('group', { name: 'Which reason do you think was most common?' }),
     ).toBeVisible();
     await expect(active.locator('.sk__prompt')).toHaveText(
-      'Your turn. Guess first. Then pick any reason to see how often the study inferred it.',
+      'Your turn. Guess first: pick a reason and check your guess. Then pick any reason to see how often the study inferred it.',
     );
-    // Before the guess, no answer and no count shows.
+    // Before the guess, no answer and no count shows; the button waits, dimmed, for a pick.
     await expect(verdict(active)).toHaveCount(0);
     await expect(outcome(active)).toHaveCount(0);
     await expect(active.locator('.sk__results')).toBeHidden();
+    await expect(checkButton(active)).toBeVisible();
+    await expect(checkButton(active)).toHaveAttribute('aria-disabled', 'true');
     const before = await heightOf(active);
     const heard = await listen(page);
+    // A pick is not the guess: the drawing follows it, and no count shows yet.
     await active.getByRole('radio', { name: 'Distraction', exact: true }).check();
+    expect(await pictured(active)).toEqual(['pick-distraction']);
+    await expect(outcome(active)).toHaveCount(0);
+    await expect(verdict(active)).toHaveCount(0);
+    await expect(active).toHaveAttribute('data-state', 'ready');
+    await expect(checkButton(active)).toHaveAttribute('aria-disabled', 'false');
+    await checkButton(active).click();
     await expect(verdict(active)).toHaveText(said.distraction!);
     await expect(verdict(active)).toHaveText(
       'You guessed Distraction. In the study, the most common reason was Forgot details: 249 of 397 episodes.',
     );
     await expect(outcome(active)).toHaveText(/^Distraction: 7 of 397 episodes/);
     await expect(active.locator('.sk__results')).toBeVisible();
+    // The button gave way to the answer; the reason guessed keeps the focus.
+    await expect(checkButton(active)).toBeHidden();
+    await expect(active.getByRole('radio', { name: 'Distraction', exact: true })).toBeFocused();
+    // Every reason's count, together, the guess marked in words.
+    const counts = active.locator('.sk__counts');
+    await expect(counts.locator('.sk__counts-title')).toHaveText(
+      'Reasons the study inferred, of 397 episodes',
+    );
+    await expect(counts.locator('.sk__count-name')).toHaveText([
+      'Forgot details',
+      'Organize connections',
+      'Confirm completion',
+      'Improve quality',
+      'Distraction',
+    ]);
+    await expect(counts.locator('.sk__count-n')).toHaveText(['249', '55', '49', '37', '7']);
+    await expect(guessed(active)).toHaveCount(1);
+    await expect(guessed(active)).toHaveAttribute('data-count-for', 'distraction');
+    await expect(guessed(active).locator('.sk__count-guess')).toHaveText('(your guess)');
+    // The bars share one scale from zero: each is as long, against Forgot details' bar, as its
+    // count against 249.
+    const widths = await counts
+      .locator('.sk__count-bar')
+      .evaluateAll((bars) => bars.map((bar) => bar.getBoundingClientRect().width));
+    for (const [index, count] of [249, 55, 49, 37, 7].entries())
+      expect(widths[index]! / widths[0]!, String(count)).toBeCloseTo(count / 249, 2);
     expect(await heightOf(active)).toBe(before);
     await expect.poll(heard).toContain(said.distraction!);
     await expect.poll(heard).toContain('Roughly a quarter');
@@ -196,15 +289,18 @@ test.describe('sketch scenes: results that follow the visitor (Dec 11, 2026)', (
     await active.getByRole('radio', { name: 'Forgot details', exact: true }).check();
     await expect(verdict(active)).toHaveText(said.distraction!);
     await expect(outcome(active)).toHaveText(/^Forgot details: 249 of 397 episodes/);
+    await expect(guessed(active)).toHaveAttribute('data-count-for', 'distraction');
     expect(await heightOf(active)).toBe(before);
     // A guess that matches.
     await page.getByRole('button', { name: 'Replay' }).click();
     await expect(active).toHaveAttribute('data-state', 'ready');
     await expect(verdict(active)).toHaveCount(0);
-    await active.getByRole('radio', { name: 'Forgot details', exact: true }).check();
+    await expect(guessed(active)).toHaveCount(0);
+    await guess(active, 'Forgot details');
     await expect(verdict(active)).toHaveText(
       'Your guess matches the study: Forgot details was by far the most common reason, 249 of 397 episodes.',
     );
+    await expect(guessed(active)).toHaveAttribute('data-count-for', 'forgot');
     expect(await heightOf(active)).toBe(before);
     // Nobody guessed: "Show all" gives the study's answer and compares it with nothing.
     await page.getByRole('button', { name: 'Replay' }).click();
@@ -213,12 +309,65 @@ test.describe('sketch scenes: results that follow the visitor (Dec 11, 2026)', (
       'The study’s answer: Forgot details, 249 of 397 episodes.',
     );
     await expect(active.locator('.sk__sample-note')).toBeVisible();
+    await expect(active.locator('.sk__counts')).toBeVisible();
+    await expect(guessed(active)).toHaveCount(0);
     // A pick after that is not a guess: the answer stays as it was shown.
     await active.getByRole('radio', { name: 'Improve quality', exact: true }).check();
     await expect(verdict(active)).toHaveText(
       'The study’s answer: Forgot details, 249 of 397 episodes.',
     );
+    await expect(checkButton(active)).toBeHidden();
     expect(await heightOf(active)).toBe(before);
+  });
+
+  test('a guess is made on purpose: the arrow keys reach every option first, and Enter or the button takes the one picked', async ({
+    page,
+  }) => {
+    await openStill(page);
+    for (const [id, third] of [
+      ['reuptake', 'confirm'],
+      ['views', 'story'],
+    ] as const) {
+      await open(page, id);
+      const active = scene(page, id);
+      const radios = active.locator('.sk__pick input');
+      // Tab into the options (nothing is picked, so the first takes the focus), Space picks it,
+      // and the arrow keys move on: none of it is a guess.
+      await radios.first().focus();
+      await page.keyboard.press('Space');
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('ArrowDown');
+      await expect(radios.nth(2), id).toBeChecked();
+      await expect(radios.nth(2), id).toBeFocused();
+      await expect(active, id).toHaveAttribute('data-guess', 'none');
+      await expect(active, id).toHaveAttribute('data-state', 'ready');
+      await expect(verdict(active), id).toHaveCount(0);
+      // Tab reaches "Check my guess"; Enter there makes the third option the guess.
+      await page.keyboard.press('Tab');
+      await expect(checkButton(active), id).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(active, id).toHaveAttribute('data-guess', third);
+      await expect(verdict(active), id).toHaveText(guessOf(id).said[third]!);
+      await expect(radios.nth(2), id).toBeFocused();
+      // After the guess the arrow keys show the other options; the guess stays.
+      await page.keyboard.press('ArrowUp');
+      await expect(radios.nth(1), id).toBeChecked();
+      await expect(active, id).toHaveAttribute('data-guess', third);
+      // Enter on an option makes it the guess too, without the button.
+      await page.getByRole('button', { name: 'Replay' }).click();
+      await radios.nth(1).focus();
+      await page.keyboard.press('Enter');
+      const second = await radios.nth(1).getAttribute('value');
+      await expect(active, id).toHaveAttribute('data-guess', second!);
+      await expect(radios.nth(1), id).toBeChecked();
+      // The button with nothing picked takes the focus to the options and guesses nothing.
+      await page.getByRole('button', { name: 'Replay' }).click();
+      await checkButton(active).focus();
+      await page.keyboard.press('Enter');
+      await expect(radios.first(), id).toBeFocused();
+      await expect(active, id).toHaveAttribute('data-guess', 'none');
+      await expect(active.locator('.sk__pick input:checked'), id).toHaveCount(0);
+    }
   });
 
   test('the classroom tablet asks which view is quickest to take in, and compares the guess with the study', async ({
@@ -233,14 +382,31 @@ test.describe('sketch scenes: results that follow the visitor (Dec 11, 2026)', (
         name: 'Which view do you expect to take in with the least time and effort?',
       }),
     ).toBeVisible();
+    await expect(active.locator('.sk__prompt')).toHaveText(
+      'Your turn. You are the teacher. Pick a view to see it, then check your guess.',
+    );
     const before = await heightOf(active);
+    // Before the guess the visitor may look at each view, with its line: neither gives the
+    // study's answer away.
+    for (const [label, value] of [
+      ['Story illustration', 'story'],
+      ['Plain text', 'text'],
+    ] as const) {
+      await active.getByRole('radio', { name: label, exact: true }).check();
+      expect(await pictured(active), label).toEqual([`pick-${value}`]);
+      await expect(outcome(active), label).toHaveText(new RegExp(`^${label}: `));
+      await expect(verdict(active), label).toHaveCount(0);
+      await expect(active.locator('.sk__results'), label).toBeHidden();
+    }
+    // No counts in this scene: its result is an order, not a count.
+    await expect(active.locator('.sk__counts')).toHaveCount(0);
     for (const [label, value] of [
       ['Mind map', 'map'],
       ['Story illustration', 'story'],
       ['Plain text', 'text'],
     ] as const) {
       await expect(verdict(active)).toHaveCount(0);
-      await active.getByRole('radio', { name: label, exact: true }).check();
+      await guess(active, label);
       await expect(verdict(active), label).toHaveText(said[value]!);
       expect(await pictured(active), label).toEqual([`pick-${value}`]);
       await expect(active.locator('.sk__results')).toContainText(
@@ -289,13 +455,13 @@ test.describe('sketch scenes: results that follow the visitor (Dec 11, 2026)', (
     await river.getByRole('radio', { name: 'Time' }).focus();
     await page.keyboard.press('Space');
     // The last row sorted: the count and the results it released are read out once.
-    await expect.poll(heard).toContain('You sorted 1 of 3 as each example was written.');
+    await expect.poll(heard).toContain('You sorted 1 of 3 into the kind it was written for.');
     await expect.poll(heard).toContain('From the focus groups');
     await page.keyboard.press('ArrowRight');
     await expect(river.getByRole('radio', { name: 'Activity' })).toBeChecked();
     await expect(active).toHaveAttribute('data-state', 'done');
     await expect(active.locator('[data-tally]')).toHaveText(
-      'You sorted 1 of 3 as each example was written.',
+      'You sorted 1 of 3 into the kind it was written for.',
     );
     await expect(active.locator('.sk__written')).toHaveText([
       'Written for: Time.',
@@ -308,15 +474,15 @@ test.describe('sketch scenes: results that follow the visitor (Dec 11, 2026)', (
       'the paper identifies three categories of context, time, activity and location',
     );
     expect(await heightOf(active)).toBe(before);
-    await expect.poll(heard).toContain('You sorted 1 of 3 as each example was written.');
+    await expect.poll(heard).toContain('You sorted 1 of 3 into the kind it was written for.');
     // Sorted again: the count follows.
     await soccer.getByRole('radio', { name: 'Activity' }).check();
     await expect(active.locator('[data-tally]')).toHaveText(
-      'You sorted 2 of 3 as each example was written.',
+      'You sorted 2 of 3 into the kind it was written for.',
     );
     await river.getByRole('radio', { name: 'Location' }).check();
     await expect(active.locator('[data-tally]')).toHaveText(
-      'You sorted 3 of 3 as each example was written.',
+      'You sorted 3 of 3 into the kind it was written for.',
     );
     expect(await heightOf(active)).toBe(before);
     // "Show all" on a fresh step sorts each example as it was written, and says so.
@@ -405,15 +571,14 @@ test.describe('sketch scenes: results that follow the visitor (Dec 11, 2026)', (
           await row.getByRole('radio', { name: 'Reject' }).check();
       },
       puppet: (active) => active.getByRole('button', { name: 'Turn the puppet' }).click(),
-      reuptake: (active) =>
-        active.getByRole('radio', { name: 'Organize connections', exact: true }).check(),
+      reuptake: (active) => guess(active, 'Organize connections'),
       city: (active) => active.getByRole('switch', { name: 'Sensor', exact: true }).uncheck(),
       home: async (active) => {
         for (const row of await active.locator('.sk__marks').all())
           await row.getByRole('radio', { name: 'Confirm' }).check();
         await active.getByRole('radio', { name: 'Bike pump', exact: true }).check();
       },
-      views: (active) => active.getByRole('radio', { name: 'Plain text', exact: true }).check(),
+      views: (active) => guess(active, 'Plain text'),
       pris: (active) => active.getByRole('radio', { name: /pizza/ }).check(),
       zoom: (active) => active.getByRole('radio', { name: /beehive/ }).check(),
       context: async (active) => {
@@ -434,10 +599,13 @@ test.describe('sketch scenes: results that follow the visitor (Dec 11, 2026)', (
 });
 
 test.describe('sketch scenes: moving between them (Dec 11, 2026)', () => {
-  test('"Next scene" under each scene opens the next, keeps the tiles in view and the focus on the new tile', async ({
+  test('"Next scene" under each scene opens the next, with the drawing and the focus in the window', async ({
     page,
   }) => {
     await openStill(page);
+    // Two columns: the tiles fit in the window with the drawing, and the new tile has the focus.
+    // One column (a phone): the tiles are a screen above, and the new scene's heading has it.
+    const oneColumn = (page.viewportSize()?.width ?? 0) <= 896;
     for (const [index, item] of SCENES.entries()) {
       const following = SCENES[(index + 1) % SCENES.length]!;
       const button = scene(page, item.id).locator('[data-next]');
@@ -448,7 +616,9 @@ test.describe('sketch scenes: moving between them (Dec 11, 2026)', () => {
       await button.click();
       await expect(tab(page, following.id)).toHaveAttribute('aria-pressed', 'true');
       await expect(scene(page, following.id)).toBeVisible();
-      await expect(tab(page, following.id)).toBeFocused();
+      if (oneColumn) await expect(scene(page, following.id).locator('.sk__heading')).toBeFocused();
+      else await expect(tab(page, following.id)).toBeFocused();
+      expect(await focusInWindow(page), following.id).toBe(true);
       await expect(page).toHaveURL(new RegExp(`/scenes/#sk-${following.id}$`));
       // The new scene's drawing is in the window, whole.
       await expect(scene(page, following.id).locator('svg[data-svg]')).toBeInViewport({
@@ -457,6 +627,72 @@ test.describe('sketch scenes: moving between them (Dec 11, 2026)', () => {
     }
     // Round the eleven, back at the first.
     await expect(tab(page, 'tracker')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('in one column the keyboard focus stays in the window after "Next scene" and after a tile', async ({
+    page,
+  }) => {
+    test.slow();
+    await isolate(page);
+    // 640 px wide: one column, as on a 1280 px laptop at 200% zoom.
+    await page.setViewportSize({ width: 640, height: 800 });
+    for (const path of ['/scenes/', '/']) {
+      for (const motion of ['reduce', 'no-preference'] as const) {
+        await page.emulateMedia({ reducedMotion: motion });
+        await page.goto(path);
+        const where = `${path}, ${motion}`;
+        // Enter on "Next scene": the page brings the new scene up, and its heading has the focus.
+        await scene(page, 'tracker').locator('[data-next]').focus();
+        await page.keyboard.press('Enter');
+        const heading = scene(page, 'dorm').locator('.sk__heading');
+        await expect(heading, where).toBeFocused();
+        await expect(heading, where).toBeInViewport({ ratio: 1 });
+        await expect(scene(page, 'dorm').locator('svg[data-svg]'), where).toBeInViewport();
+        // Tab goes on into the scene's step (a drawing still under way ends), not past it.
+        await page.keyboard.press('Tab');
+        await expect(scene(page, 'dorm'), where).toHaveAttribute('data-state', 'ready');
+        await expect(
+          scene(page, 'dorm')
+            .getByRole('group', { name: 'bouldering', exact: true })
+            .getByRole('radio')
+            .first(),
+          where,
+        ).toBeFocused();
+        await expect.poll(() => focusInWindow(page), { message: where }).toBe(true);
+        // Enter on a tile: the page stays, so the focused tile stays in the window; the scene is
+        // the next stop down.
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await tab(page, 'city').focus();
+        const at = await page.evaluate(() => window.scrollY);
+        await page.keyboard.press('Enter');
+        await expect(tab(page, 'city'), where).toHaveAttribute('aria-pressed', 'true');
+        await page.waitForTimeout(400);
+        // The script does not scroll (a tap brings the scene up, hundreds of pixels); the browser
+        // may nudge the page a few pixels to keep its place while the new scene's font arrives.
+        const moved = Math.abs((await page.evaluate(() => window.scrollY)) - at);
+        expect(moved, where).toBeLessThan(24);
+        await expect(tab(page, 'city'), where).toBeFocused();
+        expect(await focusInWindow(page), where).toBe(true);
+      }
+    }
+  });
+
+  test('"Skip drawing" by click or tap leaves the page where it is, and gives the focus to the step', async ({
+    page,
+  }) => {
+    await isolate(page);
+    await page.goto('/scenes/');
+    const tracker = scene(page, 'tracker');
+    await expect(tracker).toHaveAttribute('data-state', 'playing');
+    const skip = page.locator(`${SK} [data-skip]:visible`);
+    await skip.scrollIntoViewIfNeeded();
+    const at = await page.evaluate(() => window.scrollY);
+    const box = (await skip.boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(tracker).toHaveAttribute('data-state', 'ready');
+    await expect(tracker.getByRole('radio', { name: 'Yes' })).toBeFocused();
+    expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false);
+    expect(await page.evaluate(() => window.scrollY)).toBe(at);
   });
 
   test('a tile shows a tick, and says "Step done", once the visitor has done its step; not for samples', async ({
@@ -616,6 +852,16 @@ test.describe('sketch scenes: without JavaScript, and accessibility (Dec 11, 202
     ).toBeVisible();
     await expect(verdict(reuptake)).toHaveText(guessOf('reuptake').shown);
     await expect(reuptake.locator('.sk__sample-note')).toBeVisible();
+    // No button to press, every count with the results, and no guess marked.
+    await expect(reuptake.locator('[data-check]:visible')).toHaveCount(0);
+    await expect(reuptake.locator('.sk__counts .sk__count-n')).toHaveText([
+      '249',
+      '55',
+      '49',
+      '37',
+      '7',
+    ]);
+    await expect(reuptake.locator('.sk__count-guess:visible')).toHaveCount(0);
     await expect(verdict(scene(page, 'views'))).toHaveText(guessOf('views').shown);
     // The sorting: each example where it was written, said to be a sample; no count.
     const context2 = scene(page, 'context');
@@ -666,10 +912,13 @@ test.describe('sketch scenes: without JavaScript, and accessibility (Dec 11, 202
         await scene(page, 'tracker').getByRole('radio', { name: 'Yes' }).check();
         await scan(`${where}, tracker done, its tile ticked`);
         await open(page, 'reuptake');
+        await scan(`${where}, waiting for a guess, "Check my guess" dimmed`);
         await scene(page, 'reuptake')
           .getByRole('radio', { name: 'Distraction', exact: true })
           .check();
-        await scan(`${where}, guess made`);
+        await scan(`${where}, option picked, guess not made yet`);
+        await checkButton(scene(page, 'reuptake')).click();
+        await scan(`${where}, guess made, the counts shown`);
         await open(page, 'context');
         for (const row of await scene(page, 'context').locator('.sk__sort').all())
           await row.getByRole('radio', { name: 'Time' }).check();

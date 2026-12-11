@@ -1727,8 +1727,8 @@ test.describe('sketch scenes on /scenes/ (D68, D109)', () => {
     await page.locator(`${SK} .sk__sub`).evaluate((el) => el.scrollIntoView({ block: 'end' }));
     await page.waitForTimeout(400);
     await expect(tracker.locator('[data-step][data-on]')).toHaveCount(0);
-    // Nor is a tenth of the drawing, when it is reached by scrolling: it starts at a fifth (D79
-    // waited for half; Dec 11, 2026, sooner).
+    // Nor is a tenth of the drawing, when it is reached by scrolling: it starts at a fifth, or at
+    // 60 px of it (D79 waited for half; Dec 11, 2026, sooner).
     const tenth = await tracker.locator('svg[data-svg]').evaluate((el) => {
       const box = el.getBoundingClientRect();
       window.scrollBy(0, box.top + box.height / 10 - window.innerHeight);
@@ -2359,8 +2359,8 @@ test.describe('sketch scenes on /scenes/ (D68, D109)', () => {
       ).toBeVisible();
       expect(await page.evaluate(() => window.scrollY)).toBe(0);
     }
-    // A strip of it (a very short window), or nothing: it waits as blank paper rather than draw
-    // almost all below the window's edge.
+    // A strip of it under 60 px (a very short window), or nothing: it waits as blank paper
+    // rather than draw almost all below the window's edge.
     for (const [width, height] of [
       [1440, 510],
       [1366, 490],
@@ -2500,9 +2500,13 @@ test.describe('the Hands as Narrators scene, beside the puppet (D89)', () => {
     for (const [index, option] of all.entries()) {
       const radio = active.getByRole('radio', { name: option.name, exact: true });
       if (index === 0) {
-        // With the keyboard: focus the reason and press Space.
+        // With the keyboard: focus the reason and press Space, then Enter to make it the guess
+        // (Dec 11, 2026: picking only selects, so the arrow keys can reach every reason first).
         await radio.focus();
         await page.keyboard.press('Space');
+        await expect(active).toHaveAttribute('data-state', 'ready');
+        await expect(shown(active.locator('.sk__status'))).toHaveCount(0);
+        await page.keyboard.press('Enter');
       } else await radio.check();
       await expect(radio).toBeChecked();
       await expect(active).toHaveAttribute('data-state', 'done');
@@ -2962,9 +2966,12 @@ test.describe('teacher scenes, on /scenes/ since D109 (D73, D76)', () => {
       for (const [index, option] of all.entries()) {
         const radio = active.getByRole('radio', { name: option.name, exact: true });
         if (index === 0) {
-          // With the keyboard: focus the option and press Space.
+          // With the keyboard: focus the option and press Space. Where the scene asks for a guess
+          // first (the tablet, Dec 11, 2026), Enter makes the pick the guess; elsewhere it does
+          // nothing.
           await radio.focus();
           await page.keyboard.press('Space');
+          await page.keyboard.press('Enter');
         } else await radio.check();
         await expect(radio).toBeChecked();
         await expect(active).toHaveAttribute('data-state', 'done');
@@ -3178,6 +3185,9 @@ test.describe('teacher scenes, on /scenes/ since D109 (D73, D76)', () => {
       expect(heights, id).toHaveLength(1);
       for (const option of await options(active)) {
         await active.getByRole('radio', { name: option.name, exact: true }).check();
+        // A scene that asks for a guess takes it from "Check my guess" (Dec 11, 2026).
+        if (await active.locator('[data-check]').isVisible())
+          await active.getByRole('button', { name: 'Check my guess' }).click();
         await expect(active).toHaveAttribute('data-state', 'done');
         expect(
           Math.round((await active.evaluate((el) => el.getBoundingClientRect().height)) * 10) / 10,

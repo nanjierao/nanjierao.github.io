@@ -753,8 +753,10 @@ describe('the Hands as Narrators scene (D89)', () => {
   it('asks for a guess first, and answers it with the study’s most common reason (Dec 11, 2026)', () => {
     expect(task.question).toBe('Which reason do you think was most common?');
     expect(task.prompt).toBe(
-      'Guess first. Then pick any reason to see how often the study inferred it.',
+      'Guess first: pick a reason and check your guess. Then pick any reason to see how often the study inferred it.',
     );
+    // The guess is made with a button, so the arrow keys can reach every option first.
+    expect(sketch.CONTROLS.check).toBe('Check my guess');
     const guess = task.guess!;
     // The answer is the reason with the largest count, which §5.4 calls by far the most common.
     expect(guess.answer).toBe('forgot');
@@ -770,6 +772,31 @@ describe('the Hands as Narrators scene (D89)', () => {
     }
     expect(guess.shown).toBe('The study’s answer: Forgot details, 249 of 397 episodes.');
     expect(scene.locked).toBe('Make your guess to see what the study found.');
+    // Each reason's line gives its count, so it waits for the guess; then all five counts show
+    // together, the guess marked (the audit's proposal, which Jimmy approved on Dec 11, 2026).
+    expect(guess.outcomesAfter).toBe(true);
+    expect(guess.counts).toEqual({
+      caption: 'Reasons the study inferred, of 397 episodes',
+      of: 397,
+      values: { forgot: 249, organize: 55, confirm: 49, quality: 37, distraction: 7 },
+    });
+    expect(S5_4).toContain(
+      'Five reasons (§6.3, Table 3), of the 397 episodes: forgot details 249 (',
+    );
+    for (const [reason, count] of [
+      ['organize connections', 55],
+      ['confirm completion', 49],
+      ['improve quality', 37],
+      ['distraction', 7],
+    ] as const)
+      expect(S5_4, reason).toContain(`${reason} ${count} (`);
+    // The counts are the ones each reason's own line gives, and they add up to the 397.
+    for (const option of task.options)
+      expect(option.outcome, option.value).toContain(
+        `: ${guess.counts!.values[option.value]} of 397 episodes`,
+      );
+    expect(Object.values(guess.counts!.values).reduce((sum, n) => sum + n, 0)).toBe(397);
+    expect(sketch.CONTROLS.yourGuess).toBe('your guess');
   });
 
   it('draws adult hands and objects only: no child, and a story made up for the site', () => {
@@ -1233,6 +1260,10 @@ describe('the papers the scenes come from, and the teacher scenes (D73)', () => 
     expect(task.guess.shown).toBe(
       'The study’s answer: the story illustration, and to a lesser extent the mind map.',
     );
+    // A view's line only describes the view, so the visitor may look at each before guessing.
+    expect(task.guess.outcomesAfter).toBe(false);
+    expect(task.guess.counts).toBeUndefined();
+    expect(task.prompt).toBe('You are the teacher. Pick a view to see it, then check your guess.');
     for (const line of [...Object.values(task.guess.said), task.guess.shown])
       expect(line).not.toMatch(/most|fastest|best|plain text did not/i);
   });
@@ -1259,7 +1290,11 @@ describe('the papers the scenes come from, and the teacher scenes (D73)', () => 
     for (const entry of item.panel.entries)
       expect(`${entry.name} ${entry.why}`, entry.name).not.toMatch(/\b(time|activity|location)\b/i);
     expect(task.prompt).toBe('Sort each example into the kind of context it draws on.');
-    expect(task.tally).toBe('You sorted {n} of {total} as each example was written.');
+    expect(task.tally).toBe('You sorted {n} of {total} into the kind it was written for.');
+    // The drawing lights the bubble of every kind the visitor sorts an example into.
+    expect(item.alt).toContain(
+      'the bubbles of the kinds the examples are sorted into are highlighted',
+    );
     expect(task.written).toBe('Written for:');
     expect(item.locked).toBe('Sort the three examples to see what the focus groups found.');
     expect(item.note).toContain('the examples in this scene are made up for illustration');
@@ -1503,12 +1538,15 @@ describe('publications and links in the learners-and-teachers section', () => {
     // Only the markup counts: the component's comments explain why there is no island.
     const markup = scenes.slice(scenes.indexOf('---', 3));
     expect(markup).not.toMatch(/client:(load|idle|visible|only|media)/);
+    // The script imports nothing but its own timings.
+    const script = readFileSync(join(ROOT, 'src', 'scripts', 'sketch-scenes.ts'), 'utf8');
+    expect([...script.matchAll(/^import .* from '([^']+)';$/gm)].map((m) => m[1])).toEqual([
+      './sketch-timing.ts',
+    ]);
     const manifest = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as {
       dependencies: Record<string, string>;
     };
-    // Every dependency is one the site already had for something else; /ask's search library
-    // (minisearch, Dec 11, 2026) is the only one added since, and the scenes do not use it.
-    const known = [
+    expect(Object.keys(manifest.dependencies).sort()).toEqual([
       '@astrojs/mdx',
       '@astrojs/react',
       '@astrojs/rss',
@@ -1518,14 +1556,8 @@ describe('publications and links in the learners-and-teachers section', () => {
       '@fontsource/ibm-plex-mono',
       'astro',
       'fast-xml-parser',
-      'minisearch',
       'react',
       'react-dom',
-    ];
-    for (const name of Object.keys(manifest.dependencies)) expect(known, name).toContain(name);
-    const script = readFileSync(join(ROOT, 'src', 'scripts', 'sketch-scenes.ts'), 'utf8');
-    expect([...script.matchAll(/^import .* from '([^']+)';$/gm)].map((m) => m[1])).toEqual([
-      './sketch-timing.ts',
     ]);
   });
 });
