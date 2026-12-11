@@ -77,14 +77,18 @@ describe('the search on /ask', () => {
       'home address',
       'where does he live',
       'is he looking for a job',
+      'job interviews',
       'salary',
       'visa status',
       'what was his GPA',
       'health',
     ])
       expect(index.search(query).kind, query).toBe('none');
-    // An email address is a question the page does answer.
+    // An email address is a question the page does answer, and so are words that only look
+    // like those topics: residents' (citizen) reports, grading as a teaching assistant.
     expect(top(index.search('what is his email address'))).toBe('contact');
+    expect(top(index.search('citizen reports of flooding'))).toBe('digital-twin');
+    expect(top(index.search('did he grade exams as a TA'))).toBe('teaching');
   });
 
   it('waits for a word before it answers', () => {

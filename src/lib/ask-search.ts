@@ -12,9 +12,9 @@
 // Jimmy's name) must mostly be found in an item, at least one of them whole or as the start of a
 // word (not only by a near-miss spelling). A query of only such small words ("who is he") must
 // find all of them in the question itself. Otherwise the page says the question is not covered.
-// So does a question about what facts.md §15 keeps off the site (a phone number, a home address,
-// grades, immigration, health, pay, a job search, where he lives): the page has no answer about
-// those, and a word such as "phone" must not lead to an answer about phone barometers.
+// So does a question about a topic facts.md §15 keeps off the site (NOT_HERE below): the page
+// has no answer about those, and a word such as "phone" must not lead to an answer about phone
+// barometers.
 import MiniSearch from 'minisearch';
 
 export interface AskDoc {
@@ -95,8 +95,20 @@ export function termsOf(text: string): string[] {
 }
 
 /** Questions about what facts.md §15 keeps off the site: always "not covered", with the email. */
-const NOT_HERE =
-  /\b(?:phone|cell|mobile|telephone)\s*(?:number|no\b|#)|\b(?:home|street|mailing|postal)\s+address|\b(?<!e-?mail\s)address\b|\bgpa\b|\bgrades?\b|\bvisas?\b|\bimmigra|\bgreen\s*card|\bwork\s*(?:authori[sz]ation|permit)|\bsponsor|\bcitizen|\bsalary|\bcompensation|\bwages?\b|\bhealth\b|\billness|\bjob\s*(?:search|hunt|market|offers?)|\binterviews?\b|\bjob\s*offers?\b|\bwhere\s+(?:does|do|did)\s+(?:he|jimmy|nanjie)\s+live|\blives?\s+in\b|\bavailability\b/i;
+const NOT_HERE = new RegExp(
+  [
+    String.raw`\b(?:phone|cell|mobile|telephone)\s*(?:number|no\b|#)`,
+    String.raw`\b(?:home|street|mailing|postal)\s+address`,
+    String.raw`\b(?<!e-?mail\s)address\b`,
+    String.raw`\bgpa\b|\b(?:his|jimmy'?s|nanjie'?s)\s+grades\b`,
+    String.raw`\bvisas?\b|\bimmigra|\bgreen\s*card|\bwork\s*(?:authori[sz]ation|permit)|\bcitizenship\b`,
+    String.raw`\bsalary|\bcompensation|\bwages?\b`,
+    String.raw`\bhealth\b|\billness`,
+    String.raw`\bjob\s*(?:search|hunt|market|offers?|interviews?)`,
+    String.raw`\bwhere\s+(?:does|do|did)\s+(?:he|jimmy|nanjie)\s+live|\blives?\s+in\b|\bavailability\b`,
+  ].join('|'),
+  'i',
+);
 
 export interface AskIndex {
   search(query: string): AskOutcome;
