@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>CS-UDT planner dashboard (simulated replay) · Nanjie (Jimmy) Rao</title>
 <meta name="description" content="CS-UDT planner dashboard: a simulated replay of Hurricane Irma flooding in Jacksonville, with synthetic reports and posts and any reports you file in the citizen client in this browser."/>
 <link href="vendor/maplibre-gl-3.6.2/maplibre-gl.css" rel="stylesheet"/>
+<script>document.documentElement.classList.remove("no-js");</script>
 <style>
   :root{
     --bg:#0e1420; --panel:#161f2e; --panel2:#1c2739; --line:#2a3950;
@@ -57,6 +58,9 @@
   #mapMsg{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:24px; text-align:center; font-size:15px; line-height:22px; background:var(--bg); color:var(--text);}
   #mapMsg[hidden]{display:none;}
   #mapMsg p{max-width:30em;}
+  header.top noscript{flex-basis:100%;}
+  .nojs{background:#241d10; color:#ffd58a; border:1px solid #5c4a1a; border-radius:8px; padding:6px 10px; font-size:13px; line-height:18px;}
+  .no-js .transport{display:none;}
   footer{grid-column:1/3; padding:6px 12px; text-align:center; background:#241d10; color:var(--warn); font-size:11.5px; line-height:16px; border-top:1px solid var(--line);}
   .maplibregl-ctrl.maplibregl-ctrl-attrib{background-color:#ffffff;}
   .maplibregl-ctrl-attrib-inner, .maplibregl-ctrl-attrib a{color:#1f2937;}
@@ -109,6 +113,7 @@
       <h1>CS-<span>UDT</span> planner dashboard · Jacksonville</h1>
     </div>
     <span class="simbadge">SIMULATED REPLAY · HURRICANE IRMA 2017</span>
+    <noscript><p class="nojs">This replay needs JavaScript, so nothing on this page moves. <a href="/demos/csudt/">Read about the CS-UDT demo</a> on Nanjie (Jimmy) Rao’s site.</p></noscript>
     <div class="transport">
       <span id="timeLabel">Sep 10, 6:00 PM EDT · t+0.0h</span>
       <label class="vh" for="timeSlider">Replay hour, 0 to 30</label>
@@ -146,7 +151,12 @@
 
     <section class="card" aria-labelledby="h-list">
       <h2 id="h-list">On the map at this hour</h2>
-      <div id="lists"></div>
+      <div id="lists">
+        <details class="group" open><summary>Residents’ reports (<span id="nReports">0</span>)</summary><div id="lReports"></div></details>
+        <details class="group"><summary>Social posts (<span id="nSocial">0</span>)</summary><div id="lSocial"></div></details>
+        <details class="group"><summary>Phone sensors</summary><p class="muted" id="lSensors"></p></details>
+        <details class="group"><summary>Stations and assets (<span id="nPlaces">0</span>)</summary><ul class="items" id="lPlaces"></ul></details>
+      </div>
       <div id="details" aria-live="polite"></div>
     </section>
 
@@ -176,7 +186,6 @@
 
   <footer>⚠ Demo replay with SYNTHETIC events modeled on HumAID (Irma 2017) categories · station locations approximate · sensor readings simulated · not an operational warning system</footer>
 </div>
-<noscript><p style="padding:16px; background:#241d10; color:#ffb347; position:fixed; inset:auto 0 0 0; z-index:9">This replay needs JavaScript. <a href="/demos/csudt/">Read about the CS-UDT demo</a> on Nanjie (Jimmy) Rao’s site.</p></noscript>
 
 <script>
 "use strict";
@@ -318,6 +327,7 @@ const AREA = {s:30.17, n:30.45, w:-81.78, e:-81.35};
 const inArea = p => Array.isArray(p) && p.length===2 && Number.isFinite(p[0]) && Number.isFinite(p[1])
   && p[0]>=AREA.s && p[0]<=AREA.n && p[1]>=AREA.w && p[1]<=AREA.e;
 let visitor = [];      // placed visitor reports
+let late = new Set();  // ids that arrived while the clock was already past their moment
 let outside = [];      // visitor reports with no place in the replay area
 let known = {};        // id -> state the client's storage already holds for it
 
@@ -341,13 +351,15 @@ function loadVisitor(){
       user: own ? "You" : clip(String(r.user||"").replace(/ · relayed$/,""), 40) || "neighbor",
       pts: Number.isFinite(r.pts) ? r.pts : 0, t:hour, mine:true};
     known[r.id] = r.dash && Number.isInteger(r.dash.state) ? r.dash.state : 0;
+    // Where it goes: a quest answer at the quest's place; else the neighbourhood the visitor
+    // picked; else their location, if it is inside the replay area. Nothing else is mapped.
     const h = HOODS.find(x => x[0]===hood);
     let place = null;
     if (inArea(r.spot)) place = {lat:r.spot[0], lng:r.spot[1], hood: h ? h[0] : "the quest’s place"};
-    else if (inArea(r.coords)) place = {lat:r.coords[0], lng:r.coords[1], hood:"your location"};
     else if (h) place = {lat:h[1], lng:h[2], hood:h[0]};
+    else if (inArea(r.coords)) place = {lat:r.coords[0], lng:r.coords[1], hood:"your location"};
     if (place) visitor.push({...base, ...place});
-    else outside.push({...base, hood: hood || ""});
+    else outside.push({...base, hood, noPlace: !hood && !Array.isArray(r.coords) && !Array.isArray(r.spot)});
   }
 }
 
@@ -418,7 +430,7 @@ function reportHTML(o, s){
   return `<div class="pop"><h3>📍 ${esc(o.type)} · ${esc(o.hood)}</h3><div>“${esc(o.txt)}”</div>
     <div class="chips"><span class="chip${o.mine?" you":""}">${who}</span><span class="chip warn">Severity ${esc(o.sev)}/5</span>${o.pts?`<span class="chip">+${esc(o.pts)} pts</span>`:""}
     ${ruleChip(o.txt)}${stateChip(s)}</div>
-    <div class="muted">${esc(fmtT(o.t))} · ${o.mine ? "filed in the citizen client in this browser" : "resident’s report (synthetic)"}</div></div>`;
+    <div class="muted">${esc(fmtT(o.t))} · ${o.mine ? (o.own ? "filed in the citizen client in this browser" : "relayed to this browser by link or QR code") : "resident’s report (synthetic)"}</div></div>`;
 }
 function socialHTML(o, s){
   return `<div class="pop"><h3>💬 Social post</h3><div>“${esc(o.txt)}”</div>
@@ -558,7 +570,7 @@ function paintPanel(r){
   const cur = r.cur;
   $("stReports").textContent = r.sReps.length;
   const yours = r.sReps.filter(o=>o.mine).length;
-  $("stYours").textContent = yours ? `${yours} from this browser` : "";
+  $("stYours").textContent = visitor.length ? `${yours} from this browser` : "";
   $("stSocial").textContent = r.sSoc.length;
   const recent = r.sPings.filter(o=>cur-o.t<=2);
   $("stSensors").textContent = new Set(recent.map(o=>o.user)).size;
@@ -601,42 +613,56 @@ function paintYours(r){
     html = '<li style="border:none;padding:0" class="muted">None yet. Open the <a href="csudt_mobile.html" target="_blank" rel="noopener">citizen client<span class="vh"> (opens a new tab)</span></a> in another tab of this browser and file a report (try Southbank). It shows here and on the map as “YOU”.</li>';
   } else html = all.map(o=>{
     const placed = visitor.includes(o);
-    const head = `${o.own?"Your report":"Relayed report"}: ${esc(o.type)}, ${placed?esc(o.hood):"no place in the replay area"}`;
+    const head = `${o.own?"Your report":"Relayed report"}: ${esc(o.type)}, ${placed?esc(o.hood):o.noPlace?"no place":"outside the replay area"}`;
     let status;
-    if (!placed) status = "Outside the replay area: not on the map and not counted. Pick a neighbourhood in the client.";
-    else if (o.t > r.cur) status = `Joins the replay at ${esc(fmtT(o.t))} (t+${o.t.toFixed(1)}h); move the clock past it.`;
-    else { const s = r.itemState(o); status = `<span class="st st${s}">${stGlyph(s)} ${stName(s)}</span> at ${esc(fmtT(r.cur))}${s===3&&o.own?" · +25 in the client":""}`; }
+    if (!placed) status = o.noPlace
+      ? "No place: not on the map and not counted. File it again in the client with a neighbourhood picked."
+      : "Outside the replay area: not on the map and not counted. File it again in the client with a neighbourhood picked.";
+    else if (o.t > r.cur) { late.delete(o.id); status = `Joins the replay at ${esc(fmtT(o.t))} (t+${o.t.toFixed(1)}h); move the clock past it.`; }
+    else {
+      const s = r.itemState(o);
+      status = `<span class="st st${s}">${stGlyph(s)} ${stName(s)}</span> at ${esc(fmtT(r.cur))}${s===3&&o.own?" · +25 in the client":""}`;
+      // It arrived after the clock had passed its moment: say how to watch it join.
+      if (late.has(o.id) && !timer) status += `<br/>It joined at ${esc(fmtT(o.t))}. To watch it join, ${r.cur>=30?"press Play: the replay starts again from the beginning":"move the clock back before then and press Play"}.`;
+    }
     return `<li>${head}<br/><span class="muted">${status}</span></li>`;
   }).join("");
   if (list.dataset.html !== html){ list.dataset.html = html; list.innerHTML = html; }
 }
+const setText = (el, v) => { if (el.textContent !== String(v)) el.textContent = v; };
+const itemBtn = e => `<li><button type="button" data-id="${esc(e.id)}" data-kind="${e.kind}" aria-pressed="${selected===e.id}">${e.s?`<span class="st st${e.s}">${stGlyph(e.s)}</span> `:""}${esc(e.text)}${e.s?`<span class="vh"> (${stName(e.s)})</span>`:""}</button></li>`;
+// The four groups (details and summaries) stay put; only each list and count is redrawn, so a
+// focused summary keeps its focus and a focused item gets it back on its new copy.
 function paintLists(r){
-  const entries = {
-    reports: r.sReps.slice().sort((a,b)=>b.t-a.t).map(o=>({id:o.id, kind:o.mine?"mine":"reports", o, s:r.itemState(o),
-      text:`${o.mine?(o.own?"YOU · ":"Relayed · "):""}${o.type}, ${o.hood} · ${fmtT(o.t).replace(/ E[DS]T$/,"")}`})),
-    social: r.sSoc.slice().sort((a,b)=>b.t-a.t).map(o=>({id:o.id, kind:"social", o, s:r.itemState(o),
-      text:`${o.txt.slice(0,48)}${o.txt.length>48?"…":""}`})),
-    places: STATIONS.map(o=>({id:o.id, kind:"stations", o, text:`S · ${o.name}`})).concat(ASSETS.map(o=>({id:o.id, kind:"assets", o, text:`A · ${o.name}`})))
-  };
-  const sig = JSON.stringify([entries.reports.map(e=>e.id+e.s), entries.social.map(e=>e.id+e.s)]);
-  if (sig === listSig) return;
-  listSig = sig;
-  const wrap = $("lists");
-  const active = document.activeElement && wrap.contains(document.activeElement) ? document.activeElement.dataset.id : null;
-  const open = [...wrap.querySelectorAll("details")].map(d=>d.open);
-  const btn = e => `<li><button type="button" data-id="${esc(e.id)}" data-kind="${e.kind}" aria-pressed="${selected===e.id}">${e.s?`<span class="st st${e.s}">${stGlyph(e.s)}</span> `:""}${esc(e.text)}${e.s?`<span class="vh"> (${stName(e.s)})</span>`:""}</button></li>`;
+  const reports = r.sReps.slice().sort((a,b)=>b.t-a.t).map(o=>({id:o.id, kind:o.mine?"mine":"reports", s:r.itemState(o),
+      text:`${o.mine?(o.own?"YOU · ":"Relayed · "):""}${o.type}, ${o.hood} · ${fmtT(o.t).replace(/ E[DS]T$/,"")}`}));
+  const social = r.sSoc.slice().sort((a,b)=>b.t-a.t).map(o=>({id:o.id, kind:"social", s:r.itemState(o),
+      text:`${o.txt.slice(0,48)}${o.txt.length>48?"…":""}`}));
+  setText($("nReports"), reports.length);
+  setText($("nSocial"), social.length);
+  // The sensor sentence changes with the clock, not with the lists: set it on every tick.
   const recent = r.sPings.filter(o=>r.cur-o.t<=2);
   const anomalies = recent.filter(o=>o.p<ANOM).length;
-  wrap.innerHTML = `
-    <details class="group" ${open[0]===false?"":"open"}><summary>Residents’ reports (${entries.reports.length})</summary>
-      ${entries.reports.length?`<ul class="items">${entries.reports.map(btn).join("")}</ul>`:'<p class="muted">None yet at this hour.</p>'}</details>
-    <details class="group" ${open[1]?"open":""}><summary>Social posts (${entries.social.length})</summary>
-      ${entries.social.length?`<ul class="items">${entries.social.map(btn).join("")}</ul>`:'<p class="muted">None yet at this hour.</p>'}</details>
-    <details class="group" ${open[2]?"open":""}><summary>Phone sensors</summary>
-      <p class="muted">${new Set(recent.map(o=>o.user)).size} simulated phones reported in the last 2 hours; ${anomalies} of their ${recent.length} readings are below 997 hPa, the anomaly the rule counts.</p></details>
-    <details class="group" ${open[3]?"open":""}><summary>Stations and assets (${entries.places.length})</summary>
-      <ul class="items">${entries.places.map(btn).join("")}</ul></details>`;
-  if (active){ const b = wrap.querySelector(`button[data-id="${CSS.escape(active)}"]`); if (b) b.focus(); }
+  setText($("lSensors"), `${new Set(recent.map(o=>o.user)).size} simulated phones reported in the last 2 hours; ${anomalies} of their ${recent.length} readings are below 997 hPa, the anomaly the rule counts.`);
+  const sig = JSON.stringify([reports.map(e=>e.id+e.s), social.map(e=>e.id+e.s)]);
+  if (sig === listSig) return;
+  listSig = sig;
+  const a = document.activeElement;
+  const active = a && $("lists").contains(a) && a.dataset ? a.dataset.id : null;
+  const list = (box, entries) => {
+    const html = entries.length ? `<ul class="items">${entries.map(itemBtn).join("")}</ul>` : '<p class="muted">None yet at this hour.</p>';
+    if (box.dataset.html !== html){ box.dataset.html = html; box.innerHTML = html; }
+  };
+  list($("lReports"), reports);
+  list($("lSocial"), social);
+  if (active && !$("lists").contains(document.activeElement)){
+    const b = $("lists").querySelector(`button[data-id="${CSS.escape(active)}"]`); if (b) b.focus({preventScroll:true});
+  }
+}
+function paintPlaces(){
+  const places = STATIONS.map(o=>({id:o.id, kind:"stations", text:`S · ${o.name}`})).concat(ASSETS.map(o=>({id:o.id, kind:"assets", text:`A · ${o.name}`})));
+  $("nPlaces").textContent = places.length;
+  $("lPlaces").innerHTML = places.map(itemBtn).join("");
 }
 $("lists").addEventListener("click", e => {
   const b = e.target.closest("button[data-id]"); if (!b || !last) return;
@@ -701,10 +727,14 @@ document.addEventListener("keydown", e => {
 // The client in another tab of this browser saved a report: count it from now on.
 window.addEventListener("storage", e => {
   if (e.key!==KEY && e.key!==null) return;
-  loadVisitor(); listSig = ""; update(+slider.value);
+  const before = new Set(visitor.map(o=>o.id));
+  loadVisitor(); listSig = "";
+  for (const o of visitor) if (!before.has(o.id) && o.t <= +slider.value) late.add(o.id);
+  update(+slider.value);
 });
 
 loadVisitor();
+paintPlaces();
 update(0);
 loadMapLibrary();
 </script>

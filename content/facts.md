@@ -291,10 +291,12 @@ they supersede the CVs and the research statement wherever they differ.
   - The two halves share the visitor's reports in one browser, with no server. The client saves
     them in the browser's localStorage; the dashboard reads them on load and whenever the client
     saves, and counts each as a resident's report at the client's moment in the replay, Sep 11,
-    2017, 11:15 AM EDT (hour 17.25 of 30): at the visitor's location if it is inside the replay
-    area, else at the neighbourhood picked, else not at all (listed as outside the area). When
-    the rule finds one in a confirmed triangle, the dashboard writes that back and the client
-    adds 25 points. Without the visitor's reports, the replay's counts are the ones above.
+    2017, 11:15 AM EDT (hour 17.25 of 30): a quest answer at the quest's place; any other report
+    at the neighbourhood picked, else at the visitor's location if it is inside the replay area,
+    else not at all (listed as having no place, or as outside the area). When the rule finds one
+    in a confirmed triangle, the dashboard writes that back into the same storage with 25 more
+    points, and the client shows them. Without the visitor's reports, the replay's counts are the
+    ones above.
   - In the dashboard's rule, a report filed in Southbank at hour 17.25 completes a confirmation:
     that map cell (Downtown and Southbank) holds a social post and a phone-sensor anomaly, and a
     report placed there at any hour from 15.5 to 17.75 confirms it, which the replay's own reports
