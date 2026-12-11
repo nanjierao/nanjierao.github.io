@@ -5,15 +5,15 @@ order: 3
 # D111: the page's words were last revised then (D104; the demo wave of Dec 11, 2026).
 updated: '2026-12-11'
 # Dec 11, 2026 (Jimmy: "fengshui交互部分的可读性不高，过于专业化，应该tldr说人话先，再加上那些专业注脚"): the
-# summary, the page's subtitle, is the plain-words TL;DR, two short sentences on what the reading is
-# and what a visitor does; the specialist words follow in the text.
-summary: 'Claude reads a photo of a room through classical Chinese texts on the home (feng shui) and present-day research, and tells no fortunes. In the demo you read a reading made in advance, or send a photo of your own room.'
+# summary, the page's subtitle, is the plain-words TL;DR in three short sentences: what the reading
+# is, what each card holds, and what a visitor does; the specialist words follow in the text.
+summary: 'Claude looks at a room photo and writes cards about parts of it. Each puts classical Chinese texts on the home (feng shui) beside present-day research; none tells fortunes. Open a sample reading or send your own photo.'
 datasheet:
   - { label: Stack, value: 'LociVision''s code. The FastAPI and SQLite backend runs in your browser via Pyodide; only the live readings stream through the same Cloudflare Worker as LociVision''s photo readings. The knowledge base is built once, on my machine, with a lexical search (BM25 and reciprocal rank fusion); a local MCP server checks quotations' }
   - { label: Model, value: 'claude-sonnet-5-5, for the live readings and for the sample readings made in advance' }
   - { label: Status, value: 'System built; no user study yet' }
   - { label: Demo, value: 'It opens on a sample photo with its 4 × 4 grid and one of the two readings Claude made of it in advance, in Chinese and English: classical passages, quoted word for word from Chinese Wikisource, beside environmental-psychology and HCI evidence. What one photo cannot show is marked not assessable, and the reading makes no predictions about luck, wealth, health or fate. A second sample photo has no reading made in advance: reading it, like reading a photo of your own room, is a live send. Live readings share LociVision''s limit of 10 Claude calls per hour per IP address; past the limit, or after an error, the page keeps the sample readings and says why' }
-  - { label: Privacy, value: 'Before your first photo, the demo asks once, in English and Chinese, whether to send it. A photo you send goes through the Cloudflare Worker to Claude''s API. The Worker and its store (Cloudflare KV) keep no photos and no readings, only a hashed count per IP address for the hourly limit, which expires after an hour. Anthropic then handles the photos under its API terms: it does not train its models on them, and by default it deletes them within 30 days' }
+  - { label: Privacy, value: 'Before a photo is sent, the demo asks, in English and Chinese, whether to send it; once you agree, it does not ask again in that tab. A photo you send goes through the Cloudflare Worker to Claude''s API. The Worker and its store (Cloudflare KV) keep no photos and no readings, only a hashed count per IP address for the hourly limit, which expires after an hour. Anthropic then handles the photos under its API terms: it does not train its models on them, and by default it deletes them within 30 days' }
 tags: [spatial reading, feng shui, retrieval, BM25, MCP, prompt caching, web]
 # The marks (D104, D105): AI (Claude reads the photo and writes the reading), sensing and
 # tracking (a photo of a room, read on its 4 × 4 grid), and web. Sensing and tracking is

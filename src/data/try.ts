@@ -79,12 +79,12 @@ export const TRY_CARDS: readonly TryCard[] = [
   {
     id: 'fengshui-hci',
     title: 'Feng Shui × HCI: Spatial Reading',
-    what: 'Claude reads a photo of a room through classical Chinese texts on the home (feng shui) and present-day research, and tells no fortunes. Underneath: the classical passages, quoted word for word, beside environmental-psychology and HCI studies.',
+    what: 'Claude looks at a room photo and writes cards about parts of it. Each card puts classical Chinese texts on the home (feng shui), quoted word for word, beside environmental-psychology and HCI studies, and none tells fortunes.',
     time: 'About 3 minutes to read the sample, longer to read every card',
     load: WORKER_LOAD,
     data: 'A sample room photo with a reading made in advance',
     leaves:
-      'Nothing while you read. A room photo you choose to send, after a one-time notice, goes through the same Worker to Claude’s API; the Worker keeps no photos',
+      'Nothing while you read. A room photo you choose to send, after a notice, goes through the same Worker to Claude’s API; the Worker keeps no photos',
     tryIt: { build: 'fengshui-hci' },
     built: '/builds/fengshui-hci/',
   },

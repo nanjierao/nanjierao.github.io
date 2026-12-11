@@ -136,13 +136,20 @@ describe('the "Try it" hub (D109, brief 09)', () => {
     // The LociVision card states the hourly limit, as its build page does.
     expect(card('locivision').leaves).toContain('up to 10 photo readings per hour per IP address');
     expect(FACTS).toContain('rate-limited to 10 photo analyses per hour per IP');
-    // The spatial reading leads in plain words; the specialist words come after.
+    // The spatial reading leads in plain words, a short sentence that says what a visitor gets;
+    // the specialist words come after (Jimmy: "应该tldr说人话先，再加上那些专业注脚").
     const [plain, ...rest] = card('fengshui-hci').what.split(/(?<=\.) /);
-    expect(plain).toBe(
-      'Claude reads a photo of a room through classical Chinese texts on the home (feng shui) and present-day research, and tells no fortunes.',
-    );
+    expect(plain).toBe('Claude looks at a room photo and writes cards about parts of it.');
+    expect(plain!.split(' ').length).toBeLessThanOrEqual(16);
     expect(plain).not.toMatch(/HCI|environmental|Wikisource|knowledge base|controlled/);
     expect(rest.join(' ')).toMatch(/environmental-psychology and HCI/);
+    expect(rest.join(' ')).toContain('none tells fortunes');
+    // facts.md: the reading's cards, each outlining the cells of the photo it is about, and no
+    // predictions about luck, wealth, health or fate.
+    expect(FACTS).toContain(
+      "a\n    click on one of a reading's cards outlines the cells of the photo it is about",
+    );
+    expect(FACTS).toContain('no predictions about luck, wealth, health or fate');
   });
 
   it('tells a newcomer where to start, with the two demos that take least', () => {
@@ -186,6 +193,10 @@ describe('the "Try it" hub (D109, brief 09)', () => {
     }
     expect(FACTS).toContain('the Worker and KV keep no\n  photos and no readings');
     expect(FACTS).toContain('before the first photo the visitor\n  sees a one-time notice');
+    // The notice comes back in a new tab or after "Not now" (observed Dec 11, 2026), so no card
+    // calls it one-time.
+    for (const card of TRY_CARDS) expect(card.leaves, card.id).not.toMatch(/one-time|once/);
+    expect(FACTS).toContain("agreeing is kept for the tab's session only");
   });
 
   it('names the portals still being built in one line, with no card for them', () => {

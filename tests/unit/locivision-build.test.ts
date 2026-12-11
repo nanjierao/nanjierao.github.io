@@ -227,10 +227,12 @@ describe('the two pages say what the demos do (Jimmy, Dec 11, 2026: "改掉对�
 
   it('open the spatial reading in plain words, with the specialist words after', () => {
     const summary = front('fengshui-hci').summary;
-    // Two short sentences: what the reading is, what a visitor does.
-    expect(summary.split(/(?<=\.) /)).toHaveLength(2);
+    // Three short sentences: what the reading is, what each card holds, what a visitor does.
+    const sentences = summary.split(/(?<=\.) /);
+    expect(sentences).toHaveLength(3);
+    for (const sentence of sentences) expect(sentence.split(' ').length).toBeLessThanOrEqual(20);
     expect(summary).toBe(
-      'Claude reads a photo of a room through classical Chinese texts on the home (feng shui) and present-day research, and tells no fortunes. In the demo you read a reading made in advance, or send a photo of your own room.',
+      'Claude looks at a room photo and writes cards about parts of it. Each puts classical Chinese texts on the home (feng shui) beside present-day research; none tells fortunes. Open a sample reading or send your own photo.',
     );
     expect(summary).not.toMatch(/HCI|environmental|Wikisource|knowledge base|controlled|BM25/);
     // The specialist words open the text.

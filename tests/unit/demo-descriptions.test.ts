@@ -3,8 +3,8 @@
 // names every host a demo reaches, as an audit of the demos observed them that day (facts.md
 // §7): CS-UDT with its map and QR libraries served from this site and only its map tiles from
 // OpenStreetMap; LociVision and the spatial reading on the Cloudflare Worker; and the game on
-// Google AI Studio, which speaks each line through its own server. The footer links the "Try it"
-// hub from every page.
+// Google AI Studio, which speaks each line through its own server and sets a cookie of its host's.
+// The footer links the "Try it" hub from every page.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -72,6 +72,9 @@ describe('/privacy: what third parties see, for every demo the site links', () =
     ]);
     expect(worker).toContain('about 17 MB the first time');
     expect(worker).toContain('after a notice, the photo goes through the Worker to Claude’s API');
+    // The notice comes back in a new tab or after "Not now" (observed Dec 11, 2026; facts.md §7).
+    expect(worker).not.toMatch(/one-time|once/);
+    expect(FACTS).toContain("agreeing is kept for the tab's session only");
     expect(worker).toContain(
       'The Worker keeps no photos and no readings, only a hashed count per IP address for its hourly limit, which expires after an hour',
     );
@@ -86,11 +89,29 @@ describe('/privacy: what third parties see, for every demo the site links', () =
     expect(game).toContain('(lucky-s-purple-adventure.ai.studio)');
     expect(game).toContain('Its host and Google Fonts see your address when it loads');
     expect(game).toContain('the game sends the text of each line to its own server to be spoken');
-    // Observed on Dec 11, 2026 (facts.md §7): on by default, at every visit.
-    expect(game).toContain('which it is each time the game opens until you turn it off');
     expect(FACTS).toContain(
       "the game sends the text of each line to its own server to be spoken (a POST to `/api/tts` on its host, with the line's text)",
     );
+    // Observed on Dec 11, 2026 (facts.md §7): the voice is on by default and the setting is not
+    // remembered, so it is on again at the next visit.
+    expect(game).toContain(
+      'The voice is on each time the game opens, even if you turned it off in its parent controls on an earlier visit',
+    );
+    expect(FACTS).toContain('which is the default');
+    expect(FACTS).toContain(
+      'The voice setting is not remembered: after "Story Voice" is turned off, a reload opens the game with the voice on again',
+    );
+    // It keeps the spoken lines in the browser and asks only for lines it does not hold.
+    expect(game).toContain(
+      'it keeps the spoken lines in your browser, so a line it has already spoken there is not sent again',
+    );
+    expect(FACTS).toContain('asks its server only for lines it does not hold');
+    // Its host's cookie, by name and lifetime, never by value.
+    expect(game).toContain('its host sets a cookie of its own, GAESA, which lasts 30 days');
+    expect(FACTS).toContain(
+      'Its host sets a cookie of its own, GAESA, on its responses, which expires 30 days later',
+    );
+    expect(THIRD_PARTIES).not.toMatch(/GAESA=/);
   });
 });
 

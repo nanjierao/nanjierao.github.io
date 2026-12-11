@@ -171,7 +171,7 @@ test.describe('the LociVision build page (D92)', () => {
       'FastAPI and React. In the public demo, the FastAPI and SQLite backend runs in your browser via Pyodide; only a photo you choose to send goes through a Cloudflare Worker to Claude, and its reading comes back in one piece, not streamed',
       'claude-sonnet-5-5, for the live photo readings and for the sample photo records made in advance. The sample notes import made in advance names claude-opus-5-5 in its own header',
       'The household and its floor plan are made up. Its ten sample pictures are four real photos of everyday spaces, with their metadata removed, and six images made from three of them: three with the 4 × 4 grid drawn on and three thumbnails. Its records, in Chinese and English, are real model output made in advance. Photo readings are limited to 10 per hour per IP address, a limit shared with the spatial reading\'s demo; past the limit, or if you choose "Not now" instead of sending a photo, the demo shows a sample result. It follows your browser\'s language: Chinese, or else English',
-      "Before your first photo, the demo asks once whether to send it. A photo you send goes through the Cloudflare Worker to Claude's API. The Worker and its store (Cloudflare KV) keep no photos and no readings, only a hashed count per IP address for the hourly limit, which expires after an hour. Anthropic then handles the photos under its API terms: it does not train its models on them, and by default it deletes them within 30 days",
+      "Before a photo is sent, the demo asks whether to send it; once you agree, it does not ask again in that tab. A photo you send goes through the Cloudflare Worker to Claude's API. The Worker and its store (Cloudflare KV) keep no photos and no readings, only a hashed count per IP address for the hourly limit, which expires after an hour. Anthropic then handles the photos under its API terms: it does not train its models on them, and by default it deletes them within 30 days",
     ]);
     // Nothing of the retired static demo: no link to this site's old address, no word of it.
     await expect(page.locator('a[href^="/demos/"]')).toHaveCount(0);
@@ -360,7 +360,7 @@ test.describe("the spatial reading's build page (D104)", () => {
     // Dec 11, 2026 (Jimmy: "应该tldr说人话先，再加上那些专业注脚"): the subtitle is the plain TL;DR,
     // and the specialist words open the text.
     await expect(page.locator('.lede')).toHaveText(
-      'Claude reads a photo of a room through classical Chinese texts on the home (feng shui) and present-day research, and tells no fortunes. In the demo you read a reading made in advance, or send a photo of your own room.',
+      'Claude looks at a room photo and writes cards about parts of it. Each puts classical Chinese texts on the home (feng shui) beside present-day research; none tells fortunes. Open a sample reading or send your own photo.',
     );
     await expect(page.locator('main .prose > p').first()).toContainText(
       'In more detail: the spatial reading is a controlled reading of one photo of a room, which cites only a checked knowledge base.',
