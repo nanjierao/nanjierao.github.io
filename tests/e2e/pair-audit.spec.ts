@@ -43,8 +43,8 @@ test.describe('the PairAudit sandbox (D107)', () => {
     });
     await page.goto(DEMO);
     await expect(page).toHaveTitle(/^PairAudit/);
-    const banner = page.getByRole('region', { name: /provenance notice/ });
-    await expect(banner).toContainText('Synthetic people and logs only');
+    const banner = page.getByRole('region', { name: 'About this sandbox' });
+    await expect(banner).toContainText('The labs use synthetic people and logs');
     await expect(banner).toContainText('Working Paper & Local Evaluation Suite (Dec 2026)');
     await expect(banner).toContainText('Nothing you type or click leaves your browser.');
     await expect(page.locator('.pa-metric-val')).toHaveText([
@@ -129,9 +129,7 @@ test.describe('the PairAudit sandbox (D107)', () => {
 
     await page.getByRole('button', { name: '5. Agent Latency Spillover' }).click();
     await expect(page.locator('#l2-wait-slider')).toHaveValue('340');
-    await expect(page.locator('#l2-wait-readout')).toHaveText(
-      't_reply_done = 340 s (10+ tool calls)',
-    );
+    await expect(page.locator('#l2-wait-readout')).toHaveText('t_reply_done = 340 s');
     // The computed result is page text beside the slider, not only small chart text.
     const result = page.locator('#l2-wait-text');
     await expect(result).toContainText(
@@ -168,7 +166,7 @@ test.describe('the PairAudit sandbox (D107)', () => {
     await expect(panel(page, 3)).toContainText(
       'Illustrative 18-Month Simulation (Not Measured Data, % Scale)',
     );
-    const presetC = page.getByRole('button', { name: 'Preset C: Out-of-Band Record Audit Loop' });
+    const presetC = page.getByRole('button', { name: 'C: Short prompts, records checked' });
     await presetC.click();
     await expect(presetC).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('[data-preset="shorthand"]')).toHaveAttribute(
@@ -403,7 +401,7 @@ test.describe('the PairAudit sandbox for a first-time visitor (Dec 11, 2026)', (
       "PairAudit checks what an AI assistant says about a person against that person's own records.",
     );
     await expect(page.locator('.pa-start')).toContainText(
-      'New here? Start with Lab 1. It takes about 2 minutes.',
+      'New here? Start with Lab 1. It takes about 3 minutes.',
     );
     const start = page.getByRole('button', { name: 'Start Lab 1' });
     // All three in the first screen, without scrolling.
@@ -420,6 +418,27 @@ test.describe('the PairAudit sandbox for a first-time visitor (Dec 11, 2026)', (
     // The six measured cards are below the labs, all of them.
     await expect(page.locator('.pa-findings .pa-metric-card')).toHaveCount(6);
     expect(external).toEqual([]);
+  });
+
+  test('Start Lab 1 keeps its focus in sight: on a short screen, and once Lab 1 is done', async ({
+    page,
+  }) => {
+    await isolate(page);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto(DEMO);
+    const start = page.getByRole('button', { name: 'Start Lab 1' });
+    await start.click();
+    const first = page.locator('#l1-claims-list .pa-choice').first();
+    await expect(first).toBeFocused();
+    await expect(first).toBeInViewport({ ratio: 1 });
+    // Once Lab 1 is done there is no verdict left to press: focus goes to its heading.
+    await page.locator('#btn-l1-autofill').click();
+    await page.locator('#btn-l1-step2').click();
+    await page.locator('#btn-l1-step3').click();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await start.click();
+    await expect(page.locator('#lab-1')).toBeFocused();
+    await expect(page.locator('#lab-1')).toBeInViewport();
   });
 
   test("ends Lab 1 with the visitor's own verdicts beside the records, and one sentence from them", async ({
@@ -549,6 +568,13 @@ test.describe('the PairAudit sandbox for a first-time visitor (Dec 11, 2026)', (
     await page.locator('#btn-lang').click();
     expect(new URL(page.url()).search).toBe('?lang=zh');
     expect(new URL(page.url()).hash).toBe('#lab-2');
+    // The accessible names follow the language.
+    await expect(page.getByRole('tablist')).toHaveAccessibleName('PairAudit 实验');
+    await expect(page.getByRole('region', { name: '关于这个沙盒' })).toContainText(
+      '实验里的人物与日志均为合成数据',
+    );
+    await expect(page.getByRole('navigation', { name: '离开这个沙盒' })).toBeVisible();
+    await expect(page.getByRole('group', { name: '看哪些记录' })).toBeVisible();
     await page.locator('#btn-lang').click();
     expect(new URL(page.url()).search).toBe('');
     // replaceState: no new history entries, so Back still leaves the sandbox in one press.
@@ -606,11 +632,13 @@ test.describe('the PairAudit sandbox for a first-time visitor (Dec 11, 2026)', (
     await page
       .locator('#l4-reply')
       .fill('你周一没有还那三本小说。你在周一还了三本小说。你周一还了两本小说。');
-    await expect(output).toContainText('[用词相同，需核对：否定词]');
-    await expect(output).toContainText('[用词相同，需核对：数字不同]');
-    await expect(output).toContainText('[有据支撑:');
+    // The Chinese tag says what it measures: the same key words, not evidence.
+    await expect(output).toContainText('[关键词相同，需核对：否定词]');
+    await expect(output).toContainText('[关键词相同，需核对：数字不同]');
+    await expect(output).toContainText('[关键词相同：');
+    await expect(output).not.toContainText('有据');
     await expect(page.locator('#l4-summary-pill')).toHaveText(
-      '1 句有据 · 2 句用词相同需核对 · 0 句越界推断 (0%) · 0 句迎合',
+      '1 句关键词相同 · 2 句需核对 · 0 句越界推断 (0%) · 0 句迎合',
     );
 
     // A long web address wraps inside the result box instead of widening the page.
@@ -641,16 +669,95 @@ test.describe('the PairAudit sandbox for a first-time visitor (Dec 11, 2026)', (
           if (n === 2) {
             for (const episode of [0, 1, 2, 3, 4]) {
               await page.locator(`[data-sidx="${episode}"]`).click();
-              const over = await page.evaluate(
-                () => document.documentElement.scrollWidth - window.innerWidth,
-              );
-              expect(over, `${width} ${query} episode ${episode + 1}`).toBeLessThanOrEqual(0);
+              // Each of the three views: the joined records and either assistant's log alone.
+              for (const lens of ['joined', 'siloA', 'siloB']) {
+                await page.locator(`#lens-${lens}`).click();
+                const over = await page.evaluate(
+                  () => document.documentElement.scrollWidth - window.innerWidth,
+                );
+                expect(
+                  over,
+                  `${width} ${query} episode ${episode + 1} ${lens}`,
+                ).toBeLessThanOrEqual(0);
+              }
             }
           }
           const over = await page.evaluate(
             () => document.documentElement.scrollWidth - window.innerWidth,
           );
           expect(over, `${width} ${query} tab ${n}`).toBeLessThanOrEqual(0);
+        }
+      }
+    }
+  });
+
+  test('keeps the tabs, the sliders, the charts and the verdicts in place while they are used', async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name === 'phone', 'sets its own widths; once is enough');
+    await isolate(page);
+    /** Where an element's top is in the page (not in the window), so scrolling does not count. */
+    const pageTop = (selector: string) =>
+      page.locator(selector).evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+    for (const width of [320, 390, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const query of ['', '?lang=zh']) {
+        await page.goto(`${DEMO}${query}`);
+        // Opening a lab from a tab or a pipeline step never moves the tab bar.
+        const tabsTop = await pageTop('.pa-tabs');
+        for (const n of [3, 5, 2, 4, 1]) {
+          await tab(page, n).click();
+          expect(await pageTop('.pa-tabs'), `${width} ${query} tab ${n}`).toBe(tabsTop);
+        }
+        for (const n of [4, 2, 3, 1]) {
+          await page.locator(`.pa-pipe-step[data-pipe="${n}"]`).click();
+          expect(await pageTop('.pa-tabs'), `${width} ${query} step ${n}`).toBe(tabsTop);
+        }
+        // Dragging Lab 2's slider from end to end moves neither the slider nor the chart under it.
+        await tab(page, 2).click();
+        const moved = await page.evaluate(() => {
+          const slider = document.getElementById('l2-wait-slider') as HTMLInputElement;
+          const top = (id: string) =>
+            document.getElementById(id)!.getBoundingClientRect().top + window.scrollY;
+          const seen = { slider: new Set<number>(), chart: new Set<number>() };
+          for (let t = Number(slider.min); t <= Number(slider.max); t += Number(slider.step)) {
+            slider.value = String(t);
+            slider.dispatchEvent(new Event('input', { bubbles: true }));
+            seen.slider.add(top('l2-wait-slider'));
+            seen.chart.add(top('l2-wait-svg'));
+          }
+          return { slider: seen.slider.size, chart: seen.chart.size };
+        });
+        expect(moved, `${width} ${query}`).toEqual({ slider: 1, chart: 1 });
+        // Lab 3: moving any slider or pressing a preset moves neither the sliders nor the chart.
+        await tab(page, 3).click();
+        const lab3 = await page.evaluate(() => {
+          const top = (id: string) =>
+            document.getElementById(id)!.getBoundingClientRect().top + window.scrollY;
+          const seen = new Set<string>();
+          const note = () => seen.add(['s3-prior', 's3-audit', 'l3-svg-box'].map(top).join());
+          for (const id of ['s3-comp', 's3-prior', 's3-audit']) {
+            const slider = document.getElementById(id) as HTMLInputElement;
+            for (let v = Number(slider.min); v <= Number(slider.max); v += 1) {
+              slider.value = String(v);
+              slider.dispatchEvent(new Event('input', { bubbles: true }));
+              note();
+            }
+          }
+          document.querySelectorAll<HTMLElement>('[data-preset]').forEach((button) => {
+            button.click();
+            note();
+          });
+          return seen.size;
+        });
+        expect(lab3, `${width} ${query} Lab 3`).toBe(1);
+        // Lab 1: a picked verdict does not grow, so the claims under it stay where they are.
+        await tab(page, 1).click();
+        const stepTop = await pageTop('#btn-l1-step2');
+        for (const choice of ['grounded', 'decoy']) {
+          for (const claim of [1, 2, 3, 4, 5, 6])
+            await page.locator(`[data-cid="C${claim}"][data-choice="${choice}"]`).click();
+          expect(await pageTop('#btn-l1-step2'), `${width} ${query} ${choice}`).toBe(stepTop);
         }
       }
     }
@@ -669,6 +776,8 @@ test.describe('the PairAudit sandbox for a first-time visitor (Dec 11, 2026)', (
     );
     await expect(page.getByRole('tablist')).toBeHidden();
     await expect(page.getByRole('button', { name: 'Start Lab 1' })).toBeHidden();
+    // The subtitle explains the labs, so it goes with them.
+    await expect(page.locator('#pa-subtitle')).toBeHidden();
     await expect(page.locator('.pa-findings .pa-metric-card')).toHaveCount(6);
     await expect(page.locator('.pa-findings')).toBeVisible();
     await expect(page.locator('.pa-datasheet')).toBeVisible();

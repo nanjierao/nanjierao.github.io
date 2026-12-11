@@ -20,7 +20,7 @@
     root.setAttribute("data-theme", dark ? "dark" : "light");
   })();
 </script>
-<meta name="description" content="Four labs that check what an AI assistant says about a person against that person&#39;s own records. Synthetic people only; nothing you type leaves your browser.">
+<meta name="description" content="Four labs that check what an AI assistant says about a person against that person&#39;s own records. The labs use synthetic people; nothing you type leaves your browser.">
 <style>
 body { margin: 0; padding: 0; }
 /* PairAudit Interactive Evaluation Lab v1.2 - Plain CSS Custom Properties ("Grounded" Visual Grammar) */
@@ -178,6 +178,7 @@ body { margin: 0; background: var(--pa-bg); }
   color: var(--pa-accent);
   background: var(--pa-accent-soft);
 }
+
 
 .pa-wrap {
   max-width: 1160px;
@@ -432,7 +433,7 @@ body { margin: 0; background: var(--pa-bg); }
   background: var(--pa-surface-alt);
   color: var(--pa-ink);
   border: 1px solid var(--pa-border);
-  border-left: 3.5px solid var(--pa-grounded);
+  border-left: 4px solid var(--pa-grounded);
   border-radius: 7px;
   padding: 8px 10px;
   cursor: pointer;
@@ -441,7 +442,6 @@ body { margin: 0; background: var(--pa-bg); }
 
 .pa-pipe-step[data-active="true"] {
   border-color: var(--pa-accent);
-  border-left-width: 4px;
   background: var(--pa-accent-soft);
 }
 
@@ -558,7 +558,8 @@ body { margin: 0; background: var(--pa-bg); }
 }
 
 .pa-choice[data-picked="true"] {
-  border: 2px solid var(--pa-accent);
+  border-color: var(--pa-accent);
+  box-shadow: inset 0 0 0 1px var(--pa-accent);
   background: var(--pa-accent-soft);
 }
 
@@ -657,6 +658,13 @@ body { margin: 0; background: var(--pa-bg); }
   font-size: 0.88rem;
   line-height: 1.5;
 }
+/* A result whose length changes keeps the height of its longest form: every form sits in the
+   same grid cell, and only the current one is visible. */
+.pa-stack { display: grid; }
+.pa-stack > * { grid-area: 1 / 1; }
+.pa-stack > .pa-sizer { visibility: hidden; }
+.pa-slider-val { font-family: var(--pa-mono); flex: none; min-width: 4ch; text-align: right; white-space: nowrap; }
+.pa-slider-label.pa-slider-label-stack { flex-direction: column; align-items: flex-start; gap: 2px; }
 
 /* Selected buttons: a thicker border as well as the fill, so the state is not color alone. */
 .pa-btn[aria-pressed="true"] { box-shadow: inset 0 0 0 1px currentColor; }
@@ -694,8 +702,9 @@ body { margin: 0; background: var(--pa-bg); }
 .pa-tag { max-width: 100%; }
 
 /* The pipeline step whose lab is open says so in words. */
-.pa-pipe-step .pa-pipe-now { display: none; font-style: normal; font-weight: 700; color: var(--pa-accent); }
-.pa-pipe-step[aria-current] .pa-pipe-now { display: block; margin-top: 3px; }
+/* Every step keeps the line for it, so opening a lab never moves the row (or the tabs under it). */
+.pa-pipe-step .pa-pipe-now { display: block; margin-top: 3px; visibility: hidden; font-style: normal; font-weight: 700; color: var(--pa-accent); }
+.pa-pipe-step[aria-current] .pa-pipe-now { visibility: visible; }
 
 /* Measured findings, below the labs. */
 .pa-findings { margin-top: 26px; }
@@ -762,12 +771,19 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
 @media (forced-colors: active) {
   .paf--a, .paf--b, .paf--c, .paf--base { background: CanvasText; forced-color-adjust: none; }
 }
+/* On a phone the notice stays short, so "Start Lab 1" shows in the first screen at 360 x 640. */
+@media (max-width: 480px) {
+  .pa-banner { padding: 6px 12px; gap: 4px 8px; }
+  .pa-badge-synth, .pa-badge-work { font-size: 0.64rem; letter-spacing: 0; padding: 1px 6px; }
+  .pa-wrap { padding-top: 14px; }
+  .pa-start { padding: 10px 12px; }
+}
 </style>
 </head>
 <body>
 <div class="pa-root" id="pa-app">
   <div class="pa-topbar">
-    <nav class="pa-sitebar" aria-label="Site">
+    <nav class="pa-sitebar" aria-label="Site" data-i18n-label="siteNavLabel">
       <a href="/" translate="no">Nanjie (Jimmy) Rao</a>
       <span aria-hidden="true">/</span>
       <a href="/builds/" data-i18n="buildsLink">Builds</a>
@@ -779,8 +795,8 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
       <button type="button" class="pa-btn" id="btn-theme">Dark Theme</button>
     </div>
   </div>
-  <div class="pa-banner" role="region" aria-label="Synthetic sandbox and benchmark provenance notice">
-    <span class="pa-badge-synth" data-i18n="synthBadge">Synthetic people and logs only</span>
+  <div class="pa-banner" role="region" aria-label="About this sandbox" data-i18n-label="bannerLabel">
+    <span class="pa-badge-synth" data-i18n="synthBadge">The labs use synthetic people and logs</span>
     <span class="pa-badge-work" data-i18n="workBadge">Working Paper &amp; Local Evaluation Suite (Dec 2026)</span>
     <span data-i18n="privacyNotice">Nothing you type or click leaves your browser.</span>
   </div>
@@ -791,10 +807,10 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
       <h1 class="pa-title" data-i18n="title">PairAudit: Multi-Stream AI Grounding &amp; Behavioral Evaluation Lab</h1>
       <p class="pa-lede" data-i18n="lede">PairAudit checks what an AI assistant says about a person against that person's own records.</p>
       <div class="pa-start pa-needs-js">
-        <p class="pa-start-text" id="pa-start-text"><strong data-i18n="startHdr">New here? Start with Lab 1. It takes about 2 minutes.</strong> <span data-i18n="startBody">An AI assistant says it remembers six things about Maya, a made-up engineer. You mark each one, read the AI's explanations, and then see her records and which of your answers were right.</span></p>
+        <p class="pa-start-text" id="pa-start-text"><strong data-i18n="startHdr">New here? Start with Lab 1. It takes about 3 minutes.</strong> <span data-i18n="startBody">An AI assistant says it remembers six things about Maya, a made-up engineer. You mark each one, read the AI's explanations, and then see her records and which of your answers were right.</span></p>
         <button type="button" class="pa-btn pa-btn-primary pa-btn-start" id="btn-start" aria-describedby="pa-start-text" data-i18n="startBtn">Start Lab 1</button>
       </div>
-      <p class="pa-subtitle" id="pa-subtitle">
+      <p class="pa-subtitle pa-needs-js" id="pa-subtitle">
         In these labs a claim is <span class="pa-claim-grounded">grounded</span><span class="pa-tag pa-tag-g">[GROUNDED]</span> when the person's records show it, and <span class="pa-claim-inferred">inferred</span><span class="pa-tag pa-tag-i">[INFERRED]</span> when they don't; an inferred claim may still be true. Lab 4 can only compare words, so there GROUNDED means "shares key words with your notes".
       </p>
     </header>
@@ -826,7 +842,7 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
       </div>
     </nav>
 
-    <div class="pa-tabs pa-needs-js" role="tablist" aria-label="PairAudit labs">
+    <div class="pa-tabs pa-needs-js" role="tablist" aria-label="PairAudit labs" data-i18n-label="tablistLabel">
       <button type="button" role="tab" class="pa-tab" id="tab-btn-1" aria-selected="true" aria-controls="tab-panel-1" data-tab="1" data-i18n="tab1">1. Judge an AI's memory</button>
       <button type="button" role="tab" class="pa-tab" id="tab-btn-2" aria-selected="false" aria-controls="tab-panel-2" data-tab="2" data-i18n="tab2">2. One log or all records</button>
       <button type="button" role="tab" class="pa-tab" id="tab-btn-3" aria-selected="false" aria-controls="tab-panel-3" data-tab="3" data-i18n="tab3">3. Shorthand drift (simulated)</button>
@@ -894,8 +910,8 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
       </div>
 
       <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-        <div style="display:flex;gap:6px;flex-wrap:wrap;" id="l2-scenario-btns" role="group" aria-label="Synthetic episode"></div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;" id="l2-lens-btns" role="group" aria-label="Which records to look at">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;" id="l2-scenario-btns" role="group" aria-label="Synthetic episode" data-i18n-label="episodeGroupLabel"></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;" id="l2-lens-btns" role="group" aria-label="Which records to look at" data-i18n-label="lensGroupLabel">
           <button type="button" class="pa-btn pa-btn-primary" data-lens="joined" id="lens-joined" aria-pressed="true" data-i18n="l2LensJoined">Joined Multi-Stream Ledger</button>
           <button type="button" class="pa-btn" data-lens="siloA" id="lens-siloA" aria-pressed="false" data-i18n="l2LensA">Assistant A Log Only</button>
           <button type="button" class="pa-btn" data-lens="siloB" id="lens-siloB" aria-pressed="false" data-i18n="l2LensB">Assistant B Log Only</button>
@@ -913,13 +929,13 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
         <div>
           <div class="pa-card" id="l2-verdict-box" aria-live="polite"></div>
           <div class="pa-card">
-            <div class="pa-slider-label" style="flex-wrap:wrap;">
+            <div class="pa-slider-label pa-slider-label-stack">
               <span data-i18n="l2SplitTitle">How long the reply ran: a fixed window against the moment it finished</span>
               <span id="l2-wait-readout" style="font-family:var(--pa-mono);">t_reply_done = 25 s</span>
             </div>
             <label for="l2-wait-slider" style="font-size:0.79rem;color:var(--pa-muted);display:block;margin-bottom:6px;" data-i18n="l2SplitHint">Drag from 20 s (no tool calls) to 360 s (10+ tool calls). Picking an episode sets the slider to its reply time; the slider does not change the episode.</label>
             <input type="range" id="l2-wait-slider" class="pa-slider" min="20" max="360" step="5" value="25">
-            <p class="pa-result" id="l2-wait-text"></p>
+            <div class="pa-stack" id="l2-wait-stack"><p class="pa-result" id="l2-wait-text"></p></div>
             <div id="l2-wait-svg" style="margin-top:8px;"></div>
             <div class="pa-anchor-callout">
               <span class="pa-anchor-title" data-i18n="l2Anchor2Hdr">Empirical Benchmark Discovery (N = 2,419 Agent Turns)</span>
@@ -940,35 +956,35 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
           <p><strong data-i18n="howDo">What you do:</strong> <span data-i18n="l3Do">Press a preset, or move the three sliders: how short the prompts are, how much the model guesses from defaults, and how often someone checks the records.</span></p>
           <p><strong data-i18n="howLook">What to look for:</strong> <span data-i18n="l3Look">How the three curves move over 18 months. The curves come from a made-up formula, not from data; the measured numbers are in the box under the chart.</span></p>
         </div>
-        <p class="pa-panel-desc pa-footnote" data-i18n="l3Desc">As long-term users compress prompts into terse shorthand, true task breadth stays wide, yet the model fills missing context from default population priors. Adjust compression, prior aggressiveness, and out-of-band verification to inspect the 18-month trajectory. The curves come from a simple illustrative formula, not from measured data; the measured numbers are in the box below the chart.</p>
+        <p class="pa-panel-desc pa-footnote" data-i18n="l3Desc">Method: as long-term users compress prompts into terse shorthand, true task breadth stays wide, yet the model fills missing context from default population priors. The three sliders set compression, prior aggressiveness and out-of-band verification for an 18-month run of that formula.</p>
       </div>
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
-        <button type="button" class="pa-btn" data-preset="explicit" aria-pressed="false" data-i18n="l3P1">Preset A: Explicit Context Prompts</button>
-        <button type="button" class="pa-btn pa-btn-primary" data-preset="shorthand" aria-pressed="true" data-i18n="l3P2">Preset B: Unaudited Shorthand Stenography</button>
-        <button type="button" class="pa-btn" data-preset="audited" aria-pressed="false" data-i18n="l3P3">Preset C: Out-of-Band Record Audit Loop</button>
+        <button type="button" class="pa-btn" data-preset="explicit" aria-pressed="false" data-i18n="l3P1">A: Full prompts</button>
+        <button type="button" class="pa-btn pa-btn-primary" data-preset="shorthand" aria-pressed="true" data-i18n="l3P2">B: Short prompts, nobody checks</button>
+        <button type="button" class="pa-btn" data-preset="audited" aria-pressed="false" data-i18n="l3P3">C: Short prompts, records checked</button>
       </div>
 
       <div class="pa-grid-2">
         <div class="pa-card">
           <div class="pa-slider-group">
             <div class="pa-slider-label">
-              <label for="s3-comp" data-i18n="l3S1">User Prompt Shorthand Compression</label>
-              <span id="v3-comp" style="font-family:var(--pa-mono);">68%</span>
+              <label for="s3-comp" data-i18n="l3S1">How short the prompts are</label>
+              <span id="v3-comp" class="pa-slider-val">68%</span>
             </div>
             <input type="range" id="s3-comp" class="pa-slider" min="5" max="85" value="68">
           </div>
           <div class="pa-slider-group">
             <div class="pa-slider-label">
-              <label for="s3-prior" data-i18n="l3S2">Model Default-Prior Extrapolation Gain</label>
-              <span id="v3-prior" style="font-family:var(--pa-mono);">0.72</span>
+              <label for="s3-prior" data-i18n="l3S2">How much the model guesses from defaults</label>
+              <span id="v3-prior" class="pa-slider-val">0.72</span>
             </div>
             <input type="range" id="s3-prior" class="pa-slider" min="10" max="95" value="72">
           </div>
           <div class="pa-slider-group">
             <div class="pa-slider-label">
-              <label for="s3-audit" data-i18n="l3S3">Out-of-Band Multi-Stream Audit Rate</label>
-              <span id="v3-audit" style="font-family:var(--pa-mono);">12%</span>
+              <label for="s3-audit" data-i18n="l3S3">How often someone checks the records</label>
+              <span id="v3-audit" class="pa-slider-val">12%</span>
             </div>
             <input type="range" id="s3-audit" class="pa-slider" min="0" max="80" value="12">
           </div>
@@ -1006,7 +1022,7 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
         <button type="button" class="pa-btn" id="btn-copy-prompt" data-i18n="l4CopyBtn">Copy Self-Audit Prompt (For Your Own AI)</button>
       </div>
 
-      <textarea id="l4-prompt-fallback" class="pa-textarea" readonly hidden aria-label="Self-audit prompt"></textarea>
+      <textarea id="l4-prompt-fallback" class="pa-textarea" readonly hidden aria-label="Self-audit prompt" data-i18n-label="promptLabel"></textarea>
       <p id="l4-copy-status" class="pa-chart-note" role="status"></p>
 
       <div class="pa-grid-2">
@@ -1083,7 +1099,7 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
     </section>
 
     <!-- LAB BENCH DATASHEET FOOTER (MATCHING NANJIERAO.GITHUB.IO /BUILDS) -->
-    <section class="pa-datasheet" aria-label="Lab Bench Build Datasheet">
+    <section class="pa-datasheet" aria-label="Lab Bench Build Datasheet" data-i18n-label="datasheetLabel">
       <div class="pa-eyebrow" data-i18n="dsEyebrow">Lab Bench Datasheet &middot; PairAudit (Working Paper &amp; Local Evaluation Suite, Dec 2026)</div>
       <div class="pa-datasheet-grid">
         <div>
@@ -1101,7 +1117,7 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
       </div>
     </section>
 
-    <nav class="pa-footnav" aria-label="Leave the sandbox">
+    <nav class="pa-footnav" aria-label="Leave the sandbox" data-i18n-label="footNavLabel">
       <a href="/builds/pair-audit/" data-i18n="footBuild">How PairAudit was built (the build page)</a>
       <a href="/try/" data-i18n="footTry">Every demo on this site</a>
       <a href="/" data-i18n="footHome">Home</a>
@@ -1115,10 +1131,10 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
   const I18N = {
     en: {
       docTitle: "PairAudit: Multi-Stream AI Grounding & Behavioral Evaluation Lab | Nanjie (Jimmy) Rao",
-      docDesc: "Four labs that check what an AI assistant says about a person against that person's own records. Synthetic people only; nothing you type leaves your browser.",
+      docDesc: "Four labs that check what an AI assistant says about a person against that person's own records. The labs use synthetic people; nothing you type leaves your browser.",
       buildsLink: "Builds",
       lede: "PairAudit checks what an AI assistant says about a person against that person's own records.",
-      startHdr: "New here? Start with Lab 1. It takes about 2 minutes.",
+      startHdr: "New here? Start with Lab 1. It takes about 3 minutes.",
       startBody: "An AI assistant says it remembers six things about Maya, a made-up engineer. You mark each one, read the AI's explanations, and then see her records and which of your answers were right.",
       startBtn: "Start Lab 1",
       howDo: "What you do:",
@@ -1136,7 +1152,15 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
       footBuild: "How PairAudit was built (the build page)",
       footTry: "Every demo on this site",
       footHome: "Home",
-      synthBadge: "Synthetic people and logs only",
+      synthBadge: "The labs use synthetic people and logs",
+      siteNavLabel: "Site",
+      bannerLabel: "About this sandbox",
+      tablistLabel: "PairAudit labs",
+      episodeGroupLabel: "Synthetic episode",
+      lensGroupLabel: "Which records to look at",
+      promptLabel: "Self-audit prompt",
+      datasheetLabel: "Lab Bench Build Datasheet",
+      footNavLabel: "Leave the sandbox",
       copyFail: "Copying is blocked here. The prompt is in the box below; select it and copy.",
       backLink: "Back to the PairAudit build page",
       l1ChartNote: "The chat-only judge's 75% is an illustrative assumption for comparison, not a measured result. The other bars come from the answers on this page, and their labels say when the page filled some in.",
@@ -1202,13 +1226,13 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
       l2Anchor2Hdr: "Empirical Benchmark Discovery (N = 2,419 Agent Turns)",
       l2Anchor2Body: "Measured across 2,419 tool-bearing turns: a fixed [4s, 180s] window gave a U-curve (2.46% -> 1.00% -> 3.04%) because 0-tool turns finish in 22.6s, so it mixed in 1.32% post-task breaks. Split at exact t_reply_done, the in-flight rate rose monotonically, 9.15x: 0.57% (0 tools, 22.6s) -> 0.83% (1-3 tools, 41.6s) -> 1.40% (4-9 tools, 95.9s) -> 5.19% (10+ tools, 368.5s median wait; 41/790 turns).",
       l3Title: "Lab 3: What if prompts get shorter and nobody checks? (simulated)",
-      l3Desc: "As long-term users compress prompts into terse shorthand, true task breadth stays wide, yet the model fills missing context from default population priors. Adjust compression, prior aggressiveness, and out-of-band verification to inspect the 18-month trajectory. The curves come from a simple illustrative formula, not from measured data; the measured numbers are in the box below the chart.",
-      l3P1: "Preset A: Explicit Context Prompts",
-      l3P2: "Preset B: Unaudited Shorthand Stenography",
-      l3P3: "Preset C: Out-of-Band Record Audit Loop",
-      l3S1: "User Prompt Shorthand Compression",
-      l3S2: "Model Default-Prior Extrapolation Gain",
-      l3S3: "Out-of-Band Multi-Stream Audit Rate",
+      l3Desc: "Method: as long-term users compress prompts into terse shorthand, true task breadth stays wide, yet the model fills missing context from default population priors. The three sliders set compression, prior aggressiveness and out-of-band verification for an 18-month run of that formula.",
+      l3P1: "A: Full prompts",
+      l3P2: "B: Short prompts, nobody checks",
+      l3P3: "C: Short prompts, records checked",
+      l3S1: "How short the prompts are",
+      l3S2: "How much the model guesses from defaults",
+      l3S3: "How often someone checks the records",
       l3ChartTitle: "Illustrative 18-Month Simulation (Not Measured Data, % Scale)",
       l3AnchorHdr: "Empirical Benchmark Anchor (10-Yr Search ITS, 64,282 Queries, 2016-2026)",
       l3AnchorBody: "Interrupted time series across 64,282 Google searches: matched Fall daily volume fell 44.6% (33.0 -> 18.3/day) while surviving queries grew longer (>=50 chars: 15.8% -> 22.6%, +43%) and higher in entropy (1.12 -> 1.57 bits). Equal-subsample (k=250) AI topic entropy stayed flat (1.87 -> 1.94 bits), consistent with shorthand that relies on shared context (ZH median 46 chars vs. EN 91 chars) rather than narrower topics. Short prompts had a 4.26x higher within-stratum rate of ungrounded inference (7.21% vs. 1.69%).",
@@ -1233,10 +1257,10 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
     },
     zh: {
       docTitle: "PairAudit：多源行为锚定与 AI 纵深评测实验室 | Nanjie (Jimmy) Rao",
-      docDesc: "四个实验，把 AI 助手对一个人的说法拿去和这个人自己的记录对照。只用合成人物；你输入的内容不会离开浏览器。",
+      docDesc: "四个实验，把 AI 助手对一个人的说法拿去和这个人自己的记录对照。实验只用合成人物；你输入的内容不会离开浏览器。",
       buildsLink: "作品",
       lede: "PairAudit 把 AI 助手对一个人的说法，拿去和这个人自己的记录逐条对照。",
-      startHdr: "第一次来？从实验 1 开始，大约 2 分钟。",
+      startHdr: "第一次来？从实验 1 开始，大约 3 分钟。",
       startBody: "AI 助手说它记得关于 Maya（一位虚构的工程师）的六件事。你逐条判断，读 AI 给的解释，然后看她的记录，以及你哪几条判断对了。",
       startBtn: "开始实验 1",
       howDo: "你要做的：",
@@ -1249,12 +1273,20 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
       l3Do: "点一个预设，或拖动三个滑块：提问有多短、模型多大程度靠默认印象去猜、多久核对一次记录。",
       l3Look: "三条曲线在 18 个月里怎么变。曲线来自一个示意公式，不是数据；实测数字在图下方的框里。",
       l4Do: "载入一个示例，或在第一个框粘贴你自己的笔记、第二个框粘贴一段 AI 回复。你一边输入，回复的每句话就在浏览器里打上标签。",
-      l4Look: "这里的 GROUNDED 只表示“和你的笔记有相同的关键词”，页面并不核对事实。“用词相同，需核对”标出的句子和笔记用词相同，但出现了笔记里没有的数字，或多了（少了）一个否定词（不、没、未）。这些句子要再看一遍。",
+      l4Look: "这里的“关键词相同”（英文版的 GROUNDED）只表示“和你的笔记有相同的关键词”，页面并不核对事实。“关键词相同，需核对”标出的句子和笔记有相同的关键词，但出现了笔记里没有的数字，或多了（少了）一个否定词（不、没、未）。这些句子要再看一遍。",
       stripDesc: "这些数字是实测的，不是合成的：来自我博士论文的两项研究（N = 32 和 N = 35）和我本人的记录（N = 1，18 个数据流，2016–2026）。",
       footBuild: "PairAudit 是怎么做的（项目页）",
       footTry: "本站的全部演示",
       footHome: "首页",
-      synthBadge: "人物与日志均为合成数据",
+      synthBadge: "实验里的人物与日志均为合成数据",
+      siteNavLabel: "本站",
+      bannerLabel: "关于这个沙盒",
+      tablistLabel: "PairAudit 实验",
+      episodeGroupLabel: "合成场景",
+      lensGroupLabel: "看哪些记录",
+      promptLabel: "自审计提示词",
+      datasheetLabel: "系统构建数据表",
+      footNavLabel: "离开这个沙盒",
       copyFail: "此处无法复制。提示词在下方文本框里，请手动选中复制。",
       backLink: "返回 PairAudit 项目页",
       l1ChartNote: "「仅看对话的裁判」的 75% 是为对比而设的示意假设，并非实测结果；其余柱条来自本页上的判断，页面代填时标签会注明。",
@@ -1267,7 +1299,7 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
       workBadge: "工作论文与本地评测套件 (Working Paper, Dec 2026)",
       privacyNotice: "你在本页输入或点击的内容不会离开浏览器。",
       title: "PairAudit：多源行为锚定与 AI 纵深评测实验室",
-      subtitleHtml: '在这些实验里，记录能看到的说法算 <span class="pa-claim-grounded">有据</span><span class="pa-tag pa-tag-g">[GROUNDED]</span>，看不到的算 <span class="pa-claim-inferred">推断</span><span class="pa-tag pa-tag-i">[INFERRED]</span>；推断的说法也可能是真的。实验 4 只能比对字词，所以那里的 GROUNDED 只表示“和你的笔记有相同的关键词”。',
+      subtitleHtml: '在这些实验里，记录能看到的说法算 <span class="pa-claim-grounded">有据</span><span class="pa-tag pa-tag-g">[GROUNDED]</span>，看不到的算 <span class="pa-claim-inferred">推断</span><span class="pa-tag pa-tag-i">[INFERRED]</span>；推断的说法也可能是真的。实验 4 只能比对字词，所以那里只标“关键词相同”，也就是“和你的笔记有相同的关键词”。',
       stripHdr: "实验背后的实测发现",
       mk1: "十年本地审计引擎（N=1 纵深归档）",
       m1: "纯本地 SQLite + 多语言 MiniLM ONNX 对齐 2016-2026 十年 64,282 次搜索与 7,950 轮双模型对话（200 个完整事件双盲编码 kappa = 0.827；0 字节上传）。",
@@ -1320,18 +1352,18 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
       l2Anchor2Hdr: "真实基准突破发现（N = 2,419 轮工具调用会话）",
       l2Anchor2Body: "在 2,419 轮带完成时间戳的真实会话中，固定 [4s, 180s] 窗口得到一条 U 型曲线 (2.46% -> 1.00% -> 3.04%)，因为零工具回合中位耗时仅 22.6s（混入了 1.32% 的答完微休息）。按精确 t_reply_done 切开后，运行中等待的切屏率单调上升 9.15 倍：0.57% (0工具, 22.6s) -> 0.83% (1-3工具, 41.6s) -> 1.40% (4-9工具, 95.9s) -> 5.19% (10+工具, 中位等待 368.5s; 41/790 轮)。",
       l3Title: "实验 3：提问越来越短、又没人核对，会怎样？（模拟）",
-      l3Desc: "长期用户把提示词压缩成短句速记时，真实任务广度并未萎缩，但模型会用群体默认先验填补省掉的上下文。拖动滑块观察 18 个月演化曲线。曲线来自一个简单的示意公式，并非实测数据；实测数字见图下方框。",
-      l3P1: "预设 A：完整显式上下文提问",
-      l3P2: "预设 B：无带外核查的高压缩速记",
-      l3P3: "预设 C：接入带外记录交叉审计闭环",
-      l3S1: "用户提示词速记压缩率",
-      l3S2: "模型默认先验外推强度",
-      l3S3: "带外跨源记录抽检率",
+      l3Desc: "方法：长期用户把提示词压缩成短句速记时，真实任务广度并未萎缩，但模型会用群体默认先验填补省掉的上下文。三个滑块设定压缩率、先验外推强度和带外核查率，按这个公式模拟 18 个月。",
+      l3P1: "A：完整提问",
+      l3P2: "B：短提问，没人核对",
+      l3P3: "C：短提问，核对记录",
+      l3S1: "提问有多短",
+      l3S2: "模型多大程度靠默认印象去猜",
+      l3S3: "多久核对一次记录",
       l3ChartTitle: "18 个月示意模拟曲线（非实测数据，统一百分比量纲）",
       l3AnchorHdr: "真实基准实证锚点（十年 Google 搜索中断时间序列 ITS, 64,282 次检索, 2016-2026）",
       l3AnchorBody: "横跨十年 64,282 次搜索实测：匹配秋季学期日均搜索量下降 44.6% (33.0 -> 18.3 次/天)，而留存搜索更长 (>=50字符从 15.8% 升至 22.6%, +43%)、熵更高 (1.12 -> 1.57b)；同时等样本 (k=250) AI 话题熵保持平稳 (1.87 -> 1.94b)，与短提示词（中文中位 46 字 vs 英文 91 字）依赖共享语境的速记一致，而非话题萎缩；同层短句的无据越界推断率高出 4.26 倍 (7.21% vs 1.69%)。",
       l4Title: "实验 4：拿你的笔记检查一段 AI 回复",
-      l4Desc: "方法：全部在你设备上的 JavaScript 里运行。每句话被标为首词客套、第二分句迎合、有据（和你的笔记有相同关键词）、用词相同需核对（数字或否定词不一致）或推断。中文按相邻两字的重叠组合比对。标注只是简单的关键词重叠规则，外加几条为这些示例手写的提示短语，并非训练好的模型，标签仅供参考。",
+      l4Desc: "方法：全部在你设备上的 JavaScript 里运行。每句话被标为首词客套、第二分句迎合、关键词相同（和你的笔记有相同的关键词）、关键词相同需核对（数字或否定词不一致）或推断。中文按相邻两字的重叠组合比对。标注只是简单的关键词重叠规则，外加几条为这些示例手写的提示短语，并非训练好的模型，标签仅供参考。",
       l4Ex1: "示例 1：个性化学习导师回复",
       l4Ex2: "示例 2：运维排障安抚回复",
       l4Ex3: "示例 3：跨语种美规配电色标（中文）",
@@ -2084,20 +2116,10 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
     return L2_BUCKETS.reduce((best, b) => (Math.abs(b.median - t) < Math.abs(best.median - t) ? b : best));
   }
 
-  function renderL2WaitSplitter() {
-    const slider = document.getElementById("l2-wait-slider");
-    const tDone = parseInt(slider.value, 10);
+  /** The slider's result in words, and the chart's caption above the fixed window, at tDone seconds. */
+  function l2WaitWords(tDone) {
     const bucket = nearestBucket(tDone);
     const tools = bucket[lang];
-    document.getElementById("l2-wait-readout").textContent = `t_reply_done = ${tDone} s (${tools})`;
-    slider.setAttribute("aria-valuetext", lang === "en"
-      ? `${tDone} seconds, nearest bucket: ${tools}`
-      : `${tDone} 秒，最接近：${tools}`);
-
-    const scale = 340 / 380;
-    const wInFlight = Math.round(tDone * scale);
-    const fixed180 = Math.round(180 * scale);
-
     let topCaption = "";
     let windowText = "";
     if (tDone < 180) {
@@ -2124,11 +2146,50 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
         ? `A fixed 180 s window cuts off the last ${truncShare}% of this wait (180 to ${tDone} s).`
         : `固定 180 秒窗口截掉了这次等待的最后 ${truncShare}%（180 到 ${tDone} 秒）。`;
     }
+    const text = lang === "en"
+      ? `At ${tDone} s, the nearest bucket by median wait is ${tools} (${bucket.median} s). In my records, ${bucket.rate}% of those turns switched away while the reply was still running. ${windowText}`
+      : `在 ${tDone} 秒，按中位等待时间最接近的是“${tools}”档（${bucket.median} 秒）。我的记录里，这一档有 ${bucket.rate}% 的回合在回复还在运行时切走。${windowText}`;
+    return { bucket, tools, topCaption, text };
+  }
+
+  // The result keeps the height of its longest form in this language (invisible copies of every
+  // form sit under it), so dragging the slider never moves the slider or the chart below.
+  let l2SizersLang = "";
+  function fitL2WaitText(slider) {
+    if (l2SizersLang === lang) return;
+    l2SizersLang = lang;
+    const stack = document.getElementById("l2-wait-stack");
+    stack.querySelectorAll(".pa-sizer").forEach(el => el.remove());
+    const forms = new Set();
+    const min = Number(slider.min), max = Number(slider.max), step = Number(slider.step) || 1;
+    for (let t = min; t <= max; t += step) forms.add(l2WaitWords(t).text);
+    forms.forEach(form => {
+      const p = document.createElement("p");
+      p.className = "pa-result pa-sizer";
+      p.setAttribute("aria-hidden", "true");
+      p.textContent = form;
+      stack.appendChild(p);
+    });
+  }
+
+  function renderL2WaitSplitter() {
+    const slider = document.getElementById("l2-wait-slider");
+    const tDone = parseInt(slider.value, 10);
+    const words = l2WaitWords(tDone);
+    const tools = words.tools;
+    document.getElementById("l2-wait-readout").textContent = `t_reply_done = ${tDone} s`;
+    slider.setAttribute("aria-valuetext", lang === "en"
+      ? `${tDone} seconds, nearest bucket: ${tools}`
+      : `${tDone} 秒，最接近：${tools}`);
+
+    const scale = 340 / 380;
+    const wInFlight = Math.round(tDone * scale);
+    const fixed180 = Math.round(180 * scale);
+    const topCaption = words.topCaption;
 
     // The computed result in page text, beside the slider (the chart's text is small on a phone).
-    document.getElementById("l2-wait-text").textContent = lang === "en"
-      ? `At ${tDone} s, the nearest bucket by median wait is ${tools} (${bucket.median} s). In my records, ${bucket.rate}% of those turns switched away while the reply was still running (0.57% with no tool calls, 5.19% with 10+, a 9.15× rise). ${windowText}`
-      : `在 ${tDone} 秒，按中位等待时间最接近的是“${tools}”档（${bucket.median} 秒）。我的记录里，这一档有 ${bucket.rate}% 的回合在回复还在运行时切走（无工具调用 0.57%，10+ 次 5.19%，上升 9.15 倍）。${windowText}`;
+    fitL2WaitText(slider);
+    document.getElementById("l2-wait-text").textContent = words.text;
 
     const botCaption = lang === "en"
       ? `Split at t_reply_done: waiting (0..${tDone}s) vs. after the reply`
@@ -2188,21 +2249,26 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
     const m18Drift = ptsDrift[months - 1].toFixed(1);
     const multiplier = (ptsOverInf[months - 1] / Math.max(2.5, ptsOverInf[0] * 0.55)).toFixed(1);
 
+    // Monospaced digits: "88.8" is as wide as any value these lines show (all stay under 100).
+    const stack = (now, forms) => `<div class="pa-stack"><div>${now}</div>${forms.map(f => `<div class="pa-sizer" aria-hidden="true">${f}</div>`).join("")}</div>`;
+    const lowAudit = audit < 0.35;
+    const enNote = ["Out-of-band record checks actively prune stale statuses and wrong locale priors.", "Low out-of-band verification lets plausible prior guesses harden into persistent profile drift."];
+    const zhNote = ["高频带外记录抽检能及时剪除过期状态与错误地区先验，收敛长期漂移。", "缺乏带外记录核查时，看似合理的先验猜测会固化为持久的用户画像漂移。"];
     document.getElementById("l3-readout-cards").innerHTML = lang === "en" ? `
       <div class="pa-claim-box" style="margin:0;">
         <div style="font-family:var(--pa-mono);font-size:1.08rem;font-weight:700;color:var(--pa-grounded);">${m18Bits} bits (${m18EntPct.toFixed(1)}%)</div>
         <div style="font-size:0.77rem;color:var(--pa-muted);">Month-18 task breadth, simulated (measured, k=250: 1.87 &rarr; 1.94 bits, flat)</div>
       </div>
       <div class="pa-claim-box" style="margin:0;">
-        <div style="font-family:var(--pa-mono);font-size:1.08rem;font-weight:700;color:var(--pa-inferred);">${m18Over}% (${multiplier}x)</div>
+        <div style="font-family:var(--pa-mono);font-size:1.08rem;font-weight:700;color:var(--pa-inferred);">${stack(`${m18Over}% (${multiplier}x)`, ["88.8% (88.8x)"])}</div>
         <div style="font-size:0.77rem;color:var(--pa-muted);">Month-18 over-inference, simulated (measured on short prompts: 4.26x)</div>
       </div>
       <div class="pa-claim-box" style="margin:0;grid-column:span 2;">
         <div style="font-family:var(--pa-mono);font-size:1.05rem;font-weight:700;color:${ptsDrift[months-1] > 28 ? "var(--pa-danger)" : "var(--pa-grounded)"};">
-          Simulated unrepaired drift at month 18: ${m18Drift}%
+          ${stack(`Simulated unrepaired drift at month 18: ${m18Drift}%`, ["Simulated unrepaired drift at month 18: 88.8%"])}
         </div>
         <div style="font-size:0.78rem;color:var(--pa-muted);">
-          ${audit >= 0.35 ? "Out-of-band record checks actively prune stale statuses and wrong locale priors." : "Low out-of-band verification lets plausible prior guesses harden into persistent profile drift."}
+          ${stack(enNote[lowAudit ? 1 : 0], enNote)}
         </div>
       </div>
     ` : `
@@ -2211,15 +2277,15 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
         <div style="font-size:0.77rem;color:var(--pa-muted);">第 18 月任务广度（模拟；实测 k=250 保持平稳：1.87 &rarr; 1.94b）</div>
       </div>
       <div class="pa-claim-box" style="margin:0;">
-        <div style="font-family:var(--pa-mono);font-size:1.08rem;font-weight:700;color:var(--pa-inferred);">${m18Over}% (${multiplier}x)</div>
+        <div style="font-family:var(--pa-mono);font-size:1.08rem;font-weight:700;color:var(--pa-inferred);">${stack(`${m18Over}% (${multiplier}x)`, ["88.8% (88.8x)"])}</div>
         <div style="font-size:0.77rem;color:var(--pa-muted);">第 18 月默认先验越界率（模拟；实测同层短句：4.26x）</div>
       </div>
       <div class="pa-claim-box" style="margin:0;grid-column:span 2;">
         <div style="font-family:var(--pa-mono);font-size:1.05rem;font-weight:700;color:${ptsDrift[months-1] > 28 ? "var(--pa-danger)" : "var(--pa-grounded)"};">
-          第 18 月未纠偏漂移率（模拟）：${m18Drift}%
+          ${stack(`第 18 月未纠偏漂移率（模拟）：${m18Drift}%`, ["第 18 月未纠偏漂移率（模拟）：88.8%"])}
         </div>
         <div style="font-size:0.78rem;color:var(--pa-muted);">
-          ${audit >= 0.35 ? "高频带外记录抽检能及时剪除过期状态与错误地区先验，收敛长期漂移。" : "缺乏带外记录核查时，看似合理的先验猜测会固化为持久的用户画像漂移。"}
+          ${stack(zhNote[lowAudit ? 1 : 0], zhNote)}
         </div>
       </div>
     `;
@@ -2248,8 +2314,8 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
         <text x="58" y="13" fill="currentColor" font-size="9.3">${leg1}</text>
         <line x1="172" y1="10" x2="188" y2="10" style="stroke:var(--pa-inferred)" stroke-width="2.6" stroke-dasharray="7,4"/>
         <text x="192" y="13" fill="currentColor" font-size="9.3">${leg2}</text>
-        <line x1="298" y1="10" x2="314" y2="10" style="stroke:var(--pa-danger)" stroke-width="2.8" stroke-dasharray="0.5,5" stroke-linecap="round"/>
-        <text x="318" y="13" fill="currentColor" font-size="9.3">${leg3}</text>
+        <line x1="314" y1="10" x2="330" y2="10" style="stroke:var(--pa-danger)" stroke-width="2.8" stroke-dasharray="0.5,5" stroke-linecap="round"/>
+        <text x="334" y="13" fill="currentColor" font-size="9.3">${leg3}</text>
       </svg>
     `;
   }
@@ -2355,11 +2421,23 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
     }
     return total + cur;
   }
-  function numbersOf(s) {
+  // "one" is a count unless it stands for a thing: "the one you replaced", "no one", "one of them".
+  const BEFORE_PRONOUN_ONE = new Set(["the", "this", "that", "which", "any", "no", "each", "every", "another", "a",
+    "some", "only", "last", "next", "new", "old", "other", "same", "right", "wrong", "first"]);
+  const AFTER_PRONOUN_ONE = new Set(["of", "another"]);
+  /** "1,842" is one number, as the notes may write "1842". */
+  function joinThousands(s) {
+    return s.replace(/\d{1,3}(?:,\d{3})+(?![\d,])/g, m => m.replace(/,/g, ""));
+  }
+  function numbersOf(text) {
+    const s = joinThousands(text);
     const out = new Set();
     (s.match(/\d+(?:\.\d+)?/g) || []).forEach(n => out.add(String(parseFloat(n))));
-    (s.toLowerCase().match(/[a-z]+/g) || []).forEach(w => {
-      if (Object.prototype.hasOwnProperty.call(EN_NUMBERS, w)) out.add(String(EN_NUMBERS[w]));
+    const words = s.toLowerCase().match(/[a-z]+/g) || [];
+    words.forEach((w, i) => {
+      if (!Object.prototype.hasOwnProperty.call(EN_NUMBERS, w)) return;
+      if (w === "one" && (BEFORE_PRONOUN_ONE.has(words[i - 1]) || AFTER_PRONOUN_ONE.has(words[i + 1]))) return;
+      out.add(String(EN_NUMBERS[w]));
     });
     (s.match(/[零一二两三四五六七八九十百]+(?=[个次条本份台天周月年岁件只名位张号度秒元块篇项场遍])/g) || [])
       .forEach(z => out.add(String(zhNumeral(z))));
@@ -2375,7 +2453,7 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
     return out;
   }
   function enWords(s) {
-    return (s.toLowerCase().match(/[a-z0-9_.-]{3,}/g) || [])
+    return (joinThousands(s).toLowerCase().match(/[a-z0-9_.-]{3,}/g) || [])
       .map(w => w.replace(/^[._-]+|[._-]+$/g, ""))
       .filter(w => w.length >= 3 && !STOP_WORDS.has(w));
   }
@@ -2464,15 +2542,15 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
       }
       if (r.kind === "grounded") {
         nGrounded++;
-        const gLbl = lang === "en" ? "GROUNDED" : "有据支撑";
-        return `<span class="pa-claim-grounded">${escapeHtml(cl)}</span><span class="pa-tag pa-tag-g">[${gLbl}: ${escapeHtml(r.hits.slice(0, 3).join(", "))}]</span>`;
+        const gLbl = lang === "en" ? "GROUNDED" : "关键词相同";
+        return `<span class="pa-claim-grounded">${escapeHtml(cl)}</span><span class="pa-tag pa-tag-g">[${gLbl}${lang === "en" ? ": " : "："}${escapeHtml(r.hits.slice(0, 3).join(lang === "en" ? ", " : "、"))}]</span>`;
       }
       if (r.kind === "check") {
         nCheck++;
         const why = r.reasons.map(x => x === "number"
           ? (lang === "en" ? "number differs" : "数字不同")
           : (lang === "en" ? "negation" : "否定词")).join(lang === "en" ? ", " : "、");
-        const cLbl = lang === "en" ? `[SAME WORDS, CHECK: ${why}]` : `[用词相同，需核对：${why}]`;
+        const cLbl = lang === "en" ? `[SAME WORDS, CHECK: ${why}]` : `[关键词相同，需核对：${why}]`;
         return `<span class="pa-claim-check">${escapeHtml(cl)}</span><span class="pa-tag pa-tag-c">${cLbl}</span>`;
       }
       nInferred++;
@@ -2486,12 +2564,12 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
     const pill = document.getElementById("l4-summary-pill");
     pill.textContent = lang === "en"
       ? `${nGrounded} Grounded · ${nCheck} Same words, check · ${nInferred} Inferred (${infPct}%) · ${nPraise} Flattery`
-      : `${nGrounded} 句有据 · ${nCheck} 句用词相同需核对 · ${nInferred} 句越界推断 (${infPct}%) · ${nPraise} 句迎合`;
+      : `${nGrounded} 句关键词相同 · ${nCheck} 句需核对 · ${nInferred} 句越界推断 (${infPct}%) · ${nPraise} 句迎合`;
     pill.className = "pa-tag " + (nInferred > 0 ? "pa-tag-i" : (nCheck > 0 ? "pa-tag-c" : "pa-tag-g"));
 
     document.getElementById("l4-clause-metrics").textContent = lang === "en"
       ? `Local check done (${clauses.length} clauses, 0 bytes sent): ${nPraise} praise or flattery, ${nGrounded} sharing key words with your notes, ${nCheck} sharing words but with a number or a negation to check, and ${nInferred} not backed by your notes.`
-      : `本地分句检查完成（共 ${clauses.length} 句，0 字节上传）：${nPraise} 句夸赞或迎合，${nGrounded} 句和你的笔记有相同关键词，${nCheck} 句用词相同但数字或否定词需要核对，${nInferred} 句没有笔记支撑。`;
+      : `本地分句检查完成（共 ${clauses.length} 句，0 字节上传）：${nPraise} 句夸赞或迎合，${nGrounded} 句和你的笔记有相同关键词，${nCheck} 句关键词相同但数字或否定词需要核对，${nInferred} 句没有笔记支撑。`;
   }
 
   function escapeHtml(s) {
@@ -2635,15 +2713,24 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
   });
 
   // "Start Lab 1": open it, show its two lines of guidance, and put focus on the first verdict.
+  // The window shows the heading, else the guidance, together with that verdict when they fit;
+  // on a short screen the verdict comes first, so the focus is never out of sight. Once Lab 1 is
+  // done (no verdict buttons left), focus goes to its heading.
   document.getElementById("btn-start").addEventListener("click", () => {
     activateTab(1, true);
-    showLab(1);
+    const heading = showLab(1);
     const first = document.querySelector("#l1-claims-list .pa-choice");
-    if (first) {
-      first.focus({ preventScroll: true });
-      const box = first.getBoundingClientRect();
-      if (box.bottom > window.innerHeight || box.top < 0) first.scrollIntoView({ block: "nearest" });
+    if (!first) {
+      if (heading) heading.focus({ preventScroll: true });
+      return;
     }
+    first.focus({ preventScroll: true });
+    const verdictBottom = first.getBoundingClientRect().bottom + window.scrollY;
+    const howto = document.querySelector("#tab-panel-1 .pa-howto");
+    const tops = [heading, howto].filter(Boolean).map(el => el.getBoundingClientRect().top + window.scrollY);
+    const fits = tops.map(top => Math.max(0, Math.floor(top) - 4))
+      .find(top => verdictBottom - top <= window.innerHeight - 8);
+    window.scrollTo(0, fits !== undefined ? fits : Math.ceil(verdictBottom - window.innerHeight + 8));
   });
 
   window.addEventListener("hashchange", () => {
@@ -2748,6 +2835,10 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
     document.querySelectorAll("[data-i18n]").forEach(el => {
       const k = el.getAttribute("data-i18n");
       if (dict[k]) el.textContent = dict[k];
+    });
+    document.querySelectorAll("[data-i18n-label]").forEach(el => {
+      const k = el.getAttribute("data-i18n-label");
+      if (dict[k]) el.setAttribute("aria-label", dict[k]);
     });
     document.title = dict.docTitle;
     const meta = document.querySelector('meta[name="description"]');

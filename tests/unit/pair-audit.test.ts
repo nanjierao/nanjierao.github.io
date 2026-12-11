@@ -181,8 +181,9 @@ describe('PairAudit, the sandbox and its build page (D107)', () => {
   });
 
   it('says on screen that the personas are synthetic and that input stays in the browser', () => {
-    expect(EN.synthBadge).toBe('Synthetic people and logs only');
-    expect(ZH.synthBadge).toBe('人物与日志均为合成数据');
+    // The badge says what is synthetic (the labs), beside numbers marked as measured.
+    expect(EN.synthBadge).toBe('The labs use synthetic people and logs');
+    expect(ZH.synthBadge).toBe('实验里的人物与日志均为合成数据');
     expect(EN.privacyNotice).toContain('Nothing you type or click leaves your browser.');
     expect(ZH.privacyNotice).toContain('不会离开浏览器');
     expect(DEMO).not.toMatch(/Maya Lin/);
@@ -193,8 +194,10 @@ describe('PairAudit, the sandbox and its build page (D107)', () => {
       "PairAudit checks what an AI assistant says about a person against that person's own records.",
     );
     expect(EN.startHdr).toContain('Start with Lab 1');
-    expect(EN.startHdr).toContain('about 2 minutes');
-    expect(ZH.startHdr).toContain('大约 2 分钟');
+    // Measured as the Dec 11, 2026 audit measured it: the words on Lab 1's main path at 230 a
+    // minute, plus its presses.
+    expect(EN.startHdr).toContain('about 3 minutes');
+    expect(ZH.startHdr).toContain('大约 3 分钟');
     expect(EN.startBtn).toBe('Start Lab 1');
     // Each lab opens with two plain lines, in both languages.
     for (const n of [1, 2, 3, 4]) {
@@ -218,7 +221,11 @@ describe('PairAudit, the sandbox and its build page (D107)', () => {
   it('marks what is illustrative and shows the measured rates in Lab 2', () => {
     expect(EN.l1ChartNote).toContain('illustrative assumption');
     expect(EN.l3ChartTitle).toContain('Not Measured Data');
-    expect(EN.l3Desc).toContain('not from measured data');
+    expect(EN.l3Look).toContain('made-up formula, not from data');
+    expect(ZH.l3Look).toContain('示意公式，不是数据');
+    // The method notes are footnotes and say so.
+    for (const n of [1, 2, 3, 4]) expect(EN[`l${n}Desc`], `l${n}Desc`).toMatch(/^Method: /);
+    for (const n of [1, 2, 3, 4]) expect(ZH[`l${n}Desc`], `l${n}Desc`).toMatch(/^方法：/);
     expect(EN.l4Desc).toContain('keyword-overlap heuristic');
     // Lab 2's slider shows the measured rate of the bucket whose median wait is nearest (§5.11).
     const buckets = [...SCRIPT.matchAll(/\{ median: ([\d.]+), rate: "([\d.]+)"/g)].map(
@@ -373,6 +380,26 @@ describe('PairAudit Lab 4, the clause check', () => {
     );
     expect(check(BOOKS, 'You returned the two novels on Monday.')[0]?.reasons).toEqual(['number']);
     expect(check(BIKE, 'You inflated both tires to 60 psi.')[0]?.kind).toBe('grounded');
+    expect(check(BOOKS, 'You returned one novel on Monday.')[0]?.reasons).toEqual(['number']);
+  });
+
+  it('reads 1,842 as one number, and "one" as a pronoun when it stands for a thing', () => {
+    const ODOMETER = 'Ride log: the odometer reads 1842 km after the ride on Sunday.';
+    expect(check(ODOMETER, 'The odometer reads 1,842 km after the ride.')[0]?.kind).toBe(
+      'grounded',
+    );
+    expect(check(ODOMETER, 'The odometer reads 1,824 km after the ride.')[0]?.reasons).toEqual([
+      'number',
+    ]);
+    expect(check(BIKE, 'The brake cable is the one you replaced on Saturday.')[0]?.kind).toBe(
+      'grounded',
+    );
+    expect(check(BOOKS, 'You returned one of the three novels on Monday.')[0]?.kind).toBe(
+      'grounded',
+    );
+    expect(check(BOOKS, 'No one returned the three novels on Monday.')[0]?.reasons).toEqual([
+      'negation',
+    ]);
   });
 
   it('reads Chinese by overlapping character pairs, so one added character changes nothing', () => {
@@ -435,5 +462,14 @@ describe('PairAudit sandbox markup', () => {
       checked++;
     }
     expect(checked).toBeGreaterThan(60);
+    // Accessible names follow the language too; the served ones are the English strings.
+    let labels = 0;
+    for (const [tag] of body.matchAll(/<\w+[^>]*data-i18n-label="\w+"[^>]*>/g)) {
+      const key = /data-i18n-label="(\w+)"/.exec(tag)![1]!;
+      expect(/aria-label="([^"]*)"/.exec(tag)?.[1], key).toBe(EN[key]);
+      expect(ZH[key], key).toBeTruthy();
+      labels++;
+    }
+    expect(labels).toBe(8);
   });
 });
