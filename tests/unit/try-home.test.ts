@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
-import { TRY_CARDS, TRY_LATER, TRY_LEDE, TRY_START } from '../../src/data/try.ts';
+import { TRY_ASK, TRY_CARDS, TRY_LATER, TRY_LEDE, TRY_START } from '../../src/data/try.ts';
 import { FEATURED, evidence } from '../../src/data/home.ts';
 import { SCENE_GROUPS } from '../../src/data/sketch-scenes.ts';
 import { inFacts as inFactsMd, numbersIn } from './facts-numbers.ts';
@@ -84,7 +84,7 @@ describe('the "Try it" hub (D109, brief 09)', () => {
   it('gives the times measured on Dec 11, 2026, and says so in its source (facts.md §7)', () => {
     // At 230 words a minute plus the actions; "About 2 minutes" each was too short (Jimmy, Dec 11).
     expect(Object.fromEntries(TRY_CARDS.map((card) => [card.id, card.time]))).toEqual({
-      'pair-audit': 'About 2 minutes for one lab, about 10 for all five tabs',
+      'pair-audit': 'About 3 minutes for Lab 1, 10 or more for all five tabs',
       locivision: 'About 3 minutes after the first load',
       'fengshui-hci': 'About 3 minutes to read the sample, longer to read every card',
       'cs-udt': 'About 3 minutes, with a report filed',
@@ -155,7 +155,7 @@ describe('the "Try it" hub (D109, brief 09)', () => {
   it('tells a newcomer where to start, with the two demos that take least', () => {
     expect(TRY_START.label).toBe('New here?');
     expect(TRY_START.parts.map((part) => part.text).join('')).toBe(
-      'Start with the sketch scenes: about a minute each, with nothing to wait for or send. Then try PairAudit’s Lab 1, about two minutes.',
+      'Start with the sketch scenes: about a minute each, with nothing to wait for or send. Then try PairAudit’s Lab 1, about three minutes.',
     );
     expect(TRY_START.parts.flatMap((part) => (part.href ? [part.href] : []))).toEqual([
       '/scenes/',
@@ -166,7 +166,7 @@ describe('the "Try it" hub (D109, brief 09)', () => {
     // The same times as the cards give.
     const time = (id: string) => TRY_CARDS.find((card) => card.id === id)!.time;
     expect(time('scenes')).toBe('About 1 minute each');
-    expect(time('pair-audit')).toMatch(/^About 2 minutes for one lab/);
+    expect(time('pair-audit')).toMatch(/^About 3 minutes for Lab 1/);
   });
 
   it('takes each demo’s address from its build, and links pages that exist', () => {
@@ -201,11 +201,19 @@ describe('the "Try it" hub (D109, brief 09)', () => {
 
   it('names the portals still being built in one line, with no card for them', () => {
     expect(TRY_LATER).toMatch(/^Still being built/);
-    for (const name of ['Ask', 'Hands', 'Life & You']) expect(TRY_LATER).toContain(name);
+    for (const name of ['Hands', 'Life & You']) expect(TRY_LATER).toContain(name);
+    expect(TRY_LATER).not.toContain('Ask');
     for (const card of TRY_CARDS) expect(['ask', 'hands', 'life']).not.toContain(card.id);
-    // They are still placeholders; a launched portal gets a card instead of this line.
-    for (const page of ['ask', 'hands', 'life'])
+    for (const page of ['hands', 'life'])
       expect(read('src', 'pages', `${page}.astro`), page).toContain('ComingSoon');
+  });
+
+  it('leads to Ask in one line, not a card (D111, D113)', () => {
+    expect(read('src', 'pages', 'ask.astro')).not.toContain('ComingSoon');
+    expect(TRY_ASK.filter((part) => part.href).map((part) => part.href)).toEqual(['/ask/']);
+    const text = TRY_ASK.map((part) => part.text).join('');
+    expect(text).toContain('nothing you type is sent or saved');
+    expect(text).not.toMatch(/reviewed/i);
   });
 });
 

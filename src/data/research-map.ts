@@ -336,7 +336,7 @@ export const MAP_NODES: readonly MapNode[] = [
     themes: ['civic-digital-twins'],
     cells: ['places-rely'],
     reason:
-      'Rely: sensor readings, residents’ reports and social posts converge into confirmed flood events, on a simulated replay.',
+      'Rely: sensor readings, residents’ reports and social posts converge into confirmed events, on a simulated replay.',
     facts: '§5.3',
   },
   // ── Places at home: LociVision and its spatial reading (facts.md §7) ────
@@ -366,7 +366,7 @@ export const MAP_NODES: readonly MapNode[] = [
     themes: [],
     cells: ['places-accuracy', 'places-privacy'],
     reason:
-      'Accuracy: a made-up household with sample photos and records Claude made in advance. Privacy: before the first photo, a one-time notice; the Worker keeps no photos.',
+      'Accuracy: a made-up household with sample photos and records Claude made in advance. Privacy: before a photo is sent, a notice; the Worker keeps no photos.',
     facts: '§7',
   },
   {
@@ -394,7 +394,7 @@ export const MAP_NODES: readonly MapNode[] = [
     themes: [],
     cells: ['places-accuracy', 'places-privacy'],
     reason:
-      'Accuracy: a sample room photo with a reading made in advance. Privacy: a photo goes to Claude only after a one-time notice, through the same Worker, which keeps no photos.',
+      'Accuracy: a sample room photo with a reading made in advance. Privacy: a photo goes to Claude only after a notice, through the same Worker, which keeps no photos.',
     facts: '§7',
   },
 ];

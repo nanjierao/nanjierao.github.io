@@ -4,9 +4,9 @@
 // leaves the browser, then links the demo and the page that explains how it was built. Portals
 // still being built are named in one line at the end, never shown as empty cards. Dec 11, 2026:
 // a line on where to start for a visitor with no context, and the first load of the two demos on
-// the Worker, before the button that opens them.
+// the Worker, before the button that opens them; a line that leads to Ask (/ask/, D113).
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { TRY_LATER, TRY_LEDE, TRY_START, TRY_TITLE } from '../data/try.ts';
+import { TRY_ASK, TRY_LATER, TRY_LEDE, TRY_START, TRY_TITLE } from '../data/try.ts';
 import { getTryCards } from '../lib/try.ts';
 
 const cards = await getTryCards();
@@ -68,6 +68,9 @@ const cards = await getTryCards();
     ))}
   </ul>
 
+  <p class="try-ask">
+    {TRY_ASK.map((part) => (part.href ? <a href={part.href}>{part.text}</a> : part.text))}
+  </p>
   <p class="try-later small muted">{TRY_LATER}</p>
 </BaseLayout>
 

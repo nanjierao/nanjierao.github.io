@@ -213,7 +213,7 @@ test.describe('the "Try it" hub (D109, brief 09)', () => {
     // A newcomer is told where to start: two links, to the demos that take least.
     const start = page.locator('.try-start');
     await expect(start).toHaveText(
-      'New here? Start with the sketch scenes: about a minute each, with nothing to wait for or send. Then try PairAudit’s Lab 1, about two minutes.',
+      'New here? Start with the sketch scenes: about a minute each, with nothing to wait for or send. Then try PairAudit’s Lab 1, about three minutes.',
     );
     await expect(start.getByRole('link', { name: 'sketch scenes' })).toHaveAttribute(
       'href',
@@ -224,7 +224,13 @@ test.describe('the "Try it" hub (D109, brief 09)', () => {
       '/demos/pair-audit/',
     );
     // No empty cards: the portals still being built are one line under the cards.
-    await expect(page.locator('.try-later')).toHaveText(/^Still being built, so not here yet: Ask/);
+    await expect(page.locator('.try-later')).toHaveText(
+      /^Still being built, so not here yet: Hands/,
+    );
+    await expect(page.locator('.try-ask').getByRole('link', { name: 'Ask' })).toHaveAttribute(
+      'href',
+      '/ask/',
+    );
     // Every link on this site answers; the Worker's demos are on their own site.
     const hrefs = await page
       .locator('.try-card a')

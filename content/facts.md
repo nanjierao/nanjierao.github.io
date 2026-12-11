@@ -21,7 +21,8 @@ checked by Jimmy against the final dissertation before they appear on the site.
 - Location (public, city level only): Gainesville, Florida
 - Public contact: raon@ufl.edu (Jimmy, Nov 24, 2026; D70). It is the one email address the site
   shows: the intro strip, /about, /cv, /privacy, the footer and the JSON-LD `Person`. The Q&A
-  answer `contact` in content/qa-library.yaml gives it too, for /ask once that page is built.
+  answer `contact` in content/qa-library.yaml gives it too, and /ask shows it (since Dec 11, 2026;
+  D113).
   Don't reuse the old site's mailto link; it pointed to someone else.
 - Website: https://nanjierao.github.io (repository `nanjierao/nanjierao.github.io`, owned by the
   GitHub organization `nanjierao`).
@@ -1510,6 +1511,10 @@ minutes" each card said (Jimmy's estimate of Dec 9, 2026), which was too short (
 2026: "改掉对不上的说明").
 - PairAudit sandbox: one lab takes about 2 minutes (94 to 142 s); all five tabs about 515 s
   (8.6 minutes), so the hub says about 10.
+- PairAudit sandbox, after the same day's changes (Lab 1's guidance, feedback and score
+  sentence; each lab's "What you do / What to look for"): Lab 1 takes about 3 minutes (about 620
+  words on its main path, 2.7 minutes at 230 words a minute, plus 14 presses), so the hub says
+  about 3 for Lab 1 and "10 or more" for all five tabs, which were not measured again.
 - LociVision: about 3 minutes after the first load (its main path, from a pin with a photo
   layer to a saved proposal, measured 178 to 215 s, about 11 s of it loading on a fast line).
 - The spatial reading: about 3 minutes to read the sample (the head of the page, one whole card
@@ -1666,7 +1671,7 @@ outside review.
     with Benjamini–Hochberg adjustment, Study 2 paired t-tests with Wilcoxon signed-rank checks,
     and the papers t-tests and ANOVAs. So the site no longer names them as his research's methods
     (the home page's "mixed methods" word, and the Q&A library's answer on methods, which no page
-    shows yet).
+    showed then; /ask shows it since Dec 11, 2026, D113, without them).
   - Jimmy's word on this line (Dec 4, 2026, D103): drop GEE and jackknife, keep bootstrap, and list
     what his final dissertation uses: ANCOVA, paired t-tests with Wilcoxon checks, mixed and
     repeated-measures MANOVA, and Benjamini–Hochberg FDR control. The line above reads so, and

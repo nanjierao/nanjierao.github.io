@@ -21,7 +21,7 @@ entry that ships goes on `/credits`.
 | Claude API (server) | `@anthropic-ai/sdk` | Apache-2.0 | 1.3.0 · 2026-10 | Official SDK; used only in the optional Worker (S8). Check docs for citations and caching. |
 | Astro integrations | `@astrojs/react`, `@astrojs/sitemap`, `@astrojs/rss` | MIT | 7.1.1 / 3.7.4 / 4.0.19 · 2026 | No adapter: the site is static. |
 | Deploy | `withastro/action` + `actions/deploy-pages` (GitHub Actions) | MIT | versions from the Astro GitHub Pages guide | The official Astro → GitHub Pages path. |
-| In-browser search (/ask) | `minisearch` | MIT | 7.2.0 · 2025-09 | Fuzzy + prefix search over the Q&A library; small; no server. |
+| In-browser search (/ask) | `minisearch` | MIT | 7.2.0 · 2025-09 | Fuzzy + prefix search over the Q&A library; small; no server. Shipped Dec 11, 2026 (D113): see below. |
 | Worker tooling (S8, optional) | `wrangler` | MIT OR Apache-2.0 | 4.153.0 · 2026-10 | Only inside `worker/`. |
 | Image metadata check (CI, D31) | `sharp` (already pulled in by Astro's image service) or `exifr` | Apache-2.0 / MIT | check at install | Fail the build if any output image has GPS/EXIF location tags. Prefer `sharp` to avoid a new dependency. |
 
@@ -38,6 +38,15 @@ Shipped or used to build pages (also on `/credits`):
 | `fast-xml-parser` | 5.11.2 | MIT | Parses the YouTube RSS feed in the build script. |
 | `sharp` | 0.35.5 | Apache-2.0 | Already Astro's image service; declared so the privacy check can read image metadata (EXIF/XMP/IPTC). |
 | `@astrojs/mdx` | 8.1.1 | MIT | Research pages are MDX so figures can sit inside the text. Official Astro integration. |
+| `minisearch` (Luca Ongaro) | 7.2.0 (exact) | MIT | /ask's search (D113): prefix and fuzzy matching over the stored questions, keywords and answers, bundled into that page's own script (about 9 KB gzipped with the page's code); no dependencies, nothing from another host. Compared with Fuse.js 7.5.0 (Apache-2.0; fuzzy only, no index) and the platform alone (no fuzzy matching). |
+
+Vendored, unchanged, into `public/demos/csudt/vendor/` (D113, Dec 11, 2026), each with its
+license and a NOTES.md; before, the demo loaded them from unpkg.com and cdnjs.cloudflare.com:
+
+| Project | Version | License | Why |
+|---|---|---|---|
+| MapLibre GL JS (`maplibre-gl`, from the npm tarball) | 3.6.2 | BSD-3-Clause | The CS-UDT planner dashboard's map. Only its tiles still come from tile.openstreetmap.org. |
+| qrcode.js (davidshimjs/qrcodejs) | 1.0.0 | MIT | The CS-UDT citizen client's offline QR relay. |
 
 Development and CI only (never reach visitors):
 

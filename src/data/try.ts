@@ -45,7 +45,7 @@ export const TRY_START: {
     { text: 'sketch scenes', href: '/scenes/' },
     { text: ': about a minute each, with nothing to wait for or send. Then try ' },
     { text: 'PairAudit’s Lab 1', href: '/demos/pair-audit/' },
-    { text: ', about two minutes.' },
+    { text: ', about three minutes.' },
   ],
 };
 
@@ -58,7 +58,7 @@ export const TRY_CARDS: readonly TryCard[] = [
     id: 'pair-audit',
     title: 'PairAudit sandbox',
     what: 'Four labs on grounding: judge claims before and after an explanation, set one log against the joined timeline, watch shorthand drift, and check an AI reply clause by clause. A fifth tab has six figures from my own records.',
-    time: 'About 2 minutes for one lab, about 10 for all five tabs',
+    time: 'About 3 minutes for Lab 1, 10 or more for all five tabs',
     data: 'Synthetic personas and logs; the figures are aggregate counts from my own records (N = 1)',
     leaves: 'Nothing: it runs in your browser',
     tryIt: { build: 'pair-audit' },
@@ -110,6 +110,18 @@ export const TRY_CARDS: readonly TryCard[] = [
   },
 ];
 
+/**
+ * Ask (/ask/, D113) in one line under the cards, not as a card: Jimmy kept /ask out of the hub's
+ * cards (D111), and it answers questions about the work rather than showing a piece of it.
+ */
+export const TRY_ASK: ReadonlyArray<{ text: string; href?: string }> = [
+  { text: 'Questions about my work? ' },
+  { text: 'Ask', href: '/ask/' },
+  {
+    text: ' finds the closest of its answers, written in advance, inside your browser; nothing you type is sent or saved.',
+  },
+];
+
 /** Portals still being built (ComingSoon pages): named in one line under the cards, not shown as cards. */
 export const TRY_LATER =
-  'Still being built, so not here yet: Ask (questions about my work, answered from a reviewed library), Hands (hand-puppet storytelling in the browser) and Life & You (my dissertation’s method run on a sample person).';
+  'Still being built, so not here yet: Hands (hand-puppet storytelling in the browser) and Life & You (my dissertation’s method run on a sample person).';

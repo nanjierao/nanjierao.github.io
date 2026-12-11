@@ -1556,6 +1556,8 @@ describe('publications and links in the learners-and-teachers section', () => {
       '@fontsource/ibm-plex-mono',
       'astro',
       'fast-xml-parser',
+      // /ask's search (D113), bundled into that page's own script; the scenes never import it.
+      'minisearch',
       'react',
       'react-dom',
     ]);

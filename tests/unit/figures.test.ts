@@ -205,7 +205,7 @@ describe('keyword index, once the word cloud (content/wordcloud.yaml)', () => {
         !/^draft:\s*true$/m.test(readFileSync(join(ROOT, 'src/content/builds', name), 'utf8')),
     )
     .map((name) => name.replace(/\.mdx?$/, ''));
-  const PLACEHOLDERS = ['/hands/', '/ask/', '/life/'];
+  const PLACEHOLDERS = ['/hands/', '/life/'];
 
   function pageExists(link: string): boolean {
     const research = /^\/research\/([a-z0-9-]+)\/$/.exec(link);
