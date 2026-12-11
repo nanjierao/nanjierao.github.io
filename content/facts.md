@@ -208,8 +208,8 @@ they supersede the CVs and the research statement wherever they differ.
   fallback. The copy on this site has no server and uses keyword rules only." The fallback, like
   the QR target and the hosting below, comes from Jimmy's message of the same day, which relayed
   his teammate Jatin Verma's notes on running the talk's version (the notes stay out of the
-  repository). The copy on this site is the two demo files in `public/demos/csudt/` (below),
-  unchanged: no server, keyword rules only. The abstract's own words (below: "the demo
+  repository). The copy on this site is the two demo files in `public/demos/csudt/` (below): no
+  server, keyword rules only. The abstract's own words (below: "the demo
   substitutes keyword rules for the LLM") and the talk slides (pp. 17 and 31, which mark the
   parser "planned") say otherwise; for the live demo, the site follows Jimmy's confirmation of
   Nov 29, 2026.
@@ -260,7 +260,8 @@ they supersede the CVs and the research statement wherever they differ.
   `TODO(jimmy)`: with the twin update planned, may the city scene (on /scenes/ since D109) keep "It builds: A
   cell of the city's digital twin, confirmed when three channels agree" and its panel's title
   "One cell of the city's digital twin", and /demos/csudt/ "The twin's map view"? Or should they
-  say that the map shows the confirmed events?
+  say that the map shows the confirmed events? (/demos/csudt/ dropped "The twin's map view" on
+  Dec 11, 2026, when its three steps replaced the two link notes.)
 - Extended abstract, oral presentation at DTRUE 2026 (UF Jacksonville campus; the conference ran
   **Nov 19–20, 2026**, and Jimmy presented on **Nov 20, 2026**, the date the site shows; Jimmy,
   Nov 25, 2026). Proceedings: EPiC Series in Computing (Jimmy, Nov 25, 2026; the EasyChair call
@@ -269,11 +270,39 @@ they supersede the CVs and the research statement wherever they differ.
   open: §6). No link or DOI yet.
 - Demo files of the copy on this site (not the live demo at DTRUE 2026, which is the talk's
   version, above): `public/demos/csudt/csudt_dashboard.html` (planner view) and
-  `csudt_mobile.html` (citizen client). Background: `source/csudt/README.md`. Their labels call
-  the keyword parse "LLM" (the client's "Note (the LLM structures this)"; the dashboard's
-  "Social signals (LLM-parsed)" and its "LLM:" chips), and /demos/csudt/ says so after the two
-  sentences above (D87): "Where its labels say “LLM”, keyword rules do the parsing."
-  `TODO(jimmy)`: say whether to relabel them; they are not changed without your word.
+  `csudt_mobile.html` (citizen client). Background: `source/csudt/README.md`. Until Dec 11, 2026
+  their labels called the keyword parse "LLM" (the client's "Note (the LLM structures this)"; the
+  dashboard's "Social signals (LLM-parsed)" and its "LLM:" chips, with a confidence number that
+  was a formula of the severity), and /demos/csudt/ said after the two sentences above (D87):
+  "Where its labels say “LLM”, keyword rules do the parsing." Jimmy, Dec 11, 2026, after reading
+  an audit of the demos: "改掉对不上的说明" (fix the descriptions that don't match). Since then the
+  labels name the keyword rule and the word that matched, with no confidence number; a social
+  post's category is labeled as the replay's own, set by hand; and /demos/csudt/ says after the
+  two sentences: "Its labels name the keyword rule and the word that matched."
+- The demo copy as changed on Dec 11, 2026 (Jimmy, that day: "CS-UDT 用 localStorage 把两半接起来，
+  地图库和二维码库改为本站自带 ... 做吧", in plain English: join the two halves with localStorage and
+  serve the map and QR-code libraries from this site; measured by the session in the two files
+  the same day):
+  - Both files load their libraries from this site: MapLibre GL JS 3.6.2 (BSD-3-Clause) and
+    qrcode.js 1.0.0 (MIT), in `public/demos/csudt/vendor/`. Before, they came from unpkg.com and
+    cdnjs.cloudflare.com. The map tiles still come from tile.openstreetmap.org.
+  - The dashboard plays the 30 hours in 36 seconds (a step of 0.25 hours every 300 ms), and shows
+    its clock in Jacksonville time (EDT).
+  - The two halves share the visitor's reports in one browser, with no server. The client saves
+    them in the browser's localStorage; the dashboard reads them on load and whenever the client
+    saves, and counts each as a resident's report at the client's moment in the replay, Sep 11,
+    2017, 11:15 AM EDT (hour 17.25 of 30): a quest answer at the quest's place; any other report
+    at the neighbourhood picked, else at the visitor's location if it is inside the replay area,
+    else not at all (listed as having no place, or as outside the area). When the rule finds one
+    in a confirmed triangle, the dashboard writes that back into the same storage with 25 more
+    points, and the client shows them. Without the visitor's reports, the replay's counts are the
+    ones above.
+  - In the dashboard's rule, a report filed in Southbank at hour 17.25 completes a confirmation:
+    that map cell (Downtown and Southbank) holds a social post and a phone-sensor anomaly, and a
+    report placed there at any hour from 15.5 to 17.75 confirms it, which the replay's own reports
+    do only at hour 18. The client's three verification quests are the dashboard's open quests at
+    hour 17.25: Southbank (missing a resident's report), Arlington and Jax Beach (each missing a
+    social post); an "I see it" answer counts as a resident's report at the quest's place.
 
 ### 5.4 Embodied and creative learning
 - Hands as Narrators (ICIDS 2026, full paper): remote web platform logging every video-scrub

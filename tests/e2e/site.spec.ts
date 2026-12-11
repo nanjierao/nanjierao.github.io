@@ -1135,8 +1135,8 @@ test('the CS-UDT pages say what the live demo did and what the replay shows (D86
 
   await page.goto('/demos/csudt/');
   // The two sentences, then the note on the copy's own labels (facts.md §5.3, D87).
-  await expect(page.locator('main .lede')).toContainText(
-    `${liveDemo}. Where its labels say “LLM”, keyword rules do the parsing.`,
+  await expect(page.locator('main #about-copy')).toContainText(
+    `${liveDemo}. Its labels name the keyword rule and the word that matched.`,
   );
   await expect(page.locator('main')).not.toContainText('In the design');
 });
