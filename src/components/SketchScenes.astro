@@ -2068,6 +2068,14 @@ const lastId = scenes.at(-1)!.id;
       fill: none;
     }
 
+    /* The tick on a done scene's button: the system's colors, so it shows on any background. */
+    .sk__tab-done {
+      border-color: CanvasText;
+      background: Canvas;
+      stroke: CanvasText;
+      forced-color-adjust: none;
+    }
+
     /* The open scene's button and the confirmed map cell must not rest on a fill or a shadow. */
     .sk__tab[aria-pressed='true'] {
       border-width: 3px;
