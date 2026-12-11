@@ -1126,7 +1126,12 @@ the words the site uses:
     记录与空间解读", and the site should say "住户与平面图是虚构的，里面预载了示例照片和真实模型预先
     生成的记录与解读", without calling the real photos made up. (The earlier message: the four
     photos are his own, "我自己实拍并公开授权使用的真实生活/空间照片".) This repository holds none of
-    them (D101).
+    them (D101). Correction (Dec 11, 2026): the six other pictures are not illustrations or
+    placeholders. They are 6 images made from 3 of the 4 photos: 3 copies with the 4 × 4 grid
+    drawn on and 3 thumbnails, 10 pictures in all. Observed in the served sample files on Dec 11,
+    2026; corrected on Jimmy's word to fix descriptions that did not match ("改掉对不上的说明",
+    Dec 11, 2026; he also said the sample photos may stay as they are: "LociVision
+    的样例照片没关系，这部分隐私没问题").
   - Pyodide: "公开 Demo 的 FastAPI + SQLite 后端依然通过 Pyodide 在访客浏览器本地运行，仅实时识图与
     空间解读走 Cloudflare Worker 流式代理".
   - The model: "实时识图与受控空间解读锁定的模型均为 `claude-sonnet-5-5`".
@@ -1138,15 +1143,19 @@ the words the site uses:
     后续由 Anthropic 按其 API 条款处理". This confirms for the new version the statement of Dec 1
     below.
 - In the words the site uses: a made-up household and floor plan, preloaded with sample pictures
-  (four real photos of everyday spaces, with their metadata removed, and six illustrations or
-  placeholders) and records and readings Claude made in advance, in Chinese and English, to
-  browse at once; through a Cloudflare Worker, Claude reads photos a visitor sends and gives a
-  controlled spatial reading that pairs classical Chinese texts on the home (feng shui) with
-  environmental psychology and HCI research; photo readings and spatial readings together, 10
-  per hour per IP address (on the home page, 10 photos per hour per IP address); past the limit,
-  or after "Not now", a sample result; before the first photo, a one-time notice; the model,
-  claude-sonnet-5-5, for live readings and those made in advance; the FastAPI and SQLite backend
-  in the browser via Pyodide, with only the live readings through the Worker; in English and
+  (four real photos of everyday spaces, with their metadata removed, and six images made from
+  three of them: three with the 4 × 4 grid drawn on and three thumbnails; until Dec 11, 2026 the
+  site said "six illustrations or placeholders", corrected as the bullet above says) and records
+  and readings Claude made in advance, in Chinese and English, to browse at once; through a
+  Cloudflare Worker, Claude reads photos a visitor sends and gives a controlled spatial reading
+  that pairs classical Chinese texts on the home (feng shui) with environmental psychology and
+  HCI research; photo readings and spatial readings together, 10 per hour per IP address (on
+  the home page, 10 photos per hour per IP address); past the limit, or after "Not now", a
+  sample result; before the first photo, a one-time notice; the model, claude-sonnet-5-5, for
+  live readings and the photo records and readings made in advance (the sample notes import made
+  in advance names claude-opus-5-5: see "Observed in the public demo" below); the FastAPI and
+  SQLite backend in the browser via Pyodide, with only the live readings through the Worker (the
+  photo reading comes back in one piece; only the spatial reading streams); in English and
   Chinese, following the browser's language (Chinese, or else English).
 - The static demo (/demos/locivision/, D92), retired on Dec 4, 2026 (D101): Jimmy asked to
   delete it, since its "Mock AI" badge, its "Claude not configured / mock mode" setting and
@@ -1382,6 +1391,32 @@ the words the site uses:
     sensing and tracking"; D105). Built: 2026, as LociVision.
   - The easter egg's idea card "Feng shui × HCI × AI" (`content/ideas.yaml`, D13) now reads
     "piloting" and links the new page (Jimmy, the same message). No page shows the easter egg yet.
+- Observed in the public demo on Dec 11, 2026, by this site's session in an audit of the demos
+  (headless Chromium, the served files and their behaviour only; nothing was sent but the audit's
+  own test drawings). The site's pages were corrected to match, on Jimmy's word of that day
+  ("改掉对不上的说明"; "把第一次交互提前 - 这个也需要更多的引导，否则没有context的人来，会很不理解"):
+  - The first load. A first visit to either demo, with an empty cache, downloads about 17 MB
+    (17,091 KB in 32 requests for LociVision, 33 for the spatial reading): Python running in the
+    browser (Pyodide, its packages and the sample household). It could be used after 10.6 s on a
+    fast line, 22.7 s at 10 Mbps and 97 s at 1.6 Mbps; a later visit, with the files cached,
+    took about 9 s, the time Python needs to start again. The site says "about 17 MB" and "about
+    10 to 25 seconds on home broadband the first time, about 9 seconds on later visits".
+  - The sample files: one archive with a SQLite database and 10 JPEG pictures, 4 photos and 6
+    images made from 3 of them (3 with the 4 × 4 grid drawn on, 3 thumbnails); none carries EXIF.
+  - The models named: the photo records and the two photo proposals made in advance name
+    claude-sonnet-5-5; the notes-import proposal made in advance shows claude-opus-5-5 in its own
+    header. (A visitor's own notes import is parsed in the browser by rules, and says so.)
+  - The photo reading (`/api/vision`) answers in one piece, one JSON answer; only the spatial
+    reading (`/api/reading`) streams.
+  - LociVision's first steps, as the demo shows them: three floor tabs (Ground floor first) and
+    19 pins; at the start one pin has a photo layer, "Garage metal shelf" on the Ground floor,
+    whose "Z-Stack" tab lists its photo layer and its note layers by date, newest first. "To
+    review (3)" holds three proposals Claude made in advance; "Resume" opens one, the visitor
+    keeps the rows they want and presses "Save", and the counts and search change with it.
+  - The spatial reading's demo: two readings made in advance, both of the first sample photo; a
+    click on one of a reading's cards outlines the cells of the photo it is about. The second
+    sample photo has no reading made in advance ("This photo has no reading yet." and "Read this
+    photo"): reading it is a live send, within the hourly limit.
 
 Lucky's Purple Adventure (D96). Source: Jimmy's request of Dec 3, 2026, relayed from another of
 his sessions, and his answer the same day.
@@ -1400,6 +1435,28 @@ his sessions, and his answer the same day.
   it loads its fonts from Google Fonts; a guide for the parent in English and Chinese. The
   classmates in its scenes have first names. `TODO(jimmy)`: whether those are real children's
   names (other families' children are not covered by D96).
+- Observed on Dec 11, 2026, by this site's session in an audit of the demos: while the story
+  voice is on, which is the default ("Story Voice" under the game's parent controls), the game
+  sends the text of each line to its own server to be spoken (a POST to `/api/tts` on its host,
+  with the line's text), the first about a second after the page opens, before any click. Its
+  host (lucky-s-purple-adventure.ai.studio, on Google AI Studio) and Google Fonts receive the
+  visitor's address with each request, as any host does. /privacy says so (Jimmy, Dec 11, 2026:
+  "改掉对不上的说明").
+
+The "Try it" hub's times (/try/, D109). Measured on Dec 11, 2026, by this site's session in an
+audit of the demos: the words each demo shows along its main path, read at 230 words a minute,
+plus its actions and any loading; estimates, not timings of visitors. They replace the "About 2
+minutes" each card said (Jimmy's estimate of Dec 9, 2026), which was too short (Jimmy, Dec 11,
+2026: "改掉对不上的说明").
+- PairAudit sandbox: one lab takes about 2 minutes (94 to 142 s); all five tabs about 515 s
+  (8.6 minutes), so the hub says about 10.
+- LociVision: about 3 minutes after the first load (its main path, from a pin with a photo
+  layer to a saved proposal, measured 178 to 215 s, about 11 s of it loading on a fast line).
+- The spatial reading: about 3 minutes to read the sample (the head of the page, one whole card
+  and a click on each card: 152 s); reading every card took 355 s.
+- CS-UDT: about 3 minutes with a report filed (the explainer, the dashboard's replay and the
+  citizen client: 158 s).
+- The sketch scenes: about 1 minute each (39 to 87 s a scene), as before.
 
 Development clips (D85), listed on /builds/puppet-system/ as links with their lengths, oldest
 first, in the order they were uploaded: the first three between Nov 2018 and Nov 2019, the last
