@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
-import { TRY_CARDS, TRY_LATER, TRY_LEDE } from '../../src/data/try.ts';
+import { TRY_CARDS, TRY_LATER, TRY_LEDE, TRY_START } from '../../src/data/try.ts';
 import { FEATURED, evidence } from '../../src/data/home.ts';
 import { SCENE_GROUPS } from '../../src/data/sketch-scenes.ts';
 import { inFacts as inFactsMd, numbersIn } from './facts-numbers.ts';
@@ -51,7 +51,16 @@ const PAPERS = { count: 12, firstAuthored: 8, from: 2019, to: 2026 };
 const COPY = [
   TRY_LEDE,
   TRY_LATER,
-  ...TRY_CARDS.flatMap((card) => [card.title, card.what, card.time, card.data, card.leaves]),
+  TRY_START.label,
+  TRY_START.parts.map((part) => part.text).join(''),
+  ...TRY_CARDS.flatMap((card) => [
+    card.title,
+    card.what,
+    card.time,
+    card.load ?? '',
+    card.data,
+    card.leaves,
+  ]),
   ...FEATURED.flatMap((card) => [card.title, card.text]),
   ...evidence(PAPERS).flatMap((item) => [item.claim, item.card]),
 ];
@@ -66,10 +75,91 @@ describe('the "Try it" hub (D109, brief 09)', () => {
       'scenes',
     ]);
     for (const card of TRY_CARDS) {
-      expect(card.time, card.id).toMatch(/^About \d+ minutes?( each)?$/);
+      expect(card.time, card.id).toMatch(/^About \d+ minutes?\b/);
       expect(card.data.length, card.id).toBeGreaterThan(10);
       expect(card.leaves, card.id).toMatch(/^Nothing/);
     }
+  });
+
+  it('gives the times measured on Dec 11, 2026, and says so in its source (facts.md §7)', () => {
+    // At 230 words a minute plus the actions; "About 2 minutes" each was too short (Jimmy, Dec 11).
+    expect(Object.fromEntries(TRY_CARDS.map((card) => [card.id, card.time]))).toEqual({
+      'pair-audit': 'About 2 minutes for one lab, about 10 for all five tabs',
+      locivision: 'About 3 minutes after the first load',
+      'fengshui-hci': 'About 3 minutes to read the sample, longer to read every card',
+      'cs-udt': 'About 3 minutes, with a report filed',
+      scenes: 'About 1 minute each',
+    });
+    expect(read('src', 'data', 'try.ts')).toContain('measured that day in an audit of the demos');
+    for (const line of [
+      'The "Try it" hub\'s times (/try/, D109). Measured on Dec 11, 2026',
+      'read at 230 words a minute',
+      '- PairAudit sandbox: one lab takes about 2 minutes (94 to 142 s); all five tabs about 515 s',
+      '- LociVision: about 3 minutes after the first load',
+      '- The spatial reading: about 3 minutes to read the sample',
+      '- CS-UDT: about 3 minutes with a report filed',
+      '- The sketch scenes: about 1 minute each',
+    ])
+      expect(FACTS, line).toContain(line);
+  });
+
+  it('says what the two demos on the Worker download before they can be used (facts.md §7)', () => {
+    for (const card of TRY_CARDS) {
+      if (['locivision', 'fengshui-hci'].includes(card.id))
+        expect(card.load, card.id).toBe(
+          'About 17 MB the first time (Python running in your browser): about 10 to 25 seconds on home broadband, about 9 seconds on later visits',
+        );
+      // The demos on this site load in a moment: no line about it.
+      else expect(card.load, card.id).toBeUndefined();
+    }
+    // Measured on Dec 11, 2026: 17,091 KB; usable after 10.6 s on a fast line, 22.7 s at 10 Mbps;
+    // a later visit about 9 s.
+    const flat = FACTS.replace(/\s+/g, ' ');
+    for (const measured of [
+      'downloads about 17 MB (17,091 KB in 32 requests for LociVision, 33 for the spatial reading)',
+      'It could be used after 10.6 s on a fast line, 22.7 s at 10 Mbps and 97 s at 1.6 Mbps',
+      'a later visit, with the files cached, took about 9 s',
+      'The site says "about 17 MB" and "about 10 to 25 seconds on home broadband the first time, about 9 seconds on later visits"',
+    ])
+      expect(flat, measured).toContain(measured);
+  });
+
+  it('says what each demo does in words that match it (Jimmy, Dec 11, 2026)', () => {
+    const card = (id: string) => TRY_CARDS.find((item) => item.id === id)!;
+    // CS-UDT: the first confirmation in its replay is a store shortage, not a flood.
+    expect(card('cs-udt').what).toContain('converge into confirmed events.');
+    expect(card('cs-udt').what).not.toContain('flood events');
+    // CS-UDT serves its map and QR libraries itself; only the map tiles come from OpenStreetMap.
+    expect(card('cs-udt').leaves).toBe(
+      'Nothing you enter. The map asks OpenStreetMap for its tiles',
+    );
+    // The LociVision card states the hourly limit, as its build page does.
+    expect(card('locivision').leaves).toContain('up to 10 photo readings per hour per IP address');
+    expect(FACTS).toContain('rate-limited to 10 photo analyses per hour per IP');
+    // The spatial reading leads in plain words; the specialist words come after.
+    const [plain, ...rest] = card('fengshui-hci').what.split(/(?<=\.) /);
+    expect(plain).toBe(
+      'Claude reads a photo of a room through classical Chinese texts on the home (feng shui) and present-day research, and tells no fortunes.',
+    );
+    expect(plain).not.toMatch(/HCI|environmental|Wikisource|knowledge base|controlled/);
+    expect(rest.join(' ')).toMatch(/environmental-psychology and HCI/);
+  });
+
+  it('tells a newcomer where to start, with the two demos that take least', () => {
+    expect(TRY_START.label).toBe('New here?');
+    expect(TRY_START.parts.map((part) => part.text).join('')).toBe(
+      'Start with the sketch scenes: about a minute each, with nothing to wait for or send. Then try PairAudit’s Lab 1, about two minutes.',
+    );
+    expect(TRY_START.parts.flatMap((part) => (part.href ? [part.href] : []))).toEqual([
+      '/scenes/',
+      '/demos/pair-audit/',
+    ]);
+    for (const part of TRY_START.parts)
+      if (part.href) expect(isPage(part.href), part.href).toBe(true);
+    // The same times as the cards give.
+    const time = (id: string) => TRY_CARDS.find((card) => card.id === id)!.time;
+    expect(time('scenes')).toBe('About 1 minute each');
+    expect(time('pair-audit')).toMatch(/^About 2 minutes for one lab/);
   });
 
   it('takes each demo’s address from its build, and links pages that exist', () => {
