@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="theme-color" content="#0e1420"/>
 <title>CS-UDT citizen client (zero install, simulated scenario) · Nanjie (Jimmy) Rao</title>
 <meta name="description" content="CS-UDT citizen client: file a flood report in a simulated Hurricane Irma scenario. Reports stay in this browser; the planner dashboard in the same browser counts them."/>
+<script>document.documentElement.classList.remove("no-js");</script>
 <style>
   :root{
     --bg:#0e1420; --panel:#161f2e; --panel2:#1c2739; --line:#2a3950;
@@ -70,6 +71,7 @@
   .kudos{background:var(--panel2); border:1px solid var(--line); border-radius:10px; color:var(--text); padding:6px 11px; font-size:13px; cursor:pointer; min-height:32px; font-family:inherit;}
   .kudos[aria-pressed="true"]{border-color:var(--good);}
   .mine{border-color:#6b3a62; box-shadow:inset 4px 0 0 var(--you);}
+  #questList{display:flex; flex-direction:column; gap:12px;}
   .questcard{border-left:4px solid var(--purple);}
   .questcard h3{font-size:16px; margin:2px 0 4px;}
   .questbtns{display:flex; gap:8px; margin-top:10px;}
@@ -81,6 +83,8 @@
   nav button .ico{display:block; font-size:19px; margin-bottom:2px;}
   nav button[aria-pressed="true"]{color:#cfe6ff; border-top-color:var(--accent);}
   .view{display:none;} .view.on{display:flex; flex-direction:column; gap:12px;}
+  .no-js nav, .no-js #motionBtn, .no-js #locBtn{display:none;}
+  .no-js body{padding-bottom:14px;}
   .view:focus{outline:none;} .view:focus-visible{outline:3px solid #ffd166; outline-offset:4px;}
   #toast{position:fixed; left:50%; bottom:92px; transform:translateX(-50%) translateY(20px); background:#0d3a22; color:#b5ffd4; border:1px solid var(--good); border-radius:12px; padding:10px 16px; font-size:14px; font-weight:800; opacity:0; transition:opacity .25s, transform .25s; pointer-events:none; z-index:9; max-width:88vw; text-align:center;}
   #toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
@@ -144,7 +148,7 @@
     <div class="card">
       <h2>Location</h2>
       <button class="btn sub" id="locBtn" type="button">📍 Use my location</button>
-      <div class="muted" id="locStatus" style="margin-top:7px">Optional. Your location goes only into the reports you file, in this browser. If it is outside the replay area, the dashboard uses the neighbourhood you pick in the report.</div>
+      <div class="muted" id="locStatus" style="margin-top:7px">Optional. Your location goes only into the reports you file, in this browser. The dashboard puts a report at the neighbourhood you pick; with none picked, at your location if it is inside the replay area.</div>
     </div>
 
     <div class="card">
@@ -462,14 +466,56 @@ $("submitBtn").addEventListener("click", ()=>{
   const item=$("f-"+id); if(item) item.focus();
 });
 
+/* ---------- lists patched in place ----------
+   The planner dashboard in another tab writes back into the same storage, and a second tab of
+   this client can save too; each time, this page repaints. An item whose markup did not change
+   keeps its element, so keyboard focus and a screen reader's place stay where they were; when
+   the focused control itself is redrawn (its +25 arrived), focus goes to its new copy. */
+function patchList(box, items){            // items: [{key, tag, attrs, inner}], in order
+  const old = new Map([...box.children].map(el => [el.dataset.key, el]));
+  const keep = new Set(items.map(i => i.key));
+  for (const [k, el] of old) if (!keep.has(k)) el.remove();
+  let prev = null;
+  for (const it of items){
+    let el = old.get(it.key);
+    if (!el){ el = document.createElement(it.tag); el.dataset.key = it.key; }
+    for (const [a, v] of Object.entries(it.attrs)) if (el.getAttribute(a) !== v) el.setAttribute(a, v);
+    if (el._inner !== it.inner){ el.innerHTML = it.inner; el._inner = it.inner; }
+    const want = prev ? prev.nextElementSibling : box.firstElementChild;
+    if (want !== el) box.insertBefore(el, want);
+    prev = el;
+  }
+}
+// Where focus is, as selectors for the same control after a repaint, then fallbacks nearby.
+function focusTargets(){
+  const a = document.activeElement;
+  if (!a || a === document.body || !a.closest || !a.closest("#questList, #feedList")) return [];
+  const out = [];
+  const d = a.dataset || {};
+  if (d.k) out.push(`.kudos[data-k="${CSS.escape(d.k)}"]`);
+  if (d.r) out.push(`.kudos[data-r="${CSS.escape(d.r)}"]`);
+  if (d.q) out.push(`.qb[data-q="${CSS.escape(d.q)}"][data-a="${CSS.escape(d.a||"")}"]`, `#qs-${CSS.escape(d.q)}`, `.qb[data-q="${CSS.escape(d.q)}"]`);
+  if (a.id) out.push("#"+CSS.escape(a.id));
+  const art = a.closest("article[id]"); if (art) out.push("#"+CSS.escape(art.id));
+  const qc = a.closest(".questcard"); if (qc && qc.dataset.key){ const q = CSS.escape(qc.dataset.key); out.push(`.qb[data-q="${q}"]`, `#qs-${q}`); }
+  return out;
+}
+function restoreFocus(targets){
+  if (!targets.length) return;
+  const a = document.activeElement;
+  if (a && a !== document.body && document.contains(a)) return;   // focus survived the repaint
+  for (const sel of targets){ const el = document.querySelector(sel); if (el){ el.focus({preventScroll:true}); return; } }
+  const view = document.querySelector(".view.on"); if (view) view.focus({preventScroll:true});
+}
+
 /* ---------- QUESTS ---------- */
 function paintQuests(){
   const open = QUESTS.filter(q=>!S.quests[q.id]);
   $("qbadge").innerHTML = open.length ? `·${open.length}<span class="vh"> open</span>` : "";
-  $("questList").innerHTML = QUESTS.map(q=>{
+  patchList($("questList"), QUESTS.map(q=>{
     const a=S.quests[q.id], rep=S.reports.find(r=>r.quest===q.id);
     const status = a==="yes" ? `Saved as your eyes-on report. ${dashChip(rep)}` : a==="clear" ? "Answered: all clear (saved in this browser, +10)" : "Answered: can’t check (+10)";
-    return `<div class="card questcard" style="margin-bottom:12px">
+    return {key:q.id, tag:"div", attrs:{class:"card questcard"}, inner:`
       <h2 style="color:#e6c2ff">Verification quest · ${esc(q.hood)}</h2>
       <h3>${esc(q.title)}</h3>
       <div class="muted">Have: ${esc(q.have)} · Missing: ${esc(q.need)}</div>
@@ -479,32 +525,32 @@ function paintQuests(){
               <button type="button" class="qb" data-q="${q.id}" data-a="clear" aria-label="All clear: ${esc(q.hood)}">All clear</button>
               <button type="button" class="qb" data-q="${q.id}" data-a="na" aria-label="Can't check: ${esc(q.hood)}">Can't check</button>
             </div>`}
-      <p class="qnote muted">${esc(q.note)}</p>
-    </div>`;
-  }).join("");
-  document.querySelectorAll(".qb").forEach(b=>b.addEventListener("click",()=>{
-    const {q,a}=b.dataset, quest=QUESTS.find(x=>x.id===q);
-    const {warning} = mutate(S=>{
-      if(S.quests[q]) return;
-      S.quests[q]=a; S.pts+=10;
-      if(a==="yes") S.reports.unshift({id:"u"+q+Date.now(), user:"You", quest:q, time:REPLAY_TIME, hour:CLIENT_HOUR, type:quest.type, sev:3,
-        txt:"Eyes-on answer to a verification quest", k:0, pts:10, hood:quest.hood, spot:quest.spot, coords:null});
-    });
-    toast(warning || (a==="yes" ? "+10 · Saved as an eyes-on report. The planner dashboard here counts it." : "+10 · Answer saved in this browser"));
-    const st=$("qs-"+q); if(st) st.focus();
+      <p class="qnote muted">${esc(q.note)}</p>`};
   }));
 }
+$("questList").addEventListener("click", e=>{
+  const b=e.target.closest(".qb"); if(!b) return;
+  const {q,a}=b.dataset, quest=QUESTS.find(x=>x.id===q);
+  const {warning} = mutate(S=>{
+    if(S.quests[q]) return;
+    S.quests[q]=a; S.pts+=10;
+    if(a==="yes") S.reports.unshift({id:"u"+q+Date.now(), user:"You", quest:q, time:REPLAY_TIME, hour:CLIENT_HOUR, type:quest.type, sev:3,
+      txt:"Eyes-on answer to a verification quest", k:0, pts:10, hood:quest.hood, spot:quest.spot, coords:null});
+  });
+  toast(warning || (a==="yes" ? "+10 · Saved as an eyes-on report. The planner dashboard here counts it." : "+10 · Answer saved in this browser"));
+  const st=$("qs-"+q); if(st) st.focus();
+});
 
 /* ---------- FEED ---------- */
 function paintFeed(){
   const items=[...S.reports, ...SEED];
-  $("feedList").innerHTML = items.map(f=>{
+  patchList($("feedList"), items.map(f=>{
     const mine = own(f), seeded = SEED.includes(f), relayed = !mine && !seeded;
     const given = !!S.kudos[f.id];
     const where = mine ? `${f.hood ? esc(f.hood) : (Array.isArray(f.coords) ? "your location" : "no place picked")} · your report`
       : relayed ? `${f.hood ? esc(f.hood) : "no place"} · relayed to this browser` : `${esc(f.hood)} · synthetic`;
-    return `
-    <article class="card feeditem${mine?" mine":""}" id="f-${esc(f.id)}" tabindex="-1" aria-label="${mine?"Your report":"Report by "+esc(f.user)}: ${esc(f.type)}">
+    return {key:String(f.id), tag:"article", attrs:{class:`card feeditem${mine?" mine":""}`, id:`f-${f.id}`, tabindex:"-1",
+      "aria-label":`${mine?"Your report":"Report by "+f.user}: ${f.type}`}, inner:`
       <div class="fhead"><span class="fuser">@${esc(f.user)}</span><span class="ftime">${esc(f.time)}</span>
         <span class="pill" style="background:${sevColor(+f.sev)}">${esc(f.type)} · ${esc(f.sev)}/5</span></div>
       ${isPhoto(f.photo)?`<img class="photo" src="${f.photo}" alt="Photo with this report"/>`:""}
@@ -516,20 +562,22 @@ function paintFeed(){
         <span class="pts">+${esc(f.pts)}${f.bonus?" +25":""}</span>
         ${mine && !f.quest ? `<button type="button" class="kudos" data-r="${esc(f.id)}" aria-haspopup="dialog">📡 Relay QR</button>` : ""}
         ${mine ? "" : `<button type="button" class="kudos" data-k="${esc(f.id)}" aria-pressed="${given}" aria-label="Kudos, ${esc((+f.k||0)+(given?1:0))} so far">👏 ${esc((+f.k||0)+(given?1:0))}</button>`}
-      </div>
-    </article>`;}).join("");
-  document.querySelectorAll(".kudos[data-k]").forEach(b=>b.addEventListener("click",()=>{
-    const id=b.dataset.k;
-    const {warning, out:done} = mutate(S=>{ if(S.kudos[id]) return false; S.kudos[id]=1; S.pts+=2; return true; });
-    if(done) toast(warning || "👏 Kudos: a light check on someone else’s report (+2)");
-    const nb=document.querySelector(`.kudos[data-k="${CSS.escape(id)}"]`); if(nb) nb.focus();
-  }));
-  document.querySelectorAll(".kudos[data-r]").forEach(b=>b.addEventListener("click",()=>{
-    const rep=S.reports.find(x=>x.id===b.dataset.r); if(rep) showRelayQR(rep, b.dataset.r);
+      </div>`};
   }));
 }
+$("feedList").addEventListener("click", e=>{
+  const k=e.target.closest(".kudos[data-k]");
+  if(k){
+    const id=k.dataset.k;
+    const {warning, out:done} = mutate(S=>{ if(S.kudos[id]) return false; S.kudos[id]=1; S.pts+=2; return true; });
+    if(done) toast(warning || "👏 Kudos: a light check on someone else’s report (+2)");
+    return;
+  }
+  const r=e.target.closest(".kudos[data-r]");
+  if(r){ const rep=S.reports.find(x=>x.id===r.dataset.r); if(rep) showRelayQR(rep, r.dataset.r); }
+});
 
-function paintAll(){ paintHeader(); paintQuests(); paintFeed(); }
+function paintAll(){ const f = focusTargets(); paintHeader(); paintQuests(); paintFeed(); restoreFocus(f); }
 
 /* ---------- Start over: clears what this page stored, after an in-page confirmation ---------- */
 $("resetBtn").addEventListener("click", ()=>{
