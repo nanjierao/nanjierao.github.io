@@ -147,6 +147,47 @@ test.describe('the Timeline | Table toggle (D112)', () => {
   });
 });
 
+test.describe('the Table view at tablet and desktop widths (Dec 11, 2026)', () => {
+  test.skip(({ isMobile }) => isMobile, 'The widths are set here; the phone runs 320 px below.');
+
+  // At 768 to 900 px the name column had shrunk to 26 px, a few letters a line (an 8,904 px
+  // table). The headers now lie flat only when the table's own frame has room for them, and the
+  // name column keeps at least 7.5rem, so it reads as a column; where it cannot, the frame scrolls.
+  for (const width of [320, 768, 820, 880, 1280, 1440])
+    test(`keeps the build names readable at ${width} px, with no sideways page scroll`, async ({
+      page,
+    }) => {
+      await isolate(page);
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/builds/?view=table');
+      const sizes = await page.evaluate(() => {
+        const frame = document.querySelector('.matrix-wrap')!;
+        const names = [...document.querySelectorAll('.matrix__build')].map(
+          (th) => th.getBoundingClientRect().width,
+        );
+        const lines = (el: Element) =>
+          Math.round(
+            el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight),
+          );
+        return {
+          name: Math.min(...names),
+          frameScrolls: frame.scrollWidth > frame.clientWidth,
+          // The longest name, in lines of text.
+          lines: Math.max(
+            ...[...document.querySelectorAll('.matrix__build a')].map((link) => lines(link)),
+          ),
+          page: document.documentElement.scrollWidth,
+        };
+      });
+      expect(sizes.name >= 119.5 || sizes.frameScrolls, JSON.stringify(sizes)).toBe(true);
+      expect(sizes.lines, JSON.stringify(sizes)).toBeLessThanOrEqual(6);
+      expect(sizes.page, JSON.stringify(sizes)).toBeLessThanOrEqual(width);
+      // The frame takes focus, by name, so a keyboard can scroll it where it scrolls.
+      const frame = page.getByRole('region', { name: 'Table: what each build involved' });
+      await expect(frame).toHaveAttribute('tabindex', '0');
+    });
+});
+
 test.describe('without JavaScript', () => {
   test.skip(({ isMobile }) => isMobile, 'Checked at both widths from the desktop project.');
 
