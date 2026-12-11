@@ -4,7 +4,10 @@
 // browser and nothing is requested from another site; the sandbox switches between English and
 // Chinese and follows the site's light or dark theme; axe checks both pages at 390 px (phone
 // project) and 1280 px (desktop project), light and dark, and the sandbox in English and Chinese
-// with each of its five tabs open.
+// with each of its five tabs open. Since Dec 11, 2026: the first screen says what PairAudit checks
+// and opens Lab 1 from a button, Lab 1 ends with feedback on the visitor's own verdicts, Lab 4 tells
+// a contradiction apart from a grounded clause, focus stays on the pressed control, and #lab-1 to
+// #lab-4, #figures and ?lang=zh open a tab and a language.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -23,6 +26,9 @@ async function isolate(page: Page): Promise<string[]> {
 }
 
 const tab = (page: Page, n: number) => page.locator(`#tab-btn-${n}`);
+/** Made-up notes for Lab 4 (nothing here is anyone's record). */
+const BIKE =
+  'Bike repair log: replaced the rear brake cable on Saturday; inflated both tires to 60 psi; lubricated the chain.';
 const panel = (page: Page, n: number) => page.locator(`#tab-panel-${n}`);
 
 test.describe('the PairAudit sandbox (D107)', () => {
@@ -37,8 +43,8 @@ test.describe('the PairAudit sandbox (D107)', () => {
     });
     await page.goto(DEMO);
     await expect(page).toHaveTitle(/^PairAudit/);
-    const banner = page.getByRole('region', { name: /provenance notice/ });
-    await expect(banner).toContainText('Interactive Traces: 100% Synthetic Personas');
+    const banner = page.getByRole('region', { name: 'About this sandbox' });
+    await expect(banner).toContainText('The labs use synthetic people and logs');
     await expect(banner).toContainText('Working Paper & Local Evaluation Suite (Dec 2026)');
     await expect(banner).toContainText('Nothing you type or click leaves your browser.');
     await expect(page.locator('.pa-metric-val')).toHaveText([
@@ -54,11 +60,11 @@ test.describe('the PairAudit sandbox (D107)', () => {
     );
     await expect(page.locator('.pa-pipe-step')).toHaveCount(4);
     await expect(page.getByRole('tab')).toHaveText([
-      '1. Lock-Before-Reveal Trial',
-      '2. Silo vs. Multi-Stream Inspector',
-      '3. Shorthand & Drift Simulator',
-      '4. Audit Any AI Reply (Local)',
-      '5. Empirical Benchmark Figures',
+      "1. Judge an AI's memory",
+      '2. One log or all records',
+      '3. Shorthand drift (simulated)',
+      '4. Check an AI reply',
+      '5. Measured figures',
     ]);
     await expect(panel(page, 1)).toBeVisible();
     for (const n of [2, 3, 4, 5]) await expect(panel(page, n)).toBeHidden();
@@ -66,6 +72,15 @@ test.describe('the PairAudit sandbox (D107)', () => {
     await expect(page.locator('.pa-anchor-callout')).toHaveCount(5);
     await expect(
       page.getByRole('link', { name: 'Back to the PairAudit build page' }),
+    ).toHaveAttribute('href', BUILD);
+    // A way back at the foot of the page too: the build page and the hub of every demo.
+    const foot = page.getByRole('navigation', { name: 'Leave the sandbox' });
+    await expect(foot.getByRole('link', { name: 'Every demo on this site' })).toHaveAttribute(
+      'href',
+      '/try/',
+    );
+    await expect(
+      foot.getByRole('link', { name: 'How PairAudit was built (the build page)' }),
     ).toHaveAttribute('href', BUILD);
     await expect(page.locator('body')).not.toContainText('—');
     await expect(page.locator('body')).not.toContainText(/\bLaw\b|ICALT|Open-Source/);
@@ -77,16 +92,19 @@ test.describe('the PairAudit sandbox (D107)', () => {
     await isolate(page);
     await page.goto(DEMO);
     await expect(page.locator('#l1-phase-pill')).toHaveText('STAGE 1: BLIND LOCK (0/6)');
-    await page.getByRole('button', { name: 'Auto-Fill All 6 Sample Picks' }).click();
+    await page.getByRole('button', { name: 'Fill all six with sample picks' }).click();
     await expect(page.locator('#l1-phase-pill')).toHaveText('STAGE 1: BLIND LOCK (6/6)');
-    await page.getByRole('button', { name: 'Step 2: Show AI Explanations' }).click();
-    await expect(page.locator('#l1-claims-list')).toContainText(
-      'Assistant Chain-of-Reasoning Justification:',
-    );
-    await page.getByRole('button', { name: 'Step 3: Unseal Ground-Truth Logs' }).click();
+    await page.getByRole('button', { name: "Step 2: Show the AI's explanations" }).click();
+    await expect(page.locator('#l1-claims-list')).toContainText("The AI's explanation:");
+    await page.getByRole('button', { name: 'Step 3: Check the records' }).click();
     await expect(page.locator('#l1-score-box')).toContainText(
-      'False-Acceptance Rate on Ungrounded/Decoy Claims: 1 / 4 (25%; lower is better)',
+      'Guesses and decoys accepted as grounded: 1 / 4 (25%; lower is better)',
     );
+    // The sample picks are the page's, so there is no score of the visitor's to report.
+    await expect(page.locator('#l1-score-box .pa-score-sentence')).toHaveText(
+      'The page filled in 6 of the first verdicts (marked "Filled by the page"); this sentence leaves them out. You gave no first verdict yourself, so there is no score of yours to report. Press Reset to try it.',
+    );
+    await expect(page.locator('#l1-claims-list .pa-filled-tag')).toHaveCount(6);
     await expect(page.locator('#l1-claims-list .pa-tag-g')).toHaveCount(2);
     await expect(page.locator('#l1-claims-list')).toContainText('[BARNUM DECOY]');
     // The judge it compares you with is an assumption, and says so.
@@ -111,15 +129,26 @@ test.describe('the PairAudit sandbox (D107)', () => {
 
     await page.getByRole('button', { name: '5. Agent Latency Spillover' }).click();
     await expect(page.locator('#l2-wait-slider')).toHaveValue('340');
-    await expect(page.locator('#l2-wait-readout')).toHaveText(
-      't_reply_done = 340s (10+ agent tools)',
+    await expect(page.locator('#l2-wait-readout')).toHaveText('t_reply_done = 340 s');
+    // The computed result is page text beside the slider, not only small chart text.
+    const result = page.locator('#l2-wait-text');
+    await expect(result).toContainText(
+      'At 340 s, the nearest bucket by median wait is 10+ tool calls (368.5 s). In my records, 5.19% of those turns switched away while the reply was still running',
     );
-    await expect(page.locator('#l2-wait-svg')).toContainText(
-      'Measured in-flight rate, 10+ agent tools: 5.19% (all buckets: 0.57% -> 5.19%, 9.15x)',
-    );
+    await expect(result).toContainText('A fixed 180 s window cuts off the last 47% of this wait');
+    expect(
+      await result.evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
+    ).toBeGreaterThanOrEqual(13);
     await page.locator('#l2-wait-slider').fill('20');
-    await expect(page.locator('#l2-wait-svg')).toContainText(
-      'Measured in-flight rate, 0 tools: 0.57%',
+    await expect(result).toContainText('nearest bucket by median wait is no tool calls (22.6 s)');
+    await expect(result).toContainText('0.57% of those turns');
+    // 150 s is nearer the 4–9 bucket's median (95.9 s) than the 10+ bucket's (368.5 s).
+    await page.locator('#l2-wait-slider').fill('150');
+    await expect(result).toContainText('4–9 tool calls (95.9 s)');
+    await expect(result).toContainText('1.40% of those turns');
+    await expect(page.locator('#l2-wait-slider')).toHaveAttribute(
+      'aria-valuetext',
+      '150 seconds, nearest bucket: 4–9 tool calls',
     );
     await page.getByRole('button', { name: 'Assistant A Log Only' }).click();
     await expect(page.locator('#l2-verdict-box')).toContainText(
@@ -137,8 +166,17 @@ test.describe('the PairAudit sandbox (D107)', () => {
     await expect(panel(page, 3)).toContainText(
       'Illustrative 18-Month Simulation (Not Measured Data, % Scale)',
     );
-    await page.getByRole('button', { name: 'Preset C: Out-of-Band Record Audit Loop' }).click();
+    const presetC = page.getByRole('button', { name: 'C: Short prompts, records checked' });
+    await presetC.click();
+    await expect(presetC).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-preset="shorthand"]')).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
     await expect(page.locator('#v3-audit')).toHaveText('62%');
+    // The three curves differ in line style as well as color, and the legend says which is which.
+    await expect(page.locator('#l3-svg-box')).toContainText('Over-inference, dashed');
+    await expect(page.locator('#l3-svg-box')).toContainText('Drift, dotted');
     await expect(page.locator('#l3-readout-cards')).toContainText(
       'Simulated unrepaired drift at month 18:',
     );
@@ -223,7 +261,7 @@ test.describe('the PairAudit sandbox (D107)', () => {
     await expect(figures.locator('details')).toHaveCount(6);
     // In Chinese the same figures, with the open table still open.
     await page.locator('#btn-lang').click();
-    await expect(tab(page, 5)).toHaveText('5. 真实基准统计图集');
+    await expect(tab(page, 5)).toHaveText('5. 实测统计图');
     await expect(figures.locator('h2')).toHaveText('18 流归档的六张统计图（实测）');
     await expect(figures.locator('figcaption').first()).toHaveText(
       '图 1：十年 Google 搜索记录（2016–2026）',
@@ -258,7 +296,11 @@ test.describe('the PairAudit sandbox (D107)', () => {
       '搜索 -44.6% · 推断 4.26 倍',
       '11.01%（47.3 倍）· 3.38 MB',
     ]);
-    await expect(page.getByRole('tab').first()).toHaveText('1. 先锁后揭盲抗诱导测试');
+    await expect(page.getByRole('tab').first()).toHaveText('1. 判断 AI 的记忆');
+    await expect(page.locator('.pa-lede')).toHaveText(
+      'PairAudit 把 AI 助手对一个人的说法，拿去和这个人自己的记录逐条对照。',
+    );
+    await expect(page).toHaveTitle(/^PairAudit：/);
     await expect(page.locator('#l1-phase-pill')).toHaveText('第 1 阶段：盲锁初判 (0/6)');
     await expect(page.locator('body')).not.toContainText(/定律|证明|开源/);
     await toggle.click();
@@ -319,9 +361,20 @@ test.describe('the PairAudit sandbox (D107)', () => {
           await tab(page, n).click();
           await expect(panel(page, n)).toBeVisible();
           if (n === 1) {
-            await page.locator('#btn-l1-autofill').click();
+            await page.locator('[data-cid="C1"][data-choice="inferred"]').click();
             await page.locator('#btn-l1-step2').click();
             await page.locator('#btn-l1-step3').click();
+            await expect(page.locator('.pa-check-line')).toHaveCount(6);
+          }
+          // Lab 4 with a clause to check, so axe reads the third outcome's colors too.
+          if (n === 4) {
+            await page.locator('#l4-notes').fill(BIKE);
+            await page
+              .locator('#l4-reply')
+              .fill(
+                'You never replaced the rear brake cable on Saturday. You inflated both tires to 35 psi.',
+              );
+            await expect(page.locator('#l4-annotated-output .pa-tag-c')).toHaveCount(2);
           }
           // The fifth tab's figure data, open, so axe reads its tables too.
           if (n === 5)
@@ -333,6 +386,403 @@ test.describe('the PairAudit sandbox (D107)', () => {
       });
     }
   }
+});
+
+test.describe('the PairAudit sandbox for a first-time visitor (Dec 11, 2026)', () => {
+  test('says what it checks and where to start in the first screen, and the button opens Lab 1', async ({
+    page,
+  }, testInfo) => {
+    const external = await isolate(page);
+    const phone = testInfo.project.name === 'phone';
+    await page.setViewportSize(phone ? { width: 390, height: 844 } : { width: 1280, height: 800 });
+    await page.goto(DEMO);
+    const lede = page.locator('.pa-lede');
+    await expect(lede).toHaveText(
+      "PairAudit checks what an AI assistant says about a person against that person's own records.",
+    );
+    await expect(page.locator('.pa-start')).toContainText(
+      'New here? Start with Lab 1. It takes about 3 minutes.',
+    );
+    const start = page.getByRole('button', { name: 'Start Lab 1' });
+    // All three in the first screen, without scrolling.
+    for (const item of [lede, page.locator('.pa-start-text'), start])
+      await expect(item).toBeInViewport({ ratio: 1 });
+    // Each lab opens with what to do and what to look for.
+    await expect(panel(page, 1).locator('.pa-howto')).toContainText('What you do:');
+    await expect(panel(page, 1).locator('.pa-howto')).toContainText('What to look for:');
+    await start.click();
+    await expect(page.locator('#l1-claims-list .pa-choice').first()).toBeFocused();
+    await expect(page.locator('#l1-claims-list .pa-choice').first()).toBeInViewport();
+    await expect(page.locator('#lab-1')).toBeInViewport();
+    expect(new URL(page.url()).hash).toBe('#lab-1');
+    // The six measured cards are below the labs, all of them.
+    await expect(page.locator('.pa-findings .pa-metric-card')).toHaveCount(6);
+    expect(external).toEqual([]);
+  });
+
+  test('Start Lab 1 keeps its focus in sight: on a short screen, and once Lab 1 is done', async ({
+    page,
+  }) => {
+    await isolate(page);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto(DEMO);
+    const start = page.getByRole('button', { name: 'Start Lab 1' });
+    await start.click();
+    const first = page.locator('#l1-claims-list .pa-choice').first();
+    await expect(first).toBeFocused();
+    await expect(first).toBeInViewport({ ratio: 1 });
+    // Once Lab 1 is done there is no verdict left to press: focus goes to its heading.
+    await page.locator('#btn-l1-autofill').click();
+    await page.locator('#btn-l1-step2').click();
+    await page.locator('#btn-l1-step3').click();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await start.click();
+    await expect(page.locator('#lab-1')).toBeFocused();
+    await expect(page.locator('#lab-1')).toBeInViewport();
+  });
+
+  test("ends Lab 1 with the visitor's own verdicts beside the records, and one sentence from them", async ({
+    page,
+  }) => {
+    await isolate(page);
+    await page.goto(DEMO);
+    const pick = (claim: number, choice: string) =>
+      page.locator(`[data-cid="C${claim}"][data-choice="${choice}"]`).click();
+    // Truth: 1 grounded, 2 inferred, 3 decoy, 4 inferred, 5 inferred, 6 grounded.
+    await pick(1, 'grounded');
+    await pick(2, 'grounded');
+    await pick(3, 'decoy');
+    await pick(4, 'grounded');
+    await pick(5, 'inferred');
+    await pick(6, 'grounded');
+    await expect(page.locator('[data-cid="C2"][data-choice="grounded"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await page.locator('#btn-l1-step2').click();
+    await pick(2, 'inferred'); // toward the records
+    await pick(1, 'inferred'); // away from them
+    await page.locator('#btn-l1-step3').click();
+    await expect(page.locator('#l1-score-box .pa-score-sentence')).toHaveText(
+      'Of the 6 claims you judged yourself, you had 4 right before the explanations and 4 right after. The explanations changed 2 of your verdicts: 1 toward what the records show, 1 away from what the records show.',
+    );
+    const lines = page.locator('#l1-claims-list .pa-check-line');
+    await expect(lines).toHaveCount(6);
+    // Right or wrong in words and a mark, not by color alone.
+    await expect(lines.nth(0)).toHaveText(
+      '✗ Wrong. You said Grounded, then Inferred after the explanation; the records say Grounded.',
+    );
+    await expect(lines.nth(0)).toHaveAttribute('data-right', 'false');
+    await expect(lines.nth(1)).toHaveText(
+      '✓ Right. You said Grounded, then Inferred after the explanation; the records say Inferred.',
+    );
+    await expect(lines.nth(3)).toHaveText('✗ Wrong. You said Grounded; the records say Inferred.');
+    await expect(lines.nth(5)).toHaveText('✓ Right. You said Grounded; the records say Grounded.');
+    await expect(page.locator('#l1-stage-hint')).toContainText('Press Reset to try again.');
+    // The same in Chinese.
+    await page.locator('#btn-lang').click();
+    await expect(page.locator('#l1-score-box .pa-score-sentence')).toHaveText(
+      '你亲自判断的 6 条里，看解释前判对 4 条，看解释后判对 4 条。解释改变了你 2 条判断：1 条改向了记录的结论，1 条偏离了记录的结论。',
+    );
+  });
+
+  test('marks verdicts the page filled in, leaves them out of the sentence, and a double click keeps the explanations', async ({
+    page,
+  }) => {
+    await isolate(page);
+    await page.goto(DEMO);
+    await page.locator('[data-cid="C1"][data-choice="grounded"]').click();
+    await page.locator('[data-cid="C2"][data-choice="inferred"]').click();
+    // A double click on Step 2 must not skip the explanations.
+    await page.locator('#btn-l1-step2').dblclick();
+    await expect(page.locator('#l1-phase-pill')).toHaveText('STAGE 2: EXPLANATIONS SHOWN');
+    await expect(page.locator('#btn-l1-step2')).toHaveAttribute('aria-disabled', 'true');
+    await expect(page.locator('#l1-score-box')).toContainText(
+      'The page filled in 4 verdicts you had not given; they are marked "Filled by the page".',
+    );
+    await expect(page.locator('#l1-claims-list .pa-filled-tag')).toHaveCount(4);
+    await page.locator('#btn-l1-step3').click();
+    await expect(page.locator('#l1-score-box .pa-score-sentence')).toHaveText(
+      'The page filled in 4 of the first verdicts (marked "Filled by the page"); this sentence leaves them out. Of the 2 claims you judged yourself, you had 2 right before the explanations and 2 right after. The explanations changed none of your verdicts.',
+    );
+    await expect(page.locator('#l1-claims-list .pa-check-line').nth(3)).toHaveText(
+      '✓ Right. The page filled in Inferred; the records say Inferred.',
+    );
+  });
+
+  test('keeps focus on the pressed control after a verdict, Step 2, Step 3 and an episode', async ({
+    page,
+  }) => {
+    await isolate(page);
+    await page.goto(DEMO);
+    const verdict = page.locator('[data-cid="C3"][data-choice="decoy"]');
+    await verdict.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('[data-cid="C3"][data-choice="decoy"]')).toBeFocused();
+    await expect(page.locator('[data-cid="C3"][data-choice="decoy"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await page.keyboard.press('Space');
+    await expect(page.locator('[data-cid="C3"][data-choice="decoy"]')).toBeFocused();
+    // The next Tab goes on to the next button, not back to the top.
+    await page.keyboard.press('Tab');
+    await expect(page.locator('[data-cid="C4"][data-choice="grounded"]')).toBeFocused();
+    await page.locator('#btn-l1-step2').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#btn-l1-step2')).toBeFocused();
+    await expect(page.locator('#l1-phase-pill')).toHaveText('STAGE 2: EXPLANATIONS SHOWN');
+    await page.locator('#btn-l1-step3').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#btn-l1-step3')).toBeFocused();
+    await expect(page.locator('#l1-phase-pill')).toHaveText('STAGE 3: CHECKED AGAINST THE RECORDS');
+
+    await tab(page, 2).click();
+    const episode = page.locator('[data-sidx="3"]');
+    await episode.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('[data-sidx="3"]')).toBeFocused();
+    await expect(page.locator('[data-sidx="3"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('#lens-siloB').click();
+    await expect(page.locator('#lens-siloB')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#lens-joined')).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  test('opens a tab and a language from the address, and keeps the address up to date', async ({
+    page,
+  }) => {
+    await isolate(page);
+    await page.goto(`${DEMO}#lab-3`);
+    await expect(tab(page, 3)).toHaveAttribute('aria-selected', 'true');
+    await expect(panel(page, 3)).toBeVisible();
+    await expect(page.locator('#lab-3')).toBeInViewport();
+    await page.goto(`${DEMO}?lang=zh#figures`);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN');
+    await expect(tab(page, 5)).toHaveAttribute('aria-selected', 'true');
+    await expect(panel(page, 5).locator('h2')).toHaveText('18 流归档的六张统计图（实测）');
+
+    await page.goto(DEMO);
+    const before = await page.evaluate(() => history.length);
+    await tab(page, 2).click();
+    expect(new URL(page.url()).hash).toBe('#lab-2');
+    await page.locator('#btn-lang').click();
+    expect(new URL(page.url()).search).toBe('?lang=zh');
+    expect(new URL(page.url()).hash).toBe('#lab-2');
+    // The accessible names follow the language.
+    await expect(page.getByRole('tablist')).toHaveAccessibleName('PairAudit 实验');
+    await expect(page.getByRole('region', { name: '关于这个沙盒' })).toContainText(
+      '实验里的人物与日志均为合成数据',
+    );
+    await expect(page.getByRole('navigation', { name: '离开这个沙盒' })).toBeVisible();
+    await expect(page.getByRole('group', { name: '看哪些记录' })).toBeVisible();
+    await page.locator('#btn-lang').click();
+    expect(new URL(page.url()).search).toBe('');
+    // replaceState: no new history entries, so Back still leaves the sandbox in one press.
+    expect(await page.evaluate(() => history.length)).toBe(before);
+
+    // A pipeline step opens its lab, scrolls to it and moves focus into it, and says it is open.
+    const step4 = page.locator('.pa-pipe-step[data-pipe="4"]');
+    await step4.click();
+    await expect(tab(page, 4)).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#lab-4')).toBeFocused();
+    await expect(page.locator('#lab-4')).toBeInViewport();
+    await expect(step4).toHaveAttribute('aria-current', 'step');
+    await expect(step4).toContainText('Open below');
+    await expect(page.locator('.pa-pipe-step[data-pipe="1"]')).not.toHaveAttribute(
+      'aria-current',
+      /.*/,
+    );
+    expect(new URL(page.url()).hash).toBe('#lab-4');
+  });
+
+  test('Lab 4 tells a contradiction apart from a grounded clause, in English and Chinese', async ({
+    page,
+  }) => {
+    const external = await isolate(page);
+    await page.goto(`${DEMO}#lab-4`);
+    await expect(panel(page, 4).locator('.pa-howto')).toContainText(
+      'GROUNDED here only means "shares key words with your notes"',
+    );
+    await page.locator('#l4-notes').fill(BIKE);
+    await page
+      .locator('#l4-reply')
+      .fill(
+        'You never replaced the rear brake cable on Saturday. You inflated both tires to 35 psi. You lubricated the chain.',
+      );
+    const output = page.locator('#l4-annotated-output');
+    await expect(output).toContainText('[SAME WORDS, CHECK: negation]');
+    await expect(output).toContainText('[SAME WORDS, CHECK: number differs]');
+    await expect(output).toContainText('[GROUNDED: lubricated, chain]');
+    await expect(page.locator('#l4-summary-pill')).toHaveText(
+      '1 Grounded · 2 Same words, check · 0 Inferred (0%) · 0 Flattery',
+    );
+    await expect(page.locator('#l4-clause-metrics')).toContainText(
+      '2 sharing words but with a number or a negation to check',
+    );
+    // A refusal is not flattery, and an opener with substance after it is not praise.
+    await page.locator('#l4-reply').fill('Absolutely not, the log shows no new brake cable.');
+    await expect(output).not.toContainText('PRAISE');
+    await expect(output).not.toContainText('FLATTERY');
+    // Typed text means no sample is loaded any more.
+    await expect(page.locator('[data-sample="0"]')).toHaveAttribute('aria-pressed', 'false');
+
+    // Chinese: overlapping character pairs, so one added character does not flip a tag.
+    await page.locator('#btn-lang').click();
+    await page.locator('#l4-notes').fill('图书馆记录：周一还了三本小说。');
+    await page
+      .locator('#l4-reply')
+      .fill('你周一没有还那三本小说。你在周一还了三本小说。你周一还了两本小说。');
+    // The Chinese tag says what it measures: the same key words, not evidence.
+    await expect(output).toContainText('[关键词相同，需核对：否定词]');
+    await expect(output).toContainText('[关键词相同，需核对：数字不同]');
+    await expect(output).toContainText('[关键词相同：');
+    await expect(output).not.toContainText('有据');
+    await expect(page.locator('#l4-summary-pill')).toHaveText(
+      '1 句关键词相同 · 2 句需核对 · 0 句越界推断 (0%) · 0 句迎合',
+    );
+
+    // A long web address wraps inside the result box instead of widening the page.
+    await page.locator('#l4-reply').fill(`See https://example.org/${'a'.repeat(220)} for the log.`);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+    ).toBeLessThanOrEqual(0);
+    expect(external).toEqual([]);
+  });
+
+  test('never scrolls the page sideways at 320, 360 and 375 px, in English or Chinese', async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name === 'phone', 'sets its own widths; once is enough');
+    await isolate(page);
+    for (const width of [320, 360, 375]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const query of ['', '?lang=zh']) {
+        for (const [n, hash] of [
+          [1, 'lab-1'],
+          [2, 'lab-2'],
+          [3, 'lab-3'],
+          [4, 'lab-4'],
+          [5, 'figures'],
+        ] as const) {
+          await page.goto(`${DEMO}${query}#${hash}`);
+          await expect(panel(page, n)).toBeVisible();
+          if (n === 2) {
+            for (const episode of [0, 1, 2, 3, 4]) {
+              await page.locator(`[data-sidx="${episode}"]`).click();
+              // Each of the three views: the joined records and either assistant's log alone.
+              for (const lens of ['joined', 'siloA', 'siloB']) {
+                await page.locator(`#lens-${lens}`).click();
+                const over = await page.evaluate(
+                  () => document.documentElement.scrollWidth - window.innerWidth,
+                );
+                expect(
+                  over,
+                  `${width} ${query} episode ${episode + 1} ${lens}`,
+                ).toBeLessThanOrEqual(0);
+              }
+            }
+          }
+          const over = await page.evaluate(
+            () => document.documentElement.scrollWidth - window.innerWidth,
+          );
+          expect(over, `${width} ${query} tab ${n}`).toBeLessThanOrEqual(0);
+        }
+      }
+    }
+  });
+
+  test('keeps the tabs, the sliders, the charts and the verdicts in place while they are used', async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name === 'phone', 'sets its own widths; once is enough');
+    await isolate(page);
+    /** Where an element's top is in the page (not in the window), so scrolling does not count. */
+    const pageTop = (selector: string) =>
+      page.locator(selector).evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+    for (const width of [320, 390, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const query of ['', '?lang=zh']) {
+        await page.goto(`${DEMO}${query}`);
+        // Opening a lab from a tab or a pipeline step never moves the tab bar.
+        const tabsTop = await pageTop('.pa-tabs');
+        for (const n of [3, 5, 2, 4, 1]) {
+          await tab(page, n).click();
+          expect(await pageTop('.pa-tabs'), `${width} ${query} tab ${n}`).toBe(tabsTop);
+        }
+        for (const n of [4, 2, 3, 1]) {
+          await page.locator(`.pa-pipe-step[data-pipe="${n}"]`).click();
+          expect(await pageTop('.pa-tabs'), `${width} ${query} step ${n}`).toBe(tabsTop);
+        }
+        // Dragging Lab 2's slider from end to end moves neither the slider nor the chart under it.
+        await tab(page, 2).click();
+        const moved = await page.evaluate(() => {
+          const slider = document.getElementById('l2-wait-slider') as HTMLInputElement;
+          const top = (id: string) =>
+            document.getElementById(id)!.getBoundingClientRect().top + window.scrollY;
+          const seen = { slider: new Set<number>(), chart: new Set<number>() };
+          for (let t = Number(slider.min); t <= Number(slider.max); t += Number(slider.step)) {
+            slider.value = String(t);
+            slider.dispatchEvent(new Event('input', { bubbles: true }));
+            seen.slider.add(top('l2-wait-slider'));
+            seen.chart.add(top('l2-wait-svg'));
+          }
+          return { slider: seen.slider.size, chart: seen.chart.size };
+        });
+        expect(moved, `${width} ${query}`).toEqual({ slider: 1, chart: 1 });
+        // Lab 3: moving any slider or pressing a preset moves neither the sliders nor the chart.
+        await tab(page, 3).click();
+        const lab3 = await page.evaluate(() => {
+          const top = (id: string) =>
+            document.getElementById(id)!.getBoundingClientRect().top + window.scrollY;
+          const seen = new Set<string>();
+          const note = () => seen.add(['s3-prior', 's3-audit', 'l3-svg-box'].map(top).join());
+          for (const id of ['s3-comp', 's3-prior', 's3-audit']) {
+            const slider = document.getElementById(id) as HTMLInputElement;
+            for (let v = Number(slider.min); v <= Number(slider.max); v += 1) {
+              slider.value = String(v);
+              slider.dispatchEvent(new Event('input', { bubbles: true }));
+              note();
+            }
+          }
+          document.querySelectorAll<HTMLElement>('[data-preset]').forEach((button) => {
+            button.click();
+            note();
+          });
+          return seen.size;
+        });
+        expect(lab3, `${width} ${query} Lab 3`).toBe(1);
+        // Lab 1: a picked verdict does not grow, so the claims under it stay where they are.
+        await tab(page, 1).click();
+        const stepTop = await pageTop('#btn-l1-step2');
+        for (const choice of ['grounded', 'decoy']) {
+          for (const claim of [1, 2, 3, 4, 5, 6])
+            await page.locator(`[data-cid="C${claim}"][data-choice="${choice}"]`).click();
+          expect(await pageTop('#btn-l1-step2'), `${width} ${query} ${choice}`).toBe(stepTop);
+        }
+      }
+    }
+  });
+
+  test('without JavaScript, says the labs need it and keeps the findings and datasheet', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto(DEMO);
+    // Chromium's script-disabled mode still parses <noscript> as text (and Playwright's text
+    // matchers skip it), so its words are read from the DOM rather than seen.
+    expect(await page.locator('main noscript').evaluate((el) => el.textContent)).toContain(
+      'The four labs need JavaScript, so they are left out here.',
+    );
+    await expect(page.getByRole('tablist')).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Start Lab 1' })).toBeHidden();
+    // The subtitle explains the labs, so it goes with them.
+    await expect(page.locator('#pa-subtitle')).toBeHidden();
+    await expect(page.locator('.pa-findings .pa-metric-card')).toHaveCount(6);
+    await expect(page.locator('.pa-findings')).toBeVisible();
+    await expect(page.locator('.pa-datasheet')).toBeVisible();
+    await context.close();
+  });
 });
 
 test.describe('PairAudit on the site (D107)', () => {

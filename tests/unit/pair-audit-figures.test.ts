@@ -182,9 +182,9 @@ describe("PairAudit's six figures (D108)", () => {
     )?.[1];
     expect(copy).toBeTruthy();
     expect(JSON.parse(copy!)).toEqual(JSON.parse(JSON.stringify(PAIRAUDIT_FIGURES)));
-    expect(DEMO).toContain('data-tab="5" data-i18n="tab5">5. Empirical Benchmark Figures</button>');
-    expect(DEMO).toContain('tab5: "5. Empirical Benchmark Figures",');
-    expect(DEMO).toContain('tab5: "5. 真实基准统计图集",');
+    expect(DEMO).toContain('data-tab="5" data-i18n="tab5">5. Measured figures</button>');
+    expect(DEMO).toContain('tab5: "5. Measured figures",');
+    expect(DEMO).toContain('tab5: "5. 实测统计图",');
     expect(DEMO).toMatch(/l5Desc: "Measured, not synthetic:/);
   });
 
