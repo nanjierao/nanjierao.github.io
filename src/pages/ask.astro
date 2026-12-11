@@ -1,11 +1,12 @@
 ---
-// /ask, the static mode (CLAUDE.md "AI: static first"): the reviewed Q&A library
-// (content/qa-library.yaml) as complete HTML, then, where scripts run, a search box that matches a
+// /ask, the static mode (CLAUDE.md "AI: static first"): the Q&A library (content/qa-library.yaml,
+// drafted from facts.md) as complete HTML, then, where scripts run, a search box that matches a
 // typed question against the stored questions and answers in the visitor's browser (MiniSearch,
-// src/scripts/ask.ts) and question chips that open their answer in place. Nothing typed leaves
-// the browser, is stored, or goes into the address. No AI model answers; the live mode (S8) is
-// not built. Without scripts, every question and answer is here as a details element, and the
-// chips are links to them.
+// src/scripts/ask.ts) and question chips that open their answer in place. When no stored answer
+// fits, the search names the pages of the site whose titles match, if any, then the email address.
+// Nothing typed leaves the browser, is stored, or goes into the address. No AI model answers a
+// question; the live mode (S8) is not built. Without scripts, every question and answer is here
+// as a details element, and the chips are links to them.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import {
   ASK_CHIPS,
@@ -22,10 +23,18 @@ import { shownAskItems, sourceLinks, type AskItem, type SourceLink } from '../li
 import { getBuilds, getThemes } from '../lib/content.ts';
 
 // The pages an answer may cite, by address: fixed pages, the builds and the research topics,
-// each with its own title, and the sketch scenes on /scenes/.
+// each with its own title, and the sketch scenes on /scenes/. The search's fallback names the
+// same pages, matched by their titles and, for a build or a topic, its address ("fengshui-hci").
 const pages = new Map(Object.entries(ASK_PAGES).map(([path, page]) => [path, page.title]));
-for (const build of await getBuilds()) pages.set(`/builds/${build.id}/`, build.data.title);
-for (const theme of await getThemes()) pages.set(`/research/${theme.id}/`, theme.data.title);
+const slugs = new Map<string, string>();
+for (const build of await getBuilds()) {
+  pages.set(`/builds/${build.id}/`, build.data.title);
+  slugs.set(`/builds/${build.id}/`, build.id);
+}
+for (const theme of await getThemes()) {
+  pages.set(`/research/${theme.id}/`, theme.data.title);
+  slugs.set(`/research/${theme.id}/`, theme.id);
+}
 const scenes = new Map(
   SCENES.map((scene) => [`/scenes/#sk-${scene.id}`, `Sketch scene: ${scene.heading}`]),
 );
@@ -89,11 +98,29 @@ const email = PERSON.email;
       {email && (
         <>
           {' '}
-          You can ask Jimmy by email: <a href={`mailto:${email}`}>{email}</a>.
+          You can ask me by email: <a href={`mailto:${email}`}>{email}</a>.
+        </>
+      )}
+    </template>
+    <template data-ask-msg="pages">
+      <strong>No stored answer fits.</strong> These pages of the site may help:{' '}
+      <span data-ask-page-links></span>.
+      {email && (
+        <>
+          {' '}
+          You can also ask me by email: <a href={`mailto:${email}`}>{email}</a>.
         </>
       )}
     </template>
     <template data-ask-msg="short">Keep typing: a word or two more.</template>
+    {/* The pages the fallback may name: inert until the script reads them. */}
+    <template data-ask-pages>
+      {[...pages].map(([path, title]) => (
+        <a href={path} data-ask-page-terms={slugs.get(path) ?? ''}>
+          {title}
+        </a>
+      ))}
+    </template>
   </section>
 
   <section class="ask-start" aria-labelledby="ask-start-title">
@@ -126,7 +153,7 @@ const email = PERSON.email;
   <section class="ask-all" aria-labelledby="ask-all-title">
     <h2 id="ask-all-title">All questions and answers</h2>
     <p class="small muted">
-      {entries.length} questions. Each answer is written from the pages it links.
+      {entries.length} questions. Each answer links the pages of this site that its facts come from.
     </p>
     <div class="ask-list">
       {entries.map((entry) => (
@@ -156,20 +183,21 @@ const email = PERSON.email;
       Not covered here? Email me at <a href={`mailto:${email}`}>{email}</a>.
     </p>
   )}
+
+  <script is:inline>
+    // If the page's script has not started after a few seconds (blocked, or slow to load), take
+    // away the search box, which would do nothing; the questions and answers stay. The script
+    // brings the box back if it starts later.
+    setTimeout(function () {
+      const root = document.documentElement;
+      if (!root.hasAttribute('data-ask-ready')) root.setAttribute('data-ask-failed', '');
+    }, 4000);
+  </script>
+
+  <script>
+    import '../scripts/ask.ts';
+  </script>
 </BaseLayout>
-
-<script is:inline>
-  // If the page's script has not started after a few seconds (blocked, or it failed to load),
-  // take away the search box, which would do nothing; the questions and answers stay.
-  setTimeout(function () {
-    const root = document.documentElement;
-    if (!root.hasAttribute('data-ask-ready')) root.setAttribute('data-ask-failed', '');
-  }, 4000);
-</script>
-
-<script>
-  import '../scripts/ask.ts';
-</script>
 
 <style>
   /* The search needs scripts: set before first paint (the .js class), so nothing moves when the
@@ -221,10 +249,13 @@ const email = PERSON.email;
   }
 
   /* The results area keeps room for the hint and for "Not covered", so moving between them
-     moves nothing below; answers make it grow only as the visitor types. */
+     moves nothing below. Answers make it grow as the visitor types, and the script keeps it at
+     its tallest until the box is cleared, so what is below never jumps back and forth. Its
+     height is measured, so it takes no transition (D110). */
   .ask-search__out {
     min-height: 9rem;
     margin-top: var(--space-4);
+    transition: none !important;
   }
 
   .ask-search__status {
@@ -334,9 +365,11 @@ const email = PERSON.email;
     background: currentColor;
   }
 
+  /* An answer opened from a chip; the script brings it into view, with a little room around it. */
   .ask-slot {
     max-width: var(--measure);
     margin-top: var(--space-3);
+    scroll-margin: var(--space-4);
   }
 
   .ask-all h2 {

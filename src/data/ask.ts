@@ -9,11 +9,11 @@ export const ASK_DESCRIPTION =
 
 /** The intro, in Jimmy's voice (content rule 7: first person on content pages). */
 export const ASK_LEDE =
-  'Questions about my work, with answers stored on this page. Each answer is written from this site’s own pages and links to them.';
+  'Questions about my work, with answers stored on this page. Each answer is written from this site’s own pages and links the ones its facts come from.';
 
 /** Beside the search box, which only exists where scripts run. */
 export const ASK_SEARCH_NOTE =
-  'Your question is matched against the stored answers here, in your browser. It is not sent anywhere or saved, and no AI model writes the answers.';
+  'Your question is matched against the stored answers here, in your browser. It is not sent anywhere or saved. No AI model answers it: the answers were written in advance.';
 
 /** Shown in the results area before anything is typed. */
 export const ASK_HINT = 'Type a question, or pick one below.';

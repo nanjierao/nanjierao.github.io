@@ -2,13 +2,18 @@
 # with status `ready` as a stored answer with its sources (src/pages/ask.astro, src/lib/ask.ts);
 # its question chips (src/data/ask.ts) open a stored answer in place, and a typed question is
 # matched against these questions and answers in the visitor's browser with MiniSearch
-# (src/lib/ask-search.ts, src/scripts/ask.ts). Nothing typed leaves the browser or is stored, and
-# no AI model writes or picks an answer. The live mode (S8, a Worker with Claude) is not built;
-# PUBLIC_API_URL is empty, and nothing here depends on it.
-# Rules: answers ≤ 110 words, third person, only facts from content/facts.md, each with sources
-# that are pages of this site (the build fails on a source it doesn't know, and
-# tests/unit/ask.test.ts checks every shown answer). Jimmy reviews every answer; the session's
-# changes of Dec 11, 2026 are listed in its report for him.
+# (src/lib/ask-search.ts, src/scripts/ask.ts). Nothing typed leaves the browser or is stored. No
+# AI model answers a visitor's question: the answers are written in advance, and the page only
+# finds the closest one. The live mode (S8, a Worker with Claude) is not built; PUBLIC_API_URL is
+# empty, and nothing here depends on it.
+# Review: Jimmy has not yet read these answers one by one. Sessions drafted and edited them from
+# content/facts.md; he asked for /ask's static mode on Dec 11, 2026, and that day's changes to the
+# answers are listed for him in the session's report. Until he has read them, call the library
+# drafted from facts.md, never "reviewed".
+# Rules: answers ≤ 110 words, third person, only facts from content/facts.md and never a line it
+# marks VERIFY, each with sources that are pages of this site and that show the answer's numbers
+# and names (the build fails on a source it doesn't know; tests/unit/ask.test.ts checks every
+# shown answer, and tests/e2e/ask.spec.ts checks the cited pages as built).
 # Fields: q, a, sources (site paths; `/scenes/#sk-<id>` may name a scene), audience (general |
 # faculty | industry | students), status (ready | needs-jimmy | hidden: only `ready` is shown),
 # keywords (optional: other words a visitor might type, for the search only, never shown), date
@@ -27,7 +32,7 @@ items:
       storytelling to a telepresence robot that reached the ANA Avatar XPRIZE semifinals.
     sources: [/about/, /research/]
     audience: [general, faculty, industry]
-    keywords: bio biography introduction overview summary
+    keywords: bio biography introduction overview summary where work works affiliation
     status: ready
   - id: one-line-research
     q: "What is his research about, in one sentence?"
@@ -42,14 +47,16 @@ items:
   - id: background
     q: "What is his academic background?"
     a: >-
-      A B.S. in Optical and Electrical Information Engineering from Huazhong University of Science
-      and Technology (2016), doctoral coursework in electrical engineering at the University of
+      A bachelor's degree from Huazhong University of Science and Technology (2016), doctoral
+      coursework in electrical engineering at the University of
       Houston and Texas A&M (2016–2018), and a Ph.D. in Human-Centered Computing at the University
       of Florida (2018–2026), advised by Dr. Sharon Lynn Chu in the Embodied Learning & Experience
       Lab.
-    sources: [/cv/]
+    sources: [/cv/, /about/]
     audience: [faculty, industry]
-    keywords: where study studied education degree degrees university universities bachelor school
+    keywords: >-
+      where study studied education degree degrees university universities bachelor school college
+      undergraduate advisor adviser supervisor lab
     status: ready
   # ── Dissertation ─────────────────────────────────────────────────────
   - id: dissertation
@@ -174,7 +181,7 @@ items:
       recognized an object, one on a spoken request — and compared them with 25 participants (IEEE
       VR 2020). Speech-triggered display produced better learning and task scores; object-anchored
       display produced higher immersion and usability.
-    sources: [/builds/ar-smart-glasses/]
+    sources: [/builds/ar-smart-glasses/, /research/embodied-learning/]
     audience: [industry, faculty]
     keywords: augmented reality glasses smart vuzix
     status: ready
@@ -208,7 +215,7 @@ items:
       puppet system that fuses a YOLO detector with IMU sensors, led the on-site team for a 300+ lb
       telepresence robot at the XPRIZE semifinals, and designed a wearable baby thermometer that
       was later commercialized.
-    sources: [/builds/]
+    sources: [/cv/, /builds/]
     audience: [industry, general]
     keywords: electronics electrical engineering pcb hardware build builds
     status: ready
@@ -227,7 +234,7 @@ items:
     q: "What happened at the XPRIZE semifinals?"
     a: >-
       He was on-site leader of four-person Team Limitless at the ANA Avatar XPRIZE semifinals
-      (September 2021), among 37 teams from 15 countries. When the power converter failed
+      (Sept 2021), among 37 teams from 15 countries. When the power converter failed
       the night before testing, he re-scoped the robot to keep the scored manipulation task. The
       team reached the semifinals.
     sources: [/builds/xprize-avatar-robot/]
@@ -238,10 +245,10 @@ items:
     q: "What is his experience with LLMs?"
     a: >-
       He builds LLM pipelines with OpenAI, Claude, and Gemini models — structured outputs,
-      retrieval, tool use — and evaluates them like measurement instruments, including checking
-      each generated claim against its source. Examples: the interest-extraction pipeline in his
-      dissertation and GPT-4o vision for recognizing hands-on activities.
-    sources: [/builds/, /research/]
+      retrieval, tool use — and audits what they produce for grounding, checking each generated
+      claim against its source. Examples: the interest-extraction pipeline in his dissertation and
+      GPT-4o vision for recognizing hands-on activities in bench electronics.
+    sources: [/cv/, /builds/interest-extraction-pipeline/, /builds/cte-activity-recognition/]
     audience: [industry]
     keywords: ai large language models gpt chatgpt claude gemini prompts prompt
     status: ready
@@ -314,7 +321,7 @@ items:
       Within-subjects and mixed-methods designs; two-coder qualitative analysis with written
       decision rules; ANCOVA, paired t-tests with Wilcoxon signed-rank checks, and ANOVAs, with
       multiple-comparison control (Benjamini–Hochberg); IRB protocols with privacy safeguards.
-    sources: [/research/]
+    sources: [/research/experiments/, /cv/]
     audience: [faculty, industry]
     keywords: statistics statistical qualitative quantitative analysis
     status: ready
@@ -328,7 +335,8 @@ items:
       CIS 4362 Intro to Cryptology; CIS 4930 Enterprise Software Engineering; CGS 3065 Legal and
       Social Issues; and the graduate course CAP 5771 Intro to Data Science. His work across these
       courses: grading, office hours, discussion sections and exam review. Earlier, he taught
-      English in an after-school program and tutored K-12 students.
+      English in an after-school program and tutored school students in English, mathematics and
+      science.
     sources: [/teaching/]
     audience: [faculty, students]
     keywords: taught ta courses classes teaching assistant
@@ -340,7 +348,7 @@ items:
       in qualitative coding, inter-rater reliability, and documentation. As an undergraduate he
       founded Galaxy Studio, a student hardware and software studio whose teams won 8 national and
       21 university-level awards.
-    sources: [/teaching/, /about/]
+    sources: [/cv/, /teaching/]
     audience: [faculty, students]
     keywords: mentor mentored supervise students
     status: ready
@@ -370,7 +378,7 @@ items:
     q: "What did he present at DTRUE 2026?"
     a: >-
       He presented the Sense–Engage–Govern framework orally at DTRUE 2026 on UF's Jacksonville
-      campus on November 20, 2026, where it received a Best Paper Mention. A version of the talk's
+      campus on Nov 20, 2026, where it received a Best Paper Mention. A version of the talk's
       flood demo runs on this site. In the live demo at DTRUE 2026, a server sent each report and
       post to an LLM (Claude) to parse into a hazard event, with keyword rules as a fallback. The
       copy on this site has no server and uses keyword rules only.
@@ -384,13 +392,15 @@ items:
   - id: about-this-assistant
     q: "How does this Ask page work?"
     a: >-
-      The answers here are stored in advance, written from this site's own pages, and each links
-      to its sources. When you type a question, the page searches these answers in your browser
-      and shows the closest ones; if none fits, it says so and gives Jimmy's email address. No AI
-      model writes or picks the answers, and nothing you type leaves your browser or is stored.
+      No AI model answers your question here. The answers were written in advance from this
+      site's pages, and each links to its sources. When you type a question, the page searches
+      these answers in your browser and shows the closest ones; if none fits, it says so and gives
+      Jimmy's email address. Nothing you type leaves your browser or is stored.
     sources: [/privacy/]
     audience: [general]
-    keywords: assistant chatbot bot AI model search works privacy typed
+    keywords: >-
+      assistant chatbot bot AI model search works privacy typed type stored store saved save sent
+      send question questions
     status: ready
   - id: about-hands
     q: "What is the Hands portal?"

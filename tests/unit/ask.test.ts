@@ -1,13 +1,16 @@
 // /ask in its static mode: the Q&A library (content/qa-library.yaml) as the page shows it. Every
-// shown answer is `ready`, at most 110 words, in the third person, with its numbers in facts.md
-// and its sources pages of this site (never a placeholder portal); answers about the unbuilt
-// portals say so; a dated answer waits for its day (content rule 9); the answer about the page
-// says exactly what it does. The search itself is in tests/unit/ask-search.test.ts, the page in a
-// browser in tests/e2e/ask.spec.ts.
+// shown answer is `ready`, at most 110 words, in the third person, with its numbers in facts.md,
+// none of facts.md's VERIFY wording, and its sources pages of this site (never a placeholder
+// portal); answers about the unbuilt portals say so; a dated answer waits for its day (content
+// rule 9); the answer about the page says exactly what it does, and nothing calls the library
+// reviewed before Jimmy has read it. The search itself is in tests/unit/ask-search.test.ts, the
+// page in a browser in tests/e2e/ask.spec.ts (which also checks that each answer's numbers and
+// names are on the pages it cites).
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
+import * as ASK from '../../src/data/ask.ts';
 import { ASK_CHIPS, ASK_PAGES } from '../../src/data/ask.ts';
 import { SCENES } from '../../src/data/sketch-scenes.ts';
 import { PERSON } from '../../src/data/site.ts';
@@ -75,12 +78,14 @@ describe('the Q&A library (content/qa-library.yaml)', () => {
     ).toThrow(/unknown field/);
   });
 
-  it('says in its header what is live', () => {
+  it('says in its header what is live, and that Jimmy has not read the answers yet', () => {
     const header = read('content', 'qa-library.yaml').split('\nitems:')[0]!;
     expect(header).toContain('the static mode only');
     expect(header).toContain('Nothing typed leaves the browser or is stored');
+    expect(header).toContain('No\n# AI model answers a visitor');
     expect(header).toContain('The live mode (S8, a Worker with Claude) is not built');
-    expect(header).not.toMatch(/DRAFT/);
+    expect(header).toContain('Jimmy has not yet read these answers one by one');
+    expect(header).not.toMatch(/DRAFT|Jimmy reviews every answer|writes or picks/);
   });
 
   it('shows only items marked ready', () => {
@@ -117,6 +122,20 @@ describe('every answer /ask shows', () => {
     }
   });
 
+  it('leaves out the wording facts.md marks VERIFY: the degree’s name and its honor (§4)', () => {
+    // §4 gives the bachelor's degree two names and asks which one Jimmy wants, and the source of
+    // "Summa Cum Laude"; /cv says "Bachelor's degree" until he answers (src/data/cv.ts).
+    const education = FACTS.slice(FACTS.indexOf('## 4. Education'), FACTS.indexOf('## 5.'));
+    expect(education).toMatch(/Summa Cum Laude \(\*\*VERIFY\*\*/);
+    expect(education).toMatch(/\*\*VERIFY\*\* which wording Jimmy wants/);
+    for (const item of SHOWN)
+      expect(item.a, item.id).not.toMatch(
+        /Optical and Electrical|Optoelectronic|\bB\.\s?S\.|Bachelor of Engineering|Summa Cum Laude/i,
+      );
+    const background = SHOWN.find((item) => item.id === 'background')!;
+    expect(background.a).toMatch(/^A bachelor's degree from Huazhong University/);
+  });
+
   it('keeps the §5.2 caveat beside the grounding numbers', () => {
     const grounded = SHOWN.filter((item) => /44\.7|59\.6/.test(item.a));
     expect(grounded.length).toBeGreaterThan(0);
@@ -151,11 +170,32 @@ describe('every answer /ask shows', () => {
 
   it('describes this page as it is: stored answers, a search in the browser, no AI model', () => {
     const about = SHOWN.find((item) => item.id === 'about-this-assistant')!;
-    expect(about.a).toContain('stored in advance');
+    expect(about.a).toMatch(/^No AI model answers your question here\./);
+    expect(about.a).toContain('The answers were written in advance from this site');
     expect(about.a).toContain('searches these answers in your browser');
-    expect(about.a).toContain('No AI model writes or picks the answers');
-    expect(about.a).toContain('nothing you type leaves your browser or is stored');
-    expect(about.a).not.toMatch(/reviewed by Jimmy|Claude|live mode/);
+    expect(about.a).toContain('Nothing you type leaves your browser or is stored');
+    // Sessions drafted the answers, so no line may say that no AI model wrote them, and none
+    // may say Jimmy reviewed them before he has.
+    expect(about.a).not.toMatch(/reviewed|Claude|live mode|writes|wrote/);
+  });
+
+  it('never says the answers were reviewed, or that no AI model wrote them', () => {
+    const words = [
+      ASK.ASK_TITLE,
+      ASK.ASK_DESCRIPTION,
+      ASK.ASK_LEDE,
+      ASK.ASK_SEARCH_NOTE,
+      ASK.ASK_HINT,
+      read('src', 'pages', 'ask.astro'),
+      ...SHOWN.map((item) => item.a),
+    ].join('\n');
+    // ("Peer-reviewed papers" is about the papers.)
+    expect(words).not.toMatch(
+      /(?<!peer-)\breviewed\b|writes (?:or picks )?the answers|writes an answer/i,
+    );
+    expect(ASK.ASK_SEARCH_NOTE).toContain(
+      'No AI model answers it: the answers were written in advance.',
+    );
   });
 
   it('gives the status in facts.md §2’s words, and the one public email address', () => {
