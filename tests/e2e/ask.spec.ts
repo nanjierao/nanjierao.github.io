@@ -1,9 +1,12 @@
-// /ask in its static mode, in a browser: the chips open their answer in place, a typed question
-// finds its stored answer (shown with the stored question it matched), nonsense gets "Not covered
-// on this site" with the email address, and the query never leaves the page: no request while
-// typing, nothing stored, nothing in the address. Keyboard, screen-reader names, axe in light and
-// dark, 320 px, no layout shift, and the page without scripts, complete. The library's words are
-// checked in tests/unit/ask.test.ts, the search's ranking in tests/unit/ask-search.test.ts.
+// /ask in its static mode, in a browser: each answer's numbers and names are on the pages it
+// cites, the chips open their answer in place and in view, a typed question finds its stored
+// answer (shown with the stored question it matched), a question with no stored answer but a page
+// of its own names that page, nonsense gets "Not covered on this site" with the email address,
+// and the query never leaves the page: no request while typing, nothing stored, nothing in the
+// address. Keyboard, screen-reader names, axe in light and dark, 320 px, what is below the
+// search held still while typing, a late script, and the page without scripts, complete. The
+// library's words are checked in tests/unit/ask.test.ts, the search's ranking in
+// tests/unit/ask-search.test.ts.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { shownAskItems } from '../../src/lib/ask.ts';
@@ -60,7 +63,7 @@ test.describe('the page', () => {
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
     await expect(page.locator('.lede')).toContainText('written from this site’s own pages');
     await expect(page.locator('#ask-note')).toHaveText(
-      'Your question is matched against the stored answers here, in your browser. It is not sent anywhere or saved, and no AI model writes the answers.',
+      'Your question is matched against the stored answers here, in your browser. It is not sent anywhere or saved. No AI model answers it: the answers were written in advance.',
     );
     await expect(status(page)).toHaveText('Type a question, or pick one below.');
     await expect(page.locator('.ask-group__title')).toHaveText([
@@ -91,6 +94,57 @@ test.describe('the page', () => {
       expect(html, href).not.toContain('<p class="eyebrow">Coming soon</p>');
       if (fragment) expect(html, href).toContain(`id="${fragment}"`);
     }
+  });
+
+  test('each answer’s numbers and names are on the pages it cites', async ({ request }) => {
+    // "Each answer is written from this site's own pages and links the ones its facts come
+    // from" (the lede): every number of an answer, and every name in it (a capitalized word not
+    // starting a sentence, or a word with capitals inside it, such as "PCB" or "LociVision"), is
+    // in the text of at least one page the answer cites, as built.
+    const text = (html: string) =>
+      html
+        .replace(/<(script|style|template)\b[\s\S]*?<\/\1>/g, ' ')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&amp;/g, '&')
+        .replace(/&#39;|&#x27;|&apos;|’/g, "'")
+        .replace(/&quot;|[“”]/g, '"')
+        .replace(/&nbsp;|&#160;|[\u00a0\u2009\u202f]/g, ' ')
+        .replace(/\s+/g, ' ');
+    const pages = new Map<string, string>();
+    const missing: string[] = [];
+    for (const item of SHOWN) {
+      const answer = item.a.replace(/’/g, "'");
+      const wanted = new Set(
+        answer.match(/(?<![\w.])(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?|\.\d+)/g) ?? [],
+      );
+      for (const match of answer.matchAll(/\b[A-Z][A-Za-z0-9&+-]*[A-Za-z0-9]\b/g)) {
+        const before = answer.slice(0, match.index).trimEnd();
+        const starts = before === '' || /[.?!:—]$/.test(before);
+        if (starts && !/[A-Z].*[A-Z]/.test(match[0])) continue;
+        // "AI" is the site's common noun, not a fact: the answer about this page says "No AI
+        // model answers your question here".
+        if (match[0] === 'AI') continue;
+        wanted.add(match[0]);
+      }
+      let corpus = '';
+      for (const source of item.sources) {
+        const path = source.split('#')[0]!;
+        if (!pages.has(path)) pages.set(path, text(await (await request.get(path)).text()));
+        corpus += ` ${pages.get(path)}`;
+      }
+      for (const word of wanted)
+        if (!corpus.includes(word))
+          missing.push(`${item.id}: "${word}" (${item.sources.join(', ')})`);
+    }
+    expect(missing).toEqual([]);
+  });
+
+  test('ends with its own closing tag: its scripts are inside the document', async ({
+    request,
+  }) => {
+    const html = await (await request.get(PATH)).text();
+    expect(html.trimEnd()).toMatch(/<\/html>$/);
+    expect(html.indexOf('ask.astro_astro_type_script')).toBeLessThan(html.indexOf('</main>'));
   });
 
   test('an address to an answer opens it', async ({ page }) => {
@@ -139,6 +193,22 @@ test.describe('the chips', () => {
       .click();
     await expect(page.locator('#ask-slot-students .ask-card__q')).toHaveText(question('iiu'));
     expect(page.url()).toMatch(/\/ask\/$/);
+  });
+
+  test('bring the answer they open into view, on a phone too', async ({ page }) => {
+    await isolate(page);
+    await ready(page);
+    // The first group's first chip: on a phone its answer opens under all of the group's chips,
+    // below the screen, so the page scrolls just enough to show it.
+    const chip = page.locator('.ask-group').first().locator('.ask-chip').first();
+    await chip.scrollIntoViewIfNeeded();
+    if (test.info().project.name === 'phone') await chip.tap();
+    else await chip.click();
+    await expect(chip).toHaveAttribute('aria-expanded', 'true');
+    const slot = page.locator('#ask-slot-general');
+    await expect(slot.locator('.ask-card__q')).toBeInViewport();
+    await expect(slot.locator('.ask-answer__text')).toBeInViewport();
+    await expect(chip).toBeFocused();
   });
 
   test('are reached and used with the keyboard', async ({ page, browserName }) => {
@@ -215,6 +285,30 @@ test.describe('a typed question', () => {
     await expect(status(page)).toHaveText('Type a question, or pick one below.');
   });
 
+  test('that has no stored answer but a page of its own names the page, with the email address', async ({
+    page,
+  }) => {
+    await isolate(page);
+    await ready(page);
+    for (const [text, href, title] of [
+      ['what is LociVision', '/builds/locivision/', 'LociVision'],
+      ['feng shui', '/builds/fengshui-hci/', 'Feng Shui × HCI: Spatial Reading'],
+    ] as const) {
+      await ask(page, text);
+      await expect(status(page), text).toContainText('No stored answer fits.');
+      await expect(status(page).getByRole('link', { name: title }), text).toHaveAttribute(
+        'href',
+        href,
+      );
+      await expect(status(page).getByRole('link', { name: EMAIL }), text).toHaveAttribute(
+        'href',
+        `mailto:${EMAIL}`,
+      );
+      await expect(status(page), text).not.toContainText('Not covered');
+      await expect(page.locator('[data-ask-results]'), text).toBeHidden();
+    }
+  });
+
   test('never leaves the page: no request while typing, nothing stored, nothing in the address', async ({
     page,
     context,
@@ -277,6 +371,39 @@ test.describe('a typed question', () => {
     await expect(page.locator(':focus')).toHaveAttribute('href', '/builds/xprize-avatar-robot/');
     // Escape-free: the box keeps its text when focus moves on, and the results stay.
     await expect(input(page)).toHaveValue('xprize robot');
+  });
+
+  test('holds what is below it still while typing: it moves down at most, never back up', async ({
+    page,
+  }) => {
+    await isolate(page);
+    await ready(page);
+    const heading = page.locator('#ask-start-title');
+    const top = () => heading.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+    const rest = await top();
+    const seen: number[] = [];
+    // One answer, then three, then one, then none, then one again: the space the answers took
+    // stays, so the chips below never jump back up and down with each word.
+    for (const text of [
+      'xprize robot',
+      'what does he teach',
+      'teacher',
+      'qqqq zzzz',
+      'feng shui',
+      'phd thesis',
+    ]) {
+      await ask(page, text);
+      await expect(status(page)).not.toHaveText('Type a question, or pick one below.');
+      await page.waitForTimeout(250);
+      seen.push(await top());
+    }
+    for (let index = 1; index < seen.length; index += 1)
+      expect(seen[index]!, `after "${index}"`).toBeGreaterThanOrEqual(seen[index - 1]! - 0.5);
+    // Clearing the box gives the room back.
+    await input(page).fill('');
+    await input(page).press('Enter');
+    await expect(status(page)).toHaveText('Type a question, or pick one below.');
+    expect(Math.abs((await top()) - rest)).toBeLessThan(0.5);
   });
 
   test('moves nothing on the page that the visitor did not move', async ({ page }) => {
@@ -422,6 +549,23 @@ test.describe('without scripts', () => {
     // (axe needs scripts to run, so it checks this page with them, above, and below with the
     // page's own script blocked, the same page a visitor without it gets.)
     await context.close();
+  });
+
+  test('when the page’s script starts late, the search box comes back', async ({ page }) => {
+    await isolate(page);
+    await page.route(/\/_astro\/ask\.astro_astro_type_script/, async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 5500));
+      await route.continue();
+    });
+    // A module script runs before the page's load events, so do not wait for them.
+    await page.goto(PATH, { waitUntil: 'commit' });
+    await expect(page.locator('html')).toHaveAttribute('data-ask-failed', '', { timeout: 8000 });
+    await expect(page.locator('[data-ask-search]')).toBeHidden();
+    await expect(page.locator('html')).toHaveAttribute('data-ask-ready', '', { timeout: 10000 });
+    await expect(page.locator('html')).not.toHaveAttribute('data-ask-failed', '');
+    await expect(page.locator('[data-ask-search]')).toBeVisible();
+    await ask(page, 'xprize robot');
+    await expect(cards(page).first().locator('.ask-card__q')).toHaveText(question('xprize'));
   });
 
   test('when the page’s script fails to load, the search box goes and the rest stays', async ({

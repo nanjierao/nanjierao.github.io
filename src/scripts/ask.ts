@@ -1,10 +1,11 @@
 // /ask in the browser (src/pages/ask.astro): the search box and the question chips. The stored
 // questions and answers are already in the page as details elements; this script indexes them with
 // MiniSearch (src/lib/ask-search.ts) and shows the closest one to three answers as the visitor
-// types, or "Not covered on this site" with the email address. The query stays in this page: it
-// is never sent, never stored (no localStorage, sessionStorage or cookie) and never put in the
-// address. Chips open their answer in place, under their group.
-import { createAskIndex, type AskOutcome } from '../lib/ask-search.ts';
+// types; when none fits, the pages of the site whose titles match, if any, or "Not covered on
+// this site", each with the email address. The query stays in this page: it is never sent, never
+// stored (no localStorage, sessionStorage or cookie) and never put in the address. Chips open
+// their answer in place, under their group, and bring it into view.
+import { createAskIndex, type AskOutcome, type AskPage } from '../lib/ask-search.ts';
 
 /** How long typing has to pause before the results change: short enough to feel instant. */
 const PAUSE_MS = 150;
@@ -36,16 +37,51 @@ function card(details: HTMLDetailsElement, label: string, level: 'h3' | 'h4'): H
   return box;
 }
 
+/** The pages of the site the fallback may name, from the page's inert list. */
+const pagesOf = (section: HTMLElement): AskPage[] =>
+  [
+    ...(section.querySelector<HTMLTemplateElement>('template[data-ask-pages]')?.content.children ??
+      []),
+  ]
+    .filter((link): link is HTMLAnchorElement => link instanceof HTMLAnchorElement)
+    .map((link) => ({
+      href: link.getAttribute('href') ?? '',
+      title: link.textContent?.trim() ?? '',
+      terms: link.dataset.askPageTerms ?? '',
+    }));
+
 function initSearch(section: HTMLElement, items: Map<string, HTMLDetailsElement>): void {
   const input = section.querySelector<HTMLInputElement>('[data-ask-input]');
   const status = section.querySelector<HTMLElement>('[data-ask-status]');
   const results = section.querySelector<HTMLOListElement>('[data-ask-results]');
-  if (!input || !status || !results) return;
+  const out = results?.parentElement;
+  if (!input || !status || !results || !out) return;
   const hint = status.textContent ?? '';
   const message = (kind: string) =>
     section.querySelector<HTMLTemplateElement>(`template[data-ask-msg="${kind}"]`)?.content;
-  const index = createAskIndex([...items.values()].map(itemOf));
+  const index = createAskIndex([...items.values()].map(itemOf), pagesOf(section));
   let last = '';
+
+  // While the box holds a question, the results area keeps the tallest height it has had, so what
+  // is below it moves down at most when more answers first need the room, never back up and down
+  // with each word. Clearing the box, or a new window width, lets it go.
+  let tallest = 0;
+  const hold = (): void => {
+    if (!input.value.trim()) {
+      tallest = 0;
+      out.style.minHeight = '';
+      return;
+    }
+    tallest = Math.max(tallest, out.offsetHeight);
+    out.style.minHeight = `${tallest}px`;
+  };
+  let width = window.innerWidth;
+  window.addEventListener('resize', () => {
+    if (window.innerWidth === width) return;
+    width = window.innerWidth;
+    tallest = 0;
+    out.style.minHeight = '';
+  });
 
   const say = (content: string | DocumentFragment | undefined): void => {
     if (typeof content === 'string') status.textContent = content;
@@ -53,6 +89,22 @@ function initSearch(section: HTMLElement, items: Map<string, HTMLDetailsElement>
   };
 
   const show = (outcome: AskOutcome): void => {
+    if (outcome.kind === 'pages') {
+      results.replaceChildren();
+      results.hidden = true;
+      const content = message('pages')?.cloneNode(true) as DocumentFragment | undefined;
+      const slot = content?.querySelector('[data-ask-page-links]');
+      slot?.replaceChildren(
+        ...outcome.pages.flatMap((page, index) => {
+          const link = document.createElement('a');
+          link.href = page.href;
+          link.textContent = page.title;
+          return index === 0 ? [link] : [' · ', link];
+        }),
+      );
+      say(content);
+      return;
+    }
     if (outcome.kind !== 'found') {
       results.replaceChildren();
       results.hidden = true;
@@ -88,6 +140,7 @@ function initSearch(section: HTMLElement, items: Map<string, HTMLDetailsElement>
     if (query === last) return;
     last = query;
     show(index.search(query));
+    hold();
   };
 
   let timer: number | undefined;
@@ -147,6 +200,14 @@ function initChips(items: Map<string, HTMLDetailsElement>): void {
         slot.hidden = false;
         if (announce)
           announce.textContent = `Answer shown below these questions: ${button.textContent?.trim()}`;
+        // On a phone the answer opens under all of the group's chips, often below the screen:
+        // bring it into view, as little as it takes. Focus stays on the chip.
+        const box = slot.getBoundingClientRect();
+        if (box.top < 0 || box.bottom > window.innerHeight)
+          slot.scrollIntoView({
+            block: 'nearest',
+            behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+          });
       });
     }
   }
@@ -175,4 +236,7 @@ if (section) initSearch(section, items);
 initChips(items);
 openFromAddress();
 window.addEventListener('hashchange', openFromAddress);
+// A script that starts after the page gave it up (src/pages/ask.astro's timer) brings the search
+// box back.
+document.documentElement.removeAttribute('data-ask-failed');
 document.documentElement.setAttribute('data-ask-ready', '');
