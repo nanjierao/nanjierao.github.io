@@ -12,6 +12,7 @@ import * as page from '../../src/data/learners-teachers.ts';
 import * as sketch from '../../src/data/sketch-scenes.ts';
 import { CANVAS, DRAWINGS } from '../../src/data/sketch-drawings.ts';
 import { GLYPHS } from '../../src/data/sketch-glyphs.ts';
+import { TIMING } from '../../src/scripts/sketch-timing.ts';
 import { CV_LINK, NAV } from '../../src/data/site.ts';
 import { HONORS, TIMELINE } from '../../src/data/cv.ts';
 
@@ -232,6 +233,17 @@ describe('sketch scenes (D68)', () => {
     );
     expect(theme).toMatch(/^scenes: teachers$/m);
     expect(sketch.CONTROLS.pick).toBe('Pick a scene');
+    // The line over the buttons tells a visitor with no context what happens (Dec 11, 2026).
+    expect(`${sketch.CONTROLS.pick}: ${sketch.CONTROLS.guide}`).toBe(
+      'Pick a scene: it draws itself in under half a minute, then it is your turn. Nothing you pick leaves this browser.',
+    );
+    expect(sketch.CONTROLS).toMatchObject({
+      skipDrawing: 'Skip drawing',
+      showAll: 'Show all',
+      next: 'Next scene',
+      first: 'First scene',
+      done: 'Step done',
+    });
     // Each button shows its label on two lines, split at the comma (D79): a place, then a thing.
     for (const item of sketch.SCENES) expect(item.label.split(', '), item.id).toHaveLength(2);
   });
@@ -387,7 +399,8 @@ describe('sketch scenes (D68)', () => {
       'choose',
       'choose',
       'choose',
-      'choose',
+      // The staff room asks the visitor to sort its examples (Dec 11, 2026).
+      'sort',
     ]);
     // A pick: a few options with their own outcomes, one of them the sample. The values name
     // parts of the drawing and lines of the page, so they are single lowercase words. The home
@@ -409,6 +422,22 @@ describe('sketch scenes (D68)', () => {
     for (const id of ['dorm', 'dining', 'home'] as const)
       for (const entry of scene(id).panel.entries)
         expect(entry.sample, `${id}: ${entry.name}`).toMatch(/^(yes|no)$/);
+    // A row to sort carries the kind it was written for, and each kind has one row.
+    for (const item of sketch.SCENES) {
+      if (item.task.kind !== 'sort') continue;
+      const kinds = item.task.kinds.map((kind) => kind.value);
+      expect(item.panel.entries.map((entry) => entry.sample).sort(), item.id).toEqual(
+        [...kinds].sort(),
+      );
+    }
+    // A guess: its answer is one of the options, and every option has its own line.
+    for (const item of sketch.SCENES) {
+      if (item.task.kind !== 'choose' || !item.task.guess) continue;
+      const values = item.task.options.map((option) => option.value);
+      expect(values, item.id).toContain(item.task.guess.answer);
+      expect(Object.keys(item.task.guess.said).sort(), item.id).toEqual([...values].sort());
+      expect(new Set(Object.values(item.task.guess.said)).size, item.id).toBe(values.length);
+    }
     const city = scene('city');
     if (city.task.kind !== 'toggle') throw new Error('the city scene toggles channels');
     expect(city.task.channels).toHaveLength(city.panel.entries.length);
@@ -432,6 +461,60 @@ describe('sketch scenes (D68)', () => {
       // The last caption introduces the visitor's step, so nothing draws under it.
       expect(item.steps.at(-1)!.draw, item.id).toBeUndefined();
     }
+  });
+
+  it('draws every scene in under half a minute, as the line over the buttons says', () => {
+    // The longest each drawing can take at its normal speed, from the times the script draws
+    // with: every region's lines and colors, at least the shortest stroke for each line, the
+    // wire and the cards, each row of the panel, and the pause after each caption.
+    const longestMs = (item: sketch.Scene): number => {
+      const drawing = DRAWINGS[item.id];
+      let total = 0;
+      for (const step of item.steps) {
+        if (step.draw !== undefined) {
+          const region = drawing.regions[step.draw]!;
+          const strokes = region.shapes
+            .filter((shape) => !shape.fill)
+            .reduce((sum, shape) => sum + (shape.d.match(/M/g) ?? []).length, 0);
+          total += region.ms + strokes * TIMING.stroke;
+        }
+        if (step.flyFrom) total += TIMING.wire + (step.filtered ? TIMING.cardsHeld : TIMING.cards);
+        total += (step.reveal?.length ?? 0) * TIMING.row + TIMING.step;
+      }
+      return total;
+    };
+    for (const item of sketch.SCENES) expect(longestMs(item), item.id).toBeLessThan(30_000);
+    expect(sketch.CONTROLS.guide).toMatch(/^it draws itself in under half a minute, /);
+  });
+
+  it('puts the visitor’s own count beside the study’s, and says nothing of right or wrong', () => {
+    // Dec 11, 2026: the judging scenes give the study's share beside the visitor's own.
+    const tally = (id: sketch.SceneId) => {
+      const task = scene(id).task;
+      if (task.kind !== 'judge') throw new Error(`${id} is a judge scene`);
+      return task.tally;
+    };
+    expect(FACTS_LINE).toMatch(/69\.8% confirmed vs\. 56\.3% for posts/);
+    expect(tally('dorm')).toBe(
+      'You confirmed {n} of {total} ({pct}). Students in the study confirmed 69.8% of theirs.',
+    );
+    expect(tally('dining')).toBe(
+      'You confirmed {n} of {total} ({pct}). Students in the study confirmed 56.3% of theirs.',
+    );
+    for (const id of ['dorm', 'dining'] as const)
+      expect(tally(id), id).not.toMatch(/right|wrong|correct|better|worse|match/i);
+    // The garage: what the scene says of the proposal its own first result calls wrong.
+    const home = scene('home');
+    if (home.task.kind !== 'find') throw new Error('the home scene is a find scene');
+    const { wrong } = home.task.review;
+    expect(home.panel.entries[wrong.entry]).toMatchObject({ name: 'Work gloves', sample: 'no' });
+    expect(home.results[0]!.text).toContain('the “work gloves” are an old rag');
+    expect(wrong.saved).toMatch(
+      /^You saved the “work gloves”, but in this photo they are an old rag/,
+    );
+    expect(wrong.discarded).toMatch(
+      /^You discarded the “work gloves”: in this photo they are an old rag, so they stay out of the record\.$/,
+    );
   });
 
   it('has the parts that the hands-on steps move, and drawings made of path data only', () => {
@@ -460,7 +543,9 @@ describe('sketch scenes (D68)', () => {
           ? item.task.options.map((option) => `pick-${option.value}`)
           : item.task.kind === 'find'
             ? item.task.find.options.map((option) => `pick-${option.value}`)
-            : [];
+            : item.task.kind === 'sort'
+              ? item.task.kinds.map((kind) => `pick-${kind.value}`)
+              : [];
       expect(picks, item.id).toEqual(options.sort());
       // Each option is drawn in line as well as color: fills disappear in forced colors.
       for (const part of picks)
@@ -663,6 +748,55 @@ describe('the Hands as Narrators scene (D89)', () => {
       'Gaze',
     ]);
     expect(words).toContain('WebGazer.js');
+  });
+
+  it('asks for a guess first, and answers it with the study’s most common reason (Dec 11, 2026)', () => {
+    expect(task.question).toBe('Which reason do you think was most common?');
+    expect(task.prompt).toBe(
+      'Guess first: pick a reason and check your guess. Then pick any reason to see how often the study inferred it.',
+    );
+    // The guess is made with a button, so the arrow keys can reach every option first.
+    expect(sketch.CONTROLS.check).toBe('Check my guess');
+    const guess = task.guess!;
+    // The answer is the reason with the largest count, which §5.4 calls by far the most common.
+    expect(guess.answer).toBe('forgot');
+    expect(S5_4).toMatch(/forgot details 249 \(62\.7%\), by far the most common/);
+    expect(guess.said.forgot).toBe(
+      'Your guess matches the study: Forgot details was by far the most common reason, 249 of 397 episodes.',
+    );
+    for (const option of task.options) {
+      if (option.value === 'forgot') continue;
+      expect(guess.said[option.value], option.value).toBe(
+        `You guessed ${option.label}. In the study, the most common reason was Forgot details: 249 of 397 episodes.`,
+      );
+    }
+    expect(guess.shown).toBe('The study’s answer: Forgot details, 249 of 397 episodes.');
+    expect(scene.locked).toBe('Make your guess to see what the study found.');
+    // Each reason's line gives its count, so it waits for the guess; then all five counts show
+    // together, the guess marked (the audit's proposal, which Jimmy approved on Dec 11, 2026).
+    expect(guess.outcomesAfter).toBe(true);
+    expect(guess.counts).toEqual({
+      caption: 'Reasons the study inferred, of 397 episodes',
+      of: 397,
+      values: { forgot: 249, organize: 55, confirm: 49, quality: 37, distraction: 7 },
+    });
+    expect(S5_4).toContain(
+      'Five reasons (§6.3, Table 3), of the 397 episodes: forgot details 249 (',
+    );
+    for (const [reason, count] of [
+      ['organize connections', 55],
+      ['confirm completion', 49],
+      ['improve quality', 37],
+      ['distraction', 7],
+    ] as const)
+      expect(S5_4, reason).toContain(`${reason} ${count} (`);
+    // The counts are the ones each reason's own line gives, and they add up to the 397.
+    for (const option of task.options)
+      expect(option.outcome, option.value).toContain(
+        `: ${guess.counts!.values[option.value]} of 397 episodes`,
+      );
+    expect(Object.values(guess.counts!.values).reduce((sum, n) => sum + n, 0)).toBe(397);
+    expect(sketch.CONTROLS.yourGuess).toBe('your guess');
   });
 
   it('draws adult hands and objects only: no child, and a story made up for the site', () => {
@@ -1105,6 +1239,67 @@ describe('the papers the scenes come from, and the teacher scenes (D73)', () => 
     expect(FACTS_LINE).toMatch(/\| 8 participants teaching simulated online classes \|/);
   });
 
+  it('asks for a guess in the tablet scene, and answers it with the study’s result (Dec 11, 2026)', () => {
+    const task = scene('views').task;
+    if (task.kind !== 'choose' || !task.guess) throw new Error('the tablet scene asks for a guess');
+    expect(task.question).toBe(
+      'Which view do you expect to take in with the least time and effort?',
+    );
+    expect(task.guess.answer).toBe('story');
+    // facts.md §5.5: the story illustration and, to a lesser extent, the mind map lowered mental
+    // effort and the time needed. Each line says that, and only that, in the scene's words.
+    expect(FACTS_LINE).toMatch(
+      /the story illustration and, to a lesser extent, the mind map lowered mental effort and the time needed to take in the information/,
+    );
+    expect(task.guess.said).toEqual({
+      text: 'Not what the study found: the story illustration, and to a lesser extent the mind map, lowered the mental effort and the time needed.',
+      map: 'Close: in the study the mind map lowered the mental effort and the time needed, to a lesser extent than the story illustration.',
+      story:
+        'Your guess matches the study: the story illustration lowered the mental effort and the time needed, and the mind map did so to a lesser extent.',
+    });
+    expect(task.guess.shown).toBe(
+      'The study’s answer: the story illustration, and to a lesser extent the mind map.',
+    );
+    // A view's line only describes the view, so the visitor may look at each before guessing.
+    expect(task.guess.outcomesAfter).toBe(false);
+    expect(task.guess.counts).toBeUndefined();
+    expect(task.prompt).toBe('You are the teacher. Pick a view to see it, then check your guess.');
+    for (const line of [...Object.values(task.guess.said), task.guess.shown])
+      expect(line).not.toMatch(/most|fastest|best|plain text did not/i);
+  });
+
+  it('asks the visitor to sort the staff room’s made-up examples into the paper’s three kinds (Dec 11, 2026)', () => {
+    const item = scene('context');
+    const task = item.task;
+    if (task.kind !== 'sort') throw new Error('the staff-room scene is a sort scene');
+    // The kinds are the paper's three categories, in facts.md §5.5's order; nothing else.
+    expect(FACTS_LINE).toContain('three categories of context (time, activity, location)');
+    expect(task.kinds).toEqual([
+      { value: 'time', label: 'Time' },
+      { value: 'activity', label: 'Activity' },
+      { value: 'location', label: 'Location' },
+    ]);
+    // The examples the scene had for each kind, now to sort; the rows name no kind and share one
+    // glyph, so neither gives the answer away.
+    expect(item.panel.entries.map((entry) => [entry.name, entry.sample])).toEqual([
+      ['The week of the first frost', 'time'],
+      ['A weekend soccer game', 'activity'],
+      ['The river on the way to school', 'location'],
+    ]);
+    expect(new Set(item.panel.entries.map((entry) => entry.glyph))).toEqual(new Set(['card']));
+    for (const entry of item.panel.entries)
+      expect(`${entry.name} ${entry.why}`, entry.name).not.toMatch(/\b(time|activity|location)\b/i);
+    expect(task.prompt).toBe('Sort each example into the kind of context it draws on.');
+    expect(task.tally).toBe('You sorted {n} of {total} into the kind it was written for.');
+    // The drawing lights the bubble of every kind the visitor sorts an example into.
+    expect(item.alt).toContain(
+      'the bubbles of the kinds the examples are sorted into are highlighted',
+    );
+    expect(task.written).toBe('Written for:');
+    expect(item.locked).toBe('Sort the three examples to see what the focus groups found.');
+    expect(item.note).toContain('the examples in this scene are made up for illustration');
+  });
+
   it('shows PRIS in two settings: the in-person Kinect pilot, then the Zoom study (D75)', () => {
     const pilot = scene('pris');
     const study = scene('zoom');
@@ -1343,6 +1538,11 @@ describe('publications and links in the learners-and-teachers section', () => {
     // Only the markup counts: the component's comments explain why there is no island.
     const markup = scenes.slice(scenes.indexOf('---', 3));
     expect(markup).not.toMatch(/client:(load|idle|visible|only|media)/);
+    // The script imports nothing but its own timings.
+    const script = readFileSync(join(ROOT, 'src', 'scripts', 'sketch-scenes.ts'), 'utf8');
+    expect([...script.matchAll(/^import .* from '([^']+)';$/gm)].map((m) => m[1])).toEqual([
+      './sketch-timing.ts',
+    ]);
     const manifest = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as {
       dependencies: Record<string, string>;
     };

@@ -585,6 +585,21 @@ says so.
   its DOI where §6 has one (Jimmy, relayed Nov 25, 2026). The scene buttons follow a "Pick a
   scene" cue and read as tabs, with the picked one filled in (D73); since D79 each is a tile
   with a place and a thing on two lines, under its group's label.
+- Results that follow the visitor, and the first interaction earlier (Jimmy, Dec 11, 2026, on
+  the demo audit's proposals: "让结果跟着访客变 - 你说的好，可以照着改" and "把第一次交互提前 -
+  这个也需要更多的引导"). Design: the Hands as Narrators and tablet scenes ask for a guess before
+  they show the study's answer (the most common reason, §5.4; the study's result, §5.5) and say
+  whether the guess matches; the guess is made with a "Check my guess" button (or Enter on an
+  option), so moving through the options with the arrow keys guesses nothing; after the guess
+  the Hands as Narrators scene shows the five reasons' counts together (§5.4), the guess marked
+  in words; the staff room asks the visitor to sort its three made-up examples
+  into the paper's three kinds of context and counts how many match the kind each was written
+  for; the dorm and dining-hall tallies put the visitor's share beside the study's (69.8% and
+  56.3%, §5.1); the garage says what saving or discarding the "work gloves", which its own
+  result calls an old rag, means for the record. A line over the tiles says that a scene draws
+  itself in under half a minute and then it is the visitor's turn, and that nothing picked leaves
+  the browser. Observed (demo audit, Dec 11, 2026, Chromium): at normal speed the eleven drawings
+  take 12.3 to 22.0 seconds each.
 
 ### 5.9 Ongoing: analyzing data through an AI assistant without a programming background (a first-person study of one course; D69)
 Source: Jimmy's page text of Nov 24, 2026 (not in this repository). The page
