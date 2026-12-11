@@ -413,3 +413,27 @@ describe('PairAudit Lab 4, the clause check', () => {
     expect(sample(2)).toEqual(['praise', 'flattery', 'grounded', 'inferred']);
   });
 });
+
+describe('PairAudit sandbox markup', () => {
+  it('shows the English strings in the page as served, before any script runs', () => {
+    const body = DEMO.slice(0, DEMO.indexOf('<script type="application/json"'));
+    const decode = (text: string) =>
+      text
+        .replace(/<[^>]+>/g, '')
+        .replace(/&amp;/g, '&')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&middot;/g, '·')
+        .replace(/&#39;/g, "'")
+        .replace(/\s+/g, ' ')
+        .trim();
+    let checked = 0;
+    for (const [, , key, inner] of body.matchAll(
+      /<(\w+)[^>]*data-i18n="(\w+)"[^>]*>([\s\S]*?)<\/\1>/g,
+    )) {
+      expect(decode(inner!), key).toBe(EN[key!]);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(60);
+  });
+});

@@ -870,7 +870,7 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
           <div class="pa-card">
             <strong style="font-size:0.88rem;" data-i18n="l1ChartHdr">Your answers beside two reference bars</strong>
             <div id="l1-svg-wrap" style="margin-top:10px;"></div>
-            <p class="pa-chart-note" data-i18n="l1ChartNote">The chat-only judge's 75% is an illustrative assumption for comparison, not a measured result. Your own bars come from your clicks.</p>
+            <p class="pa-chart-note" data-i18n="l1ChartNote">The chat-only judge's 75% is an illustrative assumption for comparison, not a measured result. The other bars come from the answers on this page, and their labels say when the page filled some in.</p>
             <div class="pa-anchor-callout">
               <span class="pa-anchor-title" data-i18n="l1AnchorHdr">Empirical Benchmark Anchor (Human Studies + 18-Stream Archive)</span>
               <span data-i18n="l1AnchorBody">Why 4 of 6 trial claims are inferred or decoys: in Rao (2026), 44.7% of Study 2 explanation units (505/1,130) and 59.6% of Study 1 tutor assertions (34/57) were inferred, beyond what the source records show (an inferred claim may still be true). In the 18-stream archive, explicit feedback recorded 0 thumbs-down across 5,344 prompts (218 "Cleared" rows were automatic client UI resets), so the record check has to come from other streams.</span>
@@ -996,7 +996,7 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
           <p><strong data-i18n="howDo">What you do:</strong> <span data-i18n="l4Do">Load a sample, or paste your own notes in the first box and an AI reply in the second. Each sentence of the reply gets a tag as you type, in your browser.</span></p>
           <p><strong data-i18n="howLook">What to look for:</strong> <span data-i18n="l4Look">GROUNDED here only means "shares key words with your notes": the page does not check facts. SAME WORDS, CHECK marks a sentence that shares words with your notes but has a number they don't have, or a negation (not, never, no) the matching note lacks. Read those twice.</span></p>
         </div>
-        <p class="pa-panel-desc pa-footnote" data-i18n="l4Desc">Load one of 3 synthetic assistant replies (including Chinese punctuation + bilingual spec matching in Sample 3) or paste any text alongside reference facts. Everything runs deterministically in JavaScript on your device: clauses are tagged for token-0 boilerplate praise, second-clause flattery, and grounded vs. inferred assertions. The tagging is a simple keyword-overlap heuristic with a few hand-written cue phrases tuned to these samples, not a trained model, so treat its labels as a starting point.</p>
+        <p class="pa-panel-desc pa-footnote" data-i18n="l4Desc">Method: everything runs in JavaScript on your device. Each sentence is tagged as token-0 praise, second-clause flattery, grounded (shares key words with your notes), same words to check (a number or a negation differs), or inferred. Chinese text is compared by overlapping character pairs. The tagging is a simple keyword-overlap heuristic with a few hand-written cue phrases tuned to these samples, not a trained model, so treat its labels as a starting point.</p>
       </div>
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
@@ -1139,7 +1139,7 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
       synthBadge: "Synthetic people and logs only",
       copyFail: "Copying is blocked here. The prompt is in the box below; select it and copy.",
       backLink: "Back to the PairAudit build page",
-      l1ChartNote: "The chat-only judge's 75% is an illustrative assumption for comparison, not a measured result. Your own bars come from your clicks.",
+      l1ChartNote: "The chat-only judge's 75% is an illustrative assumption for comparison, not a measured result. The other bars come from the answers on this page, and their labels say when the page filled some in.",
       mv6: "11.01% (47.3x) · 3.38 MB",
       mv5: "-44.6% Search · 4.26x Inference",
       mv4: "9.15x In-Flight Wait Rise",
@@ -1257,7 +1257,7 @@ html:not(.pa-js) .pa-needs-js { display: none !important; }
       synthBadge: "人物与日志均为合成数据",
       copyFail: "此处无法复制。提示词在下方文本框里，请手动选中复制。",
       backLink: "返回 PairAudit 项目页",
-      l1ChartNote: "「仅看对话的裁判」的 75% 是为对比而设的示意假设，并非实测结果；你的柱条来自你自己的点击。",
+      l1ChartNote: "「仅看对话的裁判」的 75% 是为对比而设的示意假设，并非实测结果；其余柱条来自本页上的判断，页面代填时标签会注明。",
       mv6: "11.01%（47.3 倍）· 3.38 MB",
       mv5: "搜索 -44.6% · 推断 4.26 倍",
       mv4: "运行中等待上升 9.15 倍",
