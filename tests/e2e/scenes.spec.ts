@@ -87,8 +87,13 @@ test.describe('sketch scenes: guidance and the first interaction (Dec 11, 2026)'
     ).toHaveCount(11);
     const tracker = scene(page, 'tracker');
     await expect(tracker).toHaveAttribute('data-state', 'playing');
-    const skip = tracker.getByRole('button', { name: 'Skip drawing' });
-    await expect(skip).toBeVisible();
+    // One "Skip drawing" shows: in the panel on a wide screen, in the row of Replay and Show all
+    // in one column.
+    const skip = page.locator(`${SK} [data-skip]:visible`);
+    await expect(skip).toHaveCount(1);
+    await expect(skip).toHaveText('Skip drawing');
+    const wide = (page.viewportSize()?.width ?? 0) >= 992;
+    expect(await skip.evaluate((el) => Boolean(el.closest('.sk__panel')))).toBe(wide);
     // Where the step's prompt comes: the prompt is not shown yet, and nothing moves when it is.
     await expect(tracker.locator('.sk__prompt')).toHaveCSS('visibility', 'hidden');
     const before = await heightOf(tracker);
@@ -96,7 +101,7 @@ test.describe('sketch scenes: guidance and the first interaction (Dec 11, 2026)'
     await skip.click();
     await expect(tracker).toHaveAttribute('data-state', 'ready');
     expect(await undrawn(tracker)).toBe(0);
-    await expect(skip).toBeHidden();
+    await expect(skip).toHaveCount(0);
     await expect(tracker.locator('.sk__prompt')).toBeVisible();
     // The step is still the visitor's: no sample answer, no results, no note about samples.
     await expect(tracker.locator('input:checked')).toHaveCount(0);
@@ -110,7 +115,7 @@ test.describe('sketch scenes: guidance and the first interaction (Dec 11, 2026)'
     await tab(page, 'dorm').click();
     const dorm = scene(page, 'dorm');
     await expect(dorm).toHaveAttribute('data-state', 'playing');
-    await dorm.getByRole('button', { name: 'Skip drawing' }).focus();
+    await page.locator(`${SK} [data-skip]:visible`).focus();
     await page.keyboard.press('Enter');
     await expect(dorm).toHaveAttribute('data-state', 'ready');
     await expect(
@@ -149,7 +154,7 @@ test.describe('sketch scenes: guidance and the first interaction (Dec 11, 2026)'
     expect(share).toBeGreaterThanOrEqual(0.2);
     expect(share).toBeLessThan(0.5);
     await expect(tracker.locator('[data-step][data-on]').first()).toBeVisible();
-    await expect(tracker.getByRole('button', { name: 'Skip drawing' })).toBeVisible();
+    await expect(page.locator(`${SK} [data-skip]:visible`)).toHaveText('Skip drawing');
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
     // The tiles and the line over them are all in the first screen.
     await expect(page.locator(`${SK} .sk__guide`)).toBeInViewport({ ratio: 1 });
@@ -526,8 +531,10 @@ test.describe('sketch scenes: moving between them (Dec 11, 2026)', () => {
       await tab(page, 'city').click();
       await expect(drawing, motion).toBeInViewport({ ratio: 1 });
       expect(await page.evaluate(() => window.scrollY), motion).toBeGreaterThan(0);
-      // Replay, Skip drawing's place (the step) and Show all are at the top, above the scene.
+      // Replay, Show all and, while the scene draws, Skip drawing are at the top, above it.
       await expect(page.getByRole('button', { name: 'Show all' }), motion).toBeInViewport();
+      if (motion === 'no-preference')
+        await expect(page.locator(`${SK} [data-skip]:visible`)).toBeInViewport();
       // A tile tap while its drawing is already in view does not move the page (once the
       // smooth scroll has come to rest).
       await expect
@@ -679,15 +686,13 @@ test.describe('sketch scenes: without JavaScript, and accessibility (Dec 11, 202
           await row.getByRole('radio', { name: 'Reject' }).check();
         await scan(`${where}, interests marked`);
       }
-      // With motion: a scene drawing, with "Skip drawing" in its panel.
+      // With motion: a scene drawing, with "Skip drawing" shown.
       await isolate(page);
       await page.emulateMedia({ colorScheme, reducedMotion: 'no-preference' });
       await page.goto('/scenes/');
       await tab(page, 'views').click();
       await expect(scene(page, 'views')).toHaveAttribute('data-state', 'playing');
-      await expect(
-        scene(page, 'views').getByRole('button', { name: 'Skip drawing' }),
-      ).toBeVisible();
+      await expect(page.locator(`${SK} [data-skip]:visible`)).toHaveText('Skip drawing');
       await scan(`/scenes/, ${colorScheme}, drawing`);
     }
   });

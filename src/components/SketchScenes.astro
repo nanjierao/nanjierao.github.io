@@ -184,6 +184,11 @@ const lastId = scenes.at(-1)!.id;
       <button type="button" class="sk__btn" data-show-all>
         {CONTROLS.showAll}
       </button>
+      {/* In one column, "Skip drawing" is here, in the row a tile tap brings to the top with the
+          drawing; on a wide screen it is in the scene's panel (Dec 11, 2026). */}
+      <button type="button" class="sk__btn" data-skip>
+        {CONTROLS.skipDrawing}
+      </button>
     </div>
     <span id="sk-done-note" hidden>
       {CONTROLS.done}
@@ -1412,12 +1417,39 @@ const lastId = scenes.at(-1)!.id;
     margin: 0 0 var(--space-3);
   }
 
-  .sk__wait {
+  .sk__wait,
+  .sk__ctl [data-skip] {
     visibility: hidden;
   }
 
-  :root.js .sk:not([data-failed]) .sk__scene[data-state='playing'] .sk__wait {
+  :root.js .sk:not([data-failed]) .sk__scene[data-state='playing'] .sk__wait,
+  :root.js
+    .sk:not([data-failed]):has(.sk__scene.is-active[data-state='playing'])
+    .sk__ctl
+    [data-skip] {
     visibility: visible;
+  }
+
+  /* One "Skip drawing" for each layout: in the panel beside the drawing on a wide screen, and in
+     one column at the end of the row of Replay and Show all, which a tile tap brings to the top
+     with the drawing (the panel is then a screen of captions below it). Under reduced motion
+     nothing draws, and neither shows. */
+  @media (min-width: 62rem) {
+    .sk__ctl [data-skip] {
+      display: none;
+    }
+  }
+
+  @media (max-width: 61.99rem) {
+    .sk__wait {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sk__ctl [data-skip] {
+      display: none;
+    }
   }
 
   .sk__carried {

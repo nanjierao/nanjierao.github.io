@@ -2037,9 +2037,10 @@ test.describe('sketch scenes on /scenes/ (D68, D109)', () => {
     await openStill(page);
     for (const id of SCENES) {
       await tab(page, id).click();
-      // The link in a scene's reference is part of a sentence: WCAG 2.5.8 leaves it out.
+      // The link in a scene's reference is part of a sentence: WCAG 2.5.8 leaves it out. The
+      // "Skip drawing" of the other layout, and both under reduced motion, are not shown.
       const controls = page.locator(
-        `${SK} .sk__bar :is(button, a), ${SK} [data-scene="${id}"] :is(button, input)`,
+        `${SK} .sk__bar :is(button, a):visible, ${SK} [data-scene="${id}"] :is(button, input):visible`,
       );
       for (const control of await controls.all()) {
         const box = (await control.boundingBox())!;
@@ -3305,7 +3306,7 @@ test.describe('teacher scenes, on /scenes/ since D109 (D73, D76)', () => {
       for (const id of SCENES) {
         await tab(page, id).click();
         const controls = page.locator(
-          `${SK} .sk__bar :is(button, a), ${SK} [data-scene="${id}"] :is(button, input)`,
+          `${SK} .sk__bar :is(button, a):visible, ${SK} [data-scene="${id}"] :is(button, input):visible`,
         );
         for (const control of await controls.all()) {
           const box = (await control.boundingBox())!;
