@@ -3,14 +3,17 @@
 // The talk slides' QR codes open the talk's version instead, a build of the demo that Jatin Verma
 // runs on Cloudflare (Jimmy, Nov 29, 2026; facts.md §5.3, §6; D87). Its address stays out of the
 // repository. This page is the site's own copy: no server, keyword rules only.
-// Links the two self-contained demo files in public/demos/csudt/, which are not modified here.
-// S4 turns this into the full explainer.
+// Dec 11, 2026 (Jimmy: the first interaction comes earlier, with more guidance): one plain
+// sentence, then a three-step path. The two demo files in public/demos/csudt/ share the visitor's
+// reports in one browser (localStorage), and both load their libraries from this site
+// (public/demos/csudt/vendor/). The step 3 claim is the dashboard's own rule at the client's
+// replay moment (facts.md §5.3); tests/e2e/csudt.spec.ts checks it through the pages.
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout
   title="CS-UDT demo"
-  description="CS-UDT, a crowd-sourced urban digital twin for hurricane flooding in Jacksonville: a planner dashboard and a zero-install citizen client, running on simulated data."
+  description="CS-UDT, a crowd-sourced urban digital twin for hurricane flooding in Jacksonville: a planner dashboard and a zero-install citizen client that share your reports in one browser, running on simulated data."
 >
   <p class="breadcrumb">
     <a href="/research/civic-digital-twins/">Civic digital twins</a>
@@ -18,55 +21,92 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
   <h1>CS-UDT flood digital twin</h1>
   <div class="prose">
     <p class="lede">
-      A crowd-sourced urban digital twin for hurricane flooding in Jacksonville. The storm replay is
-      simulated, modeled on Hurricane Irma (Sep 10–12, 2017), and all community content is
-      synthetic. Official station locations are real but approximate, and the citizen client reads
-      your own phone’s sensors and location only if you allow it. In the live demo at DTRUE 2026, a
-      server sent each report and post to an LLM (Claude) to parse into a hazard event, with keyword
-      rules as a fallback. The copy on this site has no server and uses keyword rules only. Where
-      its labels say “LLM”, keyword rules do the parsing.
+      A flood map that marks a problem as confirmed only when three kinds of evidence turn up in the
+      same map cell (about 2.8 km across) within 4 hours of one of them: a phone-sensor anomaly, a
+      resident’s report and a social post. Here it runs on a simulated storm in Jacksonville, and
+      you can add a report of your own.
     </p>
 
-    <ul class="demo-links plain-list">
+    <h2 id="try">Try it in three steps</h2>
+    <ol class="steps">
       <li>
-        <a class="button button--primary" href="/demos/csudt/csudt_dashboard.html">
-          Planner dashboard
-        </a>
-        <p class="small">
-          The twin’s map view. Press Play to run the simulated replay and watch reports converge
-          into confirmed events. Best on a large screen.
+        <p>
+          <strong>Watch the replay.</strong> Open the planner dashboard and press Play. Thirty
+          simulated hours of Hurricane Irma run in 36 seconds, and a green triangle marks each
+          confirmed cell.
         </p>
+        <a
+          class="button button--primary"
+          href="/demos/csudt/csudt_dashboard.html"
+          target="_blank"
+          rel="noopener"
+        >
+          Open the planner dashboard <span class="new-tab">(new tab)</span>
+        </a>
       </li>
       <li>
-        <a class="button" href="/demos/csudt/csudt_mobile.html">
-          Citizen client
+        <p>
+          <strong>File a report.</strong> Open the citizen client in another tab of this same
+          browser, go to Report, and file a flooded road in Southbank. The same browser matters:
+          your reports stay in it, and only pages in it can read them.
+        </p>
+        <a class="button" href="/demos/csudt/csudt_mobile.html" target="_blank" rel="noopener">
+          Open the citizen client <span class="new-tab">(new tab)</span>
         </a>
-        <p class="small">
-          The zero-install client residents would use: report, take quests, verify. Best on a phone.
+      </li>
+      <li>
+        <p>
+          <strong>See what it did.</strong> Go back to the dashboard. Your report is on the map as
+          “YOU”, at 11:15 AM on Sep 11 in the replay. In Southbank a social post and a phone sensor
+          were waiting for a resident’s report: yours completes that confirmation, and the client
+          adds 25 points.
         </p>
       </li>
-    </ul>
+    </ol>
+    <p class="small">
+      The dashboard is easiest on a large screen and the client on a phone, but both work on either.
+      Without JavaScript they show only a note.
+    </p>
+
+    <h2>What is real and what is simulated</h2>
+    <p class="about" id="about-copy">
+      The storm replay is simulated, modeled on Hurricane Irma (Sep 10–12, 2017), and all community
+      content is synthetic. Official station locations are real but approximate, and the citizen
+      client reads your own phone’s sensors and location only if you allow it. In the live demo at
+      DTRUE 2026, a server sent each report and post to an LLM (Claude) to parse into a hazard
+      event, with keyword rules as a fallback. The copy on this site has no server and uses keyword
+      rules only. Its labels name the keyword rule and the word that matched.
+    </p>
 
     <h2>What the demo loads and asks for</h2>
     <ul>
       <li>
-        The dashboard loads MapLibre GL JS from unpkg.com and map tiles from OpenStreetMap (©
-        OpenStreetMap contributors).
+        Both demo pages load their code from this site, including the copies of MapLibre GL JS (the
+        dashboard’s map) and qrcode.js (the client’s relay QR code) kept here. Only the dashboard’s
+        map tiles come from another site, tile.openstreetmap.org (© OpenStreetMap contributors),
+        which sees the part of the map you look at.
       </li>
-      <li>The citizen client loads qrcode.js from cdnjs.cloudflare.com.</li>
       <li>
         The citizen client can ask for your camera (to attach a photo), your location and your
         motion sensors, each only when you tap the control that uses it.
       </li>
       <li>
-        Your demo reports stay in this browser (localStorage) until you clear the site’s data, with
-        any location you attach. A photo is shrunk in the browser before it is stored, which also
-        removes its camera data (such as where it was taken). If storage still fills up, photos stay
-        only until you close the page. The demo sends nothing to this site.
+        Your demo reports stay in this browser (localStorage), with any location you attach, until
+        you press Start over in the client or clear the site’s data. The dashboard reads them only
+        in this browser: another device does not see them. It never moves the map to your location.
+      </li>
+      <li>
+        When the dashboard finds one of your reports in a confirmed triangle, it writes that into
+        the same storage, and the client shows it with its 25 points.
+      </li>
+      <li>
+        A photo is shrunk in the browser before it is stored, which also removes its camera data
+        (such as where it was taken). If storage still fills up, photos stay only until you close
+        the page. The demo sends nothing to this site.
       </li>
       <li>
         If you show a report’s relay QR code, anyone who scans it receives the report’s text and
-        location (not the photo).
+        location (not the photo), into their own browser.
       </li>
     </ul>
 
@@ -79,11 +119,19 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 </BaseLayout>
 
 <style>
-  .demo-links li {
+  .steps {
+    padding-left: 1.5rem;
+  }
+
+  .steps li {
     margin-bottom: var(--space-4);
   }
 
-  .demo-links p {
-    margin: var(--space-2) 0 0;
+  .steps li p {
+    margin: 0 0 var(--space-2);
+  }
+
+  .new-tab {
+    font-weight: 400;
   }
 </style>

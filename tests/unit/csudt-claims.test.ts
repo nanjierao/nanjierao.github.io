@@ -81,8 +81,12 @@ const HOSTING =
 /** D86's design-only reading of the LLM step, which D87 replaced on every page. */
 const D86_READING =
   /In the design, an LLM|demo substitutes keyword rules|keyword rules stand in for the LLM|in this demo, keyword rules do/i;
-/** What the demo page says of its own labels after the two sentences (facts.md §5.3, D87). */
-const LABELS = 'Where its labels say “LLM”, keyword rules do the parsing.';
+/**
+ * What the demo page says of its own labels after the two sentences (facts.md §5.3). Until
+ * Dec 11, 2026 (D87) it said "Where its labels say “LLM”, keyword rules do the parsing."; then
+ * Jimmy had the labels fixed ("改掉对不上的说明"), and they name the rule and the word.
+ */
+const LABELS = 'Its labels name the keyword rule and the word that matched.';
 /** A datasheet line has no full stop at its end. */
 const line = (sentences: string) => sentences.replace(/\.$/, '');
 
@@ -303,7 +307,7 @@ describe('the live demo at DTRUE 2026 as Jimmy confirmed it on Nov 29, 2026 (D87
     );
     expect(CIVIC).toContain(`The site says it in these words: "${LIVE_DEMO}"`);
     expect(CIVIC).toContain(
-      'The copy on this site is the two demo files in `public/demos/csudt/` (below), unchanged: no server, keyword rules only.',
+      'The copy on this site is the two demo files in `public/demos/csudt/` (below): no server, keyword rules only.',
     );
     // The abstract's own words stay, attributed; the slides mark the parser "planned"; for the
     // live demo the site follows Jimmy.
@@ -357,12 +361,13 @@ describe('the live demo at DTRUE 2026 as Jimmy confirmed it on Nov 29, 2026 (D87
 
   it('says on the demo page what the live demo did, and where the talk pointed', () => {
     const source = read('src', 'pages', 'demos', 'csudt', 'index.astro');
-    const lede = /<p class="lede">([\s\S]*?)<\/p>/.exec(source)![1]!.replace(/\s+/g, ' ').trim();
-    // The two sentences, then the note on the copy's own labels, which still say "LLM".
-    expect(lede.endsWith(` ${LIVE_DEMO} ${LABELS}`), lede).toBe(true);
-    expect(CIVIC).toContain(
-      `/demos/csudt/ says so after the two sentences above (D87): "${LABELS}"`,
-    );
+    const about = /<p class="about" id="about-copy">([\s\S]*?)<\/p>/
+      .exec(source)![1]!
+      .replace(/\s+/g, ' ')
+      .trim();
+    // The two sentences, then the note on the copy's own labels (since Dec 11, 2026).
+    expect(about.endsWith(` ${LIVE_DEMO} ${LABELS}`), about).toBe(true);
+    expect(CIVIC).toContain(`/demos/csudt/ says after the two sentences: "${LABELS}"`);
     // The comment records the QR target without its address, and the question is closed.
     const comment = source.slice(0, source.indexOf('import '));
     expect(comment.replace(/\s*\/\/\s*/g, ' ')).toContain(
@@ -371,8 +376,11 @@ describe('the live demo at DTRUE 2026 as Jimmy confirmed it on Nov 29, 2026 (D87
     expect(source).not.toMatch(/TODO\(jimmy\)/);
     for (const url of source.match(/https?:\/\/[^\s,)]+/g) ?? [])
       expect(url).toMatch(/^https:\/\/nanjierao\.github\.io\//);
-    // facts.md names the demo files' labels for Jimmy, who decides whether they change.
-    expect(CIVIC).toContain('Their labels call the keyword parse "LLM"');
+    // facts.md records the labels as they were and Jimmy's word that changed them.
+    expect(CIVIC).toContain('Until Dec 11, 2026 their labels called the keyword parse "LLM"');
+    expect(CIVIC).toContain(
+      'Jimmy, Dec 11, 2026, after reading an audit of the demos: "改掉对不上的说明" (fix the descriptions that don\'t match).',
+    );
     // In facts.md, "live demo" is the talk's version only; the files here are the site's copy.
     expect(CIVIC).toContain(
       "Demo files of the copy on this site (not the live demo at DTRUE 2026, which is the talk's version, above): `public/demos/csudt/csudt_dashboard.html`",
@@ -538,5 +546,121 @@ describe('what stays out of this public repository (D86, D87)', () => {
     for (const [where, text] of Object.entries(PAGES)) {
       expect(text, where).not.toContain(LOCIVISION_LIVE);
     }
+  });
+});
+
+describe('the demo files on this site, as changed on Dec 11, 2026 (facts.md §5.3)', () => {
+  // Jimmy, Dec 11, 2026: join the two halves with localStorage, serve the map and QR-code
+  // libraries from this site, and fix the labels that did not match what the copy does.
+  const DIR = join('public', 'demos', 'csudt');
+  const dashboard = read(DIR, 'csudt_dashboard.html');
+  const client = read(DIR, 'csudt_mobile.html');
+  const VENDOR = {
+    'maplibre-gl-3.6.2': ['maplibre-gl.js', 'maplibre-gl.css', 'LICENSE.txt', 'NOTES.md'],
+    'qrcodejs-1.0.0': ['qrcode.min.js', 'LICENSE', 'NOTES.md'],
+  };
+
+  it('loads its libraries from this site, each with its license and notes', () => {
+    for (const [name, files] of Object.entries(VENDOR)) {
+      for (const file of files)
+        expect(statSync(join(ROOT, DIR, 'vendor', name, file)).isFile(), `${name}/${file}`).toBe(
+          true,
+        );
+      const notes = read(DIR, 'vendor', name, 'NOTES.md');
+      expect(notes, name).toContain('Changed: nothing');
+    }
+    expect(read(DIR, 'vendor', 'maplibre-gl-3.6.2', 'LICENSE.txt')).toContain(
+      'Copyright (c) 2023, MapLibre contributors',
+    );
+    expect(read(DIR, 'vendor', 'qrcodejs-1.0.0', 'LICENSE')).toContain('The MIT License (MIT)');
+    expect(dashboard).toContain('href="vendor/maplibre-gl-3.6.2/maplibre-gl.css"');
+    expect(dashboard).toContain('"vendor/maplibre-gl-3.6.2/maplibre-gl.js"');
+    expect(client).toContain('<script src="vendor/qrcodejs-1.0.0/qrcode.min.js" defer></script>');
+    // The only other host either file names is OpenStreetMap's tile server (and the SVG and
+    // XHTML namespaces, which are names, not requests).
+    for (const [name, file] of [
+      ['dashboard', dashboard],
+      ['client', client],
+    ] as const) {
+      const hosts = new Set(
+        (file.match(/https?:\/\/[a-z0-9.-]+/gi) ?? []).map((url) => new URL(url).host),
+      );
+      expect([...hosts].sort(), name).toEqual(
+        name === 'dashboard' ? ['tile.openstreetmap.org'] : [],
+      );
+      expect(file, name).not.toMatch(/unpkg\.com|cdnjs|jsdelivr/);
+    }
+  });
+
+  it('labels the keyword rules as keyword rules, with no made-up confidence', () => {
+    for (const [name, file] of [
+      ['dashboard', dashboard],
+      ['client', client],
+    ] as const) {
+      expect(file, name).not.toMatch(/\bLLM\b/);
+      expect(file, name).not.toMatch(/\bconf(?:idence)?\b/i);
+      expect(file, name).toContain('Keyword rule: ');
+      expect(file, name).not.toMatch(/Share with (?:the )?community|Shared with the community/);
+    }
+    // A social post's category was typed into the replay by hand; no rule makes it.
+    expect(dashboard).toContain('Replay’s category: ');
+    expect(client).toContain('Note (keyword rules label it)');
+  });
+
+  it('keeps saying on screen what is simulated or synthetic', () => {
+    for (const words of [
+      'SIMULATED REPLAY · HURRICANE IRMA 2017',
+      'Demo replay with SYNTHETIC events',
+      'sensor readings simulated',
+      'not an operational warning system',
+      '(simulated)',
+      '(synthetic)',
+      'Real station, approx. location',
+    ])
+      expect(dashboard, words).toContain(words);
+    for (const words of ['simulated Irma scenario', 'simulated feed for demo', '· synthetic'])
+      expect(client, words).toContain(words);
+  });
+
+  it('puts the client at the replay moment facts.md gives, in both files', () => {
+    expect(dashboard).toContain('const CLIENT_HOUR = 17.25;');
+    expect(client).toContain('const CLIENT_HOUR = 17.25;');
+    expect(client).toContain('replay time Sep 11, 11:15 AM EDT (hour 17.25 of 30)');
+    expect(CIVIC).toContain(
+      "the client's moment in the replay, Sep 11, 2017, 11:15 AM EDT (hour 17.25 of 30)",
+    );
+    // The dashboard's own rule and pace, as facts.md §5.3 gives them.
+    expect(dashboard).toContain('const CELL = 0.025, WIN = 4, ANOM = 997;');
+    expect(dashboard).toContain('let v=+slider.value+0.25;');
+    expect(dashboard).toContain('},300);');
+    expect(CIVIC).toContain('plays the 30 hours in 36 seconds (a step of 0.25 hours every 300 ms)');
+    expect(dashboard).toContain(
+      'Press Play: 30 simulated hours of Hurricane Irma run in 36 seconds.',
+    );
+    // Both files share the visitor's reports in one browser, under one storage name.
+    expect(dashboard).toContain('const KEY = "csudt";');
+    expect(client).toContain('const KEY = "csudt";');
+    expect(dashboard).toContain('window.addEventListener("storage"');
+    expect(client).toContain('window.addEventListener("storage"');
+  });
+
+  it('links back to the explainer, with the owner’s name, also without scripts', () => {
+    for (const [name, file] of [
+      ['dashboard', dashboard],
+      ['client', client],
+    ] as const) {
+      expect(file, name).toContain(
+        '<a class="back" href="/demos/csudt/">← CS-UDT demo · Nanjie (Jimmy) Rao</a>',
+      );
+      expect(file, name).toMatch(/<noscript>[\s\S]*href="\/demos\/csudt\/"[\s\S]*<\/noscript>/);
+    }
+  });
+
+  it('gives the build page a Try it entry to the demo on this site', () => {
+    expect(build.data.live).toEqual({
+      href: '/demos/csudt/',
+      note: expect.stringContaining('All community content is synthetic'),
+    });
+    expect(build.data.links ?? []).toEqual([]);
   });
 });
