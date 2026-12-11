@@ -1,22 +1,38 @@
-# Q&A library for the middle portal (/ask). DRAFT — Jimmy reviews every answer before launch.
-# Clicking a suggested question shows the stored answer instantly. Typed questions are matched
-# against these answers in the browser (MiniSearch). Only if the optional live mode (S8) is on can
-# free text go to Claude, with this library + the site's knowledge pack.
-# Rules: answers ≤ 110 words, third person, only facts from content/facts.md, each with sources
-# (site paths). status: ready | needs-jimmy | hidden.
+# Q&A library for /ask. What is live (Dec 11, 2026): the static mode only. /ask shows every item
+# with status `ready` as a stored answer with its sources (src/pages/ask.astro, src/lib/ask.ts);
+# its question chips (src/data/ask.ts) open a stored answer in place, and a typed question is
+# matched against these questions and answers in the visitor's browser with MiniSearch
+# (src/lib/ask-search.ts, src/scripts/ask.ts). Nothing typed leaves the browser or is stored. No
+# AI model answers a visitor's question: the answers are written in advance, and the page only
+# finds the closest one. The live mode (S8, a Worker with Claude) is not built; PUBLIC_API_URL is
+# empty, and nothing here depends on it.
+# Review: Jimmy has not yet read these answers one by one. Sessions drafted and edited them from
+# content/facts.md; he asked for /ask's static mode on Dec 11, 2026, and that day's changes to the
+# answers are listed for him in the session's report. Until he has read them, call the library
+# drafted from facts.md, never "reviewed".
+# Rules: answers ≤ 110 words, third person, only facts from content/facts.md and never a line it
+# marks VERIFY, each with sources that are pages of this site and that show the answer's numbers
+# and names (the build fails on a source it doesn't know; tests/unit/ask.test.ts checks every
+# shown answer, and tests/e2e/ask.spec.ts checks the cited pages as built).
+# Fields: q, a, sources (site paths; `/scenes/#sk-<id>` may name a scene), audience (general |
+# faculty | industry | students), status (ready | needs-jimmy | hidden: only `ready` is shown),
+# keywords (optional: other words a visitor might type, for the search only, never shown), date
+# (optional, YYYY-MM-DD: the dated event an answer tells in the past tense; it shows only once
+# that day has passed, content rule 9).
 items:
   # ── Overview ─────────────────────────────────────────────────────────
   - id: who
     q: "Who is Jimmy Rao, in one paragraph?"
     a: >-
-      Nanjie (Jimmy) Rao is a human-computer interaction researcher finishing his Ph.D. in
-      Human-Centered Computing at the University of Florida (degree December 2026). He studies what
-      AI systems can learn about people — by asking them, or by reading records they already
-      produce — and how to check what those systems claim. He also builds hardware and sensing
-      systems, from classroom puppet storytelling to a telepresence robot that reached the ANA
-      Avatar XPRIZE semifinals.
+      Nanjie (Jimmy) Rao is a human-computer interaction researcher. His Ph.D. is in
+      Human-Centered Computing at the University of Florida (defense passed and dissertation
+      accepted; degree will be granted December 2026). He studies what AI systems can learn about
+      people — by asking them, or by reading records they already produce — and how to check what
+      those systems claim. He also builds hardware and sensing systems, from classroom puppet
+      storytelling to a telepresence robot that reached the ANA Avatar XPRIZE semifinals.
     sources: [/about/, /research/]
     audience: [general, faculty, industry]
+    keywords: bio biography introduction overview summary where work works affiliation
     status: ready
   - id: one-line-research
     q: "What is his research about, in one sentence?"
@@ -26,17 +42,21 @@ items:
       posts — and how complete, well grounded, and privacy-conscious each route is.
     sources: [/research/interest-identification/]
     audience: [general, faculty]
+    keywords: focus topic topics summary
     status: ready
   - id: background
     q: "What is his academic background?"
     a: >-
-      A B.S. in Optical and Electrical Information Engineering from Huazhong University of Science
-      and Technology (2016), doctoral coursework in electrical engineering at the University of
+      A bachelor's degree from Huazhong University of Science and Technology (2016), doctoral
+      coursework in electrical engineering at the University of
       Houston and Texas A&M (2016–2018), and a Ph.D. in Human-Centered Computing at the University
       of Florida (2018–2026), advised by Dr. Sharon Lynn Chu in the Embodied Learning & Experience
       Lab.
-    sources: [/cv/]
+    sources: [/cv/, /about/]
     audience: [faculty, industry]
+    keywords: >-
+      where study studied education degree degrees university universities bachelor school college
+      undergraduate advisor adviser supervisor lab
     status: ready
   # ── Dissertation ─────────────────────────────────────────────────────
   - id: dissertation
@@ -49,6 +69,7 @@ items:
       Depth, Richness, and Phase.
     sources: [/research/interest-identification/]
     audience: [faculty, general]
+    keywords: thesis doctoral phd
     status: ready
   - id: four-constructs
     q: "What are Accuracy, Depth, Richness, and Phase?"
@@ -59,6 +80,7 @@ items:
       Phase: where the interest sits in its development, from situational to individual.
     sources: [/research/interest-identification/]
     audience: [faculty, students]
+    keywords: framework constructs measures
     status: ready
   - id: study1
     q: "What happens when an AI tutor simply asks students about their interests?"
@@ -70,6 +92,7 @@ items:
       (r = .34).
     sources: [/research/interest-identification/]
     audience: [faculty, general]
+    keywords: asking asked tutor opening question disclosure
     status: ready
   - id: study2
     q: "Which is better for finding interests: browsing history or social media?"
@@ -81,6 +104,7 @@ items:
       words: browsing history suits finding the right interest, posts suit learning about it.
     sources: [/research/interest-identification/, /publications/]
     audience: [faculty, industry, general]
+    keywords: browsing history social media posts records precision
     status: ready
   - id: grounding
     q: "What is the 'grounded vs. inferred' check?"
@@ -91,16 +115,17 @@ items:
       doesn't mean false — it means the student's data doesn't show it.
     sources: [/research/grounding/]
     audience: [faculty, industry]
+    keywords: grounded inferred claims hallucination check checking
     status: ready
   - id: privacy
     q: "How does he handle privacy when studying personal data?"
     a: >-
       His Study 2 pipeline used participant self-curation, filtering of sensitive content, and
-      non-retention, under an IRB-approved protocol. The Life & You portal on this site follows the
-      same idea: try it with a synthetic sample person, or run the prompt in your own AI assistant;
-      whatever you paste back is processed in your browser and never stored.
-    sources: [/research/interest-identification/, /privacy/]
+      non-retention. His PairAudit benchmark reads only his own records, processed on his own
+      computer, and uploads nothing.
+    sources: [/research/interest-identification/, /builds/pair-audit/]
     audience: [general, faculty]
+    keywords: data protection consent personal
     status: ready
   - id: iiu
     q: "What is an interest information unit (IIU)?"
@@ -110,6 +135,7 @@ items:
       fall into (affect, function, knowledge, engagement) measures Richness.
     sources: [/research/interest-identification/]
     audience: [faculty, students]
+    keywords: unit units coding scheme
     status: ready
   - id: reusable
     q: "Are his research materials reusable?"
@@ -135,6 +161,7 @@ items:
       and posts coincided: mechanism behavior, not detection performance.
     sources: [/research/civic-digital-twins/, /demos/csudt/]
     audience: [faculty, industry]
+    keywords: flood flooding hurricane city urban twin csudt cs-udt jacksonville
     status: ready
   - id: hand-enactment
     q: "What did he find about hands and storytelling?"
@@ -143,8 +170,9 @@ items:
       then wrote. A remote platform logged every video scrub and keystroke with webcam gaze.
       Across 24 participants, returning to the recorded hand enactments took about a quarter of
       writing time; the paper identifies four strategies and five behaviorally inferred reasons.
-    sources: [/research/embodied-learning/, /hands/]
+    sources: [/research/embodied-learning/, /scenes/#sk-reuptake]
     audience: [faculty, general]
+    keywords: hands hand enactment gesture gestures writing writers story stories narrators
     status: ready
   - id: ar-glasses
     q: "What did his AR smart-glasses study show?"
@@ -153,8 +181,9 @@ items:
       recognized an object, one on a spoken request — and compared them with 25 participants (IEEE
       VR 2020). Speech-triggered display produced better learning and task scores; object-anchored
       display produced higher immersion and usability.
-    sources: [/builds/ar-smart-glasses/]
+    sources: [/builds/ar-smart-glasses/, /research/embodied-learning/]
     audience: [industry, faculty]
+    keywords: augmented reality glasses smart vuzix
     status: ready
   - id: teacher-support
     q: "Has he worked on tools for teachers?"
@@ -163,8 +192,9 @@ items:
       automation, and published three teacher-facing papers on retrieving and visualizing students'
       experiences: IEEE ICALT 2021 (a Best Short Paper nomination), HCI International 2022 and
       IEEE ICALT 2023. An update covering generative-AI systems is in preparation.
-    sources: [/research/teacher-support/]
+    sources: [/research/teacher-support/, /research/]
     audience: [faculty]
+    keywords: teachers teacher tools survey
     status: ready
   - id: publications
     q: "Where has he published?"
@@ -175,17 +205,19 @@ items:
       abstract with an oral presentation.
     sources: [/publications/]
     audience: [faculty]
+    keywords: papers paper published publish conferences venues
     status: ready
   # ── Building / technical ─────────────────────────────────────────────
   - id: hardware
     q: "Does he build hardware, or only software?"
     a: >-
       Both. He trained in electrical engineering (PCB design, FPGA, microcontrollers), built a
-      puppet system that fuses a YOLO detector with IMU sensors, assembled and led the on-site team
-      for a 300+ lb telepresence robot at the XPRIZE semifinals, and designed a wearable baby
-      thermometer that was later commercialized. He is his lab's go-to person for soldering.
-    sources: [/builds/]
+      puppet system that fuses a YOLO detector with IMU sensors, led the on-site team for a 300+ lb
+      telepresence robot at the XPRIZE semifinals, and designed a wearable baby thermometer that
+      was later commercialized.
+    sources: [/cv/, /builds/]
     audience: [industry, general]
+    keywords: electronics electrical engineering pcb hardware build builds
     status: ready
   - id: puppet-system
     q: "How does the digital puppet system work?"
@@ -196,26 +228,29 @@ items:
       Enact, To Tell, To Write" and was supported on site with elementary-school teachers.
     sources: [/builds/puppet-system/]
     audience: [industry, faculty]
+    keywords: puppets puppet unity tracking yolo
     status: ready
   - id: xprize
     q: "What happened at the XPRIZE semifinals?"
     a: >-
-      He was on-site leader of four-person Team Limitless at the ANA Avatar XPRIZE semifinals in
-      Miami (September 2021), among 37 teams from 15 countries. When the power converter failed
+      He was on-site leader of four-person Team Limitless at the ANA Avatar XPRIZE semifinals
+      (Sept 2021), among 37 teams from 15 countries. When the power converter failed
       the night before testing, he re-scoped the robot to keep the scored manipulation task. The
       team reached the semifinals.
     sources: [/builds/xprize-avatar-robot/]
     audience: [industry, general]
+    keywords: robot robotics avatar telepresence competition
     status: ready
   - id: llm-skills
     q: "What is his experience with LLMs?"
     a: >-
       He builds LLM pipelines with OpenAI, Claude, and Gemini models — structured outputs,
-      retrieval, tool use — and evaluates them like measurement instruments, including checking
-      each generated claim against its source. Examples: the interest-extraction pipeline in his
-      dissertation and GPT-4o vision for recognizing hands-on activities.
-    sources: [/builds/, /research/]
+      retrieval, tool use — and audits what they produce for grounding, checking each generated
+      claim against its source. Examples: the interest-extraction pipeline in his dissertation and
+      GPT-4o vision for recognizing hands-on activities in bench electronics.
+    sources: [/cv/, /builds/interest-extraction-pipeline/, /builds/cte-activity-recognition/]
     audience: [industry]
+    keywords: ai large language models gpt chatgpt claude gemini prompts prompt
     status: ready
   # PairAudit (D107; facts.md §5.11). No venue, no submission status.
   - id: pair-audit-sandbox
@@ -230,6 +265,7 @@ items:
       placebo. Visitors can try four labs built on synthetic personas.
     sources: [/builds/pair-audit/, /demos/pair-audit/, /research/grounding/]
     audience: [industry, faculty, general]
+    keywords: pairaudit pair audit evaluation benchmark sandbox
     status: ready
   - id: ai-eval-post-training-fit
     q: "How does his work apply to evaluating LLMs?"
@@ -243,6 +279,7 @@ items:
       model makes about a person against that person's own material.
     sources: [/builds/pair-audit/, /demos/pair-audit/, /research/grounding/]
     audience: [industry, faculty]
+    keywords: llm evaluation evals benchmark
     status: ready
   - id: class-study
     q: "What is he working on now?"
@@ -276,6 +313,7 @@ items:
       ML; Docker Compose and Git; MAXQDA and Taguette for qualitative coding.
     sources: [/cv/]
     audience: [industry]
+    keywords: programming languages tools tech stack software code coding machine learning
     status: ready
   - id: methods
     q: "What research methods does he use?"
@@ -283,8 +321,9 @@ items:
       Within-subjects and mixed-methods designs; two-coder qualitative analysis with written
       decision rules; ANCOVA, paired t-tests with Wilcoxon signed-rank checks, and ANOVAs, with
       multiple-comparison control (Benjamini–Hochberg); IRB protocols with privacy safeguards.
-    sources: [/research/]
+    sources: [/research/experiments/, /cv/]
     audience: [faculty, industry]
+    keywords: statistics statistical qualitative quantitative analysis
     status: ready
   # ── Teaching & mentoring ─────────────────────────────────────────────
   - id: teaching
@@ -296,9 +335,11 @@ items:
       CIS 4362 Intro to Cryptology; CIS 4930 Enterprise Software Engineering; CGS 3065 Legal and
       Social Issues; and the graduate course CAP 5771 Intro to Data Science. His work across these
       courses: grading, office hours, discussion sections and exam review. Earlier, he taught
-      English in an after-school program and tutored K-12 students.
+      English in an after-school program and tutored school students in English, mathematics and
+      science.
     sources: [/teaching/]
     audience: [faculty, students]
+    keywords: taught ta courses classes teaching assistant
     status: ready
   - id: mentoring
     q: "Has he mentored students?"
@@ -307,8 +348,9 @@ items:
       in qualitative coding, inter-rater reliability, and documentation. As an undergraduate he
       founded Galaxy Studio, a student hardware and software studio whose teams won 8 national and
       21 university-level awards.
-    sources: [/teaching/, /about/]
-    audience: [faculty]
+    sources: [/cv/, /teaching/]
+    audience: [faculty, students]
+    keywords: mentor mentored supervise students
     status: ready
   - id: courses-could-teach
     q: "What could he teach?"
@@ -317,7 +359,8 @@ items:
       design; research methods; prototyping and physical computing (Arduino, 3D printing, Fusion
       360); and AI literacy, including checking what AI tools assert.
     sources: [/teaching/]
-    audience: [faculty]
+    audience: [faculty, students]
+    keywords: teaching interests courses
     status: ready
   # ── Honors & talks ───────────────────────────────────────────────────
   - id: honors
@@ -329,48 +372,56 @@ items:
       (top 1%) at Huazhong University of Science and Technology.
     sources: [/cv/]
     audience: [faculty, industry]
+    keywords: awards award prizes prize won win fellowship honors recognition
     status: ready
   - id: talk-dtrue
-    q: "Is he giving any talks soon?"
+    q: "What did he present at DTRUE 2026?"
     a: >-
       He presented the Sense–Engage–Govern framework orally at DTRUE 2026 on UF's Jacksonville
-      campus on November 20, 2026, where it received a Best Paper Mention. A version of the talk's
+      campus on Nov 20, 2026, where it received a Best Paper Mention. A version of the talk's
       flood demo runs on this site. In the live demo at DTRUE 2026, a server sent each report and
       post to an LLM (Claude) to parse into a hazard event, with keyword rules as a fallback. The
       copy on this site has no server and uses keyword rules only.
-    sources: [/talks/dtrue-2026/, /demos/csudt/]
-    audience: [general]
+    sources: [/research/civic-digital-twins/, /demos/csudt/]
+    audience: [general, faculty]
+    keywords: talk talks presentation presented conference oral
+    # The talk's date (src/content/talks.yaml, dtrue-2026): the answer tells it in the past tense.
+    date: 2026-11-20
     status: ready
   # ── The site itself ──────────────────────────────────────────────────
   - id: about-this-assistant
-    q: "How does this assistant work?"
+    q: "How does this Ask page work?"
     a: >-
-      Every answer here was written and reviewed by Jimmy. When you type a question, the page
-      searches those answers in your browser and shows the closest ones; if none fits, it says so
-      and points you to email. Nothing you type leaves your browser.
+      No AI model answers your question here. The answers were written in advance from this
+      site's pages, and each links to its sources. When you type a question, the page searches
+      these answers in your browser and shows the closest ones; if none fits, it says so and gives
+      Jimmy's email address. Nothing you type leaves your browser or is stored.
     sources: [/privacy/]
     audience: [general]
+    keywords: >-
+      assistant chatbot bot AI model search works privacy typed type stored store saved save sent
+      send question questions
     status: ready
   - id: about-hands
     q: "What is the Hands portal?"
     a: >-
-      A small hand-tracking demo. It opens by playing stories performed with Jimmy's recorded hand
-      movements; with your permission, your webcam can take over and turn your hand into the
-      storytelling puppet, processed entirely in your browser. It nods to his research on hand
-      enactment and puppet storytelling.
-    sources: [/hands/]
+      It is still being built, so it is not on this site yet. The plan is hand-puppet
+      storytelling in the browser: recorded hand motion tells a short story, and a visitor's own
+      hand can take over through the camera, processed on the visitor's device. Until then, the
+      sketch scenes show his puppet system and his study of hand enactment.
+    sources: [/try/, /scenes/#sk-puppet]
     audience: [general]
+    keywords: hands hand tracking camera webcam puppet portal
     status: ready
   - id: about-life
     q: "What is the Life & You portal?"
     a: >-
-      Short reflections from Jimmy's life, then a hands-on version of his research. Try it with a
-      synthetic sample person, or run a prompt in your own AI assistant on your posts, browsing
-      history, or what it remembers about you, and paste its answer back. You see which interests
-      it found and which of its claims your records support, confirm or reject them, and get a
-      short lesson taught through one of your interests.
-    sources: [/life/]
+      It is still being built, so it is not on this site yet. The plan runs from Jimmy's
+      reflections to a run of his dissertation's method on a sample person, computed in the
+      browser. Until then, the dissertation's two studies are on its research page.
+    sources: [/try/, /research/interest-identification/]
     audience: [general]
+    keywords: life portal reflections sample person
     status: ready
   - id: how-built
     q: "How was this site built?"
@@ -396,19 +447,22 @@ items:
       YouTube and Zhihu.
     sources: [/about/]
     audience: [general]
+    keywords: email address mail reach touch write contact
     status: ready
   - id: elsewhere
     q: "Where else can I find him online?"
     a: >-
       Google Scholar for publications, GitHub (JimmyRaoUF) for code, his YouTube channel "Dr. Lucky
       Dad - Research and Engineer the Dad Life" for short videos that test parenting advice against
-      real home life, and Zhihu for his writing in Chinese, which also appears in this site's blog.
-    sources: [/about/, /blog/]
+      real home life, and Zhihu for his writing in Chinese.
+    sources: [/about/]
     audience: [general]
+    keywords: online profiles social links scholar github youtube zhihu
     status: ready
   - id: cv
     q: "Where is his CV?"
-    a: "On the CV page, with a PDF download."
+    a: "On the CV page: education, research, publications, teaching, honors and skills."
     sources: [/cv/]
     audience: [faculty, industry]
+    keywords: resume curriculum vitae
     status: ready

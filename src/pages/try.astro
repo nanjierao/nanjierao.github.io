@@ -2,9 +2,11 @@
 // The "Try it" hub (D109, redesign brief 09): every demo in one place, one click from the home
 // page's "Try it" button. Each card says how long the demo takes, what data it runs on and what
 // leaves the browser, then links the demo and the page that explains how it was built. Portals
-// still being built are named in one line at the end, never shown as empty cards.
+// still being built are named in one line at the end, never shown as empty cards. Dec 11, 2026:
+// a line on where to start for a visitor with no context, and the first load of the two demos on
+// the Worker, before the button that opens them; a line that leads to Ask (/ask/, D113).
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { TRY_LATER, TRY_LEDE, TRY_TITLE } from '../data/try.ts';
+import { TRY_ASK, TRY_LATER, TRY_LEDE, TRY_START, TRY_TITLE } from '../data/try.ts';
 import { getTryCards } from '../lib/try.ts';
 
 const cards = await getTryCards();
@@ -16,6 +18,10 @@ const cards = await getTryCards();
 >
   <h1>{TRY_TITLE}</h1>
   <p class="lede">{TRY_LEDE}</p>
+  <p class="try-start">
+    <strong>{TRY_START.label}</strong>{' '}
+    {TRY_START.parts.map((part) => (part.href ? <a href={part.href}>{part.text}</a> : part.text))}
+  </p>
 
   <ul class="card-grid try-grid">
     {cards.map((card) => (
@@ -30,6 +36,12 @@ const cards = await getTryCards();
               <dt>Time</dt>
               <dd>{card.time}</dd>
             </div>
+            {card.load && (
+              <div>
+                <dt>First load</dt>
+                <dd>{card.load}</dd>
+              </div>
+            )}
             <div>
               <dt>Data</dt>
               <dd>{card.data}</dd>
@@ -39,6 +51,10 @@ const cards = await getTryCards();
               <dd>{card.leaves}</dd>
             </div>
           </dl>
+          {/* Above the buttons, so the buttons line up at the foot of every card in a row. */}
+          {card.external && (
+            <p class="small muted try-card__where">The demo runs on its own site.</p>
+          )}
           <p class="try-card__actions">
             <a class="button button--primary" href={card.href}>
               Try it<span class="visually-hidden"> ({card.title})</span>
@@ -47,14 +63,14 @@ const cards = await getTryCards();
               How it was built<span class="visually-hidden"> ({card.title})</span>
             </a>
           </p>
-          {card.external && (
-            <p class="small muted try-card__where">The demo runs on its own site.</p>
-          )}
         </article>
       </li>
     ))}
   </ul>
 
+  <p class="try-ask">
+    {TRY_ASK.map((part) => (part.href ? <a href={part.href}>{part.text}</a> : part.text))}
+  </p>
   <p class="try-later small muted">{TRY_LATER}</p>
 </BaseLayout>
 
@@ -108,12 +124,30 @@ const cards = await getTryCards();
     margin: auto 0 0;
   }
 
+  /* The line on where a demo runs sits just above the buttons: it takes the free space above it,
+     so the buttons still end the card. */
   .try-card__where {
-    margin: var(--space-2) 0 0;
+    margin: auto 0 var(--space-3);
+  }
+
+  .try-card__where + .try-card__actions {
+    margin-top: 0;
+  }
+
+  /* Where to start: one line under the lede, its links underlined like any link in text. */
+  .try-start {
+    max-width: var(--measure);
+    margin-top: var(--space-3);
+  }
+
+  /* Ask (D113) in one line under the cards, held to the reading measure like the line after it. */
+  .try-ask {
+    max-width: var(--measure);
+    margin-top: var(--space-5);
   }
 
   .try-later {
     max-width: var(--measure);
-    margin-top: var(--space-5);
+    margin-top: var(--space-4);
   }
 </style>

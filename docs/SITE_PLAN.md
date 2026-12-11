@@ -60,7 +60,7 @@ teaching (teaching assistant for eight courses at UF, Fall 2021 to Fall 2026, D8
                        them in place since D111)
 /hands                 Left portal: hand-puppet storytelling (scripted first; camera on request)
 /hands/record          Hidden: Jimmy records hand motion for scripted stories (noindex)
-/ask                   Middle portal: Q&A library + in-browser search (+ live chat and Fit check, S8)
+/ask                   Middle portal: Q&A library + in-browser search, live since D113 (+ live chat and Fit check, S8)
 /life                  Right portal: reflections → sample person or your own AI (+ live, S8) → lesson
 /research              Overview (Personal · Embodied · Civic) + theme pages: interest-identification ·
                        grounding · civic-digital-twins · embodied-learning · teacher-support;
@@ -85,7 +85,7 @@ teaching (teaching assistant for eight courses at UF, Fall 2021 to Fall 2026, D8
                        the Zhihu profile); RSS of the answers
 /notes                 Daily notes (D71): a date and three short notes a day, in Jimmy's words;
                        the full archive, under the same tab (D90)
-/demos/csudt           CS-UDT flood digital twin (existing demo files)
+/demos/csudt           CS-UDT flood digital twin (existing demo files; libraries in its vendor/, its two pages share one browser's reports, D113)
 /demos/locivision      A redirect to LociVision's public demo on Jimmy's Cloudflare Worker (D101;
                        the static build of D92 is retired), at its own path there (D104);
                        /builds/locivision has one "Try it" to that demo (D93, D101), and
@@ -214,10 +214,13 @@ the first screen. The page is about 3,900 px high on a wide screen.
   Hands as Narrators (ICIDS 2026).
 
 ### 5.2 Middle — Ask (`/ask`)
-- **Static (always)**: the Q&A library (`content/qa-library.yaml`, `status: ready` only), grouped by
-  audience; click → the stored answer with source links. A search box runs **MiniSearch** over
-  questions and answers in the browser and shows the three closest answers; if nothing is close,
-  "not covered on this site" and the email link. Nothing typed leaves the browser.
+- **Static (always; live since Dec 11, 2026, D113)**: the Q&A library (`content/qa-library.yaml`,
+  `status: ready` only), grouped by audience; click → the stored answer with source links. A
+  search box runs **MiniSearch** over questions and answers in the browser, the stored question
+  first, and shows one to three closest answers; if nothing is close, the site's pages whose titles
+  match, else "not covered on this site" and the email address. Nothing typed leaves the browser
+  or is stored. The answers were drafted from facts.md; Jimmy's read of them is pending (D113
+  amends D109's "reviewed before launch"). /try/ leads to it in one line, not a card (D111).
 - **Live (S8, optional)**: when `PUBLIC_API_URL` is set, an "Ask anything" tab sends free text to
   the Worker: Claude with the library and the site's knowledge pack, citations to site pages, third
   person, "not in Jimmy's public materials" when unknown, declines for facts.md §15 topics. A

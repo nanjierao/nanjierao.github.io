@@ -21,7 +21,8 @@ checked by Jimmy against the final dissertation before they appear on the site.
 - Location (public, city level only): Gainesville, Florida
 - Public contact: raon@ufl.edu (Jimmy, Nov 24, 2026; D70). It is the one email address the site
   shows: the intro strip, /about, /cv, /privacy, the footer and the JSON-LD `Person`. The Q&A
-  answer `contact` in content/qa-library.yaml gives it too, for /ask once that page is built.
+  answer `contact` in content/qa-library.yaml gives it too, and /ask shows it (since Dec 11, 2026;
+  D113).
   Don't reuse the old site's mailto link; it pointed to someone else.
 - Website: https://nanjierao.github.io (repository `nanjierao/nanjierao.github.io`, owned by the
   GitHub organization `nanjierao`).
@@ -208,8 +209,8 @@ they supersede the CVs and the research statement wherever they differ.
   fallback. The copy on this site has no server and uses keyword rules only." The fallback, like
   the QR target and the hosting below, comes from Jimmy's message of the same day, which relayed
   his teammate Jatin Verma's notes on running the talk's version (the notes stay out of the
-  repository). The copy on this site is the two demo files in `public/demos/csudt/` (below),
-  unchanged: no server, keyword rules only. The abstract's own words (below: "the demo
+  repository). The copy on this site is the two demo files in `public/demos/csudt/` (below): no
+  server, keyword rules only. The abstract's own words (below: "the demo
   substitutes keyword rules for the LLM") and the talk slides (pp. 17 and 31, which mark the
   parser "planned") say otherwise; for the live demo, the site follows Jimmy's confirmation of
   Nov 29, 2026.
@@ -260,7 +261,8 @@ they supersede the CVs and the research statement wherever they differ.
   `TODO(jimmy)`: with the twin update planned, may the city scene (on /scenes/ since D109) keep "It builds: A
   cell of the city's digital twin, confirmed when three channels agree" and its panel's title
   "One cell of the city's digital twin", and /demos/csudt/ "The twin's map view"? Or should they
-  say that the map shows the confirmed events?
+  say that the map shows the confirmed events? (/demos/csudt/ dropped "The twin's map view" on
+  Dec 11, 2026, when its three steps replaced the two link notes.)
 - Extended abstract, oral presentation at DTRUE 2026 (UF Jacksonville campus; the conference ran
   **Nov 19–20, 2026**, and Jimmy presented on **Nov 20, 2026**, the date the site shows; Jimmy,
   Nov 25, 2026). Proceedings: EPiC Series in Computing (Jimmy, Nov 25, 2026; the EasyChair call
@@ -269,11 +271,39 @@ they supersede the CVs and the research statement wherever they differ.
   open: §6). No link or DOI yet.
 - Demo files of the copy on this site (not the live demo at DTRUE 2026, which is the talk's
   version, above): `public/demos/csudt/csudt_dashboard.html` (planner view) and
-  `csudt_mobile.html` (citizen client). Background: `source/csudt/README.md`. Their labels call
-  the keyword parse "LLM" (the client's "Note (the LLM structures this)"; the dashboard's
-  "Social signals (LLM-parsed)" and its "LLM:" chips), and /demos/csudt/ says so after the two
-  sentences above (D87): "Where its labels say “LLM”, keyword rules do the parsing."
-  `TODO(jimmy)`: say whether to relabel them; they are not changed without your word.
+  `csudt_mobile.html` (citizen client). Background: `source/csudt/README.md`. Until Dec 11, 2026
+  their labels called the keyword parse "LLM" (the client's "Note (the LLM structures this)"; the
+  dashboard's "Social signals (LLM-parsed)" and its "LLM:" chips, with a confidence number that
+  was a formula of the severity), and /demos/csudt/ said after the two sentences above (D87):
+  "Where its labels say “LLM”, keyword rules do the parsing." Jimmy, Dec 11, 2026, after reading
+  an audit of the demos: "改掉对不上的说明" (fix the descriptions that don't match). Since then the
+  labels name the keyword rule and the word that matched, with no confidence number; a social
+  post's category is labeled as the replay's own, set by hand; and /demos/csudt/ says after the
+  two sentences: "Its labels name the keyword rule and the word that matched."
+- The demo copy as changed on Dec 11, 2026 (Jimmy, that day: "CS-UDT 用 localStorage 把两半接起来，
+  地图库和二维码库改为本站自带 ... 做吧", in plain English: join the two halves with localStorage and
+  serve the map and QR-code libraries from this site; measured by the session in the two files
+  the same day):
+  - Both files load their libraries from this site: MapLibre GL JS 3.6.2 (BSD-3-Clause) and
+    qrcode.js 1.0.0 (MIT), in `public/demos/csudt/vendor/`. Before, they came from unpkg.com and
+    cdnjs.cloudflare.com. The map tiles still come from tile.openstreetmap.org.
+  - The dashboard plays the 30 hours in 36 seconds (a step of 0.25 hours every 300 ms), and shows
+    its clock in Jacksonville time (EDT).
+  - The two halves share the visitor's reports in one browser, with no server. The client saves
+    them in the browser's localStorage; the dashboard reads them on load and whenever the client
+    saves, and counts each as a resident's report at the client's moment in the replay, Sep 11,
+    2017, 11:15 AM EDT (hour 17.25 of 30): a quest answer at the quest's place; any other report
+    at the neighbourhood picked, else at the visitor's location if it is inside the replay area,
+    else not at all (listed as having no place, or as outside the area). When the rule finds one
+    in a confirmed triangle, the dashboard writes that back into the same storage with 25 more
+    points, and the client shows them. Without the visitor's reports, the replay's counts are the
+    ones above.
+  - In the dashboard's rule, a report filed in Southbank at hour 17.25 completes a confirmation:
+    that map cell (Downtown and Southbank) holds a social post and a phone-sensor anomaly, and a
+    report placed there at any hour from 15.5 to 17.75 confirms it, which the replay's own reports
+    do only at hour 18. The client's three verification quests are the dashboard's open quests at
+    hour 17.25: Southbank (missing a resident's report), Arlington and Jax Beach (each missing a
+    social post); an "I see it" answer counts as a resident's report at the quest's place.
 
 ### 5.4 Embodied and creative learning
 - Hands as Narrators (ICIDS 2026, full paper): remote web platform logging every video-scrub
@@ -556,6 +586,21 @@ says so.
   its DOI where §6 has one (Jimmy, relayed Nov 25, 2026). The scene buttons follow a "Pick a
   scene" cue and read as tabs, with the picked one filled in (D73); since D79 each is a tile
   with a place and a thing on two lines, under its group's label.
+- Results that follow the visitor, and the first interaction earlier (Jimmy, Dec 11, 2026, on
+  the demo audit's proposals: "让结果跟着访客变 - 你说的好，可以照着改" and "把第一次交互提前 -
+  这个也需要更多的引导"). Design: the Hands as Narrators and tablet scenes ask for a guess before
+  they show the study's answer (the most common reason, §5.4; the study's result, §5.5) and say
+  whether the guess matches; the guess is made with a "Check my guess" button (or Enter on an
+  option), so moving through the options with the arrow keys guesses nothing; after the guess
+  the Hands as Narrators scene shows the five reasons' counts together (§5.4), the guess marked
+  in words; the staff room asks the visitor to sort its three made-up examples
+  into the paper's three kinds of context and counts how many match the kind each was written
+  for; the dorm and dining-hall tallies put the visitor's share beside the study's (69.8% and
+  56.3%, §5.1); the garage says what saving or discarding the "work gloves", which its own
+  result calls an old rag, means for the record. A line over the tiles says that a scene draws
+  itself in under half a minute and then it is the visitor's turn, and that nothing picked leaves
+  the browser. Observed (demo audit, Dec 11, 2026, Chromium): at normal speed the eleven drawings
+  take 12.3 to 22.0 seconds each.
 
 ### 5.9 Ongoing: analyzing data through an AI assistant without a programming background (a first-person study of one course; D69)
 Source: Jimmy's page text of Nov 24, 2026 (not in this repository). The page
@@ -1126,7 +1171,12 @@ the words the site uses:
     记录与空间解读", and the site should say "住户与平面图是虚构的，里面预载了示例照片和真实模型预先
     生成的记录与解读", without calling the real photos made up. (The earlier message: the four
     photos are his own, "我自己实拍并公开授权使用的真实生活/空间照片".) This repository holds none of
-    them (D101).
+    them (D101). Correction (Dec 11, 2026): the six other pictures are not illustrations or
+    placeholders. They are 6 images made from 3 of the 4 photos: 3 copies with the 4 × 4 grid
+    drawn on and 3 thumbnails, 10 pictures in all. Observed in the served sample files on Dec 11,
+    2026; corrected on Jimmy's word to fix descriptions that did not match ("改掉对不上的说明",
+    Dec 11, 2026; he also said the sample photos may stay as they are: "LociVision
+    的样例照片没关系，这部分隐私没问题").
   - Pyodide: "公开 Demo 的 FastAPI + SQLite 后端依然通过 Pyodide 在访客浏览器本地运行，仅实时识图与
     空间解读走 Cloudflare Worker 流式代理".
   - The model: "实时识图与受控空间解读锁定的模型均为 `claude-sonnet-5-5`".
@@ -1138,15 +1188,21 @@ the words the site uses:
     后续由 Anthropic 按其 API 条款处理". This confirms for the new version the statement of Dec 1
     below.
 - In the words the site uses: a made-up household and floor plan, preloaded with sample pictures
-  (four real photos of everyday spaces, with their metadata removed, and six illustrations or
-  placeholders) and records and readings Claude made in advance, in Chinese and English, to
-  browse at once; through a Cloudflare Worker, Claude reads photos a visitor sends and gives a
-  controlled spatial reading that pairs classical Chinese texts on the home (feng shui) with
-  environmental psychology and HCI research; photo readings and spatial readings together, 10
-  per hour per IP address (on the home page, 10 photos per hour per IP address); past the limit,
-  or after "Not now", a sample result; before the first photo, a one-time notice; the model,
-  claude-sonnet-5-5, for live readings and those made in advance; the FastAPI and SQLite backend
-  in the browser via Pyodide, with only the live readings through the Worker; in English and
+  (four real photos of everyday spaces, with their metadata removed, and six images made from
+  three of them: three with the 4 × 4 grid drawn on and three thumbnails; until Dec 11, 2026 the
+  site said "six illustrations or placeholders", corrected as the bullet above says) and records
+  and readings Claude made in advance, in Chinese and English, to browse at once; through a
+  Cloudflare Worker, Claude reads photos a visitor sends and gives a controlled spatial reading
+  that pairs classical Chinese texts on the home (feng shui) with environmental psychology and
+  HCI research; photo readings and spatial readings together, 10 per hour per IP address (on
+  the home page, 10 photos per hour per IP address); past the limit, or after "Not now", a
+  sample result; before a photo is sent, a notice, not shown again in that tab once the visitor
+  agrees (until Dec 11, 2026 the site said "a one-time notice"; see "Observed in the public
+  demo" below); the model, claude-sonnet-5-5, for
+  live readings and the photo records and readings made in advance (the sample notes import made
+  in advance names claude-opus-5-5: see "Observed in the public demo" below); the FastAPI and
+  SQLite backend in the browser via Pyodide, with only the live readings through the Worker (the
+  photo reading comes back in one piece; only the spatial reading streams); in English and
   Chinese, following the browser's language (Chinese, or else English).
 - The static demo (/demos/locivision/, D92), retired on Dec 4, 2026 (D101): Jimmy asked to
   delete it, since its "Mock AI" badge, its "Claude not configured / mock mode" setting and
@@ -1179,7 +1235,9 @@ the words the site uses:
   reported them on Dec 1, 2026, say the same of training, and that by default it deletes API
   inputs and outputs within 30 days of receipt (longer for inputs flagged under its Usage
   Policy). The build page's Privacy line says this in plain words; /privacy covers this site
-  only, and the live version runs elsewhere.
+  only, and the live version runs elsewhere. (Since Dec 11, 2026, /privacy also names the
+  Worker's host and what a photo sent there does, under "What third parties see", on Jimmy's
+  word of that day: "改掉对不上的说明".)
 - Confirmed for the version of Dec 4, 2026 (Jimmy, that day; D101): the Worker and KV keep no
   photos and no readings, only the hashed counts for an hour; before the first photo the visitor
   sees a one-time notice; a photo goes through the Worker to the Claude API; Anthropic then
@@ -1382,6 +1440,37 @@ the words the site uses:
     sensing and tracking"; D105). Built: 2026, as LociVision.
   - The easter egg's idea card "Feng shui × HCI × AI" (`content/ideas.yaml`, D13) now reads
     "piloting" and links the new page (Jimmy, the same message). No page shows the easter egg yet.
+- Observed in the public demo on Dec 11, 2026, by this site's session in an audit of the demos
+  (headless Chromium, the served files and their behaviour only; nothing was sent but the audit's
+  own test drawings). The site's pages were corrected to match, on Jimmy's word of that day
+  ("改掉对不上的说明"; "把第一次交互提前 - 这个也需要更多的引导，否则没有context的人来，会很不理解"):
+  - The first load. A first visit to either demo, with an empty cache, downloads about 17 MB
+    (17,091 KB in 32 requests for LociVision, 33 for the spatial reading): Python running in the
+    browser (Pyodide, its packages and the sample household). It could be used after 10.6 s on a
+    fast line, 22.7 s at 10 Mbps and 97 s at 1.6 Mbps; a later visit, with the files cached,
+    took about 9 s, the time Python needs to start again. The site says "about 17 MB" and "about
+    10 to 25 seconds on home broadband the first time, about 9 seconds on later visits".
+  - The sample files: one archive with a SQLite database and 10 JPEG pictures, 4 photos and 6
+    images made from 3 of them (3 with the 4 × 4 grid drawn on, 3 thumbnails); none carries EXIF.
+  - The models named: the photo records and the two photo proposals made in advance name
+    claude-sonnet-5-5; the notes-import proposal made in advance shows claude-opus-5-5 in its own
+    header. (A visitor's own notes import is parsed in the browser by rules, and says so.)
+  - The photo reading (`/api/vision`) answers in one piece, one JSON answer; only the spatial
+    reading (`/api/reading`) streams.
+  - LociVision's first steps, as the demo shows them: three floor tabs (Ground floor first) and
+    19 pins; at the start one pin has a photo layer, "Garage metal shelf" on the Ground floor,
+    whose "Z-Stack" tab lists its photo layer and its note layers by date, newest first. "To
+    review (3)" holds three proposals Claude made in advance; "Resume" opens one, the visitor
+    keeps the rows they want and presses "Save", and the counts and search change with it.
+  - The spatial reading's demo: two readings made in advance, both of the first sample photo; a
+    click on one of a reading's cards outlines the cells of the photo it is about. The second
+    sample photo has no reading made in advance ("This photo has no reading yet." and "Read this
+    photo"): reading it is a live send, within the hourly limit.
+  - The notice before a photo is sent, in both demos (the spatial reading's ends "Asked once per
+    visit."): agreeing is kept for the tab's session only, in the browser's session storage.
+    After "Not now", in a new tab or after the browser is restarted, the demo asks again. So
+    the "single notice" of Jimmy's words of Dec 4 (单次知情提示) holds within one tab; the site
+    says "once you agree, it does not ask again in that tab".
 
 Lucky's Purple Adventure (D96). Source: Jimmy's request of Dec 3, 2026, relayed from another of
 his sessions, and his answer the same day.
@@ -1400,6 +1489,39 @@ his sessions, and his answer the same day.
   it loads its fonts from Google Fonts; a guide for the parent in English and Chinese. The
   classmates in its scenes have first names. `TODO(jimmy)`: whether those are real children's
   names (other families' children are not covered by D96).
+- Observed on Dec 11, 2026, by this site's session in an audit of the demos: while the story
+  voice is on, which is the default ("Story Voice" under the game's parent controls), the game
+  sends the text of each line to its own server to be spoken (a POST to `/api/tts` on its host,
+  with the line's text), the first about a second after the page opens, before any click. Its
+  host (lucky-s-purple-adventure.ai.studio, on Google AI Studio) and Google Fonts receive the
+  visitor's address with each request, as any host does. /privacy says so (Jimmy, Dec 11, 2026:
+  "改掉对不上的说明").
+  - The voice setting is not remembered: after "Story Voice" is turned off, a reload opens the
+    game with the voice on again, and a line goes to `/api/tts` at once. Stars and finished
+    stories are remembered (in the browser's localStorage).
+  - The game keeps each spoken line in the browser (IndexedDB) and asks its server only for
+    lines it does not hold, so a line it has spoken before in that browser is not sent again.
+  - Its host sets a cookie of its own, GAESA, on its responses, which expires 30 days later.
+    (Its value is not recorded here.)
+
+The "Try it" hub's times (/try/, D109). Measured on Dec 11, 2026, by this site's session in an
+audit of the demos: the words each demo shows along its main path, read at 230 words a minute,
+plus its actions and any loading; estimates, not timings of visitors. They replace the "About 2
+minutes" each card said (Jimmy's estimate of Dec 9, 2026), which was too short (Jimmy, Dec 11,
+2026: "改掉对不上的说明").
+- PairAudit sandbox: one lab takes about 2 minutes (94 to 142 s); all five tabs about 515 s
+  (8.6 minutes), so the hub says about 10.
+- PairAudit sandbox, after the same day's changes (Lab 1's guidance, feedback and score
+  sentence; each lab's "What you do / What to look for"): Lab 1 takes about 3 minutes (about 620
+  words on its main path, 2.7 minutes at 230 words a minute, plus 14 presses), so the hub says
+  about 3 for Lab 1 and "10 or more" for all five tabs, which were not measured again.
+- LociVision: about 3 minutes after the first load (its main path, from a pin with a photo
+  layer to a saved proposal, measured 178 to 215 s, about 11 s of it loading on a fast line).
+- The spatial reading: about 3 minutes to read the sample (the head of the page, one whole card
+  and a click on each card: 152 s); reading every card took 355 s.
+- CS-UDT: about 3 minutes with a report filed (the explainer, the dashboard's replay and the
+  citizen client: 158 s).
+- The sketch scenes: about 1 minute each (39 to 87 s a scene), as before.
 
 Development clips (D85), listed on /builds/puppet-system/ as links with their lengths, oldest
 first, in the order they were uploaded: the first three between Nov 2018 and Nov 2019, the last
@@ -1549,7 +1671,7 @@ outside review.
     with Benjamini–Hochberg adjustment, Study 2 paired t-tests with Wilcoxon signed-rank checks,
     and the papers t-tests and ANOVAs. So the site no longer names them as his research's methods
     (the home page's "mixed methods" word, and the Q&A library's answer on methods, which no page
-    shows yet).
+    showed then; /ask shows it since Dec 11, 2026, D113, without them).
   - Jimmy's word on this line (Dec 4, 2026, D103): drop GEE and jackknife, keep bootstrap, and list
     what his final dissertation uses: ANCOVA, paired t-tests with Wilcoxon checks, mixed and
     repeated-measures MANOVA, and Benjamini–Hochberg FDR control. The line above reads so, and

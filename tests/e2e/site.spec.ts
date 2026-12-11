@@ -1135,8 +1135,8 @@ test('the CS-UDT pages say what the live demo did and what the replay shows (D86
 
   await page.goto('/demos/csudt/');
   // The two sentences, then the note on the copy's own labels (facts.md §5.3, D87).
-  await expect(page.locator('main .lede')).toContainText(
-    `${liveDemo}. Where its labels say “LLM”, keyword rules do the parsing.`,
+  await expect(page.locator('main #about-copy')).toContainText(
+    `${liveDemo}. Its labels name the keyword rule and the word that matched.`,
   );
   await expect(page.locator('main')).not.toContainText('In the design');
 });
@@ -1309,9 +1309,13 @@ test.describe('sketch scenes on /scenes/ (D68, D109)', () => {
     page,
   }) => {
     await openStill(page);
-    // The subtitle, then the cue as its last words (D79).
+    // The subtitle, then a line that starts with the cue and says what happens (D79; Dec 11,
+    // 2026, for visitors with no context).
     await expect(page.locator(`${SK} .sk__sub`)).toHaveText(
-      /^Each scene shows where the data comes from, what the system builds from it, and who checks it\.\s*Pick a scene\s*↓$/,
+      'Each scene shows where the data comes from, what the system builds from it, and who checks it.',
+    );
+    await expect(page.locator(`${SK} .sk__guide`)).toHaveText(
+      'Pick a scene: it draws itself in under half a minute, then it is your turn. Nothing you pick leaves this browser.',
     );
     await expect(page.locator(`${SK} [data-scene-button]`)).toHaveText([
       'Desk, browser',
@@ -1424,7 +1428,10 @@ test.describe('sketch scenes on /scenes/ (D68, D109)', () => {
     }
     await expect(dorm).toHaveAttribute('data-state', 'done');
     await expect(dorm.locator('[data-tally]')).toBeVisible();
-    await expect(dorm.locator('[data-tally]')).toHaveText('You confirmed 2 of 4.');
+    // The visitor's count, beside the study's share (Dec 11, 2026).
+    await expect(dorm.locator('[data-tally]')).toHaveText(
+      'You confirmed 2 of 4 (50%). Students in the study confirmed 69.8% of theirs.',
+    );
     await expect(dorm.locator('.sk__results')).toBeVisible();
     await expect(dorm.locator('.sk__result')).toContainText(
       '69.8% of the interests extracted from browsing history were confirmed',
@@ -1445,7 +1452,9 @@ test.describe('sketch scenes on /scenes/ (D68, D109)', () => {
     await expect(dining.locator('.sk__after > .sk__results')).toBeHidden();
     for (const row of await dining.locator('.sk__marks').all())
       await row.getByRole('radio', { name: 'Confirm' }).check();
-    await expect(dining.locator('[data-tally]')).toHaveText('You confirmed 4 of 4.');
+    await expect(dining.locator('[data-tally]')).toHaveText(
+      'You confirmed 4 of 4 (100%). Students in the study confirmed 56.3% of theirs.',
+    );
     const results = dining.locator('.sk__after > .sk__results');
     await expect(results).toBeVisible();
     await expect(results).toContainText('56.3% of the interests extracted from posts');
@@ -1718,15 +1727,16 @@ test.describe('sketch scenes on /scenes/ (D68, D109)', () => {
     await page.locator(`${SK} .sk__sub`).evaluate((el) => el.scrollIntoView({ block: 'end' }));
     await page.waitForTimeout(400);
     await expect(tracker.locator('[data-step][data-on]')).toHaveCount(0);
-    // Nor is a third of the drawing, when it is reached by scrolling: it starts at half (D79).
-    const third = await tracker.locator('svg[data-svg]').evaluate((el) => {
+    // Nor is a tenth of the drawing, when it is reached by scrolling: it starts at a fifth, or at
+    // 60 px of it (D79 waited for half; Dec 11, 2026, sooner).
+    const tenth = await tracker.locator('svg[data-svg]').evaluate((el) => {
       const box = el.getBoundingClientRect();
-      window.scrollBy(0, box.top + box.height / 3 - window.innerHeight);
+      window.scrollBy(0, box.top + box.height / 10 - window.innerHeight);
       const now = el.getBoundingClientRect();
       return (window.innerHeight - now.top) / now.height;
     });
-    expect(third).toBeGreaterThan(0.25);
-    expect(third).toBeLessThan(0.45);
+    expect(tenth).toBeGreaterThan(0.05);
+    expect(tenth).toBeLessThan(0.16);
     await page.waitForTimeout(400);
     await expect(tracker.locator('[data-step][data-on]')).toHaveCount(0);
     expect(await undrawn(tracker)).toBeGreaterThan(20);
@@ -1738,15 +1748,15 @@ test.describe('sketch scenes on /scenes/ (D68, D109)', () => {
         if (el.textContent) said.push(el.textContent);
       }).observe(el, { childList: true, characterData: true, subtree: true });
     });
-    // A little over half of the drawing in view: it starts.
-    const half = await tracker.locator('svg[data-svg]').evaluate((el) => {
+    // A quarter of the drawing in view: it starts.
+    const quarter = await tracker.locator('svg[data-svg]').evaluate((el) => {
       const box = el.getBoundingClientRect();
-      window.scrollBy(0, box.top + box.height * 0.56 - window.innerHeight);
+      window.scrollBy(0, box.top + box.height * 0.26 - window.innerHeight);
       const now = el.getBoundingClientRect();
       return (window.innerHeight - now.top) / now.height;
     });
-    expect(half).toBeGreaterThan(0.5);
-    expect(half).toBeLessThan(0.65);
+    expect(quarter).toBeGreaterThan(0.2);
+    expect(quarter).toBeLessThan(0.35);
     await expect(tracker.locator('[data-step][data-on]').first()).toBeVisible();
     await tracker.locator('svg[data-svg]').evaluate((el) => el.scrollIntoView({ block: 'center' }));
     await expect(tracker).toHaveAttribute('data-state', 'ready', { timeout: 20_000 });
@@ -1778,8 +1788,9 @@ test.describe('sketch scenes on /scenes/ (D68, D109)', () => {
     await expect(mark).toBeChecked();
 
     // On a fresh page, leave the first scene before it has drawn: it draws when picked again.
-    // (A short window, so the drawing has not started by itself: D79.)
-    await page.setViewportSize({ width: page.viewportSize()!.width, height: 600 });
+    // (A window short enough that under a fifth of the drawing shows, so it has not started by
+    // itself: D79, and Dec 11, 2026.)
+    await page.setViewportSize({ width: page.viewportSize()!.width, height: 460 });
     await page.goto('/scenes/');
     await page.locator(SK).evaluate((el) => ((el as HTMLElement).dataset.speed = '100'));
     await tab(page, 'puppet').click();
@@ -1801,8 +1812,11 @@ test.describe('sketch scenes on /scenes/ (D68, D109)', () => {
       timeout: 20_000,
     });
     await page.locator(SK).evaluate((el) => ((el as HTMLElement).dataset.speed = '8'));
-    for (const id of ['dorm', 'dining', 'puppet', 'reuptake', 'city']) {
-      await tab(page, id).click();
+    // The tracker and the garage too (Dec 11, 2026: the garage grew when its tally appeared).
+    for (const id of ['tracker', 'dorm', 'dining', 'puppet', 'reuptake', 'city', 'home']) {
+      // The tracker is open already: Replay draws it again.
+      if (id === 'tracker') await page.getByRole('button', { name: 'Replay' }).click();
+      else await tab(page, id).click();
       const active = scene(page, id);
       // Sampled on every frame of the drawing: the caption being drawn, the rows and the
       // cards must not change the height of the scene.
@@ -2023,9 +2037,10 @@ test.describe('sketch scenes on /scenes/ (D68, D109)', () => {
     await openStill(page);
     for (const id of SCENES) {
       await tab(page, id).click();
-      // The link in a scene's reference is part of a sentence: WCAG 2.5.8 leaves it out.
+      // The link in a scene's reference is part of a sentence: WCAG 2.5.8 leaves it out. The
+      // "Skip drawing" of the other layout, and both under reduced motion, are not shown.
       const controls = page.locator(
-        `${SK} .sk__bar :is(button, a), ${SK} [data-scene="${id}"] :is(button, input)`,
+        `${SK} .sk__bar :is(button, a):visible, ${SK} [data-scene="${id}"] :is(button, input):visible`,
       );
       for (const control of await controls.all()) {
         const box = (await control.boundingBox())!;
@@ -2312,7 +2327,7 @@ test.describe('sketch scenes on /scenes/ (D68, D109)', () => {
     }
   });
 
-  test('the first scene starts as the page opens where half of its drawing shows, and waits where less does; reduced motion shows it finished', async ({
+  test('the first scene starts as the page opens where a fifth of its drawing shows, and waits where less does; reduced motion shows it finished', async ({
     page,
   }) => {
     await isolate(page);
@@ -2323,34 +2338,37 @@ test.describe('sketch scenes on /scenes/ (D68, D109)', () => {
         const box = el.getBoundingClientRect();
         return Math.max(0, Math.min(window.innerHeight, box.bottom) - box.top) / box.height;
       });
-    // Half of the drawing or more in the first screen: it starts without a scroll (D79). On
-    // /scenes/ that holds on a 13- or 14-inch laptop too (D109).
+    // A fifth of the drawing or more in the first screen: it starts without a scroll (D79 waited
+    // for half; Dec 11, 2026, sooner). On /scenes/ that holds on a 13- or 14-inch laptop too
+    // (D109), and in a short window.
     for (const [width, height] of [
       [1280, 1000],
       [1280, 900],
       [1440, 790],
       [1366, 768],
       [1280, 700],
+      [1280, 600],
+      [1366, 560],
     ] as const) {
       await page.setViewportSize({ width, height });
       await page.goto('/scenes/');
-      expect(await inView(), `${width}x${height}`).toBeGreaterThanOrEqual(0.5);
+      expect(await inView(), `${width}x${height}`).toBeGreaterThanOrEqual(0.2);
       await expect(
         tracker.locator('[data-step][data-on]').first(),
         `${width}x${height}`,
       ).toBeVisible();
       expect(await page.evaluate(() => window.scrollY)).toBe(0);
     }
-    // A strip of it (a short window), or nothing: it waits as blank paper rather than draw mostly
-    // below the window's edge.
+    // A strip of it under 60 px (a very short window), or nothing: it waits as blank paper
+    // rather than draw almost all below the window's edge.
     for (const [width, height] of [
-      [1440, 600],
-      [1366, 560],
-      [1280, 500],
+      [1440, 510],
+      [1366, 490],
+      [1280, 460],
     ] as const) {
       await page.setViewportSize({ width, height });
       await page.goto('/scenes/');
-      expect(await inView(), `${width}x${height}`).toBeLessThan(0.5);
+      expect(await inView(), `${width}x${height}`).toBeLessThan(0.2);
       await page.waitForTimeout(800);
       await expect(tracker.locator('[data-step][data-on]'), `${width}x${height}`).toHaveCount(0);
       expect(await undrawn(tracker)).toBeGreaterThan(20);
@@ -2467,7 +2485,7 @@ test.describe('the Hands as Narrators scene, beside the puppet (D89)', () => {
     await expect(shown(active.locator('.sk__status'))).toHaveCount(0);
     await expect(active.locator('.sk__results')).toBeHidden();
     await expect(active.locator('.sk__after .sk__locked')).toHaveText(
-      'Pick a reason to see what the study found.',
+      'Make your guess to see what the study found.',
     );
     const all = await options(active);
     expect(all.map((option) => option.name)).toEqual([
@@ -2482,9 +2500,13 @@ test.describe('the Hands as Narrators scene, beside the puppet (D89)', () => {
     for (const [index, option] of all.entries()) {
       const radio = active.getByRole('radio', { name: option.name, exact: true });
       if (index === 0) {
-        // With the keyboard: focus the reason and press Space.
+        // With the keyboard: focus the reason and press Space, then Enter to make it the guess
+        // (Dec 11, 2026: picking only selects, so the arrow keys can reach every reason first).
         await radio.focus();
         await page.keyboard.press('Space');
+        await expect(active).toHaveAttribute('data-state', 'ready');
+        await expect(shown(active.locator('.sk__status'))).toHaveCount(0);
+        await page.keyboard.press('Enter');
       } else await radio.check();
       await expect(radio).toBeChecked();
       await expect(active).toHaveAttribute('data-state', 'done');
@@ -2768,6 +2790,9 @@ test.describe('teacher scenes, on /scenes/ since D109 (D73, D76)', () => {
   const TEACHER_PAGE = '/research/teacher-support/';
   const SK = '#scenes .sk';
   const SCENES = ['views', 'pris', 'zoom', 'context'];
+  /** The teacher scenes with a pick; the staff room asks for a sorting since Dec 11, 2026
+   *  (tests/e2e/scenes.spec.ts). */
+  const PICKS = ['views', 'pris', 'zoom'];
   const scene = (page: Page, id: string) => page.locator(`${SK} [data-scene="${id}"]`);
   const tab = (page: Page, id: string) => page.locator(`${SK} [data-scene-button="${id}"]`);
   const shown = (scope: Locator) => scope.locator('.sk__when:visible');
@@ -2926,7 +2951,7 @@ test.describe('teacher scenes, on /scenes/ since D109 (D73, D76)', () => {
     page,
   }) => {
     await openStill(page);
-    for (const id of SCENES) {
+    for (const id of PICKS) {
       await tab(page, id).click();
       const active = scene(page, id);
       await expect(active).toHaveAttribute('data-state', 'ready');
@@ -2941,9 +2966,12 @@ test.describe('teacher scenes, on /scenes/ since D109 (D73, D76)', () => {
       for (const [index, option] of all.entries()) {
         const radio = active.getByRole('radio', { name: option.name, exact: true });
         if (index === 0) {
-          // With the keyboard: focus the option and press Space.
+          // With the keyboard: focus the option and press Space. Where the scene asks for a guess
+          // first (the tablet, Dec 11, 2026), Enter makes the pick the guess; elsewhere it does
+          // nothing.
           await radio.focus();
           await page.keyboard.press('Space');
+          await page.keyboard.press('Enter');
         } else await radio.check();
         await expect(radio).toBeChecked();
         await expect(active).toHaveAttribute('data-state', 'done');
@@ -2962,7 +2990,7 @@ test.describe('teacher scenes, on /scenes/ since D109 (D73, D76)', () => {
 
   test('"Show all" picks the sample and says so; Replay clears the pick', async ({ page }) => {
     await openStill(page);
-    for (const id of SCENES) {
+    for (const id of PICKS) {
       await tab(page, id).click();
       const active = scene(page, id);
       const sample = (await options(active)).find((option) => option.sample)!;
@@ -3085,7 +3113,7 @@ test.describe('teacher scenes, on /scenes/ since D109 (D73, D76)', () => {
     await expect(scene(page, 'tracker')).toHaveAttribute('data-state', 'ready', {
       timeout: 20_000,
     });
-    for (const id of SCENES) {
+    for (const id of PICKS) {
       await tab(page, id).click();
       const active = scene(page, id);
       await page.locator(SK).evaluate((el) => ((el as HTMLElement).dataset.speed = '4'));
@@ -3157,6 +3185,9 @@ test.describe('teacher scenes, on /scenes/ since D109 (D73, D76)', () => {
       expect(heights, id).toHaveLength(1);
       for (const option of await options(active)) {
         await active.getByRole('radio', { name: option.name, exact: true }).check();
+        // A scene that asks for a guess takes it from "Check my guess" (Dec 11, 2026).
+        if (await active.locator('[data-check]').isVisible())
+          await active.getByRole('button', { name: 'Check my guess' }).click();
         await expect(active).toHaveAttribute('data-state', 'done');
         expect(
           Math.round((await active.evaluate((el) => el.getBoundingClientRect().height)) * 10) / 10,
@@ -3171,7 +3202,7 @@ test.describe('teacher scenes, on /scenes/ since D109 (D73, D76)', () => {
   }) => {
     await openStill(page);
     await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
-    for (const id of SCENES) {
+    for (const id of PICKS) {
       await tab(page, id).click();
       const active = scene(page, id);
       for (const option of await options(active)) {
@@ -3198,12 +3229,16 @@ test.describe('teacher scenes, on /scenes/ since D109 (D73, D76)', () => {
     await openStill(page);
     await tab(page, 'context').click();
     const context = scene(page, 'context');
-    await context.getByRole('radio', { name: 'Activity', exact: true }).check();
+    // The staff room's last row to sort (Dec 11, 2026); its pick is the last control before the
+    // "Next scene" button and the reference.
+    const lastRow = context.getByRole('group', { name: 'The river on the way to school' });
+    await lastRow.getByRole('radio', { name: 'Activity', exact: true }).check();
     await context.locator('.sk__paper a').focus();
     await page.keyboard.press('Tab');
     await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Shift+Tab');
-    await expect(context.getByRole('radio', { name: 'Activity', exact: true })).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(lastRow.getByRole('radio', { name: 'Activity', exact: true })).toBeFocused();
     expect(await coveredByDrawing()).toBe(false);
     // The same for the dorm scene, whose marks sit under its drawing.
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -3211,7 +3246,8 @@ test.describe('teacher scenes, on /scenes/ since D109 (D73, D76)', () => {
     await page.locator('#scenes .sk [data-scene-button="dorm"]').click();
     const dorm = page.locator('#scenes .sk [data-scene="dorm"]');
     await dorm.locator('.sk__paper a').focus();
-    for (let i = 0; i < 4; i++) {
+    // Back over the "Next scene" button, then the marks.
+    for (let i = 0; i < 5; i++) {
       await page.keyboard.press('Shift+Tab');
       expect(await coveredByDrawing(), `Shift+Tab ${i + 1}`).toBe(false);
     }
@@ -3223,10 +3259,11 @@ test.describe('teacher scenes, on /scenes/ since D109 (D73, D76)', () => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto(PATH);
-    // All eleven scenes of the home page, the four teacher scenes among them (D76).
+    // All eleven scenes of the home page, the four teacher scenes among them (D76). The staff
+    // room's sorting is checked in tests/e2e/scenes.spec.ts.
     await expect(page.locator(`${SK} .sk__scene:visible`)).toHaveCount(11);
     await expect(page.locator(`${SK} [data-scene-button]:visible`)).toHaveCount(0);
-    for (const id of SCENES) {
+    for (const id of PICKS) {
       const active = scene(page, id);
       expect(await undrawn(active), id).toBe(0);
       const sample = (await options(active)).find((option) => option.sample)!;
@@ -3279,7 +3316,7 @@ test.describe('teacher scenes, on /scenes/ since D109 (D73, D76)', () => {
       for (const id of SCENES) {
         await tab(page, id).click();
         const controls = page.locator(
-          `${SK} .sk__bar :is(button, a), ${SK} [data-scene="${id}"] :is(button, input)`,
+          `${SK} .sk__bar :is(button, a):visible, ${SK} [data-scene="${id}"] :is(button, input):visible`,
         );
         for (const control of await controls.all()) {
           const box = (await control.boundingBox())!;

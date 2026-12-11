@@ -96,6 +96,19 @@ const { prev, next } = neighbours(
       </span>
     </p>
   )}
+  {/* A newcomer's first steps in the demo (Dec 11, 2026), right under its button. */}
+  {live?.start && (
+    <div class="build-start">
+      <p class="build-start__label" id="build-start-label">
+        First time? Start here:
+      </p>
+      <ol class="build-start__steps" aria-labelledby="build-start-label">
+        {live.start.map((step) => (
+          <li>{step}</li>
+        ))}
+      </ol>
+    </div>
+  )}
   {/* D100: the build's public source, after the demos. */}
   {code && (
     <p class="build-demo" id={BUILD_ANCHORS.code}>
@@ -210,6 +223,29 @@ const { prev, next } = neighbours(
     flex: 1 1 18rem;
     min-width: 0;
     color: var(--color-text-muted);
+  }
+
+  /* The first steps: a short numbered list in the reading measure, set off by a rule at its
+     start edge, under the button and its note. */
+  .build-start {
+    max-width: var(--measure);
+    margin: calc(-1 * var(--space-2)) 0 var(--space-5);
+    padding-left: var(--space-4);
+    border-left: 3px solid var(--color-rule);
+  }
+
+  .build-start__label {
+    margin: 0 0 var(--space-2);
+    font-weight: 600;
+  }
+
+  .build-start__steps {
+    margin: 0;
+    padding-left: var(--space-5);
+  }
+
+  .build-start__steps li + li {
+    margin-top: var(--space-2);
   }
 
   .build-figure :global(img) {

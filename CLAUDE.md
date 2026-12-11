@@ -189,8 +189,16 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   with a link to /scenes/; then "Featured builds" (PairAudit, LociVision with the spatial reading,
   CS-UDT; their links come from the /try/ hub's data), then Research (the contexts, Ongoing and
   Experiments in one grid, D74, and the Research overview link), then Recent. No island: the
-  scenes stay the plain script of D68. /scenes/ holds the eleven scenes under that heading and the
-  positioning line: the seven on learners, hands (the puppet and Hands as Narrators, D89), a city
+  scenes stay the plain script of D68. Since D113 a line over the tiles says what happens; "Skip
+  drawing" ends a drawing without answering; the first drawing starts once a fifth of it, or 60
+  px of it, is in the window. Three scenes ask first: a guess in Hands as Narrators and on the
+  classroom tablet, made with "Check my guess" or Enter and never by moving through the options
+  (Hands as Narrators then shows all five counts with the guess marked), and a sorting in the
+  staff room; the judging scenes put the visitor's share beside the study's. Each scene ends with
+  "Next scene" (the focus stays in the window), a done step ticks its tile (icon and "Step done"),
+  the address follows the open scene (replaceState, `#sk-<id>`), and every line a step can show
+  holds its room from the start (`tests/e2e/scenes.spec.ts`). /scenes/ holds the eleven scenes
+  under that heading and the positioning line: the seven on learners, hands (the puppet and Hands as Narrators, D89), a city
   and a home (LociVision's garage shelf, D94) and then the four teacher scenes (D73, D75, D76),
   each with one hands-on step (the home's has two) and, when it comes from a paper, that paper's
   reference with, where facts.md §6 has one, its DOI link; `/#sk-<id>` opens a scene on the home
@@ -201,10 +209,12 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   learner and teacher studies (D66, under their original title "Modeling learners and teachers")
   and "How to read this site", the explainer of the solid and dotted marks (`#how-to-read`). Old
   links to the home page's sections go on to their new pages (a small script at the end of the
-  home page). /try/ is the "Try it" hub: every demo with its time, data and what leaves the
-  browser. The footer carries the annotation legend (D30), the public email address (D70) and a
-  link to the Daily notes. In Recent, the cards after the three news items start with Daily notes,
-  which links to /notes/ and shows the newest note: a note in pairs by its opening pair, in
+  home page). /try/ is the "Try it" hub: every demo with its time (measured, D113), data and what
+  leaves the browser, the first load of the two demos on the Worker, a "New here?" line, and one
+  line that leads to /ask (not a card, D111). The footer carries the annotation legend (D30), the
+  public email address (D70), a link to the Daily notes and, beside it, one to the "Try it" hub;
+  at 320 px its links take two rows. In Recent, the cards after the three news items start with
+  Daily notes, which links to /notes/ and shows the newest note: a note in pairs by its opening pair, in
   Chinese and in English (D99); a note of items by each item, one with a bold lead by its lead
   alone (D71).
 - The header (D111): the name, six tabs (Research, Builds, Publications, Teaching, Writing,
@@ -277,8 +287,15 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   figure series, drawn by `PairAuditFigure.astro` from `src/data/pair-audit-figures.ts`. The
   sandbox's fifth tab draws the same data from a JSON copy in its page (`id="pa-fig-data"`);
   `tests/unit/pair-audit-figures.test.ts` checks every number against facts.md and the copy
-  against the data, so a change goes into both. /scenes/ carries all eleven sketch scenes and
-  may go over the LCP budget (D76: Jimmy accepted a slower page for them); the home page carries
+  against the data, so a change goes into both. Since D113 the sandbox opens with "Start Lab 1",
+  each lab with "What you do / What to look for"; Lab 1 answers each verdict; Lab 4's GROUNDED
+  means shared key words only, with SAME WORDS, CHECK for a number or negation the notes lack;
+  each tab has an address (`#lab-1`…`#lab-4`, `#figures`, `?lang=zh`).
+  The CS-UDT demo (`public/demos/csudt/`, D113) loads MapLibre GL JS and qrcode.js from its own
+  `vendor/` folder; only the map's tiles come from tile.openstreetmap.org. Its two pages share the
+  visitor's reports in one browser through localStorage (`csudt`), with no server: the dashboard
+  counts them and writes back confirmations and points (`tests/e2e/csudt.spec.ts`). /scenes/
+  carries all eleven sketch scenes and may go over the LCP budget (D76: Jimmy accepted a slower page for them); the home page carries
   them too, switching in place (D111).
 - Backgrounds (D80, D84): Plain, Sea life and Memory pieces. The head script (BaseHead) picks one
   before first paint: the visitor's stored choice, else one at random for the visit; Plain under
@@ -387,9 +404,11 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   Worker, set by Jimmy himself in the Cloudflare dashboard. Never ask for it, and never place a
   real key in `.dev.vars`, the repository, logs, or chat. Worker development in sessions uses STUB
   mode.
-- Static modes, always available: **/ask** = the reviewed Q&A library plus in-browser fuzzy search
-  (MiniSearch) and "not covered on this site → email"; **/life** = sample people plus "use your own
-  AI" (the visitor runs a prompt in their own assistant and pastes JSON back; everything is
+- Static modes, always available: **/ask** (live since D113) = the `ready` answers of
+  `content/qa-library.yaml` (drafted from facts.md; Jimmy's read is pending, so never call them
+  reviewed) plus in-browser search (MiniSearch: the stored question first, then the titles of the
+  site's pages, then "not covered on this site → email"); nothing typed is sent or stored;
+  **/life** = sample people plus "use your own AI" (the visitor runs a prompt in their own assistant and pastes JSON back; everything is
   computed in the browser).
 - Live modes (S8) appear only when `PUBLIC_API_URL` is set and the Worker answers. On any failure
   (no URL, CORS, Turnstile, rate limit, exhausted credits, 4xx/5xx, timeout), fall back to the

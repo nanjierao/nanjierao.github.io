@@ -83,6 +83,13 @@ export const SITE_CREDITS: Credit[] = [
     use: 'Reads the YouTube feed during the build.',
   },
   {
+    name: 'MiniSearch',
+    pkg: 'minisearch',
+    license: 'MIT',
+    url: 'https://github.com/lucaong/minisearch',
+    use: 'In-browser search on Ask (bundled into that page’s own script).',
+  },
+  {
     name: 'sharp',
     pkg: 'sharp',
     license: 'Apache-2.0',
@@ -158,13 +165,13 @@ export const TOOL_CREDITS: Credit[] = [
   },
 ];
 
-/** Loaded by the self-contained CS-UDT demo files in public/demos/csudt/. */
+/** Loaded by the self-contained CS-UDT demo files in public/demos/csudt/ (copies in its vendor/, D113). */
 export const DEMO_CREDITS: Credit[] = [
   {
     name: 'MapLibre GL JS 3.6.2',
     license: 'BSD-3-Clause',
     url: 'https://maplibre.org/',
-    use: 'Map in the planner dashboard (loaded from unpkg.com).',
+    use: 'Map in the planner dashboard (a copy served from this site).',
   },
   {
     name: 'OpenStreetMap tiles',
@@ -176,6 +183,6 @@ export const DEMO_CREDITS: Credit[] = [
     name: 'QRCode.js 1.0.0',
     license: 'MIT',
     url: 'https://github.com/davidshimjs/qrcodejs',
-    use: 'Offline QR relay in the citizen client (loaded from cdnjs).',
+    use: 'Offline QR relay in the citizen client (a copy served from this site).',
   },
 ];

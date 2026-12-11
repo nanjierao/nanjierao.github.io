@@ -160,6 +160,11 @@ export const buildSchema = <T extends z.ZodType>(image: ImageValidator<T>) =>
         href: z.string().regex(/^(?:https:\/\/[a-z0-9.-]+(?:\/\S*)?|\/demos\/[a-z0-9-]+\/)$/),
         label: z.string().min(1).optional(),
         note: z.string().min(1),
+        /**
+         * Dec 11, 2026 (Jimmy: "把第一次交互提前 - 这个也需要更多的引导"): a newcomer's first steps
+         * in the demo, in plain words, shown as a numbered list under the button.
+         */
+        start: z.array(z.string().min(1)).min(2).max(4).optional(),
       })
       .optional(),
     /**

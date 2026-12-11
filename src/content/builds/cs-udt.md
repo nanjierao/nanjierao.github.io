@@ -17,8 +17,11 @@ tags: [LLM pipeline, digital twin, crowdsensing, web]
 # and post with Claude on a server (Jimmy, Nov 29, 2026; facts.md §5.3). The copy on this site
 # has no server and uses keyword rules only, as the Pipeline line says.
 areas: [ai, web]
-links:
-  - { label: Open the demo, href: /demos/csudt/ }
+# The demo on this site (Dec 11, 2026): the explainer, with its three steps and the two demo pages,
+# as the page's "Try it", like the other builds' demos.
+live:
+  href: /demos/csudt/
+  note: 'Opens the demo on this site: a planner dashboard that replays a simulated storm, and a citizen client where you file a report that the dashboard in the same browser counts. All community content is synthetic, and your reports stay in your browser.'
 themes: [civic-digital-twins]
 # D111: the paper is facts.md §6 [10] (§5.3: the prototype is part of it).
 papers: [dtrue-2026-csudt-framework]
@@ -26,5 +29,5 @@ papers: [dtrue-2026-csudt-framework]
 # facts.md has nothing to quote for them, so the passport leaves them out.
 facts: ['5.3', '7']
 # Coauthored (D46): authors as the DTRUE 2026 certificate gives them (facts.md §6 [10]).
-# TODO(jimmy): screenshots of the demo (facts.md §7 media); S4 adds the explainer and preview image.
+# TODO(jimmy): screenshots of the demo (facts.md §7 media) for a preview image.
 ---

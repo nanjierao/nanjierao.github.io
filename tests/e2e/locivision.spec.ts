@@ -119,11 +119,26 @@ test.describe('the LociVision build page (D92)', () => {
     // D101: one entry, the public demo on the Worker, in plain words from Jimmy's messages of
     // Dec 4, 2026 (facts.md §7): a made-up household and floor plan, with some real photos. D104:
     // LociVision's own path there, with the photo reading and no spatial reading.
-    const tryIt = page.getByRole('link', { name: 'Try it' });
+    // The footer links the hub as "Try it" too (Dec 11, 2026): the page's own is in main.
+    const tryIt = page.locator('main').getByRole('link', { name: 'Try it', exact: true });
     await expect(tryIt).toHaveAttribute('href', LIVE);
+    // Dec 11, 2026: what the first load costs, before the click (measured that day; facts.md §7).
     await expect(tryIt).toHaveAccessibleDescription(
-      'Opens the public demo: a made-up household and floor plan, preloaded with sample pictures (four real photos of everyday spaces and six illustrations) and records that Claude made in advance, ready to browse. Send a photo of your own and Claude reads it through a Cloudflare Worker: up to 10 per hour per IP address. In English and Chinese.',
+      'Opens the public demo: a made-up household and floor plan, preloaded with sample photos and records that Claude made in advance, ready to browse. The first visit downloads about 17 MB (Python running in your browser) and takes about 10 to 25 seconds on home broadband; later visits about 9 seconds. Send a photo of your own and Claude reads it through a Cloudflare Worker: up to 10 per hour per IP address. In English and Chinese.',
     );
+    // A newcomer's first steps, right under the button and its note (Jimmy, Dec 11, 2026).
+    const start = page.getByRole('list', { name: 'First time? Start here:' });
+    await expect(start.locator('li')).toHaveText([
+      'Wait for the first load: about 17 MB, 10 to 25 seconds on home broadband.',
+      'On the Ground floor, open the pin “Garage metal shelf”, the one with a photo layer, and switch to “Z-Stack”: its photo and its notes by date, newest first.',
+      'Open “To review”, choose “Resume” on one of Claude’s proposals, keep the rows you want and press “Save”. The counts and the search change with it.',
+    ]);
+    expect(
+      await page.evaluate(() => {
+        const demo = document.querySelector('#build-try-it')!;
+        return demo.nextElementSibling?.classList.contains('build-start');
+      }),
+    ).toBe(true);
     // D111: the passport has the question (facts.md §5.8), the year Jimmy gave on Dec 1, 2026
     // (§7) and the status; its Demo and Code lead to the two buttons, so the Worker and the AWS
     // repository stay linked once.
@@ -153,10 +168,10 @@ test.describe('the LociVision build page (D92)', () => {
     ]);
     await expect(rows.locator('dd')).toHaveText([
       'Claude Code',
-      'FastAPI and React. In the public demo, the FastAPI and SQLite backend runs in your browser via Pyodide; only the live photo readings stream through a Cloudflare Worker',
-      'claude-sonnet-5-5, for the live photo readings and for the sample records made in advance',
-      'The household and its floor plan are made up. Its sample pictures are four real photos of everyday spaces, with their metadata removed, and six illustrations or placeholders; its records, in Chinese and English, are real model output made in advance. Photo readings are limited to 10 per hour per IP address, a limit shared with the spatial reading\'s demo; past the limit, or if you choose "Not now" instead of sending a photo, the demo shows a sample result. It follows your browser\'s language: Chinese, or else English',
-      "Before your first photo, the demo asks once whether to send it. A photo you send goes through the Cloudflare Worker to Claude's API. The Worker and its store (Cloudflare KV) keep no photos and no readings, only a hashed count per IP address for the hourly limit, which expires after an hour. Anthropic then handles the photos under its API terms: it does not train its models on them, and by default it deletes them within 30 days",
+      'FastAPI and React. In the public demo, the FastAPI and SQLite backend runs in your browser via Pyodide; only a photo you choose to send goes through a Cloudflare Worker to Claude, and its reading comes back in one piece, not streamed',
+      'claude-sonnet-5-5, for the live photo readings and for the sample photo records made in advance. The sample notes import made in advance names claude-opus-5-5 in its own header',
+      'The household and its floor plan are made up. Its ten sample pictures are four real photos of everyday spaces, with their metadata removed, and six images made from three of them: three with the 4 × 4 grid drawn on and three thumbnails. Its records, in Chinese and English, are real model output made in advance. Photo readings are limited to 10 per hour per IP address, a limit shared with the spatial reading\'s demo; past the limit, or if you choose "Not now" instead of sending a photo, the demo shows a sample result. It follows your browser\'s language: Chinese, or else English',
+      "Before a photo is sent, the demo asks whether to send it; once you agree, it does not ask again in that tab. A photo you send goes through the Cloudflare Worker to Claude's API. The Worker and its store (Cloudflare KV) keep no photos and no readings, only a hashed count per IP address for the hourly limit, which expires after an hour. Anthropic then handles the photos under its API terms: it does not train its models on them, and by default it deletes them within 30 days",
     ]);
     // Nothing of the retired static demo: no link to this site's old address, no word of it.
     await expect(page.locator('a[href^="/demos/"]')).toHaveCount(0);
@@ -248,7 +263,7 @@ test.describe('the LociVision build page (D92)', () => {
     const demo = compare.locator('tbody td:nth-child(2)');
     // The real photos are never called made up (D101).
     await expect(demo.nth(6)).toHaveText(
-      'A made-up household and floor plan; four of its ten sample pictures are real photos, with their metadata removed',
+      'A made-up household and floor plan; four of its ten sample pictures are real photos, with their metadata removed, and the other six are made from three of them',
     );
     // The tests table moved with the spatial reading; the row points at it.
     await expect(demo.nth(7).getByRole('link')).toHaveAttribute(
@@ -342,13 +357,18 @@ test.describe("the spatial reading's build page (D104)", () => {
       'href',
       '/builds/locivision/',
     );
+    // Dec 11, 2026 (Jimmy: "应该tldr说人话先，再加上那些专业注脚"): the subtitle is the plain TL;DR,
+    // and the specialist words open the text.
     await expect(page.locator('.lede')).toHaveText(
-      'A controlled reading of one photo of a room. Claude sets it beside classical Chinese texts on the home (feng shui) and beside environmental-psychology and HCI research, and cites only a checked knowledge base.',
+      'Claude looks at a room photo and writes cards about parts of it. Each puts classical Chinese texts on the home (feng shui) beside present-day research; none tells fortunes. Open a sample reading or send your own photo.',
     );
-    const tryIt = page.getByRole('link', { name: 'Try it' });
+    await expect(page.locator('main .prose > p').first()).toContainText(
+      'In more detail: the spatial reading is a controlled reading of one photo of a room, which cites only a checked knowledge base.',
+    );
+    const tryIt = page.locator('main').getByRole('link', { name: 'Try it', exact: true });
     await expect(tryIt).toHaveAttribute('href', FENGSHUI);
     await expect(tryIt).toHaveAccessibleDescription(
-      'Opens the spatial reading on its own page of the public demo: a sample photo and a reading that Claude made in advance, ready to read. Send a photo of your own room for a live reading through a Cloudflare Worker, within the limit it shares with LociVision: 10 per hour per IP address. In English and Chinese.',
+      'Opens the spatial reading on its own page of the public demo: a sample photo and a reading that Claude made in advance, ready to read. The first visit downloads about 17 MB (Python running in your browser) and takes about 10 to 25 seconds on home broadband; later visits about 9 seconds. Send a photo of your own room for a live reading through a Cloudflare Worker, within the limit it shares with LociVision: 10 per hour per IP address. In English and Chinese.',
     );
     await expect(page.locator('.build-demo a')).toHaveText(['Try it']);
     await expect(page.locator('.build-demo a').first()).toHaveClass(/button--primary/);
@@ -364,6 +384,13 @@ test.describe("the spatial reading's build page (D104)", () => {
     await expect(rows.locator('dd').nth(2)).toContainText(
       'the reading makes no predictions about luck, wealth, health or fate',
     );
+    // The second sample photo has no reading made in advance (observed Dec 11, 2026).
+    await expect(rows.locator('dd').nth(2)).not.toContainText(/switch sample photos/i);
+    await expect(rows.locator('dd').nth(2)).toContainText(
+      'A second sample photo has no reading made in advance: reading it, like reading a photo of your own room, is a live send.',
+    );
+    // No first steps on this page: the plain summary at its top is the way in.
+    await expect(page.locator('.build-start')).toHaveCount(0);
     const intro = page.locator('main .prose > p').first();
     await expect(intro).toContainText(
       'the two demos run on the same code and the same Cloudflare Worker, and share its hourly limit',
