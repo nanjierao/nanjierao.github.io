@@ -1,7 +1,13 @@
 ---
 // Builds × what each involved: a table with one row per build and a dot per area. Column
 // headers are turned on their side so the table fits a phone. Every cell says yes or no in
-// text for screen readers; the dot is decoration.
+// text for screen readers; the dot is decoration. Dec 11, 2026: the headers lie flat only when
+// the table's own frame has room for them beside a readable name column (a container query, not
+// the window's width: at 768 to 900 px the names had shrunk to 26 px), and the name column never
+// gets narrower than 7.5rem. At ordinary text sizes the area columns give way instead (about
+// 22 px each in a 320 px window), so the table fits its frame at every width from 320 to
+// 1440 px. With larger text (the browser's text size at 200%) the frame can be too narrow; the
+// table then scrolls inside it, and the frame takes focus so the keyboard can scroll it too.
 import { BUILD_AREAS, BUILD_AREA_LABELS } from '../../content/schemas.ts';
 import type { Build } from '../../lib/content.ts';
 
@@ -12,7 +18,8 @@ interface Props {
 const { builds } = Astro.props;
 ---
 
-<div class="matrix-wrap">
+{/* eslint-disable-next-line astro/jsx-a11y/no-noninteractive-tabindex -- a table that scrolls sideways must be reachable by keyboard (axe: scrollable-region-focusable), as in StudyCard.astro */}
+<div class="matrix-wrap" role="region" aria-label="Table: what each build involved" tabindex="0">
   <table class="matrix">
     <caption class="visually-hidden">What each build involved</caption>
     <thead>
@@ -56,6 +63,7 @@ const { builds } = Astro.props;
     position: relative;
     max-width: 100%;
     overflow-x: auto;
+    container-type: inline-size;
   }
 
   .matrix {
@@ -77,7 +85,7 @@ const { builds } = Astro.props;
   }
 
   .matrix__area {
-    width: 2.25rem;
+    width: 2rem;
     padding: 0 0 var(--space-2);
     vertical-align: bottom;
     border-bottom: 2px solid var(--color-text-muted);
@@ -98,7 +106,8 @@ const { builds } = Astro.props;
     line-height: 1.2;
   }
 
-  @media (min-width: 48rem) {
+  /* Six flat headers of 7rem leave the names at least 8rem (6 × 7 + 8 = 50). */
+  @container (min-width: 50rem) {
     .matrix__area {
       width: 7rem;
     }
@@ -111,6 +120,7 @@ const { builds } = Astro.props;
   }
 
   .matrix__build {
+    min-width: 7.5rem;
     padding: var(--space-2) var(--space-3) var(--space-2) 0;
     text-align: left;
     font-weight: 400;

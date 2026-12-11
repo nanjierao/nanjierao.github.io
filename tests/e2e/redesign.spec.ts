@@ -198,12 +198,31 @@ test.describe('the "Try it" hub (D109, brief 09)', () => {
       'CS-UDT flood digital twin',
       'Eleven sketch scenes',
     ]);
-    for (const card of await cards.all()) {
-      await expect(card.locator('dt')).toHaveText(['Time', 'Data', 'Leaves your browser']);
-      await expect(card.locator('dd').nth(2)).toHaveText(/^Nothing/);
+    // Dec 11, 2026: the two demos on the Worker say what their first load costs.
+    const facts = ['Time', 'Data', 'Leaves your browser'];
+    const withLoad = ['Time', 'First load', 'Data', 'Leaves your browser'];
+    for (const [index, card] of (await cards.all()).entries()) {
+      await expect(card.locator('dt')).toHaveText([1, 2].includes(index) ? withLoad : facts);
+      await expect(card.locator('dd').last()).toHaveText(/^Nothing/);
       await expect(card.getByRole('link', { name: /^Try it \(/ })).toHaveCount(1);
       await expect(card.getByRole('link', { name: /^How it was built \(/ })).toHaveCount(1);
     }
+    await expect(cards.nth(1).locator('dd').nth(1)).toHaveText(
+      'About 17 MB the first time (Python running in your browser): about 10 to 25 seconds on home broadband, about 9 seconds on later visits',
+    );
+    // A newcomer is told where to start: two links, to the demos that take least.
+    const start = page.locator('.try-start');
+    await expect(start).toHaveText(
+      'New here? Start with the sketch scenes: about a minute each, with nothing to wait for or send. Then try PairAudit’s Lab 1, about two minutes.',
+    );
+    await expect(start.getByRole('link', { name: 'sketch scenes' })).toHaveAttribute(
+      'href',
+      '/scenes/',
+    );
+    await expect(start.getByRole('link', { name: 'PairAudit’s Lab 1' })).toHaveAttribute(
+      'href',
+      '/demos/pair-audit/',
+    );
     // No empty cards: the portals still being built are one line under the cards.
     await expect(page.locator('.try-later')).toHaveText(/^Still being built, so not here yet: Ask/);
     // Every link on this site answers; the Worker's demos are on their own site.
@@ -220,6 +239,28 @@ test.describe('the "Try it" hub (D109, brief 09)', () => {
       'https://locivision-demo.raon-3fc.workers.dev/demos/locivision/',
       'https://locivision-demo.raon-3fc.workers.dev/demos/fengshui/',
     ]);
+  });
+
+  test('lines up the buttons of each row of cards at their foot (1280 px)', async ({ page }) => {
+    await isolate(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/try/');
+    const tops = await page
+      .locator('.try-card .button--primary')
+      .evaluateAll((buttons) => buttons.map((b) => Math.round(b.getBoundingClientRect().top)));
+    // Two rows: three cards, then two.
+    expect(tops).toHaveLength(5);
+    expect(new Set(tops.slice(0, 3)).size, `first row: ${tops.slice(0, 3)}`).toBe(1);
+    expect(new Set(tops.slice(3)).size, `second row: ${tops.slice(3)}`).toBe(1);
+    // The line on where a demo runs sits above its button, not under it.
+    for (const card of await page.locator('.try-card:has(.try-card__where)').all())
+      expect(
+        await card.evaluate(
+          (el) =>
+            el.querySelector('.try-card__where')!.getBoundingClientRect().bottom <=
+            el.querySelector('.try-card__actions')!.getBoundingClientRect().top,
+        ),
+      ).toBe(true);
   });
 
   test('ships no JavaScript of its own and fits a phone', async ({ page }) => {

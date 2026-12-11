@@ -2,16 +2,16 @@
 title: LociVision
 when: '2026'
 order: 2
-# D111: the page's words were last revised then (D102).
-updated: '2026-12-04'
+# D111: the page's words were last revised then (D102; the demo wave of Dec 11, 2026).
+updated: '2026-12-11'
 summary: LociVision is a home memory for where things are. Pins on a floor plan keep dated photo layers; Claude reads each photo and proposes what is there, and nothing is saved until the owner confirms.
 datasheet:
   - { label: Built with, value: 'Claude Code' }
-  - { label: Stack, value: 'FastAPI and React. In the public demo, the FastAPI and SQLite backend runs in your browser via Pyodide; only the live photo readings stream through a Cloudflare Worker' }
-  - { label: Model, value: 'claude-sonnet-5-5, for the live photo readings and for the sample records made in advance' }
+  - { label: Stack, value: 'FastAPI and React. In the public demo, the FastAPI and SQLite backend runs in your browser via Pyodide; only a photo you choose to send goes through a Cloudflare Worker to Claude, and its reading comes back in one piece, not streamed' }
+  - { label: Model, value: 'claude-sonnet-5-5, for the live photo readings and for the sample photo records made in advance. The sample notes import made in advance names claude-opus-5-5 in its own header' }
   - { label: Status, value: 'System built; no user study yet' }
-  - { label: Demo, value: 'The household and its floor plan are made up. Its sample pictures are four real photos of everyday spaces, with their metadata removed, and six illustrations or placeholders; its records, in Chinese and English, are real model output made in advance. Photo readings are limited to 10 per hour per IP address, a limit shared with the spatial reading''s demo; past the limit, or if you choose "Not now" instead of sending a photo, the demo shows a sample result. It follows your browser''s language: Chinese, or else English' }
-  - { label: Privacy, value: 'Before your first photo, the demo asks once whether to send it. A photo you send goes through the Cloudflare Worker to Claude''s API. The Worker and its store (Cloudflare KV) keep no photos and no readings, only a hashed count per IP address for the hourly limit, which expires after an hour. Anthropic then handles the photos under its API terms: it does not train its models on them, and by default it deletes them within 30 days' }
+  - { label: Demo, value: 'The household and its floor plan are made up. Its ten sample pictures are four real photos of everyday spaces, with their metadata removed, and six images made from three of them: three with the 4 × 4 grid drawn on and three thumbnails. Its records, in Chinese and English, are real model output made in advance. Photo readings are limited to 10 per hour per IP address, a limit shared with the spatial reading''s demo; past the limit, or if you choose "Not now" instead of sending a photo, the demo shows a sample result. It follows your browser''s language: Chinese, or else English' }
+  - { label: Privacy, value: 'Before a photo is sent, the demo asks whether to send it; once you agree, it does not ask again in that tab. A photo you send goes through the Cloudflare Worker to Claude''s API. The Worker and its store (Cloudflare KV) keep no photos and no readings, only a hashed count per IP address for the hourly limit, which expires after an hour. Anthropic then handles the photos under its API terms: it does not train its models on them, and by default it deletes them within 30 days' }
 tags: [vision LLM, home inventory, Pyodide, web, Amazon Bedrock]
 # The marks (D61, D93, Jimmy's choice): AI (Claude reads each photo), web, and sensing and
 # tracking (pins on the floor plan, Set-of-Mark grid localization, and what is stacked on what).
@@ -21,10 +21,18 @@ areas: [ai, sensing, web]
 # (/builds/fengshui-hci/). The static build this site served (D92) is retired; /demos/locivision/
 # only redirects here. The words follow his messages of Dec 4: the household and its floor plan
 # are made up; some of the sample pictures are real photos, so the page does not say they are all
-# made up. This repository holds none of them.
+# made up. This repository holds none of them. Dec 11, 2026 (Jimmy: "改掉对不上的说明"; facts.md §7,
+# "Observed in the public demo"): the six other pictures are images made from three of the photos,
+# not illustrations; the note says what the first load costs; and the first steps guide a visitor
+# with no context to the one pin with a photo layer and to a proposal to save ("把第一次交互提前 -
+# 这个也需要更多的引导"). The steps name only what the demo shows on screen.
 live:
   href: https://locivision-demo.raon-3fc.workers.dev/demos/locivision/
-  note: 'Opens the public demo: a made-up household and floor plan, preloaded with sample pictures (four real photos of everyday spaces and six illustrations) and records that Claude made in advance, ready to browse. Send a photo of your own and Claude reads it through a Cloudflare Worker: up to 10 per hour per IP address. In English and Chinese.'
+  note: 'Opens the public demo: a made-up household and floor plan, preloaded with sample photos and records that Claude made in advance, ready to browse. The first visit downloads about 17 MB (Python running in your browser) and takes about 10 to 25 seconds on home broadband; later visits about 9 seconds. Send a photo of your own and Claude reads it through a Cloudflare Worker: up to 10 per hour per IP address. In English and Chinese.'
+  start:
+    - 'Wait for the first load: about 17 MB, 10 to 25 seconds on home broadband.'
+    - 'On the Ground floor, open the pin “Garage metal shelf”, the one with a photo layer, and switch to “Z-Stack”: its photo and its notes by date, newest first.'
+    - 'Open “To review”, choose “Resume” on one of Claude’s proposals, keep the rows you want and press “Save”. The counts and the search change with it.'
 # D100 (Jimmy, Dec 3, 2026; facts.md §7): his public repository of the AWS backend, linked beside
 # the demo, with one sentence from his words. The app's main source stays private and is never
 # linked or named here.
@@ -78,7 +86,7 @@ A separate public repository, linked above, ports the photo reading to Amazon Be
 <tr><th scope="row">Personal data</th><td>Prompt rules, the request lock and the hourly limit</td><td>Bedrock Guardrails anonymize or block personal data (PII); an intervention stops the request with HTTP 422</td></tr>
 <tr><th scope="row">What it keeps and measures</th><td>Only hashed counts for the hourly limit; no photos and no readings</td><td>CloudWatch Logs (JSON records) and Metrics: latency, tokens, estimated cost, guardrail interventions, errors</td></tr>
 <tr><th scope="row">Search</th><td>Ask searches the household in your browser, by search and rules, not by a model</td><td>Qdrant top-K cosine search over sentence-transformers embeddings, with category filters</td></tr>
-<tr><th scope="row">Data</th><td>A made-up household and floor plan; four of its ten sample pictures are real photos, with their metadata removed</td><td>Synthetic fixtures only</td></tr>
+<tr><th scope="row">Data</th><td>A made-up household and floor plan; four of its ten sample pictures are real photos, with their metadata removed, and the other six are made from three of them</td><td>Synthetic fixtures only</td></tr>
 <tr><th scope="row">Spec and tests</th><td>The app's tests in GitHub Actions and the demo's on my machine, counted apart, in a table on <a href="/builds/fengshui-hci/#tests">the spatial reading's page</a></td><td>A Kiro spec (requirements in EARS form, a design, tasks); 12 tests, 10 offline and 2 that need live AWS</td></tr>
 </tbody>
 </table>

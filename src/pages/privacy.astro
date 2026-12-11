@@ -2,7 +2,10 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { PERSON } from '../data/site.ts';
 // Placeholder (S1). It describes what the site does today; S5–S8 extend it as the portals and
-// the optional live assistant arrive (SITE_PLAN §11).
+// the optional live assistant arrive (SITE_PLAN §11). Dec 11, 2026 (Jimmy: "改掉对不上的说明"):
+// "What third parties see" covers every demo the site links, as an audit of the demos observed
+// them that day (facts.md §7): CS-UDT with its libraries served from this site, the two demos on
+// the Worker, and the game on Google AI Studio.
 ---
 
 <BaseLayout
@@ -72,11 +75,33 @@ import { PERSON } from '../data/site.ts';
         it receives.
       </li>
       <li>
-        <strong>The CS-UDT demo</strong> loads map software (unpkg.com), map tiles (OpenStreetMap)
-        and a QR-code library (cdnjs.cloudflare.com). Its citizen client keeps your demo reports,
-        with any location you attach, in this browser’s localStorage, and a relay QR code you show
-        passes a report’s text and location to whoever scans it. The{' '}
-        <a href="/demos/csudt/">demo page</a> has the details.
+        <strong>The CS-UDT demo</strong> loads its map software and its QR-code library from this
+        site. Only the map’s tiles come from elsewhere: your browser asks OpenStreetMap
+        (tile.openstreetmap.org) for them, so OpenStreetMap sees that request. Nothing you enter
+        leaves your browser: the citizen client keeps your demo reports, with any location you
+        attach, in this browser’s localStorage, and a relay QR code you show passes a report’s text
+        and location only to whoever scans it. The <a href="/demos/csudt/">demo page</a> has the
+        details.
+      </li>
+      <li>
+        <strong>LociVision and the spatial reading</strong>, the two demos on my Cloudflare Worker
+        (locivision-demo.raon-3fc.workers.dev), run on that host, not on this site. Opening either
+        one downloads its files from there, about 17 MB the first time, so Cloudflare sees those
+        requests. What you do in them stays in your browser, unless you choose to send a photo:
+        after a notice, the photo goes through the Worker to Claude’s API. The Worker keeps no
+        photos and no readings, only a hashed count per IP address for its hourly limit, which
+        expires after an hour. Each build page, <a href="/builds/locivision/">LociVision</a> and{' '}
+        <a href="/builds/fengshui-hci/">the spatial reading</a>, says more.
+      </li>
+      <li>
+        <strong>Lucky’s Purple Adventure</strong>, a game I built, runs on Google AI Studio’s
+        hosting (lucky-s-purple-adventure.ai.studio), not on this site. Its host and Google Fonts
+        see your address when it loads, and its host sets a cookie of its own, GAESA, which lasts 30
+        days. While its story voice is on, the game sends the text of each line to its own server to
+        be spoken; it keeps the spoken lines in your browser, so a line it has already spoken there
+        is not sent again. The voice is on each time the game opens, even if you turned it off in
+        its parent controls on an earlier visit. Its{' '}
+        <a href="/builds/lucky-purple-adventure/">build page</a> has more.
       </li>
     </ul>
 

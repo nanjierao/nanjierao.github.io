@@ -143,6 +143,116 @@ describe('LociVision and its spatial reading, on two build pages (D102, D104)', 
   });
 });
 
+describe('the two pages say what the demos do (Jimmy, Dec 11, 2026: "改掉对不上的说明")', () => {
+  type Front = {
+    summary: string;
+    datasheet: Array<{ label: string; value: string }>;
+    live: { href: string; note: string; start?: string[] };
+  };
+  const front = (slug: 'locivision' | 'fengshui-hci') => BOTH[slug].data as unknown as Front;
+  const row = (slug: 'locivision' | 'fengshui-hci', label: string) =>
+    front(slug).datasheet.find((item) => item.label === label)!.value;
+  /** Every word a visitor reads in the front matter: summary, datasheet, note, first steps. */
+  const shown = (slug: 'locivision' | 'fengshui-hci') => {
+    const { summary, datasheet, live } = front(slug);
+    return [summary, ...datasheet.map((item) => item.value), live.note, ...(live.start ?? [])];
+  };
+
+  it('show only numbers that facts.md §7 holds for LociVision, in the front matter too', () => {
+    for (const slug of ['locivision', 'fengshui-hci'] as const) {
+      const missing = shown(slug)
+        .flatMap((text) => [...text.matchAll(/\d+(?:[.,]\d+)*/g)].map(([number]) => number))
+        .filter((number) => !LOCI.includes(number));
+      expect(missing, slug).toEqual([]);
+    }
+  });
+
+  it('call the six other sample pictures what they are, as observed on Dec 11, 2026', () => {
+    for (const slug of ['locivision', 'fengshui-hci'] as const)
+      for (const text of [...shown(slug), BOTH[slug].text])
+        expect(text, slug).not.toMatch(/illustration|placeholder/i);
+    expect(row('locivision', 'Demo')).toContain(
+      'Its ten sample pictures are four real photos of everyday spaces, with their metadata removed, and six images made from three of them: three with the 4 × 4 grid drawn on and three thumbnails.',
+    );
+    expect(LOCIVISION.text).toContain(
+      'four of its ten sample pictures are real photos, with their metadata removed, and the other six are made from three of them',
+    );
+    expect(LOCI).toContain(
+      '10 JPEG pictures, 4 photos and 6 images made from 3 of them (3 with the 4 × 4 grid drawn on, 3 thumbnails)',
+    );
+    // Jimmy's own words of Dec 4 stay as the source, with the correction beside them.
+    expect(LOCI).toContain('6 张插画/占位图');
+    expect(LOCI).toContain(
+      "Observed in the served sample files on Dec 11, 2026; corrected on Jimmy's word to fix descriptions that did not match",
+    );
+  });
+
+  it('name the model each sample shows, and stream only the spatial reading', () => {
+    expect(row('locivision', 'Model')).toBe(
+      'claude-sonnet-5-5, for the live photo readings and for the sample photo records made in advance. The sample notes import made in advance names claude-opus-5-5 in its own header',
+    );
+    expect(LOCI).toContain(
+      'the notes-import proposal made in advance shows claude-opus-5-5 in its own header',
+    );
+    // The photo reading (/api/vision) answers in one piece; only /api/reading streams.
+    expect(row('locivision', 'Stack')).toContain(
+      'its reading comes back in one piece, not streamed',
+    );
+    expect(row('locivision', 'Stack')).not.toMatch(/stream through/);
+    expect(row('fengshui-hci', 'Stack')).toContain('only the live readings stream through');
+    expect(LOCI).toContain(
+      'The photo reading (/api/vision) answers in one piece, one JSON answer; only the spatial reading (/api/reading) streams.',
+    );
+  });
+
+  it('say what the first load costs, beside "Try it" (measured Dec 11, 2026)', () => {
+    for (const slug of ['locivision', 'fengshui-hci'] as const)
+      expect(front(slug).live.note, slug).toContain(
+        'The first visit downloads about 17 MB (Python running in your browser) and takes about 10 to 25 seconds on home broadband; later visits about 9 seconds.',
+      );
+  });
+
+  it('give LociVision a newcomer’s first steps, in the words the demo shows on screen', () => {
+    const steps = front('locivision').live.start!;
+    expect(steps).toHaveLength(3);
+    expect(steps[0]).toMatch(/^Wait for the first load: about 17 MB/);
+    expect(steps[1]).toContain('open the pin “Garage metal shelf”, the one with a photo layer');
+    expect(steps[1]).toContain('switch to “Z-Stack”');
+    expect(steps[2]).toMatch(/^Open “To review”, choose “Resume”.*press “Save”/);
+    // Each name on screen is one facts.md records as observed.
+    for (const name of ['"Garage metal shelf"', '"Z-Stack"', 'review (3)"', '"Resume"', '"Save"'])
+      expect(LOCI, name).toContain(name);
+    expect(front('fengshui-hci').live.start).toBeUndefined();
+  });
+
+  it('open the spatial reading in plain words, with the specialist words after', () => {
+    const summary = front('fengshui-hci').summary;
+    // Three short sentences: what the reading is, what each card holds, what a visitor does.
+    const sentences = summary.split(/(?<=\.) /);
+    expect(sentences).toHaveLength(3);
+    for (const sentence of sentences) expect(sentence.split(' ').length).toBeLessThanOrEqual(20);
+    expect(summary).toBe(
+      'Claude looks at a room photo and writes cards about parts of it. Each puts classical Chinese texts on the home (feng shui) beside present-day research; none tells fortunes. Open a sample reading or send your own photo.',
+    );
+    expect(summary).not.toMatch(/HCI|environmental|Wikisource|knowledge base|controlled|BM25/);
+    // The specialist words open the text.
+    expect(FENGSHUI.text).toMatch(
+      /^In more detail: the spatial reading is a controlled reading of one photo of a room, which cites only a checked knowledge base\./,
+    );
+  });
+
+  it('say the second sample photo has no reading made in advance', () => {
+    const demo = row('fengshui-hci', 'Demo');
+    expect(demo).not.toMatch(/switch sample photos/i);
+    expect(demo).toContain('one of the two readings Claude made of it in advance');
+    expect(demo).toContain(
+      'A second sample photo has no reading made in advance: reading it, like reading a photo of your own room, is a live send.',
+    );
+    expect(LOCI).toContain('The second sample photo has no reading made in advance');
+    expect(LOCI).toContain('two readings made in advance, both of the first sample photo');
+  });
+});
+
 // With LOCIVISION_FORBIDDEN_STRINGS set to a local copy of the private list of household strings
 // (one per line, "#" for comments; never committed here), both pages are scanned for them, as
 // tests/unit/locivision-demo.test.ts scans the old demo address. It reports the list's line
