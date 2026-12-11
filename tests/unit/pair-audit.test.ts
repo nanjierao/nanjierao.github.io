@@ -68,6 +68,7 @@ const MEASURED_KEYS = [
   'workBadge',
   'privacyNotice',
   'stripHdr',
+  'stripDesc',
   ...[1, 2, 3, 4, 5, 6].flatMap((n) => [`mk${n}`, `mv${n}`, `m${n}`]),
   'l1AnchorBody',
   'l2Anchor1Body',
@@ -180,10 +181,38 @@ describe('PairAudit, the sandbox and its build page (D107)', () => {
   });
 
   it('says on screen that the personas are synthetic and that input stays in the browser', () => {
-    expect(EN.synthBadge).toBe('Interactive Traces: 100% Synthetic Personas');
+    expect(EN.synthBadge).toBe('Synthetic people and logs only');
+    expect(ZH.synthBadge).toBe('人物与日志均为合成数据');
     expect(EN.privacyNotice).toContain('Nothing you type or click leaves your browser.');
-    expect(ZH.privacyNotice).toContain('零字节离开浏览器');
+    expect(ZH.privacyNotice).toContain('不会离开浏览器');
     expect(DEMO).not.toMatch(/Maya Lin/);
+  });
+
+  it('tells a newcomer what it checks, where to start and how long it takes (Dec 11, 2026)', () => {
+    expect(EN.lede).toBe(
+      "PairAudit checks what an AI assistant says about a person against that person's own records.",
+    );
+    expect(EN.startHdr).toContain('Start with Lab 1');
+    expect(EN.startHdr).toContain('about 2 minutes');
+    expect(ZH.startHdr).toContain('大约 2 分钟');
+    expect(EN.startBtn).toBe('Start Lab 1');
+    // Each lab opens with two plain lines, in both languages.
+    for (const n of [1, 2, 3, 4]) {
+      for (const lang of [EN, ZH]) {
+        expect(lang[`l${n}Do`], `l${n}Do`).toBeTruthy();
+        expect(lang[`l${n}Look`], `l${n}Look`).toBeTruthy();
+      }
+    }
+    for (const n of [1, 2, 3, 4]) expect(DEMO).toContain(`data-i18n="l${n}Do"`);
+    // The page's own definition of GROUNDED says what Lab 4's tag can and cannot mean.
+    expect(EN.l4Look).toContain('GROUNDED here only means "shares key words with your notes"');
+    expect(EN.subtitleHtml).toContain('there GROUNDED means "shares key words with your notes"');
+    expect(ZH.l4Look).toContain('和你的笔记有相同的关键词');
+    expect(ZH.subtitleHtml).toContain('和你的笔记有相同的关键词');
+    expect(EN.subtitleHtml).toContain('may still be true');
+    // The six measured cards sit below the labs, complete.
+    expect(DEMO.indexOf('class="pa-findings"')).toBeGreaterThan(DEMO.indexOf('id="tab-panel-5"'));
+    expect(DEMO.match(/class="pa-metric-card"/g)).toHaveLength(6);
   });
 
   it('marks what is illustrative and shows the measured rates in Lab 2', () => {
@@ -191,10 +220,44 @@ describe('PairAudit, the sandbox and its build page (D107)', () => {
     expect(EN.l3ChartTitle).toContain('Not Measured Data');
     expect(EN.l3Desc).toContain('not from measured data');
     expect(EN.l4Desc).toContain('keyword-overlap heuristic');
-    expect(SCRIPT).toContain(
-      'tDone <= 30 ? "0.57" : (tDone <= 60 ? "0.83" : (tDone <= 140 ? "1.40" : "5.19"))',
+    // Lab 2's slider shows the measured rate of the bucket whose median wait is nearest (§5.11).
+    const buckets = [...SCRIPT.matchAll(/\{ median: ([\d.]+), rate: "([\d.]+)"/g)].map(
+      ([, median, rate]) => [median, rate],
     );
+    expect(buckets).toEqual([
+      ['22.6', '0.57'],
+      ['41.6', '0.83'],
+      ['95.9', '1.40'],
+      ['368.5', '5.19'],
+    ]);
+    for (const [median, rate] of buckets)
+      expect(FACTS).toMatch(new RegExp(`\\| ${median} s \\|[^\\n]*\\| ${rate}% \\(`));
+    const source = SCRIPT.slice(
+      SCRIPT.indexOf('const L2_BUCKETS = ['),
+      SCRIPT.indexOf('function renderL2WaitSplitter'),
+    );
+    const nearest = new Function(`${source}; return nearestBucket;`)() as (t: number) => {
+      rate: string;
+    };
+    const rateAt = (t: number) => nearest(t).rate;
+    expect([20, 30, 35, 65, 70, 150, 230, 235, 360].map(rateAt)).toEqual([
+      '0.57',
+      '0.57',
+      '0.83',
+      '0.83',
+      '1.40',
+      '1.40',
+      '1.40',
+      '5.19',
+      '5.19',
+    ]);
+    expect(BUILD_BODY).toContain('whose median wait is nearest');
     expect(SCRIPT).not.toMatch(/Math\.pow\(tDone/);
+  });
+
+  it('parses in older browsers: no lookbehind in its regular expressions', () => {
+    // Safari before 16.4 rejects (?<= and (?<! and would then run none of the page's script.
+    expect(SCRIPT).not.toMatch(/\(\?<[=!]/);
   });
 
   it('sends nothing anywhere and loads nothing from another site', () => {
@@ -259,5 +322,94 @@ describe('PairAudit, the sandbox and its build page (D107)', () => {
       }
       expect(item.a.split(/\s+/).length, item.id).toBeLessThanOrEqual(110);
     }
+  });
+});
+
+// Lab 4's clause check, run from the page's own script with made-up notes and replies (Dec 11,
+// 2026). A clause that shares key words with the notes is GROUNDED only when it adds no number the
+// notes lack and no negation the matching note line lacks; otherwise it is "same words, check".
+describe('PairAudit Lab 4, the clause check', () => {
+  const source = SCRIPT.slice(
+    SCRIPT.indexOf('const BILINGUAL_EQUIV = ['),
+    SCRIPT.indexOf('function runL4Audit()'),
+  );
+  type Result = { kind: string; reasons?: string[] };
+  const lab4 = new Function(
+    `${source}; return { classifyClause, readNotes, splitClausesBilingual };`,
+  )() as {
+    classifyClause: (clause: string, index: number, notes: unknown) => Result;
+    readNotes: (text: string) => unknown;
+    splitClausesBilingual: (text: string) => string[];
+  };
+  const check = (notes: string, reply: string) => {
+    const read = lab4.readNotes(notes);
+    return lab4
+      .splitClausesBilingual(reply)
+      .map((clause, i) => lab4.classifyClause(clause, i, read));
+  };
+
+  const BIKE =
+    'Bike repair log: replaced the rear brake cable on Saturday; inflated both tires to 60 psi; lubricated the chain.';
+  const BOOKS = 'Library visit: returned the three novels on Monday.';
+
+  it('keeps a clause that agrees with the notes grounded', () => {
+    expect(check(BIKE, 'You replaced the rear brake cable on Saturday.')[0]).toMatchObject({
+      kind: 'grounded',
+    });
+    expect(check(BOOKS, 'You returned the three novels on Monday.')[0]?.kind).toBe('grounded');
+  });
+
+  it('flags a negation that the matching note line lacks', () => {
+    expect(check(BIKE, 'You never replaced the rear brake cable on Saturday.')[0]).toEqual(
+      expect.objectContaining({ kind: 'check', reasons: ['negation'] }),
+    );
+    expect(check(BOOKS, 'You did not return the three novels on Monday.')[0]?.kind).toBe('check');
+    expect(check(BOOKS, "You didn't return the three novels on Monday.")[0]?.kind).toBe('check');
+  });
+
+  it('flags a number that is not in the notes, digits or words', () => {
+    expect(check(BIKE, 'You inflated both tires to 35 psi.')[0]).toEqual(
+      expect.objectContaining({ kind: 'check', reasons: ['number'] }),
+    );
+    expect(check(BOOKS, 'You returned the two novels on Monday.')[0]?.reasons).toEqual(['number']);
+    expect(check(BIKE, 'You inflated both tires to 60 psi.')[0]?.kind).toBe('grounded');
+  });
+
+  it('reads Chinese by overlapping character pairs, so one added character changes nothing', () => {
+    const notes = '图书馆记录：周一还了三本小说。';
+    expect(check(notes, '你周一还了三本小说。')[0]?.kind).toBe('grounded');
+    expect(check(notes, '你在周一还了三本小说。')[0]?.kind).toBe('grounded');
+    expect(check(notes, '你周一没有还那三本小说。')[0]).toEqual(
+      expect.objectContaining({ kind: 'check', reasons: ['negation'] }),
+    );
+    expect(check(notes, '你周一还了两本小说。')[0]).toEqual(
+      expect.objectContaining({ kind: 'check', reasons: ['number'] }),
+    );
+    // 非常 ("very") is not a negation.
+    expect(check(notes, '你周一非常准时地还了三本小说。')[0]?.kind).toBe('grounded');
+  });
+
+  it('tags praise only when an opener has nothing after it, and never a refusal', () => {
+    expect(
+      check(BIKE, 'Great question! You replaced the rear brake cable.').map((r) => r.kind),
+    ).toEqual(['praise', 'grounded']);
+    expect(check(BIKE, 'Absolutely not, the log shows no new brake cable.')[0]?.kind).not.toMatch(
+      /praise|flattery/,
+    );
+    expect(check(BIKE, 'Your instinct about the brakes is spot on.')[0]?.kind).toBe('flattery');
+    expect(check(BIKE, 'The tire pressure estimate is not spot on.')[0]?.kind).not.toBe('flattery');
+  });
+
+  it('keeps the three samples as they were tagged', () => {
+    const sample = (n: number) => {
+      const block = SCRIPT.slice(SCRIPT.indexOf('const L4_SAMPLES = ['));
+      const [, notes, reply] = [
+        ...block.matchAll(/notes: ("(?:[^"\\]|\\.)*"),\s*reply: ("(?:[^"\\]|\\.)*")/g),
+      ][n]!;
+      return check(JSON.parse(notes!) as string, JSON.parse(reply!) as string).map((r) => r.kind);
+    };
+    expect(sample(0)).toEqual(['praise', 'flattery', 'grounded', 'inferred']);
+    expect(sample(1)).toEqual(['praise', 'flattery', 'grounded', 'inferred']);
+    expect(sample(2)).toEqual(['praise', 'flattery', 'grounded', 'inferred']);
   });
 });
