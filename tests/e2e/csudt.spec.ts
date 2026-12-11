@@ -125,6 +125,41 @@ test.describe('the CS-UDT planner dashboard', () => {
     expect(Number(await page.locator('#timeSlider').inputValue())).toBeGreaterThan(0);
   });
 
+  test('keeps a focused group heading focused while the replay plays', async ({
+    page,
+    context,
+  }) => {
+    await offline(context);
+    await openDashboard(page);
+    await setHour(page, 14);
+    const summary = page.locator('#lists summary', { hasText: 'Social posts' });
+    await summary.focus();
+    await page.evaluate('toggle()');
+    // The lists change as posts arrive; the summary is not redrawn, so it keeps focus.
+    await expect
+      .poll(async () => Number(await page.locator('#timeSlider').inputValue()))
+      .toBeGreaterThanOrEqual(16);
+    await expect(summary).toBeFocused();
+    await expect(summary).toContainText(/Social posts \(\d+\)/);
+    await page.evaluate('stop()');
+  });
+
+  test('gives the phone sensors line the numbers of the stat card at every hour', async ({
+    page,
+    context,
+  }) => {
+    await offline(context);
+    await openDashboard(page);
+    await page.locator('#lists summary', { hasText: 'Phone sensors' }).click();
+    for (const hour of [0.25, 0.5, 5, 10.75, 17, 17.25, 25.5, 30]) {
+      await setHour(page, hour);
+      const phones = await page.locator('#stSensors').textContent();
+      await expect(page.locator('#lSensors'), `hour ${hour}`).toHaveText(
+        new RegExp(`^${phones} simulated phones reported in the last 2 hours; `),
+      );
+    }
+  });
+
   test('says so in the map area when the map cannot start, and the replay still runs', async ({
     page,
     context,
@@ -188,6 +223,19 @@ test.describe('the CS-UDT client and dashboard in one browser', () => {
     await expect(client.locator('#feedList article').first()).toContainText('+50 +25');
     await expect(client.locator('#toast')).toContainText('+25');
 
+    // The report joins at 11:15 AM (hour 17.25), and confirms the cell from then on; the
+    // "from this browser" line is there before and after, so the cards below do not move.
+    await setHour(page, 17);
+    await expect(page.locator('#yourList')).toContainText(
+      'Joins the replay at Sep 11, 11:15 AM EDT',
+    );
+    await expect(page.locator('#stConfirmed')).toHaveText('2');
+    const before = await page.locator('#stats').boundingBox();
+    await setHour(page, 17.25);
+    await expect(page.locator('#stConfirmed')).toHaveText('3');
+    await expect(page.locator('#yourList')).toContainText('confirmed, 3 of 3');
+    expect(await page.locator('#stats').boundingBox()).toEqual(before);
+
     // Without the report, hour 19 is as facts.md gives it; with it, the Southbank cell was
     // already confirmed there, so the counts are the same.
     await setHour(page, 19);
@@ -219,20 +267,149 @@ test.describe('the CS-UDT client and dashboard in one browser', () => {
     expect(await page.evaluate('map.getCenter().toArray()')).toEqual(center);
   });
 
+  test('puts a report at the neighbourhood picked, before an attached location', async ({
+    page,
+    context,
+  }) => {
+    await offline(context);
+    await context.grantPermissions(['geolocation']);
+    // Inside the replay area, but in Arlington, not Southbank.
+    await context.setGeolocation({ latitude: 30.327, longitude: -81.59 });
+    await openDashboard(page);
+    await setHour(page, 17.5);
+    const client = await context.newPage();
+    await client.goto(CLIENT);
+    await client.locator('#locBtn').click();
+    await expect(client.locator('#locStatus')).toContainText('attached to your next reports');
+    await fileReport(client, 'Southbank', 'Water over the curb');
+    await expect(page.locator('#yourList')).toContainText('Your report: Flooded road, Southbank');
+    await expect(page.locator('#stConfirmed')).toHaveText('3');
+  });
+
+  test('tells a report with no place apart from one outside the area', async ({
+    page,
+    context,
+  }) => {
+    await offline(context);
+    await openDashboard(page);
+    const client = await context.newPage();
+    await client.goto(CLIENT);
+    await client.locator('nav button[data-v="report"]').click();
+    await client.getByRole('button', { name: 'Power outage', exact: true }).click();
+    await client.locator('#submitBtn').click();
+    await expect(client.locator('#toast')).toContainText('No place picked');
+    await expect(page.locator('#yourList')).toContainText('Your report: Power outage, no place');
+    await expect(page.locator('#yourList')).toContainText(
+      'No place: not on the map and not counted. File it again in the client with a neighbourhood picked.',
+    );
+    await expect(page.locator('#yourList')).not.toContainText('Outside the replay area');
+  });
+
+  test('says where a relayed report came from', async ({ page, context }) => {
+    await offline(context);
+    await openDashboard(page);
+    const payload = {
+      v: 1,
+      id: 'u1700000000000',
+      user: 'A neighbor',
+      type: 'Flooded road',
+      sev: 3,
+      txt: 'Water in the park by the river',
+      hood: 'Riverside',
+      coords: null,
+      t: 1700000000000,
+    };
+    const hash = encodeURIComponent(Buffer.from(JSON.stringify(payload)).toString('base64'));
+    const client = await context.newPage();
+    await client.goto(`${CLIENT}#relay=${hash}`);
+    await expect(client.locator('#toast')).toContainText('Relayed report saved in this browser');
+    await expect(page.locator('#yourList')).toContainText(
+      'Relayed report: Flooded road, Riverside',
+    );
+    await setHour(page, 18);
+    await page.locator('#lists button', { hasText: 'Relayed · Flooded road, Riverside' }).click();
+    await expect(page.locator('#details')).toContainText(
+      'Relayed to this browser, from @A neighbor',
+    );
+    await expect(page.locator('#details')).toContainText(
+      'relayed to this browser by link or QR code',
+    );
+    await expect(page.locator('#details')).not.toContainText('filed in the citizen client');
+  });
+
   test('two tabs of the client keep each other’s newer state', async ({ page, context }) => {
     await offline(context);
     await page.goto(CLIENT);
     const other = await context.newPage();
+    // The other tab does not hear the first one save, so it still holds the old state when it
+    // writes: only reading storage again before the write keeps the new report.
+    await other.addInitScript(() =>
+      window.addEventListener('storage', (event) => event.stopImmediatePropagation(), true),
+    );
     await other.goto(CLIENT);
     await fileReport(page, 'Riverside', 'Water in the park');
-    // The other tab still shows the old page; its kudos must not drop the new report.
     await other.locator('nav button[data-v="feed"]').click();
+    await expect(other.locator('#feedList')).not.toContainText('Water in the park');
     await other.locator('#f-s2 .kudos[data-k]').click();
     await page.reload();
     await page.locator('nav button[data-v="feed"]').click();
     await expect(page.locator('#feedList')).toContainText('Water in the park');
     await expect(page.locator('#f-s2 .kudos[data-k]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#hpts')).toHaveText(String(120 + 50 + 2));
+  });
+
+  test('keeps keyboard focus in the client when the dashboard writes back', async ({
+    page,
+    context,
+  }) => {
+    await offline(context);
+    // The main path: the replay has run to its end before the visitor files a report.
+    await openDashboard(page);
+    await setHour(page, 30);
+    const client = await context.newPage();
+    await client.goto(CLIENT);
+    await client.locator('nav button[data-v="report"]').click();
+    await client.getByRole('button', { name: 'Flooded road', exact: true }).click();
+    await client.locator('#hoodSel').selectOption('Southbank');
+    await client.locator('#submitBtn').focus();
+    await client.keyboard.press('Enter');
+    const item = client.locator('#feedList article').first();
+    await expect(item).toBeFocused();
+    // The dashboard found it in a confirmed triangle and wrote back +25: focus stays put.
+    await expect(client.locator('#hpts')).toHaveText('195');
+    await expect(item).toContainText('Confirmed on the dashboard · 3 of 3');
+    await expect(item).toBeFocused();
+    // The dashboard says how to watch it join, since its clock had passed 11:15 AM.
+    await expect(page.locator('#yourList')).toContainText(
+      'It joined at Sep 11, 11:15 AM EDT. To watch it join, press Play: the replay starts again from the beginning.',
+    );
+  });
+
+  test('gives focus back to a redrawn button when the dashboard writes back', async ({
+    page,
+    context,
+  }) => {
+    await offline(context);
+    await openDashboard(page);
+    const client = await context.newPage();
+    await client.goto(CLIENT);
+    await fileReport(client, 'Southbank', 'Water over the curb');
+    const relay = client.locator('#feedList article').first().locator('.kudos[data-r]');
+    await relay.focus();
+    // Moving the dashboard's clock past 11:15 AM confirms the cell; the report's card in the
+    // client is redrawn with its +25, and focus moves to the new copy of the same button.
+    await setHour(page, 18);
+    await expect(client.locator('#hpts')).toHaveText('195');
+    await expect(relay).toBeFocused();
+    // A report saved in a third tab, and the dashboard's write-back for it, repaint the client:
+    // the card of a focused button that did not change keeps its element and its focus.
+    const third = await context.newPage();
+    await third.goto(CLIENT);
+    const kudos = client.locator('#f-s2 .kudos[data-k]');
+    await kudos.focus();
+    await fileReport(third, 'San Marco', 'Kayaks on the street');
+    await expect(client.locator('#feedList')).toContainText('Kayaks on the street');
+    await expect(kudos).toBeFocused();
   });
 
   test('Start over clears what the client stored, after an in-page confirmation', async ({
@@ -342,13 +519,18 @@ test.describe('the CS-UDT explainer', () => {
   test('says what this is and gives three steps in its first screen', async ({ page, context }) => {
     await offline(context);
     await page.goto('/demos/csudt/');
-    const lede = page.locator('main .lede');
-    await expect(lede).toContainText('A flood map that marks a problem as confirmed only when');
+    // One plain sentence first; the rule's numbers come after the steps.
+    await expect(page.locator('main .lede')).toHaveText(
+      'A flood map that confirms a problem only when a phone sensor, a resident and a social post point to the same place at about the same time.',
+    );
     const steps = page.locator('main ol.steps > li');
     await expect(steps).toHaveCount(3);
     await expect(steps.nth(0)).toContainText('press Play');
     await expect(steps.nth(1)).toContainText('file a flooded road in Southbank');
-    await expect(steps.nth(2)).toContainText('yours completes that confirmation');
+    await expect(steps.nth(2)).toContainText('press Play from the start');
+    await expect(steps.nth(2)).toContainText('completes a confirmation');
+    await expect(page.locator('main')).toContainText('about 2.8 km across');
+    await expect(page.locator('main')).toContainText('within 4 hours of one of them');
     await expect(page.getByRole('link', { name: /Open the planner dashboard/ })).toHaveAttribute(
       'href',
       DASHBOARD,
@@ -357,9 +539,12 @@ test.describe('the CS-UDT explainer', () => {
       'href',
       CLIENT,
     );
-    // The first step's button is on the first screen.
-    const box = await page.getByRole('link', { name: /Open the planner dashboard/ }).boundingBox();
-    expect(box!.y + box!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+    // All three steps are on the first screen, also on a 390 × 844 phone.
+    const last = await steps.nth(2).boundingBox();
+    expect(last!.y + last!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const phone = await steps.nth(2).boundingBox();
+    expect(phone!.y + phone!.height).toBeLessThanOrEqual(844);
     await expect(page.locator('main')).not.toContainText(/unpkg|cdnjs/);
     await expect(page.locator('main')).toContainText('tile.openstreetmap.org');
   });
@@ -386,5 +571,33 @@ test.describe('the CS-UDT explainer', () => {
       '/demos/csudt/',
     );
     await expect(tryIt).toContainText('All community content is synthetic');
+  });
+});
+
+test.describe('the CS-UDT demo pages without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('each says at the top that it needs JavaScript, and covers nothing', async ({ page }) => {
+    await page.goto(DASHBOARD);
+    const note = page.locator('.nojs');
+    await expect(note).toBeVisible();
+    await expect(note).toContainText('This replay needs JavaScript');
+    await expect(note.getByRole('link', { name: 'Read about the CS-UDT demo' })).toHaveAttribute(
+      'href',
+      '/demos/csudt/',
+    );
+    await expect(page.locator('#playBtn')).toBeHidden();
+    // The note is in the header's flow, not over the footer's disclaimer.
+    const footer = page.locator('footer');
+    await expect(footer).toContainText('not an operational warning system');
+    const [n, f] = [await note.boundingBox(), await footer.boundingBox()];
+    expect(n!.y + n!.height).toBeLessThanOrEqual(f!.y);
+    expect(n!.y).toBeLessThan(200);
+
+    await page.goto(CLIENT);
+    await expect(
+      page.locator('noscript p, p:has-text("This client needs JavaScript")').first(),
+    ).toBeVisible();
+    await expect(page.locator('nav')).toBeHidden();
   });
 });
