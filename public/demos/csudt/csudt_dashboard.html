@@ -86,7 +86,7 @@
   .st3{color:#8dffbd;} .st2{color:#ffd58a;} .st1{color:#c3cfde;}
   #details{margin-top:8px;}
   #details:empty{display:none;}
-  #details .pop{border-top:1px solid var(--line); padding-top:8px;}
+  #details .pop{border-top:1px solid var(--line); padding-top:8px; font-size:12.5px; line-height:17px;}
   @media (max-width: 760px){
     body{overflow:auto;}
     #app{display:flex; flex-direction:column; height:auto; min-height:100vh;}
@@ -477,7 +477,8 @@ function startMap(){
     map = new maplibregl.Map({
       container:"map",
       style:{version:8, sources:{osm:{type:"raster", tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize:256, attribution:"© OpenStreetMap contributors"}}, layers:[{id:"osm", type:"raster", source:"osm"}]},
-      center:[-81.62,30.315], zoom:11.2
+      // The replay area, fitted to the map box (a phone gets the whole city too).
+      bounds:[[-81.74,30.21],[-81.38,30.41]], fitBoundsOptions:{padding:16}
     });
   } catch(e) { mapFailed(); return; }
   map.addControl(new maplibregl.NavigationControl({showCompass:false}), "top-right");

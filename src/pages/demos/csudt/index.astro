@@ -41,7 +41,9 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
           target="_blank"
           rel="noopener"
         >
-          Open the planner dashboard <span class="new-tab">(new tab)</span>
+          <span>
+            Open the planner dashboard <span class="new-tab">(new tab)</span>
+          </span>
         </a>
       </li>
       <li>
@@ -51,15 +53,17 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
           your reports stay in it, and only pages in it can read them.
         </p>
         <a class="button" href="/demos/csudt/csudt_mobile.html" target="_blank" rel="noopener">
-          Open the citizen client <span class="new-tab">(new tab)</span>
+          <span>
+            Open the citizen client <span class="new-tab">(new tab)</span>
+          </span>
         </a>
       </li>
       <li>
         <p>
-          <strong>See what it did.</strong> Go back to the dashboard. Your report is on the map as
-          “YOU”, at 11:15 AM on Sep 11 in the replay. In Southbank a social post and a phone sensor
-          were waiting for a resident’s report: yours completes that confirmation, and the client
-          adds 25 points.
+          <strong>See what it did.</strong> Go back to the dashboard. Once its clock has passed
+          11:15 AM on Sep 11, your report is on the map as “YOU”. In Southbank a social post and a
+          phone sensor were waiting for a resident’s report: yours completes that confirmation, and
+          the client adds 25 points.
         </p>
       </li>
     </ol>
@@ -131,7 +135,9 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
     margin: 0 0 var(--space-2);
   }
 
+  /* One flex item, so the label wraps as text on a narrow screen. */
   .new-tab {
     font-weight: 400;
+    white-space: nowrap;
   }
 </style>
