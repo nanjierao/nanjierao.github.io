@@ -3,8 +3,9 @@
 // The talk slides' QR codes open the talk's version instead, a build of the demo that Jatin Verma
 // runs on Cloudflare (Jimmy, Nov 29, 2026; facts.md §5.3, §6; D87). Its address stays out of the
 // repository. This page is the site's own copy: no server, keyword rules only.
-// Dec 11, 2026 (Jimmy: the first interaction comes earlier, with more guidance): one plain
-// sentence, then a three-step path. The two demo files in public/demos/csudt/ share the visitor's
+// Dec 11, 2026 (Jimmy: the first interaction comes earlier, with more guidance; plain words
+// first, the technical notes after): one plain sentence, then a three-step path that fits a
+// phone's first screen, then how the map decides. The two demo files in public/demos/csudt/ share the visitor's
 // reports in one browser (localStorage), and both load their libraries from this site
 // (public/demos/csudt/vendor/). The step 3 claim is the dashboard's own rule at the client's
 // replay moment (facts.md §5.3); tests/e2e/csudt.spec.ts checks it through the pages.
@@ -21,19 +22,16 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
   <h1>CS-UDT flood digital twin</h1>
   <div class="prose">
     <p class="lede">
-      A flood map that marks a problem as confirmed only when three kinds of evidence turn up in the
-      same map cell (about 2.8 km across) within 4 hours of one of them: a phone-sensor anomaly, a
-      resident’s report and a social post. Here it runs on a simulated storm in Jacksonville, and
-      you can add a report of your own.
+      A flood map that confirms a problem only when a phone sensor, a resident and a social post
+      point to the same place at about the same time.
     </p>
 
     <h2 id="try">Try it in three steps</h2>
     <ol class="steps">
       <li>
         <p>
-          <strong>Watch the replay.</strong> Open the planner dashboard and press Play. Thirty
-          simulated hours of Hurricane Irma run in 36 seconds, and a green triangle marks each
-          confirmed cell.
+          <strong>Watch.</strong> Open the planner dashboard and press Play: 30 simulated hours of
+          Hurricane Irma in 36 seconds.
         </p>
         <a
           class="button button--primary"
@@ -48,9 +46,8 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
       </li>
       <li>
         <p>
-          <strong>File a report.</strong> Open the citizen client in another tab of this same
-          browser, go to Report, and file a flooded road in Southbank. The same browser matters:
-          your reports stay in it, and only pages in it can read them.
+          <strong>Report.</strong> In another tab of this same browser, open the citizen client and
+          file a flooded road in Southbank.
         </p>
         <a class="button" href="/demos/csudt/csudt_mobile.html" target="_blank" rel="noopener">
           <span>
@@ -60,16 +57,27 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
       </li>
       <li>
         <p>
-          <strong>See what it did.</strong> Go back to the dashboard. Once its clock has passed
-          11:15 AM on Sep 11, your report is on the map as “YOU”. In Southbank a social post and a
-          phone sensor were waiting for a resident’s report: yours completes that confirmation, and
-          the client adds 25 points.
+          <strong>Watch again.</strong> Back on the dashboard, press Play from the start. At
+          11:15&nbsp;AM on Sep 11 your report appears as “YOU” and completes a confirmation.
         </p>
       </li>
     </ol>
+
+    <h2>How the map decides</h2>
+    <p>
+      CS-UDT stands for crowd-sourced urban digital twin. The map marks a cell (about 2.8 km across)
+      as confirmed, with a green triangle, only when a phone-sensor anomaly, a resident’s report and
+      a social post turn up in it within 4 hours of one of them. With two of the three, it opens a
+      verification quest that asks people nearby to check.
+    </p>
+    <p>
+      In Southbank, a social post and a phone sensor were waiting for a resident’s report. Yours
+      completes that confirmation, and the client then shows 25 more points. The same browser
+      matters: your reports stay in it, and only pages in it can read them.
+    </p>
     <p class="small">
       The dashboard is easiest on a large screen and the client on a phone, but both work on either.
-      Without JavaScript they show only a note.
+      Without JavaScript they do not run; each says so at the top.
     </p>
 
     <h2>What is real and what is simulated</h2>
