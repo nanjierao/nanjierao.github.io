@@ -11,6 +11,12 @@
 // for the visitor to do the scene's step. It is a plain script, not a React island: React's
 // client runtime alone is larger than the page's JavaScript budget (D68).
 //
+// Since Dec 11, 2026 (Jimmy: "让结果跟着访客变", "把第一次交互提前"): a line over the buttons says what
+// happens; "Skip drawing" ends a drawing and leaves the step to the visitor; three scenes ask for
+// a guess or a sorting before they show the study's answer; the judging scenes put the
+// visitor's count beside the study's; each scene ends with a button to the next; a button shows
+// when its scene's step is done; and every line a step can show has its space from the start.
+//
 // Words: src/data/sketch-scenes.ts (checked against facts.md by a unit test).
 // Drawings: src/data/sketch-drawings.ts. Videos under a scene: src/data/clips.ts (D85).
 import { SCENE_VIDEOS } from '../data/clips.ts';
@@ -85,26 +91,41 @@ function sampleChoice(scene: Scene): string | undefined {
   return task.kind === 'choose' ? task.sample : task.kind === 'find' ? task.find.sample : undefined;
 }
 
-/** Where the visitor picks an option, the drawing's parts for the sample option. */
+/** Where the visitor picks an option, the drawing's parts for the sample option; where the
+ *  visitor sorts, the parts of every kind the samples use. */
 function chosen(scene: Scene, shape: Shape): boolean {
+  if (scene.task.kind === 'sort')
+    return scene.panel.entries.some((entry) => shape.part === `pick-${entry.sample}`);
   const sample = sampleChoice(scene);
   return sample !== undefined && shape.part === `pick-${sample}`;
 }
+
+/** A tally's template at its longest, every row counted: the space it holds from the start, so
+ *  nothing moves when the visitor's count appears. */
+function longest(template: string, total: number): string {
+  return template
+    .replace('{n}', String(total))
+    .replace('{total}', String(total))
+    .replace('{pct}', '100%');
+}
+
+/** The scene after each one, for its "Next scene" button; the last leads back to the first. */
+const nextOf = new Map(
+  scenes.map((scene, index) => [scene.id, scenes[(index + 1) % scenes.length]!]),
+);
+const lastId = scenes.at(-1)!.id;
 ---
 
 <div class="sk" data-sketch data-speed="1" data-shown={CONTROLS.shown}>
-  <p class="sk__sub">
-    {SKETCH_SUBTITLE}
-    {!single && (
-      <>
-        {' '}
-        <span class="sk__cue" id="sk-cue" data-js-only>
-          {CONTROLS.pick}
-          <span aria-hidden="true"> ↓</span>
-        </span>
-      </>
-    )}
-  </p>
+  <p class="sk__sub">{SKETCH_SUBTITLE}</p>
+  {!single && (
+    <p class="sk__guide" data-js-only>
+      <strong class="sk__cue" id="sk-cue">
+        {CONTROLS.pick}
+      </strong>
+      : {CONTROLS.guide}
+    </p>
+  )}
   {skipTo && (
     <p class="sk__skip">
       <a href={skipTo}>{CONTROLS.skip}</a>
@@ -139,6 +160,16 @@ function chosen(scene: Scene, shape: Shape): boolean {
                     {thing && <span class="sk__tab-comma">, </span>}
                   </span>
                   {thing && <span class="sk__tab-thing">{thing}</span>}
+                  {/* A tick once the visitor has done the scene's step; screen readers hear
+                      "Step done" from the note the button then points to. */}
+                  <svg
+                    class="sk__tab-done"
+                    viewBox="0 0 18 18"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d="M4.5 9.5 L7.8 12.6 L13.5 5.6" />
+                  </svg>
                 </button>
               );
             })}
@@ -154,6 +185,9 @@ function chosen(scene: Scene, shape: Shape): boolean {
         {CONTROLS.showAll}
       </button>
     </div>
+    <span id="sk-done-note" hidden>
+      {CONTROLS.done}
+    </span>
   </div>
 
   {scenes.map((scene) => {
@@ -166,6 +200,9 @@ function chosen(scene: Scene, shape: Shape): boolean {
     const review = task.kind === 'judge' ? task : task.kind === 'find' ? task.review : undefined;
     /** The pick: a choose task, or a find task's first step. */
     const pick = task.kind === 'choose' ? task : task.kind === 'find' ? task.find : undefined;
+    /** A pick that asks for a guess first (Dec 11, 2026). */
+    const guess = task.kind === 'choose' ? task.guess : undefined;
+    const next = nextOf.get(scene.id)!;
     return (
       <div
         class:list={['sk__scene', { 'is-active': scene.id === firstId }]}
@@ -178,6 +215,7 @@ function chosen(scene: Scene, shape: Shape): boolean {
         data-facing={task.kind === 'turn' ? 'right' : undefined}
         data-count={task.kind === 'toggle' ? task.channels.length : undefined}
         data-choice={sampleChoice(scene)}
+        data-guess={guess ? 'shown' : undefined}
       >
         <div class="sk__head">
           <SceneHeading class="sk__heading" id={`sk-${scene.id}`}>
@@ -280,9 +318,18 @@ function chosen(scene: Scene, shape: Shape): boolean {
             <PanelHeading class="sk__panel-title" id={`sk-${scene.id}-panel`}>
               {scene.panel.title}
             </PanelHeading>
-            <p class="sk__prompt" data-js-only>
-              <strong>{CONTROLS.yourTurn}.</strong> {task.prompt}
-            </p>
+            {/* While the scene draws, "Skip drawing" holds the place where the step's prompt comes:
+                ending the drawing there leaves the step to the visitor (Dec 11, 2026). */}
+            <div class="sk__lead sk__stack" data-js-only>
+              <p class="sk__prompt">
+                <strong>{CONTROLS.yourTurn}.</strong> {task.prompt}
+              </p>
+              <p class="sk__wait">
+                <button type="button" class="sk__btn" data-skip>
+                  {CONTROLS.skipDrawing}
+                </button>
+              </p>
+            </div>
 
             {scene.id === 'dining' && (
               <div class="sk__carried" data-carried>
@@ -326,6 +373,12 @@ function chosen(scene: Scene, shape: Shape): boolean {
                           {CARRIED.also}
                         </span>
                       )}
+                      {task.kind === 'sort' && (
+                        <span class="sk__why sk__written">
+                          {task.written}{' '}
+                          {task.kinds.find((item) => item.value === entry.sample)!.label}.
+                        </span>
+                      )}
                     </div>
                     {review && (
                       <fieldset class="sk__marks">
@@ -356,6 +409,23 @@ function chosen(scene: Scene, shape: Shape): boolean {
                           </span>
                           <span class="visually-hidden">{review.no}</span>
                         </label>
+                      </fieldset>
+                    )}
+                    {task.kind === 'sort' && (
+                      <fieldset class="sk__sort">
+                        <legend class="visually-hidden">{entry.name}</legend>
+                        {task.kinds.map((item) => (
+                          <label class="sk__choice">
+                            <input
+                              type="radio"
+                              name={`sk-${scene.id}-${index}`}
+                              value={item.value}
+                              checked={entry.sample === item.value}
+                              disabled
+                            />
+                            <span class="sk__choice-face">{item.label}</span>
+                          </label>
+                        ))}
                       </fieldset>
                     )}
                     {task.kind === 'toggle' && (
@@ -445,7 +515,19 @@ function chosen(scene: Scene, shape: Shape): boolean {
               {review && task.kind === 'judge' && (
                 <p class="sk__status sk__stack">
                   <span class="sk__tally" data-tally data-template={review.tally} />
+                  <span class="sk__ghost" aria-hidden="true">
+                    {longest(review.tally, scene.panel.entries.length)}
+                  </span>
                   <span class="sk__sample-note">{review.sampleNote}</span>
+                </p>
+              )}
+              {task.kind === 'sort' && (
+                <p class="sk__status sk__stack">
+                  <span class="sk__tally" data-tally data-template={task.tally} />
+                  <span class="sk__ghost" aria-hidden="true">
+                    {longest(task.tally, scene.panel.entries.length)}
+                  </span>
+                  <span class="sk__sample-note">{task.sampleNote}</span>
                 </p>
               )}
               {task.kind === 'answer' && <p class="sk__sample-note">{task.sampleNote}</p>}
@@ -469,6 +551,18 @@ function chosen(scene: Scene, shape: Shape): boolean {
                       ))}
                     </div>
                   </fieldset>
+                  {guess && (
+                    <div class="sk__verdict sk__stack">
+                      {pick.options.map((option) => (
+                        <p class="sk__when" data-when={option.value}>
+                          {guess.said[option.value]}
+                        </p>
+                      ))}
+                      <p class="sk__when is-chosen" data-when="shown">
+                        {guess.shown}
+                      </p>
+                    </div>
+                  )}
                   <div class="sk__status sk__stack">
                     {pick.options.map((option) => (
                       <p
@@ -482,10 +576,23 @@ function chosen(scene: Scene, shape: Shape): boolean {
                   <p class="sk__sample-note">{pick.sampleNote}</p>
                 </>
               )}
-              {review && task.kind === 'find' && (
-                <p class="sk__review">
-                  <span class="sk__tally" data-tally data-template={review.tally} />
-                </p>
+              {task.kind === 'find' && (
+                <>
+                  <p class="sk__review sk__stack">
+                    <span class="sk__tally" data-tally data-template={task.review.tally} />
+                    <span class="sk__ghost" aria-hidden="true">
+                      {longest(task.review.tally, scene.panel.entries.length)}
+                    </span>
+                  </p>
+                  <div class="sk__review sk__wrong sk__stack" data-wrong={task.review.wrong.entry}>
+                    <p class="sk__when" data-when="yes">
+                      {task.review.wrong.saved}
+                    </p>
+                    <p class="sk__when" data-when="no">
+                      {task.review.wrong.discarded}
+                    </p>
+                  </div>
+                </>
               )}
             </div>
           </div>
@@ -513,6 +620,14 @@ function chosen(scene: Scene, shape: Shape): boolean {
             )}
           </div>
         </div>
+        {!single && (
+          <p class="sk__next" data-js-only>
+            <button type="button" class="sk__btn sk__next-btn" data-next={next.id}>
+              {scene.id === lastId ? CONTROLS.first : CONTROLS.next}: {next.label}
+              <span aria-hidden="true"> →</span>
+            </button>
+          </p>
+        )}
 
         <dl class="sk__summary">
           <div>
@@ -628,7 +743,18 @@ function chosen(scene: Scene, shape: Shape): boolean {
     margin: 0 0 var(--space-3);
   }
 
-  /* "Pick a scene": the last words of the line above the buttons. */
+  /* What happens once a scene is picked, for a visitor who comes with no context (Dec 11, 2026):
+     right above the buttons, as the subtitle's second line. */
+  :root.js .sk:not([data-failed]) .sk__sub:has(+ .sk__guide) {
+    margin-bottom: var(--space-1);
+  }
+
+  .sk__guide {
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-sm);
+  }
+
+  /* "Pick a scene": the first words of that line, and the name of the buttons' group. */
   .sk__cue {
     font-weight: 650;
     white-space: nowrap;
@@ -877,6 +1003,7 @@ function chosen(scene: Scene, shape: Shape): boolean {
   /* A scene button looks like one at a glance: a filled tile with a raised lower edge. Its
      label is a place and a thing, on two lines. */
   .sk__tab {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -917,6 +1044,31 @@ function chosen(scene: Scene, shape: Shape): boolean {
 
   .sk__tab[aria-pressed='true'] .sk__tab-place {
     font-weight: inherit;
+  }
+
+  /* A scene whose step the visitor has done (Dec 11, 2026): a tick in a ring on the tile's
+     corner, out of the way of its words. The shape carries it, not a color; screen readers hear
+     "Step done" from the note the button points to (aria-describedby). */
+  .sk__tab-done {
+    position: absolute;
+    top: -7px;
+    right: -6px;
+    display: none;
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 50%;
+    background: var(--color-bg);
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  .sk__tab[data-done] .sk__tab-done {
+    display: block;
   }
 
   /* The comma between the two stays in the button's name; the line break shows it. */
@@ -1253,6 +1405,21 @@ function chosen(scene: Scene, shape: Shape): boolean {
     font-size: var(--text-sm);
   }
 
+  /* The prompt, and in its place while the scene draws, "Skip drawing" (Dec 11, 2026). They
+     share one cell, so the panel keeps its height when one gives way to the other; under
+     reduced motion nothing draws, and the button never shows. */
+  .sk__lead {
+    margin: 0 0 var(--space-3);
+  }
+
+  .sk__wait {
+    visibility: hidden;
+  }
+
+  :root.js .sk:not([data-failed]) .sk__scene[data-state='playing'] .sk__wait {
+    visibility: visible;
+  }
+
   .sk__carried {
     margin: 0 0 var(--space-3);
     padding: var(--space-2) var(--space-3);
@@ -1330,6 +1497,24 @@ function chosen(scene: Scene, shape: Shape): boolean {
   .sk__entry > .sk__marks,
   .sk__entry > .sk__switch {
     flex: none;
+  }
+
+  /* A row to sort (the staff room, Dec 11, 2026): its three kinds on a line of their own, under
+     the example's words. */
+  .sk__sort {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    min-width: 0;
+    margin: 0 0 0 calc(20px + var(--space-3));
+    padding: 0;
+    border: 0;
+  }
+
+  /* The kind an example was written for: its place is kept, and it shows once all are sorted. */
+  :root.js .sk:not([data-failed]) .sk__scene:not([data-task-done]) .sk__written {
+    visibility: hidden;
   }
 
   .sk__entry > .sk__marks,
@@ -1631,10 +1816,36 @@ function chosen(scene: Scene, shape: Shape): boolean {
     margin-top: var(--space-2);
   }
 
-  /* The home scene's second step (D94): the tally of the proposals saved, under the pick. */
+  /* The home scene's second step (D94): the tally of the proposals saved, under the pick, and
+     what the scene says of the proposal it knows is wrong. Both keep their place from the start
+     (Dec 11, 2026: the tally used to add a line when it appeared). */
   .sk__review {
     margin: var(--space-2) 0 0;
     font-size: var(--text-sm);
+  }
+
+  /* A line held at its longest, unseen: it keeps the room a count will need. */
+  .sk__ghost {
+    visibility: hidden;
+  }
+
+  /* The answer to a guess (Dec 11, 2026), right under the options: marked by a rule as the
+     results are, so it reads as the study speaking, not as another option. */
+  .sk__verdict {
+    margin: var(--space-3) 0 0;
+    font-size: var(--text-sm);
+  }
+
+  /* At the top of the room the longest answer holds, so the rule is only as long as the words. */
+  .sk__verdict > .sk__when {
+    align-self: start;
+    padding-left: var(--space-3);
+    border-left: 3px solid var(--color-sketch-yes);
+    font-weight: 600;
+  }
+
+  .sk__verdict + .sk__status {
+    margin-top: var(--space-2);
   }
 
   .sk__sample-note {
@@ -1646,9 +1857,9 @@ function chosen(scene: Scene, shape: Shape): boolean {
   /* The sample note shows only where sample answers are on screen: always without JavaScript,
      and after "Show all" with it. The visitor's own tally takes its place otherwise. */
   :root.js .sk:not([data-failed]) .sk__scene:not([data-sampled]) .sk__sample-note,
-  :root.js .sk:not([data-failed]) .sk__scene[data-sampled] .sk__tally,
-  :root:not(.js) .sk__tally,
-  .sk[data-failed] .sk__tally {
+  :root.js .sk:not([data-failed]) .sk__scene[data-sampled] :is(.sk__tally, .sk__wrong),
+  :root:not(.js) :is(.sk__tally, .sk__wrong),
+  .sk[data-failed] :is(.sk__tally, .sk__wrong) {
     visibility: hidden;
   }
 
@@ -1712,6 +1923,21 @@ function chosen(scene: Scene, shape: Shape): boolean {
   :root.js .sk:not([data-failed]) .sk__scene[data-state='done'] .sk__after > .sk__results,
   :root.js .sk:not([data-failed]) .sk__both[data-open='true'] > .sk__result {
     animation: sk-pop 0.4s ease-out;
+  }
+
+  /* The way on to the next scene (Dec 11, 2026), under the results: the visitor need not go
+     back up to the buttons. */
+  .sk__next {
+    display: flex;
+    justify-content: flex-end;
+    margin: var(--space-3) 0 0;
+  }
+
+  .sk__next-btn {
+    max-width: 100%;
+    height: auto;
+    padding-block: var(--space-2);
+    text-align: start;
   }
 
   /* ------------------------------------------------------------ under the stage */

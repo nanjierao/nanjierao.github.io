@@ -1,16 +1,26 @@
-// Behavior of the sketch scenes (D68, D73, D76), on the home page.
+// Behavior of the sketch scenes (D68, D73, D76), on the home page and /scenes/.
 // The page already holds every scene finished (see SketchScenes.astro); this script shows one
 // scene at a time, draws it stroke by stroke, and runs each scene's hands-on step. All words
-// stay in the HTML: the script only moves attributes and classes, so it never needs the copy.
+// stay in the HTML: the script only moves attributes and classes, and fills in the counts of a
+// tally from a template the page gives, so it never needs the copy.
 //
-// Motion: a scene draws once when it first comes into view or when the visitor picks it, and
-// "Show all" stops it at any point. Nothing loops. With prefers-reduced-motion the drawings
-// are shown finished and only the hands-on steps remain.
+// Motion: a scene draws once when it first comes into view or when the visitor picks it;
+// "Skip drawing" ends the drawing and leaves the step to the visitor, and "Show all" also fills
+// in sample answers. Nothing loops. With prefers-reduced-motion the drawings are shown finished
+// and only the hands-on steps remain.
+//
+// Since Dec 11, 2026 the results follow the visitor (Jimmy: "让结果跟着访客变"): a scene may ask
+// for a guess before it shows the study's answer, or for a sorting, and says whether the
+// visitor's matched; the address follows the open scene; a tile shows when its step is done.
+import { TIMING } from './sketch-timing.ts';
 
 const STOP = Symbol('stop');
 const SVG_NS = 'http://www.w3.org/2000/svg';
+/** The share of the first drawing that must be in the window for it to start by itself
+ *  (D79 waited for half; Dec 11, 2026: earlier, so the first screen is not blank paper). */
+const START_AT = 0.2;
 
-type Kind = 'answer' | 'judge' | 'turn' | 'toggle' | 'choose' | 'find';
+type Kind = 'answer' | 'judge' | 'turn' | 'toggle' | 'choose' | 'find' | 'sort';
 
 function init(root: HTMLElement): void {
   // The page has already fallen back to its finished scenes (the script came very late). Taking
@@ -42,6 +52,11 @@ function init(root: HTMLElement): void {
   const rows = (scene: HTMLElement): HTMLElement[] => all<HTMLElement>(scene, '[data-entry]');
   const sceneOf = (id: string): HTMLElement | undefined =>
     scenes.find((scene) => scene.dataset.scene === id);
+  const tabOf = (scene: HTMLElement): HTMLButtonElement | undefined =>
+    buttons.find((button) => button.dataset.sceneButton === scene.dataset.scene);
+  /** Scenes whose rows the visitor marks or sorts, one answer per row. */
+  const byRow = (scene: HTMLElement): boolean => ['judge', 'find', 'sort'].includes(kind(scene));
+  const motion = (): ScrollBehavior => (reduce.matches ? 'auto' : 'smooth');
 
   // ------------------------------------------------------------------ announcements
 
@@ -67,9 +82,12 @@ function init(root: HTMLElement): void {
     });
   }
 
+  const shows = (el: HTMLElement): boolean =>
+    getComputedStyle(el).visibility !== 'hidden' && el.offsetParent !== null;
+
   const visibleText = (scene: HTMLElement, selector: string): string =>
     all<HTMLElement>(scene, selector)
-      .filter((el) => getComputedStyle(el).visibility !== 'hidden' && el.offsetParent !== null)
+      .filter(shows)
       .map((el) => el.textContent ?? '')
       .join(' ');
 
@@ -182,11 +200,16 @@ function init(root: HTMLElement): void {
 
   /** Lines first, then color: two thirds of the region's time for the lines. */
   async function drawRegion(svg: SVGSVGElement, region: SVGGElement, t: number) {
-    const ms = Number(region.dataset.ms) || 2600;
+    const ms = Number(region.dataset.ms) || TIMING.region;
     const paths = inks(region);
     const total = paths.reduce((sum, path) => sum + path.getTotalLength(), 0) || 1;
     for (const path of paths) {
-      await drawPath(svg, path, Math.max(40, ((ms * 2) / 3) * (path.getTotalLength() / total)), t);
+      await drawPath(
+        svg,
+        path,
+        Math.max(TIMING.stroke, ((ms * 2) / 3) * (path.getTotalLength() / total)),
+        t,
+      );
     }
     svg.querySelector('[data-pen]')?.removeAttribute('data-on');
     const colors = fills(region).filter((fill) => !unpicked(fill));
@@ -217,7 +240,7 @@ function init(root: HTMLElement): void {
     const length = wire.getTotalLength();
     wire.style.strokeDasharray = `${length} ${length}`;
     wire.style.strokeDashoffset = String(length);
-    await drawPath(svg, wire, 700, t);
+    await drawPath(svg, wire, TIMING.wire, t);
     svg.querySelector('[data-pen]')?.removeAttribute('data-on');
 
     const count = held ? 5 : 3;
@@ -240,7 +263,7 @@ function init(root: HTMLElement): void {
       flow.append(card);
       cards.push(card);
     }
-    const duration = (held ? 1700 : 1200) / speed();
+    const duration = (held ? TIMING.cardsHeld : TIMING.cards) / speed();
     const lag = 160 / speed();
     const start = performance.now();
     for (;;) {
@@ -325,9 +348,9 @@ function init(root: HTMLElement): void {
           scene.removeAttribute('data-empty');
           entries[+index]?.setAttribute('data-on', '');
           if (kind(scene) === 'toggle') showChannelCount(scene, svg);
-          await sleep(380, t);
+          await sleep(TIMING.row, t);
         }
-        await sleep(450, t);
+        await sleep(TIMING.step, t);
       }
       settle(scene);
       // The captions are all in the page to be read at any moment, so they are not read out one
@@ -354,13 +377,50 @@ function init(root: HTMLElement): void {
 
   // ------------------------------------------------------------------ hands-on steps
 
-  /** A pick: the drawing's parts and the outcome line of the option picked, and no other. */
+  /**
+   * A pick: the drawing's parts and the outcome line of the option picked, and no other. A
+   * sorting shows every kind the visitor has used.
+   */
   function applyChoice(scene: HTMLElement): void {
-    const choice = scene.dataset.choice ?? 'none';
+    const picked = new Set(
+      kind(scene) === 'sort'
+        ? rows(scene).flatMap((row) => (row.dataset.mark ? [row.dataset.mark] : []))
+        : [scene.dataset.choice ?? 'none'],
+    );
     for (const part of all(scene, '[data-part^="pick-"]'))
-      part.classList.toggle('is-chosen', part.getAttribute('data-part') === `pick-${choice}`);
+      part.classList.toggle('is-chosen', picked.has(part.getAttribute('data-part')!.slice(5)));
     for (const line of all<HTMLElement>(scene, '.sk__status [data-when]'))
-      line.classList.toggle('is-chosen', line.dataset.when === choice);
+      line.classList.toggle('is-chosen', picked.has(line.dataset.when ?? ''));
+  }
+
+  /** A guess: the line that answers it ("shown" where nobody guessed), and no other. */
+  function applyGuess(scene: HTMLElement): void {
+    for (const line of all<HTMLElement>(scene, '.sk__verdict [data-when]'))
+      line.classList.toggle('is-chosen', line.dataset.when === scene.dataset.guess);
+  }
+
+  /** The home scene: once the review is done, what it says of the proposal it knows is wrong. */
+  function applyWrong(scene: HTMLElement): void {
+    const block = scene.querySelector<HTMLElement>('[data-wrong]');
+    if (!block) return;
+    const entries = rows(scene);
+    const mark = entries.every((row) => row.dataset.mark)
+      ? entries[Number(block.dataset.wrong)]?.dataset.mark
+      : undefined;
+    for (const line of all<HTMLElement>(block, '[data-when]'))
+      line.classList.toggle('is-chosen', line.dataset.when === mark);
+  }
+
+  /** A mark on the button of every scene whose step the visitor did, not the samples. */
+  function syncDone(): void {
+    for (const button of buttons) {
+      const scene = sceneOf(button.dataset.sceneButton ?? '');
+      const done =
+        !!scene && scene.hasAttribute('data-task-done') && !scene.hasAttribute('data-sampled');
+      button.toggleAttribute('data-done', done);
+      if (done) button.setAttribute('aria-describedby', 'sk-done-note');
+      else button.removeAttribute('aria-describedby');
+    }
   }
 
   /** Back to before the visitor (or the sample) answered. */
@@ -378,14 +438,20 @@ function init(root: HTMLElement): void {
       row.removeAttribute('data-sampled');
     }
     if (kind(scene) === 'answer') scene.dataset.answer = 'none';
-    if (kind(scene) === 'choose' || kind(scene) === 'find') {
+    if (['choose', 'find', 'sort'].includes(kind(scene))) {
       scene.dataset.choice = 'none';
       applyChoice(scene);
+    }
+    if (scene.hasAttribute('data-guess')) {
+      scene.dataset.guess = 'none';
+      applyGuess(scene);
     }
     if (kind(scene) === 'turn') scene.dataset.facing = 'right';
     if (kind(scene) === 'toggle') applyChannels(scene);
     const tally = scene.querySelector('[data-tally]');
     if (tally) tally.textContent = '';
+    applyWrong(scene);
+    syncDone();
   }
 
   /** Marks the step done. Returns true the first time, when the results come into view. */
@@ -394,6 +460,7 @@ function init(root: HTMLElement): void {
     scene.setAttribute('data-task-done', '');
     if (scene.dataset.state !== 'playing') scene.dataset.state = 'done';
     syncLearner();
+    syncDone();
     return first;
   }
 
@@ -415,14 +482,18 @@ function init(root: HTMLElement): void {
     svg?.setAttribute('data-count', String(count));
   }
 
+  /** The visitor's count: confirmed rows, or rows sorted as each example was written. */
   function updateTally(scene: HTMLElement): void {
     const tally = scene.querySelector<HTMLElement>('[data-tally]');
     if (!tally) return;
     const entries = rows(scene);
-    const confirmed = entries.filter((row) => row.dataset.mark === 'yes').length;
+    const n = entries.filter((row) =>
+      kind(scene) === 'sort' ? row.dataset.mark === row.dataset.sample : row.dataset.mark === 'yes',
+    ).length;
     tally.textContent = (tally.dataset.template ?? '')
-      .replace('{n}', String(confirmed))
-      .replace('{total}', String(entries.length));
+      .replace('{n}', String(n))
+      .replace('{total}', String(entries.length))
+      .replace('{pct}', `${Math.round((100 * n) / entries.length)}%`);
   }
 
   /** The dining-hall scene keeps what the visitor confirmed in the dorm scene. */
@@ -459,7 +530,7 @@ function init(root: HTMLElement): void {
   /** Sample answers for whatever the visitor left open, so "Show all" can show the results. */
   function fillSamples(scene: HTMLElement): void {
     if (scene.hasAttribute('data-task-done')) return;
-    if (kind(scene) === 'judge' || kind(scene) === 'find') {
+    if (byRow(scene)) {
       for (const row of rows(scene)) {
         if (row.dataset.mark) continue;
         const sample = row.dataset.sample ?? 'yes';
@@ -470,6 +541,8 @@ function init(root: HTMLElement): void {
         scene.setAttribute('data-sampled', '');
       }
       updateTally(scene);
+      applyWrong(scene);
+      if (kind(scene) === 'sort') applyChoice(scene);
     }
     if (kind(scene) === 'answer' && scene.dataset.answer === 'none') {
       const sample = scene.querySelector<HTMLInputElement>('input[data-sample]');
@@ -489,6 +562,14 @@ function init(root: HTMLElement): void {
         applyChoice(scene);
       }
     }
+    // Nobody guessed: the scene gives the study's answer without comparing it with anything.
+    if (scene.dataset.guess === 'none') {
+      scene.dataset.guess = 'shown';
+      applyGuess(scene);
+    }
+    // The puppet and the street have no answers to fill in; their results are shown all the same,
+    // and the step is not the visitor's.
+    if (kind(scene) === 'turn' || kind(scene) === 'toggle') scene.setAttribute('data-sampled', '');
     completeTask(scene);
   }
 
@@ -509,6 +590,139 @@ function init(root: HTMLElement): void {
       }
     }
   }
+
+  /**
+   * A sample answer that "Show all" filled in, clicked as it stands: the browser sends no change,
+   * since nothing changed, but the visitor has made the answer their own.
+   */
+  function keptSample(input: HTMLInputElement): boolean {
+    const scene = input.closest<HTMLElement>('[data-scene]');
+    if (!scene || input.type !== 'radio' || !input.checked) return false;
+    const row = input.closest<HTMLElement>('[data-entry]');
+    if (row) return row.hasAttribute('data-sampled') && row.dataset.mark === input.value;
+    if (kind(scene) === 'answer')
+      return scene.hasAttribute('data-sampled') && scene.dataset.answer === input.value;
+    if (kind(scene) === 'find')
+      return scene.hasAttribute('data-picked-sample') && scene.dataset.choice === input.value;
+    return scene.hasAttribute('data-sampled') && scene.dataset.choice === input.value;
+  }
+
+  /** What the visitor did with one control of a step. */
+  function answer(input: HTMLInputElement): void {
+    const scene = input.closest<HTMLElement>('[data-scene]');
+    if (!scene) return;
+    // A control used while its scene is still drawing ends the drawing: the visitor has moved on.
+    if (scene.dataset.state === 'playing') finish(scene);
+    const row = input.closest<HTMLElement>('[data-entry]');
+    if (kind(scene) === 'judge' || kind(scene) === 'sort') {
+      if (!row) return;
+      row.dataset.mark = input.value;
+      // A mark the visitor makes is theirs, also where "Show all" had filled in a sample.
+      row.removeAttribute('data-sampled');
+      const entries = rows(scene);
+      scene.toggleAttribute(
+        'data-sampled',
+        entries.some((entry) => entry.hasAttribute('data-sampled')),
+      );
+      if (kind(scene) === 'sort') applyChoice(scene);
+      if (entries.every((entry) => entry.dataset.mark)) {
+        updateTally(scene);
+        sayStep(scene, '[data-tally]', completeTask(scene));
+      } else {
+        syncLearner();
+        syncDone();
+      }
+    } else if (kind(scene) === 'answer') {
+      scene.dataset.answer = input.value;
+      scene.removeAttribute('data-sampled');
+      sayStep(scene, '.sk__entry--label .sk__when', completeTask(scene));
+    } else if (kind(scene) === 'toggle') {
+      applyChannels(scene);
+      scene.removeAttribute('data-sampled');
+      sayStep(scene, '.sk__status .sk__when', completeTask(scene));
+    } else if (kind(scene) === 'choose') {
+      scene.dataset.choice = input.value;
+      scene.removeAttribute('data-sampled');
+      // The first pick of a scene that asks for a guess is the guess (Dec 11, 2026).
+      if (scene.dataset.guess === 'none') scene.dataset.guess = input.value;
+      applyChoice(scene);
+      applyGuess(scene);
+      const firstTime = completeTask(scene);
+      sayStep(
+        scene,
+        firstTime ? '.sk__verdict .sk__when, .sk__status .sk__when' : '.sk__status .sk__when',
+        firstTime,
+      );
+    } else if (kind(scene) === 'find') {
+      // Two steps (D94): a pick, and a mark for each proposal. The results come once both are
+      // done; until then, each answer is read out on its own.
+      if (row) {
+        row.dataset.mark = input.value;
+        row.removeAttribute('data-sampled');
+      } else {
+        scene.dataset.choice = input.value;
+        scene.removeAttribute('data-picked-sample');
+        applyChoice(scene);
+      }
+      const entries = rows(scene);
+      scene.toggleAttribute(
+        'data-sampled',
+        scene.hasAttribute('data-picked-sample') ||
+          entries.some((entry) => entry.hasAttribute('data-sampled')),
+      );
+      const reviewed = entries.every((entry) => entry.dataset.mark);
+      if (reviewed) updateTally(scene);
+      applyWrong(scene);
+      const said = row ? '[data-tally], [data-wrong] .sk__when' : '.sk__status .sk__when';
+      if (reviewed && scene.dataset.choice !== 'none') sayStep(scene, said, completeTask(scene));
+      else if (!row) sayStep(scene, said, false);
+      syncDone();
+    }
+  }
+
+  // ------------------------------------------------------------------ moving between scenes
+
+  /** The address names the open scene, so a reload or a shared link reopens it (Dec 11, 2026).
+   *  It is replaced, not added to: Back still leaves the page. */
+  function remember(scene: HTMLElement): void {
+    const hash = `#sk-${scene.dataset.scene}`;
+    if (window.location.hash === hash) return;
+    try {
+      history.replaceState(
+        history.state,
+        '',
+        `${window.location.pathname}${window.location.search}${hash}`,
+      );
+    } catch {
+      // A sandboxed page may refuse; the scene is open all the same.
+    }
+  }
+
+  /**
+   * Brings a scene to the top of the window: with the scene buttons, where they fit in the window
+   * with the drawing (D79); in one column, from the row of Replay, Skip drawing and Show all.
+   */
+  function bring(scene: HTMLElement, behavior: ScrollBehavior): void {
+    const svg = svgOf(scene);
+    const heading = scene.querySelector<HTMLElement>('.sk__heading');
+    const tabs = root.querySelector<HTMLElement>('.sk__tabs');
+    const ctl = root.querySelector<HTMLElement>('.sk__ctl');
+    if (!svg || !heading) return;
+    const gap = 16;
+    let top = heading.getBoundingClientRect().top - gap;
+    if (narrow.matches && ctl) top = ctl.getBoundingClientRect().top - gap / 2;
+    else if (tabs) {
+      const above = tabs.getBoundingClientRect().top;
+      if (svg.getBoundingClientRect().bottom - above + gap <= window.innerHeight) top = above - gap;
+    }
+    window.scrollTo({ top: Math.max(0, window.scrollY + top), behavior });
+  }
+
+  /** The first control of a scene's step that the visitor can reach. */
+  const firstControl = (scene: HTMLElement): HTMLElement | undefined =>
+    all<HTMLInputElement | HTMLButtonElement>(scene, '.sk__panel :is(input, button)').find(
+      (control) => !control.disabled && shows(control),
+    );
 
   // ------------------------------------------------------------------ controls
 
@@ -539,10 +753,31 @@ function init(root: HTMLElement): void {
 
   root.addEventListener('click', (event) => {
     const target = event.target as Element | null;
+    if (target instanceof HTMLInputElement && keptSample(target)) {
+      answer(target);
+      return;
+    }
     const sceneButton = target?.closest<HTMLButtonElement>('[data-scene-button]');
     if (sceneButton) {
       const scene = sceneOf(sceneButton.dataset.sceneButton ?? '');
-      if (scene) select(scene);
+      if (!scene) return;
+      select(scene);
+      remember(scene);
+      // In one column the scene may start a screen below its button: bring it up (Dec 11, 2026).
+      const box = svgOf(scene)?.getBoundingClientRect();
+      if (narrow.matches && box && (box.top < 0 || box.bottom > window.innerHeight))
+        bring(scene, motion());
+      return;
+    }
+    const next = target?.closest<HTMLElement>('[data-next]');
+    if (next) {
+      const scene = sceneOf(next.dataset.next ?? '');
+      if (!scene) return;
+      select(scene);
+      remember(scene);
+      bring(scene, motion());
+      // The button pressed is gone with its scene; the focus goes to the new scene's button.
+      tabOf(scene)?.focus({ preventScroll: true });
       return;
     }
     if (target?.closest('[data-replay]')) {
@@ -555,12 +790,22 @@ function init(root: HTMLElement): void {
       } else void play(current, true);
       return;
     }
+    if (target?.closest('[data-skip]')) {
+      if (current.dataset.state !== 'playing') return;
+      finish(current);
+      say(visibleText(current, '.sk__prompt'));
+      // The button gives way to the prompt now that nothing draws. From the keyboard (no
+      // pointer, so no click count), the step's first control takes the focus.
+      if ((event as MouseEvent).detail === 0) firstControl(current)?.focus();
+      return;
+    }
     if (target?.closest('[data-show-all]')) {
       finish(current);
       fillSamples(current);
       say(
         [
           root.dataset.shown ?? '',
+          visibleText(current, '.sk__verdict .sk__when'),
           visibleText(current, '.sk__sample-note'),
           visibleText(current, '.sk__results .sk__result'),
         ].join(' '),
@@ -572,69 +817,14 @@ function init(root: HTMLElement): void {
     const scene = turn?.closest<HTMLElement>('[data-scene]');
     if (turn && scene && scene.dataset.state !== 'playing') {
       scene.dataset.facing = scene.dataset.facing === 'left' ? 'right' : 'left';
+      scene.removeAttribute('data-sampled');
       sayStep(scene, '.sk__status .sk__when', completeTask(scene));
     }
   });
 
   root.addEventListener('change', (event) => {
     const input = event.target as HTMLInputElement | null;
-    const scene = input?.closest<HTMLElement>('[data-scene]');
-    if (!input || !scene) return;
-    // A control used while its scene is still drawing ends the drawing: the visitor has moved on.
-    if (scene.dataset.state === 'playing') finish(scene);
-    if (kind(scene) === 'judge') {
-      const row = input.closest<HTMLElement>('[data-entry]');
-      if (!row) return;
-      row.dataset.mark = input.value;
-      // A mark the visitor makes is theirs, also where "Show all" had filled in a sample.
-      row.removeAttribute('data-sampled');
-      const entries = rows(scene);
-      scene.toggleAttribute(
-        'data-sampled',
-        entries.some((entry) => entry.hasAttribute('data-sampled')),
-      );
-      if (entries.every((entry) => entry.dataset.mark)) {
-        updateTally(scene);
-        if (completeTask(scene)) sayStep(scene, '[data-tally]', true);
-      } else {
-        syncLearner();
-      }
-    } else if (kind(scene) === 'answer') {
-      scene.dataset.answer = input.value;
-      scene.removeAttribute('data-sampled');
-      sayStep(scene, '.sk__entry--label .sk__when', completeTask(scene));
-    } else if (kind(scene) === 'toggle') {
-      applyChannels(scene);
-      sayStep(scene, '.sk__status .sk__when', completeTask(scene));
-    } else if (kind(scene) === 'choose') {
-      scene.dataset.choice = input.value;
-      scene.removeAttribute('data-sampled');
-      applyChoice(scene);
-      sayStep(scene, '.sk__status .sk__when', completeTask(scene));
-    } else if (kind(scene) === 'find') {
-      // Two steps (D94): a pick, and a mark for each proposal. The results come once both are
-      // done; until then, each answer is read out on its own.
-      const row = input.closest<HTMLElement>('[data-entry]');
-      if (row) {
-        row.dataset.mark = input.value;
-        row.removeAttribute('data-sampled');
-      } else {
-        scene.dataset.choice = input.value;
-        scene.removeAttribute('data-picked-sample');
-        applyChoice(scene);
-      }
-      const entries = rows(scene);
-      scene.toggleAttribute(
-        'data-sampled',
-        scene.hasAttribute('data-picked-sample') ||
-          entries.some((entry) => entry.hasAttribute('data-sampled')),
-      );
-      const reviewed = entries.every((entry) => entry.dataset.mark);
-      if (reviewed) updateTally(scene);
-      const said = row ? '[data-tally]' : '.sk__status .sk__when';
-      if (reviewed && scene.dataset.choice !== 'none') sayStep(scene, said, completeTask(scene));
-      else if (!row) sayStep(scene, said, false);
-    }
+    if (input?.closest('[data-scene]')) answer(input);
   });
 
   root.addEventListener('keydown', (event) => {
@@ -657,17 +847,17 @@ function init(root: HTMLElement): void {
   seen.add(first);
 
   if (!reduce.matches && 'IntersectionObserver' in window) {
-    // The first scene waits as blank paper until half of its drawing is in the window, when the
-    // page opens or as it is scrolled to, so the visitor sees most of it drawn (D79). The ratio is
-    // checked, not isIntersecting, which is true for any overlap in some browsers.
+    // The first scene waits as blank paper until a fifth of its drawing is in the window, when
+    // the page opens or as it is scrolled to (D79 waited for half; Dec 11, 2026, earlier). The
+    // ratio is checked, not isIntersecting, which is true for any overlap in some browsers.
     clear(first);
     armed = true;
     new IntersectionObserver(
       (entries) => {
-        if (armed && entries.some((entry) => entry.intersectionRatio >= 0.5))
+        if (armed && entries.some((entry) => entry.intersectionRatio >= START_AT))
           void play(current, false);
       },
-      { threshold: 0.5 },
+      { threshold: START_AT },
     ).observe(svgOf(first) ?? root);
     new IntersectionObserver((entries) => {
       // Scrolled away in the middle of a drawing: show it finished rather than draw unseen.

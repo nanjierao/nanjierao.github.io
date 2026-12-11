@@ -6,6 +6,11 @@
 // every string here and checks its numbers against that file. The line drawings are in
 // sketch-drawings.ts. Interests, records, reports, posts, students and stories shown in the
 // scenes are made up, and each scene says so.
+//
+// Results that follow the visitor (Jimmy, Dec 11, 2026: "让结果跟着访客变"): three scenes ask for a
+// guess, or a sorting, before they show the study's answer, and say whether the visitor's matched;
+// the judging scenes put the visitor's own count beside the study's. Every answer they compare
+// with is a result the scene already shows, or the scene's own made-up example.
 
 export type SceneId =
   | 'tracker'
@@ -83,8 +88,12 @@ export interface Entry {
   glyph: Glyph;
   name: string;
   why: string;
-  /** The sample student's answer, shown where the visitor gives none (learner scenes). */
-  sample?: 'yes' | 'no';
+  /**
+   * The sample answer, shown where the visitor gives none: "yes" or "no" for a row the visitor
+   * confirms or rejects (judge, find), and for a row the visitor sorts, the kind it was written
+   * for (sort).
+   */
+  sample?: string;
 }
 
 export interface Step {
@@ -125,7 +134,8 @@ export interface JudgeTask {
   prompt: string;
   yes: string;
   no: string;
-  /** "{n}" and "{total}" are filled in from the visitor's marks. */
+  /** "{n}", "{total}" and "{pct}" (n of total, as a percentage) are filled in from the visitor's
+   *  marks; the study's share for the same source stands beside them. */
   tally: string;
   sampleNote: string;
 }
@@ -168,6 +178,37 @@ export interface ChooseTask {
   /** The option shown before the visitor picks one, and without JavaScript. */
   sample: string;
   sampleNote: string;
+  /**
+   * Ask before revealing (Dec 11, 2026): the legend asks the visitor to guess, the first pick is
+   * the guess, and the scene says whether it matches the study's answer. Later picks show each
+   * option's outcome, as before.
+   */
+  guess?: Guess;
+}
+
+export interface Guess {
+  /** The option the study's result names. */
+  answer: string;
+  /** What the scene says after the guess, for each option the visitor may pick first. */
+  said: Record<string, string>;
+  /** Said where nobody guessed: without JavaScript, and after "Show all". */
+  shown: string;
+}
+
+/**
+ * Staff-room scene (Dec 11, 2026): the visitor sorts each of the scene's made-up examples into
+ * one of the paper's three kinds of context, and sees how many match the kind each example was
+ * written for. The drawing's parts `pick-<value>` show the kinds the visitor has used.
+ */
+export interface SortTask {
+  kind: 'sort';
+  prompt: string;
+  kinds: Array<{ value: string; label: string }>;
+  /** "{n}" and "{total}" are filled in from the visitor's sorting. */
+  tally: string;
+  /** Before the kind an example was written for, under it once all are sorted. */
+  written: string;
+  sampleNote: string;
 }
 
 /**
@@ -180,11 +221,16 @@ export interface ChooseTask {
 export interface FindTask {
   kind: 'find';
   prompt: string;
-  find: Omit<ChooseTask, 'kind' | 'prompt'>;
-  review: Omit<JudgeTask, 'kind' | 'prompt'>;
+  find: Omit<ChooseTask, 'kind' | 'prompt' | 'guess'>;
+  review: Omit<JudgeTask, 'kind' | 'prompt'> & {
+    /** The proposal the scene's own result calls wrong, and what it says once the review is
+     *  done, as the visitor saved or discarded it (Dec 11, 2026). */
+    wrong: { entry: number; saved: string; discarded: string };
+  };
 }
 
-export type Task = AnswerTask | JudgeTask | TurnTask | ToggleTask | ChooseTask | FindTask;
+export type Task =
+  AnswerTask | JudgeTask | TurnTask | ToggleTask | ChooseTask | FindTask | SortTask;
 
 export interface Scene {
   id: SceneId;
@@ -223,12 +269,26 @@ export const CONTROLS = {
   scenes: 'Scenes',
   /** The cue before the scene buttons. */
   pick: 'Pick a scene',
+  /** The rest of the line over the scene buttons (Dec 11, 2026: "需要更多的引导"): what happens
+   *  next, for a visitor who arrives with no context. Every drawing takes less than half a
+   *  minute at its normal speed (tests/unit/learners-teachers.test.ts adds them up). */
+  guide:
+    'it draws itself in under half a minute, then it is your turn. Nothing you pick leaves this browser.',
   /** Before a scene's reference. */
   paper: 'Paper:',
   /** Before a scene's build, where it has a demo instead of a paper (D94). */
   build: 'Try it:',
   replay: 'Replay',
+  /** Ends the drawing and keeps the step for the visitor (Dec 11, 2026); "Show all" also fills
+   *  in sample answers and opens the results. */
+  skipDrawing: 'Skip drawing',
   showAll: 'Show all',
+  /** Under a scene's results: the next scene, by its button's label. */
+  next: 'Next scene',
+  /** Under the last scene's results. */
+  first: 'First scene',
+  /** Read with the button of a scene whose step the visitor has done. */
+  done: 'Step done',
   yourTurn: 'Your turn',
   story: 'What the drawing shows',
   on: 'on',
@@ -255,6 +315,11 @@ const LEARNER_SOURCE =
 
 const LEARNER_NOTE =
   'The student, the interests and the records in this scene are made up for illustration. Privacy protocol in the study: participant self-curation, sensitive-content filtering, non-retention.';
+
+/** What the Hands as Narrators scene says to a guess other than the study's answer. */
+function missedReason(label: string): string {
+  return `You guessed ${label}. In the study, the most common reason was Forgot details: 249 of 397 episodes.`;
+}
 
 export const SCENES: Scene[] = [
   {
@@ -364,7 +429,10 @@ export const SCENES: Scene[] = [
       prompt: 'You are the student. Confirm or reject each interest.',
       yes: 'Confirm',
       no: 'Reject',
-      tally: 'You confirmed {n} of {total}.',
+      // The study's share from browsing history, beside the visitor's own (Dec 11, 2026): the
+      // visitor's marks are their own judgment, not a test with a right answer.
+      tally:
+        'You confirmed {n} of {total} ({pct}). Students in the study confirmed 69.8% of theirs.',
       sampleNote: 'The sample student’s answers are shown where you gave none.',
     },
     results: [
@@ -429,7 +497,8 @@ export const SCENES: Scene[] = [
       prompt: 'You are the student. Confirm or reject each interest.',
       yes: 'Confirm',
       no: 'Reject',
-      tally: 'You confirmed {n} of {total}.',
+      tally:
+        'You confirmed {n} of {total} ({pct}). Students in the study confirmed 56.3% of theirs.',
       sampleNote: 'The sample student’s answers are shown where you gave none.',
     },
     results: [
@@ -568,8 +637,8 @@ export const SCENES: Scene[] = [
     },
     task: {
       kind: 'choose',
-      prompt: 'Pick a reason for going back, and see how often the study inferred it.',
-      question: 'Reason',
+      prompt: 'Guess first. Then pick any reason to see how often the study inferred it.',
+      question: 'Which reason do you think was most common?',
       options: [
         {
           value: 'forgot',
@@ -604,6 +673,19 @@ export const SCENES: Scene[] = [
       ],
       sample: 'forgot',
       sampleNote: 'A sample is shown.',
+      // The answer is the study's most common reason (facts.md §5.4); the counts are its own.
+      guess: {
+        answer: 'forgot',
+        said: {
+          forgot:
+            'Your guess matches the study: Forgot details was by far the most common reason, 249 of 397 episodes.',
+          organize: missedReason('Organize connections'),
+          confirm: missedReason('Confirm completion'),
+          quality: missedReason('Improve quality'),
+          distraction: missedReason('Distraction'),
+        },
+        shown: 'The study’s answer: Forgot details, 249 of 397 episodes.',
+      },
     },
     results: [
       {
@@ -619,7 +701,7 @@ export const SCENES: Scene[] = [
         text: 'on average to reach one moment of the linear video: navigation was not a quick preamble to the return trip but a substantial part of it.',
       },
     ],
-    locked: 'Pick a reason to see what the study found.',
+    locked: 'Make your guess to see what the study found.',
     summary: {
       data: 'The student’s own recording of their hands, and a log of video actions, keystrokes and webcam gaze while they write',
       builds:
@@ -824,6 +906,14 @@ export const SCENES: Scene[] = [
         tally: 'You saved {n} of {total} proposals.',
         // The pick's note covers both steps; this one is not shown.
         sampleNote: 'Samples are shown where you gave no answer.',
+        // The scene's own first result: the "work gloves" are an old rag (Dec 11, 2026).
+        wrong: {
+          entry: 1,
+          saved:
+            'You saved the “work gloves”, but in this photo they are an old rag: the record now holds gloves that are not on the shelf.',
+          discarded:
+            'You discarded the “work gloves”: in this photo they are an old rag, so they stay out of the record.',
+        },
       },
     },
     results: [
@@ -883,8 +973,8 @@ export const SCENES: Scene[] = [
     },
     task: {
       kind: 'choose',
-      prompt: 'You are the teacher. Pick a view of the student’s experiences.',
-      question: 'Show them as',
+      prompt: 'You are the teacher. Guess first. Then pick any view to see it.',
+      question: 'Which view do you expect to take in with the least time and effort?',
       options: [
         {
           value: 'text',
@@ -904,13 +994,24 @@ export const SCENES: Scene[] = [
       ],
       sample: 'text',
       sampleNote: 'A sample view is shown.',
+      // The study's result (facts.md §5.5), in the words of the scene's own result below.
+      guess: {
+        answer: 'story',
+        said: {
+          text: 'Not what the study found: the story illustration, and to a lesser extent the mind map, lowered the mental effort and the time needed.',
+          map: 'Close: in the study the mind map lowered the mental effort and the time needed, to a lesser extent than the story illustration.',
+          story:
+            'Your guess matches the study: the story illustration lowered the mental effort and the time needed, and the mind map did so to a lesser extent.',
+        },
+        shown: 'The study’s answer: the story illustration, and to a lesser extent the mind map.',
+      },
     },
     results: [
       {
         text: 'In the study, the story illustration, and to a lesser extent the mind map, lowered the mental effort and the time needed to take in the information.',
       },
     ],
-    locked: 'Pick a view to see what the study found.',
+    locked: 'Make your guess to see what the study found.',
     summary: {
       data: 'A student’s personally relevant information, such as their experiences',
       builds: 'A view of it for the teacher: plain text, a mind map or a story illustration',
@@ -1108,41 +1209,44 @@ export const SCENES: Scene[] = [
       },
       { line: 'Each ties the lesson to what students have experienced.' },
     ],
+    // The scene's three made-up examples, each written for one of the paper's three kinds of
+    // context (Dec 11, 2026): the visitor sorts them. The rows name no kind, and share one glyph,
+    // so nothing gives the answer away before the visitor sorts.
     panel: {
-      title: 'The context for contextualizing',
+      title: 'Three made-up examples',
       empty: 'Nothing named yet.',
       entries: [
-        { glyph: 'clock', name: 'Time', why: 'for example, the week of the first frost' },
-        { glyph: 'runner', name: 'Activity', why: 'for example, a weekend soccer game' },
-        { glyph: 'pin', name: 'Location', why: 'for example, the river on the way to school' },
+        {
+          glyph: 'card',
+          name: 'The week of the first frost',
+          why: 'a lesson on ice and water, when students have just seen ice on the windows',
+          sample: 'time',
+        },
+        {
+          glyph: 'card',
+          name: 'A weekend soccer game',
+          why: 'a lesson on speed and distance, linked to the game many students played',
+          sample: 'activity',
+        },
+        {
+          glyph: 'card',
+          name: 'The river on the way to school',
+          why: 'a lesson on erosion, linked to the river students cross',
+          sample: 'location',
+        },
       ],
     },
     task: {
-      kind: 'choose',
-      prompt: 'Pick a kind of context to see how it could tie a lesson to students.',
-      question: 'Context',
-      options: [
-        {
-          value: 'time',
-          label: 'Time',
-          outcome:
-            'For example, a lesson on ice and water in the week of the first frost, when students have just seen ice on the windows.',
-        },
-        {
-          value: 'activity',
-          label: 'Activity',
-          outcome:
-            'For example, a lesson on speed and distance, linked to the soccer game many students played at the weekend.',
-        },
-        {
-          value: 'location',
-          label: 'Location',
-          outcome:
-            'For example, a lesson on erosion, linked to the river students cross on the way to school.',
-        },
+      kind: 'sort',
+      prompt: 'Sort each example into the kind of context it draws on.',
+      kinds: [
+        { value: 'time', label: 'Time' },
+        { value: 'activity', label: 'Activity' },
+        { value: 'location', label: 'Location' },
       ],
-      sample: 'time',
-      sampleNote: 'A sample is shown.',
+      tally: 'You sorted {n} of {total} as each example was written.',
+      written: 'Written for:',
+      sampleNote: 'Samples are shown where you gave no answer.',
     },
     results: [
       {
@@ -1152,7 +1256,7 @@ export const SCENES: Scene[] = [
         text: 'The paper turns them into design implications for adaptive teacher support systems.',
       },
     ],
-    locked: 'Pick a kind of context to see what the focus groups found.',
+    locked: 'Sort the three examples to see what the focus groups found.',
     summary: {
       data: 'Focus groups with teachers',
       builds:
