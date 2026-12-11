@@ -1,8 +1,430 @@
 ---
-import ComingSoon from '../components/ComingSoon.astro';
+// /ask, the static mode (CLAUDE.md "AI: static first"): the Q&A library (content/qa-library.yaml,
+// drafted from facts.md) as complete HTML, then, where scripts run, a search box that matches a
+// typed question against the stored questions and answers in the visitor's browser (MiniSearch,
+// src/scripts/ask.ts) and question chips that open their answer in place. When no stored answer
+// fits, the search names the pages of the site whose titles match, if any, then the email address.
+// Nothing typed leaves the browser, is stored, or goes into the address. No AI model answers a
+// question; the live mode (S8) is not built. Without scripts, every question and answer is here
+// as a details element, and the chips are links to them.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  ASK_CHIPS,
+  ASK_DESCRIPTION,
+  ASK_HINT,
+  ASK_LEDE,
+  ASK_PAGES,
+  ASK_SEARCH_NOTE,
+  ASK_TITLE,
+} from '../data/ask.ts';
+import { SCENES } from '../data/sketch-scenes.ts';
+import { PERSON } from '../data/site.ts';
+import { shownAskItems, sourceLinks, type AskItem, type SourceLink } from '../lib/ask.ts';
+import { getBuilds, getThemes } from '../lib/content.ts';
+
+// The pages an answer may cite, by address: fixed pages, the builds and the research topics,
+// each with its own title, and the sketch scenes on /scenes/. The search's fallback names the
+// same pages, matched by their titles and, for a build or a topic, its address ("fengshui-hci").
+const pages = new Map(Object.entries(ASK_PAGES).map(([path, page]) => [path, page.title]));
+const slugs = new Map<string, string>();
+for (const build of await getBuilds()) {
+  pages.set(`/builds/${build.id}/`, build.data.title);
+  slugs.set(`/builds/${build.id}/`, build.id);
+}
+for (const theme of await getThemes()) {
+  pages.set(`/research/${theme.id}/`, theme.data.title);
+  slugs.set(`/research/${theme.id}/`, theme.id);
+}
+const scenes = new Map(
+  SCENES.map((scene) => [`/scenes/#sk-${scene.id}`, `Sketch scene: ${scene.heading}`]),
+);
+
+type Entry = AskItem & { links: SourceLink[] };
+const entries: Entry[] = shownAskItems().map((item) => ({
+  ...item,
+  links: sourceLinks(item, pages, scenes),
+}));
+const byId = new Map(entries.map((entry) => [entry.id, entry]));
+const groups = ASK_CHIPS.map((group) => ({
+  ...group,
+  entries: group.ids.map((id) => byId.get(id)).filter((entry) => entry !== undefined),
+})).filter((group) => group.entries.length > 0);
+const email = PERSON.email;
 ---
 
-<ComingSoon
-  title="Ask"
-  description="Questions about my work, answered from a reviewed library and searched in your browser."
-/>
+<BaseLayout title={ASK_TITLE} description={ASK_DESCRIPTION}>
+  <h1>{ASK_TITLE}</h1>
+  <p class="lede">{ASK_LEDE}</p>
+
+  <section class="ask-search" aria-labelledby="ask-search-title" data-ask-search data-ask-js>
+    <h2 id="ask-search-title" class="ask-search__title">
+      Search the answers
+    </h2>
+    <div role="search" aria-labelledby="ask-search-title" class="ask-search__box">
+      <label for="ask-q" class="ask-search__label">
+        Your question
+      </label>
+      <input
+        id="ask-q"
+        class="ask-search__input"
+        type="search"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        enterkeyhint="search"
+        maxlength="200"
+        placeholder="For example: What is his dissertation about?"
+        aria-describedby="ask-note"
+        data-ask-input
+      />
+      <p id="ask-note" class="ask-search__note small muted">
+        {ASK_SEARCH_NOTE}
+      </p>
+    </div>
+    <div class="ask-search__out">
+      <p class="ask-search__status" role="status" data-ask-status>
+        {ASK_HINT}
+      </p>
+      <ol
+        class="ask-results plain-list"
+        aria-label="Closest stored answers"
+        data-ask-results
+        hidden
+      ></ol>
+    </div>
+    {/* Messages the script copies into the status line. */}
+    <template data-ask-msg="none">
+      <strong>Not covered on this site.</strong> None of the stored answers fits your question.
+      {email && (
+        <>
+          {' '}
+          You can ask me by email: <a href={`mailto:${email}`}>{email}</a>.
+        </>
+      )}
+    </template>
+    <template data-ask-msg="pages">
+      <strong>No stored answer fits.</strong> These pages of the site may help:{' '}
+      <span data-ask-page-links></span>.
+      {email && (
+        <>
+          {' '}
+          You can also ask me by email: <a href={`mailto:${email}`}>{email}</a>.
+        </>
+      )}
+    </template>
+    <template data-ask-msg="short">Keep typing: a word or two more.</template>
+    {/* The pages the fallback may name: inert until the script reads them. */}
+    <template data-ask-pages>
+      {[...pages].map(([path, title]) => (
+        <a href={path} data-ask-page-terms={slugs.get(path) ?? ''}>
+          {title}
+        </a>
+      ))}
+    </template>
+  </section>
+
+  <section class="ask-start" aria-labelledby="ask-start-title">
+    <h2 id="ask-start-title">Start with a question</h2>
+    {groups.map((group) => (
+      <div class="ask-group">
+        <h3 id={`ask-group-${group.audience}`} class="ask-group__title">
+          {group.label}
+        </h3>
+        <ul class="ask-chips plain-list" aria-labelledby={`ask-group-${group.audience}`}>
+          {group.entries.map((entry) => (
+            <li>
+              <a class="ask-chip" href={`#q-${entry.id}`} data-ask-chip={entry.id}>
+                {entry.q}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div
+          class="ask-slot"
+          id={`ask-slot-${group.audience}`}
+          data-ask-slot={group.audience}
+          hidden
+        />
+      </div>
+    ))}
+    <p class="visually-hidden" role="status" data-ask-chip-status></p>
+  </section>
+
+  <section class="ask-all" aria-labelledby="ask-all-title">
+    <h2 id="ask-all-title">All questions and answers</h2>
+    <p class="small muted">
+      {entries.length} questions. Each answer links the pages of this site that its facts come from.
+    </p>
+    <div class="ask-list">
+      {entries.map((entry) => (
+        <details class="ask-item" data-ask-item={entry.id} data-ask-keywords={entry.keywords}>
+          <summary class="ask-item__q">{entry.q}</summary>
+          <div class="ask-answer" id={`q-${entry.id}`} data-ask-answer>
+            <p class="ask-answer__text">{entry.a}</p>
+            <p class="ask-answer__sources small">
+              <span class="ask-answer__label">
+                {entry.links.length === 1 ? 'Source' : 'Sources'}:
+              </span>{' '}
+              {entry.links.map((link, index) => (
+                <>
+                  {index > 0 && ' · '}
+                  <a href={link.href}>{link.title}</a>
+                </>
+              ))}
+            </p>
+          </div>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  {email && (
+    <p class="ask-email">
+      Not covered here? Email me at <a href={`mailto:${email}`}>{email}</a>.
+    </p>
+  )}
+
+  <script is:inline>
+    // If the page's script has not started after a few seconds (blocked, or slow to load), take
+    // away the search box, which would do nothing; the questions and answers stay. The script
+    // brings the box back if it starts later.
+    setTimeout(function () {
+      const root = document.documentElement;
+      if (!root.hasAttribute('data-ask-ready')) root.setAttribute('data-ask-failed', '');
+    }, 4000);
+  </script>
+
+  <script>
+    import '../scripts/ask.ts';
+  </script>
+</BaseLayout>
+
+<style>
+  /* The search needs scripts: set before first paint (the .js class), so nothing moves when the
+     script starts. */
+  :root:not(.js) [data-ask-js],
+  :root[data-ask-failed] [data-ask-js] {
+    display: none !important;
+  }
+
+  .ask-search {
+    max-width: var(--measure);
+    margin: var(--space-5) 0 0;
+    padding: var(--space-4);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+
+  .ask-search__title {
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-lg);
+  }
+
+  .ask-search__label {
+    display: block;
+    margin-bottom: var(--space-1);
+    font-weight: 600;
+  }
+
+  .ask-search__input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 48px;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+  }
+
+  .ask-search__input::placeholder {
+    color: var(--color-text-muted);
+    opacity: 1;
+  }
+
+  .ask-search__note {
+    margin: var(--space-2) 0 0;
+  }
+
+  /* The results area keeps room for the hint and for "Not covered", so moving between them
+     moves nothing below. Answers make it grow as the visitor types, and the script keeps it at
+     its tallest until the box is cleared, so what is below never jumps back and forth. Its
+     height is measured, so it takes no transition (D110). */
+  .ask-search__out {
+    min-height: 9rem;
+    margin-top: var(--space-4);
+    transition: none !important;
+  }
+
+  .ask-search__status {
+    margin: 0 0 var(--space-3);
+  }
+
+  .ask-search__status :global(strong) {
+    font-weight: 700;
+  }
+
+  .ask-results {
+    margin: 0;
+  }
+
+  .ask-results > :global(li + li) {
+    margin-top: var(--space-3);
+  }
+
+  /* An answer shown in place: from a search, or from a chip. */
+  :global(.ask-card) {
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-rule);
+    border-left: 4px solid var(--color-link);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+  }
+
+  :global(.ask-card__label) {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  :global(.ask-card__q) {
+    margin: var(--space-1) 0 var(--space-2);
+    font-size: 1.1rem;
+  }
+
+  :global(.ask-card .ask-answer__sources) {
+    margin-bottom: 0;
+  }
+
+  .ask-start h2 {
+    margin-top: var(--space-6);
+  }
+
+  .ask-group__title {
+    margin: var(--space-4) 0 var(--space-2);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    font-weight: 650;
+  }
+
+  .ask-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .ask-chips li {
+    margin: 0;
+    max-width: 100%;
+  }
+
+  /* A chip is a link without scripts and a button with them: both look the same. */
+  :global(.ask-chip) {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: 22px;
+    background: var(--color-bg);
+    color: var(--color-link);
+    font: inherit;
+    font-size: var(--text-sm);
+    line-height: 1.35;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+
+  :global(.ask-chip:hover) {
+    background: var(--color-surface);
+    color: var(--color-link-hover);
+    text-decoration: underline;
+  }
+
+  /* The open chip: a filled mark and bold type as well as its border, never color alone. */
+  :global(.ask-chip[aria-expanded='true']) {
+    border-color: var(--color-link);
+    border-width: 2px;
+    padding: calc(var(--space-2) - 1px) calc(var(--space-3) - 1px);
+    font-weight: 650;
+  }
+
+  :global(.ask-chip[aria-expanded='true'])::before {
+    content: '';
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-right: var(--space-2);
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  /* An answer opened from a chip; the script brings it into view, with a little room around it. */
+  .ask-slot {
+    max-width: var(--measure);
+    margin-top: var(--space-3);
+    scroll-margin: var(--space-4);
+  }
+
+  .ask-all h2 {
+    margin-top: var(--space-7);
+  }
+
+  .ask-list {
+    max-width: var(--measure);
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .ask-item {
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .ask-item__q {
+    min-height: 44px;
+    padding: var(--space-2) 0;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .ask-item__q:hover {
+    color: var(--color-link-hover);
+  }
+
+  .ask-item .ask-answer {
+    padding: 0 0 var(--space-3) var(--space-4);
+    /* A link to an answer (#q-<id>) opens its question and keeps the question in view. */
+    scroll-margin-top: 5rem;
+  }
+
+  .ask-answer__text {
+    margin-bottom: var(--space-2);
+  }
+
+  /* Long words ("microcontrollers", "TypeScript/JavaScript") break rather than spill out of a
+     320 px screen with text at twice its size. */
+  .ask-answer,
+  .ask-item__q,
+  .ask-search__status,
+  :global(.ask-card) {
+    overflow-wrap: anywhere;
+  }
+
+  .ask-answer__sources {
+    color: var(--color-text-muted);
+  }
+
+  .ask-answer__label {
+    font-weight: 600;
+  }
+
+  .ask-email {
+    max-width: var(--measure);
+    margin-top: var(--space-6);
+  }
+</style>
