@@ -103,9 +103,9 @@ export const MAP_NODES: readonly MapNode[] = [
     year: 2026,
     href: '/research/interest-identification/#study-1-asking',
     themes: ['interest-identification'],
-    cells: ['ask-rely', 'ask-accuracy'],
+    cells: ['ask-rely'],
     reason:
-      'Rely: the asking half of the dissertation’s question, from what student interests should be identified. Accuracy: the first of the four constructs the dissertation judges identification on; Study 1’s results wait for its tutoring-dialogue paper.',
+      'Rely: the asking half of the dissertation’s question, from what student interests should be identified.',
     facts: '§5.1',
   },
   {

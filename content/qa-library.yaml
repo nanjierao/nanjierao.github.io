@@ -83,12 +83,12 @@ items:
     keywords: framework constructs measures
     status: ready
   - id: study1
-    q: "What happens when an AI tutor simply asks students about their interests?"
+    q: "What is Study 1 of his dissertation about?"
     a: >-
-      That is Study 1 of his dissertation: it compares what students share in live tutoring
-      conversations with what an AI gleans from their digital footprints, using existing
-      transcripts of 35 college students tutored by an interest-based LLM tutor. The full
-      tutoring-dialogue paper is in preparation; its results will be on the site once it is out.
+      It compares what students share in live tutoring conversations with what an AI gleans from
+      their digital footprints, using existing transcripts of 35 college students tutored by an
+      interest-based LLM tutor. The full tutoring-dialogue paper is in preparation; its results
+      will be on the site once it is out.
     sources: [/research/interest-identification/]
     audience: [faculty, general]
     keywords: asking asked tutor opening question disclosure

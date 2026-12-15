@@ -196,7 +196,7 @@ the first screen. The page is about 3,900 px high on a wide screen.
   and roll move the head; each mouth "open-and-close" advances a caption line; an open palm held
   for 1 s goes to the next story. Original character, built in three.js from simple geometry or a
   CC0 model.
-- Stories: `content/hand-stories.yaml` (three short scripts tied to XPRIZE, Study 1, CS-UDT), each
+- Stories: `content/hand-stories.yaml` (three short scripts tied to XPRIZE, the dissertation, CS-UDT), each
   with an "about this story" link.
 - Entry (D23): the page opens playing story 1 in **scripted mode**: recorded landmark JSON
   (`public/hands/recordings/*.json`) drives Pip, captions on. Jimmy records these with
