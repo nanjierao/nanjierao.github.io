@@ -1,8 +1,8 @@
 // The publications page (D112, redesign brief 07): the 2019 → 2026 timeline with its filled and
 // hollow circles, the four filters and their address, each entry's actions (DOI · Video · Project
 // · Copy citation) and BibTeX, and the working papers apart. tests/unit/publications-page.test.ts
-// holds every entry's fields, the BibTeX records and the working paper's status to facts.md;
-// here the built page is checked in a browser, with and without scripts.
+// holds every entry's fields and the BibTeX records to facts.md, and a working paper's status to
+// its build page; here the built page is checked in a browser, with and without scripts.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 

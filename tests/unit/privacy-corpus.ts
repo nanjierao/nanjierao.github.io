@@ -1175,7 +1175,7 @@ const immigration: CorpusFamily = {
     '我也在排 EB2 的期',
   ],
   pass: [
-    'F1 score; the opt-in consent; Dr. Lucky Dad channel; interest development Phase; 47% said nothing beyond the name; Optical engineering',
+    'F1 score; the opt-in consent; Dr. Lucky Dad channel; interest development Phase; the tag said nothing beyond the name; Optical engineering',
     'We evaluated on OPT-175B.',
     'Error diagnosis for LLM agents; OPT-175B; continued pre-training (CPT).',
     'Payments go through Visa.',
@@ -3615,7 +3615,7 @@ const retiredFraming: CorpusFamily = {
   fn: 'terms',
   category: 'retired framing',
   flag: ['a decision matrix', '18% name-only'],
-  pass: ['47% said nothing beyond the name'],
+  pass: ['a decision tree', 'Search by name only.'],
 };
 
 const videoTitles: CorpusFamily = {

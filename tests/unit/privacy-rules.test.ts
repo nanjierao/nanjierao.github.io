@@ -95,7 +95,7 @@ describe('facts.md §15 terms', () => {
 
   it('does not flag ordinary research language', () => {
     const text =
-      'F1 score; the opt-in consent; Dr. Lucky Dad channel; interest development Phase; 47% said nothing beyond the name; Optical engineering';
+      'F1 score; the opt-in consent; Dr. Lucky Dad channel; interest development Phase; the tag said nothing beyond the name; Optical engineering';
     expect(findSection15Terms(text)).toEqual([]);
   });
 
