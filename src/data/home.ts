@@ -38,7 +38,7 @@ export function evidence(papers: PaperCount): Evidence[] {
     {
       id: 'award',
       claim: 'Best Paper Mention, DTRUE 2026',
-      card: 'For CS-UDT, a flood map that confirms an event only when a sensor, a resident and a social post line up in the same map cell. Written with Jatin Verma and Ava Prator; presented Nov 20, 2026.',
+      card: 'For our paper on a design framework for crowd-sourced urban digital twins, with CS-UDT, its flood prototype. Written with Jatin Verma and Ava Prator; presented Nov 20, 2026.',
       source: { label: 'Honors on my CV', href: '/cv/#cv-honors' },
     },
   ];
@@ -59,13 +59,13 @@ export const FEATURED: readonly Featured[] = [
   {
     id: 'locivision',
     title: 'LociVision and the spatial reading',
-    text: 'You know it is somewhere at home. LociVision remembers where, and its spatial reading sets a room photo beside classical Chinese texts on the home and HCI research. Claude sees a photo only when you send one.',
+    text: 'You know it’s somewhere at home. LociVision remembers where. Its spatial reading sets a room photo beside classical Chinese texts on the home (feng shui) and beside HCI research. Claude sees a photo only when you send one.',
     parts: ['locivision', 'fengshui-hci'],
   },
   {
     id: 'cs-udt',
     title: 'CS-UDT flood digital twin',
-    text: 'A flood map that waits for three witnesses: a sensor, a resident’s report and a social post in the same map cell. Watch a simulated hurricane replay, then file a report of your own.',
+    text: 'A flood map that waits for three signals in the same map cell: a sensor anomaly, a resident’s report and a social post. Watch a simulated hurricane replay, then file a report of your own.',
     parts: ['cs-udt'],
   },
 ];

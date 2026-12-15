@@ -21,9 +21,9 @@
   event:
     start: '2026-11-20'
     timeZone: America/New_York
-    upcoming: 'Upcoming oral presentation at DTRUE 2026 (UF Jacksonville campus, Nov 20, 2026): our design framework and flood prototype for crowd-sourced urban digital twins.'
-    ongoing: 'Oral presentation at DTRUE 2026 (UF Jacksonville campus, Nov 20, 2026): our design framework and flood prototype for crowd-sourced urban digital twins.'
-    past: 'Presented at DTRUE 2026 (UF Jacksonville campus, Nov 20, 2026): our design framework and flood prototype for crowd-sourced urban digital twins, which received a Best Paper Mention.'
+    upcoming: 'Upcoming oral presentation at DTRUE 2026, on UF’s Jacksonville campus: our design framework and flood prototype for crowd-sourced urban digital twins.'
+    ongoing: 'Oral presentation at DTRUE 2026, on UF’s Jacksonville campus: our design framework and flood prototype for crowd-sourced urban digital twins.'
+    past: 'Presented at DTRUE 2026, on UF’s Jacksonville campus: our design framework and flood prototype for crowd-sourced urban digital twins. It received a Best Paper Mention.'
   link: { href: /research/civic-digital-twins/, label: Civic digital twins }
   facts: ['5.3', '11']
 
