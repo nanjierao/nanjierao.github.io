@@ -370,6 +370,9 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
 - Silent build loops (D36) only with a poster image; under reduced motion show the poster.
   The same holds for the silent clips Jimmy makes for a blog post (D106, `Clip.astro`): beside
   the post with their posters, metadata stripped, each reviewed and allowlisted by fingerprint.
+  A clip with its sound (`sound`, D115) never plays on its own; it plays from its controls. The
+  Dec 15, 2026 post shows the two faculty members who hooded Jimmy at commencement, cleared by
+  him (D31, D115).
 
 ## Paper PDFs (D78)
 

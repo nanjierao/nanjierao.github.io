@@ -3,6 +3,12 @@
 Newest first. Status: **proposed** (drafted for Jimmy, in effect unless he objects) ·
 **needs Jimmy** (blocked on his choice) · **accepted** · **superseded**.
 
+## 2026-12-15 (later) — The commencement post, with its screenshot and clip
+
+| ID | Decision | Why | Status |
+|---|---|---|---|
+| D115 | **Jimmy's post of Dec 15, 2026, "拿回我自己的 12 秒 / Getting my own 12 seconds back", goes up as written by his drafting session, bilingual (D98), with "乍一看" as he asked, his sketch after paragraph 5, his Gradcut screenshot after paragraph 1 and his clip after paragraph 8.** **Source:** Jimmy, Dec 15, 2026, in his drafting session ("改成乍一看，发布") and in this session, where he sent the screenshot and the clip and answered three questions. **Media:** the screenshot is cropped to the Gradcut page, without the browser's tabs and bookmarks (his choice). The clip, from his file of 12.4 s, is cut at 11 s so the next graduate never appears, re-encoded at 1280 × 720 without its metadata, and keeps its sound (his choice); its poster is the hooding moment. **D31:** the two faculty members hooding him appear in the screenshot and the clip, cleared by Jimmy that day; nobody else's face is on the page. **Component:** `Clip.astro` takes `sound`: such a clip never plays on its own (no autoplay, no loop, not muted), plays from its controls and carries captions in English and in Chinese (WebVTT beside the post; Jimmy said the reader only reads his name, so the caption says that and the applause, without spelling out what was said); the silent clips of D106 are unchanged. The summary is the session's, from the post's own sentences only. | His request; D31's consent rule; a clip with sound must not start by itself. | accepted (Jimmy, Dec 15, 2026) |
+
 ## 2026-12-15 — The degree conferred, lighter copy, and only published work on the site
 
 | ID | Decision | Why | Status |

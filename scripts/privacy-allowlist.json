@@ -83,5 +83,15 @@
     "file": "dist/_astro/clip5-asr-self-healing.BEUNiVAm.mp4",
     "fingerprint": "f5fd9ea5441389ee",
     "reason": "Jimmy's silent whiteboard clip for his post of Dec 8, 2026 (D106), reviewed by the session on Dec 8: H.264 video only, no audio track; its container metadata removed (ffmpeg -map_metadata -1), leaving only the encoder's settings; every frame is a whiteboard diagram, with no person, place, path or account in it. The build’s copy (its name carries the content hash)."
+  },
+  {
+    "file": "src/content/blog/2026-12-15-my-own-12-seconds/commencement-on-stage.mp4",
+    "fingerprint": "e6c26690396377eb",
+    "reason": "Jimmy's clip of his own moment on stage at the commencement, for his post of Dec 15, 2026 (D115), reviewed by the session on Dec 15: H.264 video and AAC audio, cut from his 12.4 s file at 11 s so the next graduate never appears, re-encoded at 1280 x 720 with its container metadata removed (ffmpeg -map_metadata -1, bitexact), leaving only the encoder's settings; its frames show Jimmy and the two faculty members hooding him, whom Jimmy cleared for the site that day (D31, D115); its sound is the ceremony's, kept at his choice."
+  },
+  {
+    "file": "dist/_astro/commencement-on-stage.CGGl2D1Q.mp4",
+    "fingerprint": "e6c26690396377eb",
+    "reason": "Jimmy's clip of his own moment on stage at the commencement, for his post of Dec 15, 2026 (D115), reviewed by the session on Dec 15: H.264 video and AAC audio, cut from his 12.4 s file at 11 s so the next graduate never appears, re-encoded at 1280 x 720 with its container metadata removed (ffmpeg -map_metadata -1, bitexact), leaving only the encoder's settings; its frames show Jimmy and the two faculty members hooding him, whom Jimmy cleared for the site that day (D31, D115); its sound is the ceremony's, kept at his choice. The build’s copy (its name carries the content hash)."
   }
 ]
