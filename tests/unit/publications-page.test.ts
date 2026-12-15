@@ -1,7 +1,7 @@
 // The publications page (D112, redesign brief 07): every entry as facts.md §6 gives it (year,
 // venue, authors, title, DOI), no TL;DR that facts.md still marks DRAFT, BibTeX and the copied
-// citation built from the entry's own fields only, the filters' words from facts.md, and the
-// working paper's status exactly as facts.md §5.11 has it, with no venue, no submission status
+// citation built from the entry's own fields only, the filters' words from facts.md, and a
+// working paper's status exactly as its build page has it, with no venue, no submission status
 // and never "open source".
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -285,6 +285,23 @@ describe('working papers (D112)', () => {
     // The manuscripts in preparation (D28) stay off: they are not working papers here.
     expect(FLAGS.showWorkingPapers).toBe(false);
     expect(PUBLICATIONS.filter((pub) => pub.type === 'in-preparation')).toHaveLength(2);
+  });
+
+  it('names no venue for a manuscript in preparation, in facts.md, the list or the Q&A', () => {
+    const venue =
+      /\b(?:ICALT|CHI|IUI|CSCW|UIST|NeurIPS|ICML|ICLR|EMNLP|ACL|NAACL|ICIDS|DTRUE|IEEE|ACM|AAAI|TLT|TOCHI|IJHCS|arXiv)\b|Transactions on|Journal of|target/i;
+    const preparing = (text: string) =>
+      flat(text)
+        .split(/(?<=[.;])\s+/)
+        .filter((sentence) => /in preparation/i.test(sentence));
+    const sentences = [...preparing(FACTS), ...preparing(read('content', 'qa-library.yaml'))];
+    expect(sentences.length).toBeGreaterThan(2);
+    for (const sentence of sentences) expect(sentence).not.toMatch(venue);
+    const start = SECTION_6.indexOf('In preparation (');
+    expect(start).toBeGreaterThan(0);
+    expect(flat(SECTION_6.slice(start, SECTION_6.indexOf('Optional', start)))).not.toMatch(venue);
+    for (const pub of PUBLICATIONS.filter((item) => item.type === 'in-preparation'))
+      expect(`${pub.title} ${pub.venue}`, pub.id).not.toMatch(venue);
   });
 
   it('shows a working paper’s status exactly as its build page has it, and names no venue', () => {

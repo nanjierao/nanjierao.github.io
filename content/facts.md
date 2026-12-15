@@ -381,7 +381,7 @@ research statement wherever they differ.
 ### 5.5 Teacher support technologies
 - Survey of **81** studies on teacher autonomy vs. automation (An & Holstein's TA framework,
   automation levels, Norman's action cycle); update covering 2021–2026 generative-AI systems in
-  preparation for IEEE Transactions on Learning Technologies.
+  preparation.
 - Teacher-facing papers: ICALT 2021 (Best Short Paper nomination), HCII 2022, ICALT 2023.
 - What they did, from their abstracts (read through web-search listings on Nov 25, 2026; the
   publisher pages are not reachable from the session; check):
