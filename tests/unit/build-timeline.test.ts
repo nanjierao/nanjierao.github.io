@@ -73,7 +73,6 @@ const FACTS_ROWS = SECTION_7.split('\n')
 
 /** Which §7 row each timeline entry is (the start of its Build cell). */
 const ROW_OF: Record<string, string> = {
-  'pair-audit': 'PairAudit: multi-stream AI grounding and evaluation lab',
   'local-ai-video-pipeline': 'Self-healing local AI video pipeline and native macOS power tool',
   'cs-udt': 'CS-UDT flood digital twin',
   locivision: 'LociVision (',
@@ -102,7 +101,6 @@ const factsRow = (id: string) => {
  * mistake cannot agree with itself.
  */
 const YEARS: Record<string, [number, number] | 'undated'> = {
-  'pair-audit': [2026, 2026], // Dec 2026
   'local-ai-video-pipeline': [2026, 2026], // Dec 2026
   'cs-udt': [2026, 2026], // 2026
   locivision: [2026, 2026], // 2026
@@ -123,7 +121,7 @@ const YEARS: Record<string, [number, number] | 'undated'> = {
 
 describe('the timeline holds every build of facts.md §7, once', () => {
   it('maps each §7 row to one entry and each entry to one row', () => {
-    expect(FACTS_ROWS).toHaveLength(17);
+    expect(FACTS_ROWS).toHaveLength(16);
     expect(ENTRIES.map((entry) => entry.id).sort()).toEqual(Object.keys(ROW_OF).sort());
     for (const row of FACTS_ROWS) {
       const ids = Object.keys(ROW_OF).filter((id) => row.build.startsWith(ROW_OF[id]!));
@@ -387,7 +385,7 @@ describe('the list (phones): 2026 → 2012, newest first', () => {
       'gaze-log-platform',
       'cte-activity-recognition',
     ]);
-    expect(flat[0]!.id).toBe('pair-audit');
+    expect(flat[0]!.id).toBe('local-ai-video-pipeline');
     expect(dated.at(-1)!.id).toBe('baby-thermometer');
   });
 });

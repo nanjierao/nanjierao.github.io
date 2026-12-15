@@ -10,7 +10,7 @@ import { getExternalData } from '../../lib/external.ts';
 
 const builds = await getBuilds();
 const external = getExternalData();
-/** D107: one build, featured above the list with its demo (src/content/schemas.ts `featured`). */
+/** One build, featured above the list with its demo (src/content/schemas.ts `featured`). */
 const featured = builds.find((build) => build.data.featured && build.data.live);
 /** D112: a page-less build on the timeline links its blog post when the site has it. */
 const posts = (await getPosts()).map((post) => post.id);

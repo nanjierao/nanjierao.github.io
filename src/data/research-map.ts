@@ -137,35 +137,6 @@ export const MAP_NODES: readonly MapNode[] = [
       'Accuracy: the pipeline that extracted Study 2’s interests, with explanations, used by 77 participants. Privacy: no cross-call retention.',
     facts: '§7, §5.1',
   },
-  // ── Personal: PairAudit (facts.md §5.11; working paper and local evaluation suite) ──
-  {
-    id: 'pair-audit',
-    label: 'PairAudit',
-    type: 'project',
-    context: 'personal',
-    year: 2026,
-    href: '/builds/pair-audit/',
-    build: 'pair-audit',
-    themes: ['grounding'],
-    cells: ['records-accuracy', 'records-privacy'],
-    reason:
-      'Accuracy: joins AI chat logs with one person’s records across 18 data streams to see what the chat log alone misses. Privacy: processed on his own computer, with nothing uploaded.',
-    facts: '§5.11, §7',
-  },
-  {
-    id: 'pair-audit-sandbox',
-    label: 'PairAudit sandbox',
-    type: 'demo',
-    context: 'personal',
-    year: 2026,
-    href: { tryCard: 'pair-audit' },
-    build: 'pair-audit',
-    themes: ['grounding'],
-    cells: ['records-accuracy', 'records-privacy'],
-    reason:
-      'Accuracy: four labs on grounding, on synthetic personas. Privacy: nothing a visitor types or clicks leaves the browser.',
-    facts: '§5.11, §7',
-  },
   // ── Personal: teacher support (facts.md §5.5) ─────────────────────────────
   {
     id: 'icalt-2021-visual-efficiency',

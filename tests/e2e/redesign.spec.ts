@@ -68,20 +68,16 @@ test.describe('the home page in three layers (D109, brief 02)', () => {
     await expect(page.locator('#cv-honors')).toHaveCount(1);
   });
 
-  test('the second layer: the research in brief and three featured builds, each with its demos', async ({
+  test('the second layer: the research in brief and the featured builds, each with its demos', async ({
     page,
   }) => {
     await isolate(page);
     await page.goto('/');
     const featured = page.locator('section[aria-labelledby="featured-heading"]');
     await expect(featured.locator('h3')).toHaveText([
-      'PairAudit',
       'LociVision and the spatial reading',
       'CS-UDT flood digital twin',
     ]);
-    await expect(
-      featured.getByRole('link', { name: 'Try it (PairAudit sandbox)' }),
-    ).toHaveAttribute('href', '/demos/pair-audit/');
     await expect(
       featured.getByRole('link', { name: 'How it was built (Feng Shui × HCI: Spatial Reading)' }),
     ).toHaveAttribute('href', '/builds/fengshui-hci/');
@@ -192,7 +188,6 @@ test.describe('the "Try it" hub (D109, brief 09)', () => {
     await expect(page.locator('h1')).toHaveText('Try it');
     const cards = page.locator('.try-card');
     await expect(cards.locator('h2')).toHaveText([
-      'PairAudit sandbox',
       'LociVision',
       'Feng Shui × HCI: Spatial Reading',
       'CS-UDT flood digital twin',
@@ -202,26 +197,26 @@ test.describe('the "Try it" hub (D109, brief 09)', () => {
     const facts = ['Time', 'Data', 'Leaves your browser'];
     const withLoad = ['Time', 'First load', 'Data', 'Leaves your browser'];
     for (const [index, card] of (await cards.all()).entries()) {
-      await expect(card.locator('dt')).toHaveText([1, 2].includes(index) ? withLoad : facts);
+      await expect(card.locator('dt')).toHaveText([0, 1].includes(index) ? withLoad : facts);
       await expect(card.locator('dd').last()).toHaveText(/^Nothing/);
       await expect(card.getByRole('link', { name: /^Try it \(/ })).toHaveCount(1);
       await expect(card.getByRole('link', { name: /^How it was built \(/ })).toHaveCount(1);
     }
-    await expect(cards.nth(1).locator('dd').nth(1)).toHaveText(
+    await expect(cards.nth(0).locator('dd').nth(1)).toHaveText(
       'About 17 MB the first time (Python running in your browser): about 10 to 25 seconds on home broadband, about 9 seconds on later visits',
     );
     // A newcomer is told where to start: two links, to the demos that take least.
     const start = page.locator('.try-start');
     await expect(start).toHaveText(
-      'New here? Start with the sketch scenes: about a minute each, with nothing to wait for or send. Then try PairAudit’s Lab 1, about three minutes.',
+      'New here? Start with the sketch scenes: about a minute each, with nothing to wait for or send. Then try the CS-UDT flood digital twin in three steps (watch a storm, file a report, watch again), about three minutes.',
     );
     await expect(start.getByRole('link', { name: 'sketch scenes' })).toHaveAttribute(
       'href',
       '/scenes/',
     );
-    await expect(start.getByRole('link', { name: 'PairAudit’s Lab 1' })).toHaveAttribute(
+    await expect(start.getByRole('link', { name: 'CS-UDT flood digital twin' })).toHaveAttribute(
       'href',
-      '/demos/pair-audit/',
+      '/demos/csudt/',
     );
     // No empty cards: the portals still being built are one line under the cards.
     await expect(page.locator('.try-later')).toHaveText(
@@ -413,14 +408,7 @@ test.describe('every old address still answers (D109)', () => {
       .map(([, path]) => path!)
       .filter((path) => /^\/(builds|demos|blog|research|scenes|try)\//.test(path));
     expect(paths.length).toBeGreaterThan(20);
-    for (const path of [
-      ...paths,
-      '/demos/csudt/',
-      '/demos/pair-audit/',
-      '/demos/locivision/',
-      '/scenes/',
-      '/try/',
-    ]) {
+    for (const path of [...paths, '/demos/csudt/', '/demos/locivision/', '/scenes/', '/try/']) {
       const response = await request.get(path);
       expect(response.status(), path).toBe(200);
     }

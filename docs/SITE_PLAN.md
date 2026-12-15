@@ -90,11 +90,6 @@ teaching (teaching assistant for eight courses at UF, Fall 2021 to Fall 2026, D8
                        the static build of D92 is retired), at its own path there (D104);
                        /builds/locivision has one "Try it" to that demo (D93, D101), and
                        /builds/fengshui-hci one to the spatial reading's, on the same Worker
-/demos/pair-audit      PairAudit's sandbox (D107): one self-contained page from public/, four
-                       labs on synthetic personas and a fifth tab of six measured figures (D108),
-                       nothing sent from the browser, English and Chinese; /builds/pair-audit
-                       has its "Try the interactive sandbox" and the same six figures, and
-                       /builds features it above the list
 /talks/dtrue-2026      Talk page (the talk's QR codes open the talk's version of the demo, D87)
 /teaching · /cv (HTML + PDF) · /about · /privacy · /credits · /404
 /ambience/findings.json Built data, not a page: the backgrounds' findings (D80)
@@ -124,9 +119,10 @@ the first screen. The page is about 3,900 px high on a wide screen.
   · City · Home · Teachers, with a link to /scenes/. A link to a scene (`/#sk-…`) opens it here;
   links to the home page's old sections go on to the pages that hold them now (a small script at
   the end of the page).
-- **Featured builds** (a minute): three cards, PairAudit, LociVision with the spatial reading, and
-  the CS-UDT flood digital twin, each with "Try it" and "How it was built" links taken from the
-  /try/ hub's data; then links to all builds, to /try/, and to the newest blog post.
+- **Featured builds** (a minute): LociVision with the spatial reading, and the CS-UDT flood
+  digital twin, each with "Try it" and "How it was built" links taken from the /try/ hub's data;
+  then links to all builds, to /try/, and to the newest blog post. /builds features LociVision
+  above the list.
 - **Research** (ten minutes): the umbrella line over the three contexts, Ongoing and Experiments,
   as one grid, and the link to the research overview, which holds the research map, the keyword
   index, the learner and teacher studies and "How to read this site".
@@ -285,7 +281,8 @@ Full spec and copy: `content/life-portal.md`. Five acts:
   a timeline marking each paper first-authored (filled) or co-authored (hollow); filters for
   Theme, My role, Type and Year, kept in the address, with the whole list shown without JS;
   DOI · Video · Project · Code · Copy citation where each exists, and BibTeX built from the
-  entry; Working papers at the foot, only what facts.md calls one (PairAudit; D112). Each paper links
+  entry; Working papers at the foot, only what facts.md calls one (none today, so the section is
+  hidden; D112). Each paper links
   its DOI where facts.md has one, and a hosted copy (`/papers/<id>.pdf`) where the publisher and
   facts.md §15 allow it (D78; none is hosted yet). The timeline above the lists marks 2024 and
   2025, which have no paper, "Full-time dad", with small line drawings of everyday care that

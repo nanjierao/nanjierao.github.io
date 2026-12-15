@@ -74,7 +74,6 @@ describe('the search on /ask', () => {
       ['teaching assistant', 'teaching'],
       ['is this an AI chatbot', 'about-this-assistant'],
       ['is my question stored', 'about-this-assistant'],
-      ['what is PairAudit', 'pair-audit-sandbox'],
       ['who is he', 'who'],
       ['puppets', 'puppet-system'],
       ['DTRUE talk', 'talk-dtrue'],

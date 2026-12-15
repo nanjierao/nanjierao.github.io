@@ -472,11 +472,16 @@ describe('builds (facts.md §7, D29)', () => {
     }
   });
 
-  it('has a "Hardest bug & fix" only where facts.md §7 gives one (PairAudit, XPRIZE)', () => {
+  it('has a "Hardest bug & fix" only where facts.md §7 gives one (XPRIZE)', () => {
     expect(builds.filter((b) => b.data.hardestBug).map((b) => b.id)).toEqual([
-      'pair-audit',
       'xprize-avatar-robot',
     ]);
+  });
+
+  it('features one build on /builds: LociVision, with its demo', () => {
+    const featured = builds.filter((b) => b.data.featured);
+    expect(featured.map((b) => b.id)).toEqual(['locivision']);
+    expect(featured[0]!.data.live?.href).toMatch(/^https:\/\//);
   });
 
   it('keeps builds without a description hidden', () => {

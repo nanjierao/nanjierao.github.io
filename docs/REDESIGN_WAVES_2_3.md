@@ -24,7 +24,7 @@ This specification uses neutral information-architecture language suitable for `
 - **New Homepage Vertical Order (Keeping Total Desktop Height `~3,900-4,050 px` and Zero React Runtime):**
   1. **Compact Top Intro Strip (`~280-330 px` tall at `1280 px` desktop):** Name, identity line, core claim (`facts.md §3`), action row (`CV · Publications · Try it · Email` + external profile links), and the 3 clickable evidence capsules (plus the one-line solid/dotted mark key). Tighten vertical padding slightly so **`"How AI learns about people and places"` begins immediately inside the bottom half of the first `1280 x 800` desktop screen (and peeks visibly near the bottom of the first mobile screen)** without scrolling!
   2. **Interactive Hand-Drawn Scene Stage (Position #2, visible on arrival):** Restore the compact in-place group/scene switcher pills (`Learners · Hands · City · Home · Teachers` across the 11 scenes, plus the `"Open full /scenes/ page"` link) inside this single fixed-height stage so visitors can switch across all 11 scenes right at the top of `/` with almost zero added vertical page height, while preserving `/scenes/` and `/#sk-*` anchors intact.
-  3. **Featured Builds (`PairAudit`, `LociVision & Spatial Reading`, `CS-UDT`)**: Immediately connects the conceptual sketch scenes above to real working systems and benchmarks.
+  3. **Featured Builds (`LociVision & Spatial Reading`, `CS-UDT`; one more item held back until its preprint)**: Immediately connects the conceptual sketch scenes above to real working systems and benchmarks.
   4. **Research Overview Grid (`Personal · Embodied · Civic · Ongoing · Experiments`)**
   5. **Recent (4-column single row on desktop)**
 
@@ -45,7 +45,7 @@ This specification uses neutral information-architecture language suitable for `
 - **Triple-Encoded Nodes (Shape + Text Label + Context Color):**
   - `Circle` = Paper, `Square` = Project / System, `Triangle` = Interactive Demo.
   - Context palette: `Personal` (`#2A5D9F`), `Embodied` (`#8B3D74`), `Civic` (`#7A5410`).
-  - Place **PairAudit** (`Working Paper, Dec 2026` + `/builds/pair-audit/` + `/demos/pair-audit/`) alongside the `Study 2` records study (`N = 32`) in the `Reading their records x How accurate and well grounded?` (and `Privacy`) cells, alongside `Study 1` (`Asking`), `Hands as Narrators` / `Puppet system` / `Gaze platform` / `AR smart glasses` (`Sensing hands and gaze`), `CS-UDT` / `LociVision` / `Spatial Reading` (`Sensing places`), and `Teacher support` (`How do teachers use it?`).
+  - Place the `Study 2` records study (`N = 32`) in the `Reading their records x How accurate and well grounded?` (and `Privacy`) cells, alongside `Study 1` (`Asking`), `Hands as Narrators` / `Puppet system` / `Gaze platform` / `AR smart glasses` (`Sensing hands and gaze`), `CS-UDT` / `LociVision` / `Spatial Reading` (`Sensing places`), and `Teacher support` (`How do teachers use it?`).
 - **Progressive Enhancement & WCAG 2.2 AA `>= 24 px` Keyword Index Fix:**
   - Render a clean grouped HTML list fallback when JS is off and on `390 px` narrow screens, plus filter toggles (`Personal / Embodied / Civic` · `Paper / Project / Demo` · `Year`).
   - Render the `Keyword index` (`content/wordcloud.yaml`) below the Research Map using standard flex pill links (`min-height >= 28 px`, generous gap) that highlight/jump to the corresponding Research Map cell - **simultaneously resolving the `< 24 px` reduced-motion hit-target overlap in the legacy positioned word cloud!**
@@ -65,7 +65,7 @@ This specification uses neutral information-architecture language suitable for `
   1. **Study 1 (`Asking the student`, `35` tutoring transcripts):** `29%` name-only mentions (`19/65`), `59.6%` (`34/57`) tutor assertions inferred beyond student statements.
   2. **Study 2 (`Browsing history vs. social-media posts`, `N = 32`):** Precision `69.8% vs. 56.3%`; Jaccard overlap with self-report `.44 vs. .24`; Grounded units per confirmed interest `1.58 vs. 2.14` (`p = .023`); `44.7%` (`505/1,130`) inferred explanation units.
   3. **Hand Enactment in Story Writing (`ICIDS 2026`, `N = 24`)** and **AR Smart-Glasses Context Anchoring (`IEEE VR 2020`, `N = 25`)** using strictly `content/facts.md` figures.
-  4. **Longitudinal 18-Stream Grounding & Telemetry Audit (`PairAudit`, `Working Paper, Dec 2026`, `N = 1` local archive, `285,991` events):** summarizing `facts.md §5.11` (`4.99% [56.8x]` 4-channel post-answer transitions vs. `0%` thumbs-down, `9.15x` `t_reply_done` in-flight wait rise, `-44.6%` Fall search volume with `4.26x` short-prompt inferred rate) and linking directly to the 6 full figures on `/builds/pair-audit/`.
+  4. (Held back until its preprint.)
 
 ### 2. Brief 07 - Filterable Publications Timeline (`/publications/`)
 - Top `2019 -> 2026` visual timeline (filled circle = first author, hollow = co-author, keeping existing approved timeline annotations in `facts.md`).
@@ -73,5 +73,5 @@ This specification uses neutral information-architecture language suitable for `
 - Per-entry approved one-line takeaways (only non-`DRAFT` lines from `facts.md §6`), action links (`DOI` / `Video` / `Project` / `Code` / `BibTeX` / `Copy citation`), and a separate bottom `Working papers` group for approved `facts.md` working papers.
 
 ### 3. Brief 08 - `2012 -> 2026` Six-Swimlane Build Trajectory (`Timeline | Table` View Toggle)
-- Build-time HTML/SVG 6-swimlane timeline (`AI and LLMs`, `Sensing and tracking`, `3D, XR and robots`, `Hardware`, `Web and dashboards`, `User study`) spanning `2012 -> 2026` across three eras: **`Hardware & robots` -> `Sensing & study platforms` -> `LLM & evaluation systems`** (including `PairAudit` and the Dec 2026 `Self-healing local AI video pipeline`).
+- Build-time HTML/SVG 6-swimlane timeline (`AI and LLMs`, `Sensing and tracking`, `3D, XR and robots`, `Hardware`, `Web and dashboards`, `User study`) spanning `2012 -> 2026` across three eras: **`Hardware & robots` -> `Sensing & study platforms` -> `LLM & evaluation systems`** (including the Dec 2026 `Self-healing local AI video pipeline`).
 - Keep the existing `Project x Domain` matrix as the `Table` toggle (and no-JS default); render as a `2026 -> 2012` vertical timeline on `390 px` mobile screens. Leave any build with an unconfirmed year in `facts.md` (such as `CTE activity recognition` if still `TODO`) in an explicit undated column rather than guessing.

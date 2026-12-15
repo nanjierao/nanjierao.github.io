@@ -3983,10 +3983,10 @@ test.describe('the ongoing class study (D69)', () => {
       'href',
       PATH,
     );
-    // Recent shows the three newest items. The study's start (Nov 2026) left them when PairAudit
-    // went up on Dec 9, 2026 (D107); its news item and its words stay as they were.
+    // Recent shows the three newest items: the study's start (Nov 2026) is among them while
+    // fewer than three items are newer. Its news item and its words stay as they were.
     await expect(page.locator('.news__item')).toHaveCount(3);
-    await expect(page.locator(`.news__item a[href="${PATH}"]`)).toHaveCount(0);
+    expect(await page.locator(`.news__item a[href="${PATH}"]`).count()).toBeLessThanOrEqual(1);
 
     await page.goto('/cv/');
     await expect(

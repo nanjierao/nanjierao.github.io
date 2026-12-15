@@ -15,7 +15,6 @@ import {
   PUB_FILTER_THEMES,
   PUB_FILTER_TYPES,
   WORKING_PAPERS,
-  WORKING_PAPER_STATUS,
 } from '../../src/data/publications-page.ts';
 import { FLAGS } from '../../src/data/site.ts';
 import { joinAuthors } from '../../src/lib/format.ts';
@@ -44,7 +43,6 @@ const section = (start: string, end: string) =>
   FACTS.slice(FACTS.indexOf(start), FACTS.indexOf(end, FACTS.indexOf(start) + 1));
 const SECTION_6 = section('\n## 6. ', '\n## 7. ');
 const SECTION_5 = section('\n## 5. ', '\n## 6. ');
-const SECTION_511 = section('\n### 5.11 ', '\n## 6. ');
 
 /** Entry "N. ..." of facts.md §6, on one line, up to the next entry or blank line. */
 function factsEntry(number: number): string {
@@ -278,32 +276,26 @@ describe('the filters’ words and values (D112)', () => {
   });
 });
 
-describe('working papers (D112; facts.md §5.11)', () => {
-  it('shows PairAudit’s status exactly as facts.md §5.11 gives it, from its build page', () => {
-    const exact = /Status, exactly: "([^"]+)"/.exec(flat(SECTION_511))?.[1];
-    expect(exact).toBe('Working paper and local evaluation suite, Dec 2026');
-    expect(WORKING_PAPER_STATUS).toBe(exact);
-    for (const paper of WORKING_PAPERS) {
-      const build = BUILDS.find((item) => item.id === paper.build)!;
-      expect(build.data.datasheet.find((row) => row.label === 'Status')?.value).toBe(exact);
-    }
-  });
-
-  it('lists only work facts.md calls a working paper, in facts.md’s words', () => {
-    expect(WORKING_PAPERS.map((paper) => paper.name)).toEqual(['PairAudit']);
-    const heading = /\n### 5\.11 ([^(]+?) \(PairAudit; working paper/.exec(SECTION_511)?.[1];
-    expect(WORKING_PAPERS[0]!.description).toBe(heading);
+describe('working papers (D112)', () => {
+  it('lists none while facts.md calls nothing a working paper, and the page then hides the section', () => {
+    expect(WORKING_PAPERS).toEqual([]);
+    const page = read('src', 'pages', 'publications.astro');
+    // The section, and its line in "On this page", only when there is something to list.
+    expect(page.match(/workingPapers\.length > 0 \|\| inPreparation\.length > 0/g)).toHaveLength(2);
     // The manuscripts in preparation (D28) stay off: they are not working papers here.
     expect(FLAGS.showWorkingPapers).toBe(false);
     expect(PUBLICATIONS.filter((pub) => pub.type === 'in-preparation')).toHaveLength(2);
   });
 
-  it('names no conference or journal, no submission status, and nothing open source', () => {
+  it('shows a working paper’s status exactly as its build page has it, and names no venue', () => {
+    for (const paper of WORKING_PAPERS) {
+      const build = BUILDS.find((item) => item.id === paper.build)!;
+      expect(build.data.datasheet.find((row) => row.label === 'Status')?.value).toBe(paper.status);
+    }
     const page = read('src', 'pages', 'publications.astro');
     const group = page.slice(page.indexOf('<section aria-labelledby="pubs-working">'));
     const words = [
-      ...WORKING_PAPERS.flatMap((paper) => [paper.name, paper.description]),
-      WORKING_PAPER_STATUS,
+      ...WORKING_PAPERS.flatMap((paper) => [paper.name, paper.description, paper.status]),
       group.replace(/\{[^}]*\}/g, ''),
     ].join('\n');
     expect(words).not.toMatch(

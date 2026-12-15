@@ -33,7 +33,7 @@ export const TRY_LEDE =
 
 /**
  * For a visitor with no context (Jimmy, Dec 11, 2026: "这个也需要更多的引导"): the two demos that
- * take least and need nothing, each a link. Times as the cards give them.
+ * take least time and no first load, each a link. Times as the cards give them.
  */
 export const TRY_START: {
   label: string;
@@ -43,9 +43,9 @@ export const TRY_START: {
   parts: [
     { text: 'Start with the ' },
     { text: 'sketch scenes', href: '/scenes/' },
-    { text: ': about a minute each, with nothing to wait for or send. Then try ' },
-    { text: 'PairAudit’s Lab 1', href: '/demos/pair-audit/' },
-    { text: ', about three minutes.' },
+    { text: ': about a minute each, with nothing to wait for or send. Then try the ' },
+    { text: 'CS-UDT flood digital twin', href: '/demos/csudt/' },
+    { text: ' in three steps (watch a storm, file a report, watch again), about three minutes.' },
   ],
 };
 
@@ -54,16 +54,6 @@ const WORKER_LOAD =
   'About 17 MB the first time (Python running in your browser): about 10 to 25 seconds on home broadband, about 9 seconds on later visits';
 
 export const TRY_CARDS: readonly TryCard[] = [
-  {
-    id: 'pair-audit',
-    title: 'PairAudit sandbox',
-    what: 'Four labs on grounding: judge claims before and after an explanation, set one log against the joined timeline, watch shorthand drift, and check an AI reply clause by clause. A fifth tab has six figures from my own records.',
-    time: 'About 3 minutes for Lab 1, 10 or more for all five tabs',
-    data: 'Synthetic personas and logs; the figures are aggregate counts from my own records (N = 1)',
-    leaves: 'Nothing: it runs in your browser',
-    tryIt: { build: 'pair-audit' },
-    built: '/builds/pair-audit/',
-  },
   {
     id: 'locivision',
     title: 'LociVision',

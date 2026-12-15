@@ -4,6 +4,8 @@ when: '2026'
 order: 2
 # D111: the page's words were last revised then (D102; the demo wave of Dec 11, 2026).
 updated: '2026-12-11'
+# Shown at the top of /builds with its demo (Dec 15, 2026).
+featured: true
 summary: LociVision is a home memory for where things are. Pins on a floor plan keep dated photo layers; Claude reads each photo and proposes what is there, and nothing is saved until the owner confirms.
 datasheet:
   - { label: Built with, value: 'Claude Code' }
