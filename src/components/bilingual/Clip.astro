@@ -20,6 +20,9 @@ interface Props {
   /** The caption in English and in Chinese. */
   caption: string;
   captionZh: string;
+  /** A short note in small type under each caption, in English and in Chinese (D115). */
+  note?: string;
+  noteZh?: string;
   /**
    * D115: a clip with its sound, which plays only when the visitor presses play, with its
    * captions in English and in Chinese.
@@ -27,7 +30,7 @@ interface Props {
   sound?: { captions: string; captionsZh: string };
 }
 
-const { src, poster, label, caption, captionZh, sound } = Astro.props;
+const { src, poster, label, caption, captionZh, note, noteZh, sound } = Astro.props;
 const still = await getImage({ src: poster, format: 'webp' });
 ---
 
@@ -64,8 +67,14 @@ const still = await getImage({ src: poster, format: 'webp' });
     />
   )}
   <figcaption class="pair-clip__caption">
-    <span lang="zh-CN">{captionZh}</span>
-    <span>{caption}</span>
+    <span lang="zh-CN">
+      {captionZh}
+      {noteZh && <small class="pair-clip__note">{noteZh}</small>}
+    </span>
+    <span>
+      {caption}
+      {note && <small class="pair-clip__note">{note}</small>}
+    </span>
   </figcaption>
 </figure>
 
@@ -128,6 +137,13 @@ const still = await getImage({ src: poster, format: 'webp' });
     border: 1px solid var(--color-rule);
     border-radius: var(--radius);
     background: var(--color-surface);
+  }
+
+  /* A note under a caption, in small type that does not compete with it (D115). */
+  .pair-clip__note {
+    display: block;
+    margin-top: 0.15em;
+    font-size: 0.75rem;
   }
 
   /* Chinese left and English right, as the rows above it; stacked on a phone. */
