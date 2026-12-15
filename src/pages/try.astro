@@ -79,6 +79,13 @@ const cards = await getTryCards();
     margin-top: var(--space-5);
   }
 
+  /* Four cards in two rows of two, rather than three and one left over, wherever two fit. */
+  @media (min-width: 44rem) {
+    .try-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
   .try-card {
     display: flex;
     flex-direction: column;
