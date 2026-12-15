@@ -138,8 +138,22 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
 6. Private sources stay private. Don't copy CVs, application materials, raw data, participant
    quotations, or unpublished drafts into the repository. Paraphrase facts already in facts.md.
    Drop job-specific framing.
-7. Copy style: plain and specific, first person on content pages, short paragraphs. No
-   "passionate", "cutting-edge", "leverage", "innovative". Numbers carry the claims.
+7. Copy style: engaging and effortless to read (Jimmy, Dec 15, 2026; D114). A personal site is
+   not a dissertation defense: facts stay exactly as facts.md has them, but readability, curiosity
+   and warmth come before defensive precision, so a visitor enjoys a page in 10 to 30 seconds and
+   remembers a builder and a thinker.
+   - Open with a real question or a concrete scene, not academic throat-clearing.
+   - One number per breath: at most two numbers in a sentence of running prose, and never a
+     p-value, a Jaccard or kappa value, a screening denominator or a test statistic in it. Exact
+     figures sit in a chip, a figure, a table, a study card or a source card; prose may round one
+     ("about 70%", "nearly half") when the exact figure is on the same page.
+   - Keep a qualifier only where the claim would mislead without it, in a few words ("inferred
+     doesn't mean false").
+   - Let the builder show: concrete details from facts.md (the robot's power converter failing the
+     night before testing, webcam hands as story puppets, a flood map that waits until a sensor, a
+     resident and a social post agree).
+   - First person on content pages, short paragraphs, plain words; dry wit is welcome. Still banned:
+     "passionate", "cutting-edge", "leverage", "innovative" and other hype.
 8. Outside reviews (other AI assistants, friends) are suggestions, not sources. A fact from one
    reaches the site only after Jimmy adds it to facts.md; facts.md §16 lists claims still waiting.
 9. Time-sensitive copy (D26): dated items carry dates in content, and pages compute "upcoming" vs.
@@ -243,8 +257,8 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   scripts there are no filters and the whole list shows. Each entry shows only the actions it
   has, DOI · Video · Project · Code · Copy citation, then BibTeX built from its own fields
   (`src/lib/publications.ts`); a TL;DR only from a facts.md §6 line without DRAFT. "Working
-  papers" at the foot holds only what facts.md calls a working paper (PairAudit, its status
-  exactly as §5.11 gives it), outside the filters.
+  papers" at the foot holds only what facts.md calls a working paper, outside the filters, and is
+  hidden while there is none (none since D114).
 - /builds/ (D112): the featured build, the cards, then "At a glance": a 2012–2026 timeline
   (`BuildTimeline.astro`, `src/data/build-timeline.ts`) in six lanes by area, three eras, and an
   "Undated" column for every build whose year facts.md §7 leaves as `TODO`, never a guessed
@@ -278,19 +292,9 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   build of D92 is retired; `tests/unit/locivision-demo.test.ts` pins the redirect).
   The repository holds no copy of the app, and its private source is still never linked or
   named.
-  PairAudit's sandbox (D107) is a demo this site serves itself: one self-contained page,
-  `public/demos/pair-audit/index.html`, in English and Chinese, that loads nothing from another
-  site and sends nothing. Its numbers come from facts.md §5.11; no page about PairAudit names a
-  conference or journal or a submission status, or calls the suite open source before it has a
-  public repository (`tests/unit/pair-audit.test.ts`). Its build page is the one `featured` build,
-  shown first on /builds, and an MDX page (D108): six build-time figures from facts.md §5.11's
-  figure series, drawn by `PairAuditFigure.astro` from `src/data/pair-audit-figures.ts`. The
-  sandbox's fifth tab draws the same data from a JSON copy in its page (`id="pa-fig-data"`);
-  `tests/unit/pair-audit-figures.test.ts` checks every number against facts.md and the copy
-  against the data, so a change goes into both. Since D113 the sandbox opens with "Start Lab 1",
-  each lab with "What you do / What to look for"; Lab 1 answers each verdict; Lab 4's GROUNDED
-  means shared key words only, with SAME WORDS, CHECK for a number or negation the notes lack;
-  each tab has an address (`#lab-1`…`#lab-4`, `#figures`, `?lang=zh`).
+  Work that is not yet published stays off the site and out of the current files until its
+  preprint or paper is out (D114): no protocol, no unpublished numbers, no venue of a planned
+  submission, and no reason for holding it back, in any file, commit message or pull request.
   The CS-UDT demo (`public/demos/csudt/`, D113) loads MapLibre GL JS and qrcode.js from its own
   `vendor/` folder; only the map's tiles come from tile.openstreetmap.org. Its two pages share the
   visitor's reports in one browser through localStorage (`csudt`), with no server: the dashboard
@@ -430,7 +434,7 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
 - Loading and status text says what the system is doing ("Searching this site's pages…"), never
   more (D32).
 - /life prompts adapt `source/study2-extraction-prompt.md` and `source/coding-scheme-definitions.md`
-  (credit: adapted from Rao, 2026, Appendices A and C). Spec: `content/life-portal.md`.
+  (credit: adapted from Rao et al., IEEE ICALT 2026). Spec: `content/life-portal.md`.
 
 ## Camera and visitor data
 
