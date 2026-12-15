@@ -321,9 +321,11 @@ test.describe('the LociVision build page (D92)', () => {
     page.on('request', (request) => requested.push(new URL(request.url()).href));
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    // Second since PairAudit went up on Dec 9, 2026 (D107).
-    const first = page.locator('.news__item').nth(1);
-    await expect(first.locator('time')).toHaveAttribute('datetime', '2026-11-30');
+    // Among the three newest items; newer ones have come since, so it is found by its date.
+    const first = page.locator('.news__item', {
+      has: page.locator('time[datetime="2026-11-30"]'),
+    });
+    await expect(first).toHaveCount(1);
     await expect(first.locator('.news__text')).toHaveText(
       'Put LociVision online, a home memory for where things are: browse a made-up household with sample photos and readings Claude made in advance, or send a photo for Claude to read. LociVision · Try the demo',
     );

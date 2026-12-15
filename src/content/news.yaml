@@ -1,6 +1,13 @@
 # Dated news for "Recent" on the homepage (newest first by date; the homepage shows three).
 # Dates are only as precise as content/facts.md. Time-aware items (D26) use `event`.
 
+# facts.md §2 (Jimmy, Dec 15, 2026): the degree conferred, commencement on Dec 11, 2026.
+- id: commencement
+  date: '2026-12-11'
+  text: 'Crossed the Ph.D. finish line: commencement at the University of Florida on Dec 11, 2026, with a Ph.D. in Human-Centered Computing.'
+  link: { href: /about/, label: About me }
+  facts: ['2']
+
 - id: pair-audit
   date: '2026-12'
   text: 'Put PairAudit online, a working paper and local evaluation suite that joins AI chat logs with my own records across 18 data streams. Its four labs run on synthetic personas in your browser.'
