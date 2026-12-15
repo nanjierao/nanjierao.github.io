@@ -3478,7 +3478,7 @@ test.describe('the Experiments page (D74)', () => {
         `https://doi.org/${doi}`,
       );
     await expect(page.locator('li[id="icids-2026-hands-as-narrators"]')).toContainText(
-      'ICIDS 2026, Springer LNCS vol. 17343, pp. 144–163. Full paper.',
+      'International Conference on Interactive Digital Storytelling (ICIDS 2026), Springer LNCS vol. 17343, pp. 144–163. Full paper.',
     );
     // No copy of a paper is hosted yet.
     await expect(page.locator('a[href^="/papers/"]')).toHaveCount(0);

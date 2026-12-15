@@ -1008,7 +1008,7 @@ talk (D86). None is hosted yet; each waits on his word:
   site shows the dissertation's 69.8% vs. 56.3% (§5.1) next to the paper's citation (the records
   scenes, the research overview's study card (the home page's until D109), the news item, the word cloud and the Experiments page,
   among others): which should the site show beside the paper? And his DTRUE abstract cites [2]
-  as pp. 59–63 (its reference [15], p. 3).
+  as pp. 59–63 (its reference [15], p. 3), the pages his citation of Dec 15, 2026 gives too.
 - `TODO(jimmy)` [6]: the Springer volume as web search reported it (Nov 29, 2026, from dblp):
   LNCS 12770, *Virtual, Augmented and Mixed Reality* (VAMR 2021, within HCII 2021), pp. 676–694.
   The copy is the authors' copy recompiled on Nov 24, 2026: confirm that its text is the
@@ -1050,16 +1050,21 @@ covers exactly this and nothing more.
 
 Refereed conference papers
 1. *Rao, N., Lanzino, A., Chenore, R., Adhikari, I., Brown, S. A., Quek, F., & Chu, S. L. (2026).
-   Hands as Narrators: Characterizing Idea Reuptake from Hand Enactment in Story Writing. ICIDS
-   2026, Part II, Springer LNCS vol. 17343, pp. 144–163. Full paper. First online Nov 24, 2026
-   (the volume is dated 2027). DOI 10.1007/978-3-032-46125-4_11. Volume, pages, date and DOI as
-   the first page of the author's copy Jimmy sent on Nov 28, 2026 prints them. The site lists
+   Hands as Narrators: Characterizing Idea Reuptake from Hand Enactment in Story Writing. In
+   International Conference on Interactive Digital Storytelling (ICIDS 2026), Part II, Springer
+   LNCS vol. 17343, pp. 144–163. Full paper. First online Nov 24, 2026 (the volume is dated
+   2027). DOI 10.1007/978-3-032-46125-4_11. Volume, pages, date and DOI as the first page of the
+   author's copy Jimmy sent on Nov 28, 2026 prints them; the conference's full name as Jimmy's
+   citation of Dec 15, 2026 gives it ("In International Conference on Interactive Digital
+   Storytelling (ICIDS 2026), pp. 144–163. Springer."). The site lists
    the paper under 2026, the year of the conference and of its first appearance online; the
    volume's own year is 2027. `TODO(jimmy)`: say which year the lists should show.
 2. *Rao, N., Huang, Z., Kulkarni, A., Ragan, E., & Chu, S. L. (2026). Identifying Student
    Interests for Interest-Based Learning: A Comparison of Interest Extraction from Browsing
-   History and Social Media Posts. IEEE ICALT 2026. Full paper. DOI 10.1109/ICALT68022.2026.00023
-   (one listing; pages differ between listings, so none are given).
+   History and Social Media Posts. IEEE ICALT 2026. Full paper. In 2026 IEEE International
+   Conference on Advanced Learning Technologies (ICALT), IEEE, pp. 59–63: proceedings name,
+   publisher and pages as Jimmy gave the citation (Jimmy, Dec 15, 2026), which settles the pages
+   that listings had disagreed on. DOI 10.1109/ICALT68022.2026.00023 (one listing).
 3. Kulkarni, A., Powell, L., Murphy, S., Rao, N., & Chu, S. L. (2023). Everyday-Inspired Movies:
    Towards the Design of Movie Recommender Systems Based on Everyday Life through Personal Social
    Media. IFIP INTERACT 2023, Springer, pp. 160–169. DOI 10.1007/978-3-031-42286-7_9 (Jimmy,
@@ -1097,19 +1102,20 @@ Extended abstracts, posters, workshop papers
     Investigating the Necessity of Meaningful Context Anchoring in Augmented Reality Smart Glasses
     Interaction for Everyday Learning. IEEE VR 2020, workshop paper and poster.
 
-TL;DR lines for first-author papers (D28) — DRAFT; each stays hidden until Jimmy removes "DRAFT":
-- [1] DRAFT: Writers who first acted out story ideas with their hands went back to those
-  recordings for about a quarter of their writing time; the paper maps four strategies and five
-  reasons for doing so.
-- [2] DRAFT: Browsing history found the right interests more often (69.8% vs. 56.3% confirmed);
-  social-media posts said more about each one.
+TL;DR lines for first-author papers (D28). A line marked DRAFT stays hidden until Jimmy removes
+the mark. On Dec 15, 2026 Jimmy asked for crisp one-line takeaways for the published 2026
+papers, so [1], [2] and [10] carry no mark and are live, each with one number at most:
+- [1] Writers who acted out story ideas with their hands spent, on average, about a quarter of
+  their writing time revisiting those recordings.
+- [2] Browsing history finds the right interests more often than social posts do (about 70%
+  confirmed), but posts say more about each one.
 - [4] `TODO(jimmy)`: one sentence.
 - [5] `TODO(jimmy)`: one sentence.
 - [6] DRAFT: A low-cost puppet storytelling system: 3D-printed puppets tracked by a YOLO detector
   and IMUs, animated live in Unity.
 - [9] `TODO(jimmy)`: one sentence.
-- [10] DRAFT: A design framework for crowd-sourced urban digital twins, and a flood prototype that
-  confirms an event only when a sensor, a resident, and a social post agree.
+- [10] A flood map that confirms an event only when a sensor, a resident and a social post all
+  report from the same map cell.
 - [11] `TODO(jimmy)`: one sentence.
 - [12] DRAFT: On AR smart glasses, showing information when the learner asked for it led to better
   learning and task scores; showing it when the camera recognized an object felt more immersive

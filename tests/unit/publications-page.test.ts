@@ -146,14 +146,39 @@ describe('one-line takeaways (D28)', () => {
     }
   });
 
-  it('has every TL;DR line in DRAFT today, so the page shows none', () => {
-    expect(LISTED.map(approvedTldr).filter(Boolean)).toEqual([]);
+  it('shows the three takeaways of the published 2026 papers, one number at most (Dec 15, 2026)', () => {
+    const shown = LISTED.filter((pub) => approvedTldr(pub));
+    expect(shown.map((pub) => pub.factsNumber).sort((a, b) => a! - b!)).toEqual([1, 2, 10]);
+    for (const pub of shown) {
+      expect(pub.year, pub.id).toBe(2026);
+      // A rounded figure in a takeaway, never a decimal; at most one per line.
+      const numbers = approvedTldr(pub)!.match(/\d+(?:[.,]\d+)?%?/g) ?? [];
+      expect(numbers.length, pub.id).toBeLessThanOrEqual(1);
+      for (const number of numbers) expect(number, pub.id).not.toMatch(/[.,]/);
+    }
   });
 });
 
 describe('BibTeX and the copied citation come from the entry alone (D112)', () => {
   it('reads every part of every entry’s details, and gives each paper its own key', () => {
     for (const pub of LISTED) expect(detailParts(pub.details).unread, pub.id).toEqual([]);
+    // The two 2026 full papers as Jimmy cited them (Dec 15, 2026): full names, pages, publisher.
+    const icalt = LISTED.find((pub) => pub.id === 'icalt-2026-interest-extraction')!;
+    expect(icalt.venue).toBe(
+      '2026 IEEE International Conference on Advanced Learning Technologies (ICALT)',
+    );
+    expect(Object.fromEntries(bibtexFields(icalt))).toMatchObject({
+      publisher: 'IEEE',
+      pages: '59--63',
+    });
+    const icids = LISTED.find((pub) => pub.id === 'icids-2026-hands-as-narrators')!;
+    expect(icids.venue).toBe(
+      'International Conference on Interactive Digital Storytelling (ICIDS 2026)',
+    );
+    expect(Object.fromEntries(bibtexFields(icids))).toMatchObject({
+      publisher: 'Springer',
+      pages: '144--163',
+    });
     const keys = LISTED.map(bibtexKey);
     expect(new Set(keys).size).toBe(keys.length);
     for (const key of keys) expect(key).toMatch(/^[a-z]+\d{4}[a-z]+$/);

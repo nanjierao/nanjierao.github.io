@@ -178,8 +178,11 @@ describe('publications (facts.md §6)', () => {
     for (const pub of publications) {
       if (pub.tldr?.draft) expect(approvedTldr(pub), pub.id).toBeNull();
     }
-    // facts.md §6 marks every drafted TL;DR as DRAFT today.
-    expect(publications.filter((pub) => pub.tldr && !pub.tldr.draft)).toEqual([]);
+    // Live since Jimmy asked for one-line takeaways for the published 2026 papers (Dec 15, 2026);
+    // facts.md §6 marks the others DRAFT or TODO.
+    expect(
+      publications.filter((pub) => pub.tldr && !pub.tldr.draft).map((pub) => pub.factsNumber),
+    ).toEqual([1, 2, 10]);
   });
 
   it('keeps in-preparation items behind a flag that is off (D28)', () => {
