@@ -605,6 +605,9 @@ const buildCount = (await getBuilds()).length;
 
   .featured {
     margin-top: var(--space-4);
+    /* auto-fit, not the grid's auto-fill: however many builds are featured, they share the row
+       rather than leave an empty column beside them. */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
   }
 
   .featured__card {
