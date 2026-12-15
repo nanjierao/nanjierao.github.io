@@ -208,7 +208,7 @@ describe('the two pages say what the demos do (Jimmy, Dec 11, 2026: "改掉对�
   it('say what the first load costs, beside "Try it" (measured Dec 11, 2026)', () => {
     for (const slug of ['locivision', 'fengshui-hci'] as const)
       expect(front(slug).live.note, slug).toContain(
-        'The first visit downloads about 17 MB (Python running in your browser) and takes about 10 to 25 seconds on home broadband; later visits about 9 seconds.',
+        'The first visit downloads about 17 MB (Python running in your browser). That takes about 10 to 25 seconds on home broadband, and later visits about 9 seconds.',
       );
   });
 

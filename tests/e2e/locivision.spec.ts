@@ -124,12 +124,12 @@ test.describe('the LociVision build page (D92)', () => {
     await expect(tryIt).toHaveAttribute('href', LIVE);
     // Dec 11, 2026: what the first load costs, before the click (measured that day; facts.md §7).
     await expect(tryIt).toHaveAccessibleDescription(
-      'Opens the public demo: a made-up household and floor plan, preloaded with sample photos and records that Claude made in advance, ready to browse. The first visit downloads about 17 MB (Python running in your browser) and takes about 10 to 25 seconds on home broadband; later visits about 9 seconds. Send a photo of your own and Claude reads it through a Cloudflare Worker: up to 10 per hour per IP address. In English and Chinese.',
+      'Opens the public demo: a made-up household and floor plan, preloaded with sample photos and records that Claude made in advance, ready to browse. The first visit downloads about 17 MB (Python running in your browser). That takes about 10 to 25 seconds on home broadband, and later visits about 9 seconds. Send a photo of your own and Claude reads it through a Cloudflare Worker: up to 10 per hour per IP address. In English and Chinese.',
     );
     // A newcomer's first steps, right under the button and its note (Jimmy, Dec 11, 2026).
     const start = page.getByRole('list', { name: 'First time? Start here:' });
     await expect(start.locator('li')).toHaveText([
-      'Wait for the first load: about 17 MB, 10 to 25 seconds on home broadband.',
+      'Wait for the first load: about 17 MB. On home broadband it takes about 10 to 25 seconds.',
       'On the Ground floor, open the pin “Garage metal shelf”, the one with a photo layer, and switch to “Z-Stack”: its photo and its notes by date, newest first.',
       'Open “To review”, choose “Resume” on one of Claude’s proposals, keep the rows you want and press “Save”. The counts and the search change with it.',
     ]);
@@ -388,7 +388,7 @@ test.describe("the spatial reading's build page (D104)", () => {
     const tryIt = page.locator('main').getByRole('link', { name: 'Try it', exact: true });
     await expect(tryIt).toHaveAttribute('href', FENGSHUI);
     await expect(tryIt).toHaveAccessibleDescription(
-      'Opens the spatial reading on its own page of the public demo: a sample photo and a reading that Claude made in advance, ready to read. The first visit downloads about 17 MB (Python running in your browser) and takes about 10 to 25 seconds on home broadband; later visits about 9 seconds. Send a photo of your own room for a live reading through a Cloudflare Worker, within the limit it shares with LociVision: 10 per hour per IP address. In English and Chinese.',
+      'Opens the spatial reading on its own page of the public demo: a sample photo and a reading that Claude made in advance, ready to read. The first visit downloads about 17 MB (Python running in your browser). That takes about 10 to 25 seconds on home broadband, and later visits about 9 seconds. Send a photo of your own room for a live reading through a Cloudflare Worker, within the limit it shares with LociVision: 10 per hour per IP address. In English and Chinese.',
     );
     await expect(page.locator('.build-demo a')).toHaveText(['Try it']);
     await expect(page.locator('.build-demo a').first()).toHaveClass(/button--primary/);
