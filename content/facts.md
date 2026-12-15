@@ -29,12 +29,13 @@ checked by Jimmy against the final dissertation before they appear on the site.
 
 ## 2. Current status (keep exactly this until Jimmy updates it)
 
-- Ph.D., Human-Centered Computing, University of Florida (Dept. of Computer &
+- Ph.D., Human-Centered Computing, University of Florida, December 2026 (Dept. of Computer &
   Information Science & Engineering, Herbert Wertheim College of Engineering)
 - Embodied Learning & Experience (ELX) Lab, advised by Dr. Sharon Lynn Chu
-- Defense passed October 2026 and dissertation accepted; degree will be granted **December 2026**
-- Wording (Jimmy, Nov 16, 2026; D65): say "Ph.D." with the status in brackets ("defense passed
-  and dissertation accepted; degree will be granted December 2026"), not "Ph.D. candidate".
+- Defended October 2026; commencement completed Friday, **December 11, 2026** (Jimmy, Dec 15, 2026)
+- Wording: the bracketed status after "Ph.D." (Jimmy, Nov 16, 2026; D65) ended when the degree
+  was conferred (Jimmy, Dec 15, 2026); the line is now the degree itself. The display name stays
+  "Nanjie (Jimmy) Rao" (§1), without "Dr."; "Ph.D." may follow the name in a bio sentence.
 - Don't mention job-search news until this section says so.
 
 Status line for the intro strip — DRAFT options; none ships until Jimmy picks one and moves it
@@ -66,7 +67,7 @@ D82 to D109 it sat under that heading on the home page. The bios below are still
 Short bio (≈50 words, DRAFT):
 > Nanjie (Jimmy) Rao is a human-computer interaction researcher at the University of Florida.
 > He studies what AI systems can learn about people from what they say and what they do, how
-> well grounded those inferences are, and what they cost in privacy. He receives his Ph.D. in
+> well grounded those inferences are, and what they cost in privacy. He earned his Ph.D. in
 > Human-Centered Computing in December 2026.
 
 Long bio (≈150 words, DRAFT):
@@ -79,11 +80,12 @@ Long bio (≈150 words, DRAFT):
 > flooding in Jacksonville. Before HCI he trained in electrical engineering, and he still builds
 > hardware: a sensor-tracked puppet storytelling system for classrooms, AR smart-glasses apps, and
 > the on-site build of a humanoid telepresence robot that reached the ANA Avatar XPRIZE
-> semifinals. At UF he leads data-structures discussion sections.
+> semifinals. At UF he led data-structures discussion sections.
 
 ## 4. Education
 
-- Ph.D., Human-Centered Computing — University of Florida, Aug 2018 – Dec 2026.
+- Ph.D., Human-Centered Computing — University of Florida, Aug 2018 – Dec 2026. Degree
+  conferred December 2026 (Jimmy, Dec 15, 2026; §2).
   Dissertation: *Toward Scalable Interest-Based Learning: Comparing Data Sources for AI-Based
   Automated Identification of Students' Personal Interests.* Committee: Sharon Lynn Chu (chair),
   Juan E. Gilbert, Lisa Anthony, Pavlo Antonenko.
@@ -1017,8 +1019,8 @@ talk (D86). None is hosted yet; each waits on his word:
   call, as search reported it, has full papers submitted after the conference); search results
   named the series both "EPiC Series in Computing" and "EPiC Series in Technology"; §5.3 keeps
   "Computing", his word.
-- `TODO(jimmy)` slides: "Dr." before his name on pp. 1 and 28 (the site does not use it before
-  the degree is granted, D65); the conference's artwork, with the whole poster hidden by
+- `TODO(jimmy)` slides: "Dr." before his name on pp. 1 and 28 (the site's display name does not
+  carry it, §2); the conference's artwork, with the whole poster hidden by
   clipping; his coauthors' agreement; alt texts that are file names. Answered on Nov 29, 2026
   (D87): the demo address on pp. 19 and 28 and the two QR codes open the talk's version of the
   demo, a build that Jatin Verma runs on Cloudflare (§5.3), not this site's copy; this file does

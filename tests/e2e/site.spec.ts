@@ -196,18 +196,40 @@ test.describe('time-aware wording (D26)', () => {
     await expect(page.locator('main')).toContainText('Presented at DTRUE 2026');
   });
 
-  test('shows the degree note through December 2026 and drops it after (D65)', async ({ page }) => {
+  test('shows the conferred degree on any date, with no status in brackets (Dec 15, 2026)', async ({
+    page,
+  }) => {
     await isolate(page);
-    await page.clock.setFixedTime(new Date('2026-12-31T23:00:00-05:00'));
-    await page.goto('/');
-    await expect(page.locator('.intro__role')).toHaveText(
-      'Ph.D., Human-Centered Computing, University of Florida (defense passed and dissertation accepted; degree will be granted December 2026) · ELX Lab, advised by Dr. Sharon Lynn Chu',
+    const role =
+      'Ph.D., Human-Centered Computing, University of Florida, December 2026 · ELX Lab, advised by Dr. Sharon Lynn Chu';
+    for (const now of ['2026-12-31T23:00:00-05:00', '2027-01-01T00:30:00-05:00']) {
+      await page.clock.setFixedTime(new Date(now));
+      await page.goto('/');
+      await expect(page.locator('.intro__role')).toHaveText(role);
+    }
+    // Recent opens with the commencement, a dated item in plain past tense.
+    const item = page.locator('.news__item', {
+      has: page.locator('time[datetime="2026-12-11"]'),
+    });
+    await expect(item).toHaveCount(1);
+    await expect(item.locator('.news__text')).toHaveText(
+      'Crossed the Ph.D. finish line: commencement at the University of Florida on Dec 11, 2026, with a Ph.D. in Human-Centered Computing. About me',
     );
-    await page.clock.setFixedTime(new Date('2027-01-01T00:30:00-05:00'));
-    await page.goto('/');
-    await expect(page.locator('.intro__role')).toHaveText(
-      'Ph.D., Human-Centered Computing, University of Florida · ELX Lab, advised by Dr. Sharon Lynn Chu',
+    await expect(item.getByRole('link', { name: 'About me' })).toHaveAttribute('href', '/about/');
+    await page.goto('/about/');
+    await expect(page.locator('.about .prose p').first()).toContainText(
+      'I defended my dissertation in October 2026 and graduated in December 2026, at commencement on December 11.',
     );
+    await page.goto('/cv/');
+    await expect(page.locator('.cv-header')).toContainText(
+      'Dissertation defended October 2026; commencement December 11, 2026.',
+    );
+    for (const path of ['/', '/about/', '/cv/', '/ask/']) {
+      await page.goto(path);
+      await expect(page.locator('body'), path).not.toContainText(
+        /(?:Ph\.D\.|doctoral) candidate|will be granted|to be conferred/,
+      );
+    }
   });
 });
 

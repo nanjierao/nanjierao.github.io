@@ -83,12 +83,6 @@ const buildCount = (await getBuilds()).length;
     />
     <p class="intro__role">
       {STATUS.role}
-      <TimeAware
-        start={STATUS.degreeMonth.start}
-        end={STATUS.degreeMonth.end}
-        upcoming={` (${STATUS.degreeNote})`}
-        past=""
-      />
       {' · '}
       <a href={STATUS.labUrl}>{STATUS.labShort}</a>, advised by{' '}
       <a href={STATUS.advisorUrl}>{STATUS.advisor}</a>

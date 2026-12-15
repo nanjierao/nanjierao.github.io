@@ -198,15 +198,18 @@ describe('every answer /ask shows', () => {
     );
   });
 
-  it('gives the status in facts.md §2’s words, and the one public email address', () => {
+  it('gives the conferred degree of facts.md §2, and the one public email address', () => {
     const who = SHOWN.find((item) => item.id === 'who')!;
     expect(FACTS.replace(/\s+/g, ' ')).toContain(
-      '("defense passed and dissertation accepted; degree will be granted December 2026")',
+      '- Ph.D., Human-Centered Computing, University of Florida, December 2026 (Dept.',
     );
-    expect(who.a).toContain(
-      '(defense passed and dissertation accepted; degree will be granted December 2026)',
+    expect(who.a).toMatch(
+      /^Nanjie \(Jimmy\) Rao, Ph\.D\., is a human-computer interaction researcher who earned his doctorate in Human-Centered Computing at the University of Florida \(December 2026\)\./,
     );
-    expect(who.a).not.toMatch(/candidate|finishing/);
+    for (const item of SHOWN)
+      expect(item.a, item.id).not.toMatch(
+        /(?:Ph\.D\.|PhD|doctoral) candidate|finishing his|will be granted|to be conferred|receives his Ph\.D\./i,
+      );
     const contact = SHOWN.find((item) => item.id === 'contact')!;
     expect(contact.a).toContain(PERSON.email!);
     for (const item of SHOWN)
