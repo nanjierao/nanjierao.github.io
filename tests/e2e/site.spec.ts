@@ -177,8 +177,11 @@ test('theme toggle switches to dark and remembers the choice', async ({ page }) 
 });
 
 test.describe('time-aware wording (D26)', () => {
-  // The talks list on /cv and /about carries the DTRUE 2026 talk; Recent on the home page shows
-  // only the three newest items, which no longer include it.
+  // The talks list on /cv and /about always carries the DTRUE 2026 talk. Recent on the home page
+  // shows only the three newest news items, so the talk's item is checked there while it is one.
+  const dtrueInRecent = (page: Page) =>
+    page.locator('.news__item', { has: page.locator('time[datetime="2026-11-20"]') });
+
   test('says "Upcoming" before DTRUE 2026', async ({ page }) => {
     await isolate(page);
     await page.clock.setFixedTime(new Date('2026-11-10T12:00:00-05:00'));
@@ -188,6 +191,9 @@ test.describe('time-aware wording (D26)', () => {
         'Upcoming oral presentation at DTRUE 2026',
       );
     }
+    await page.goto('/');
+    for (const item of await dtrueInRecent(page).all())
+      await expect(item).toContainText('Upcoming oral presentation at DTRUE 2026');
   });
 
   test('says "Presented" after 2026-11-20, even on a page built earlier', async ({ page }) => {
@@ -198,6 +204,9 @@ test.describe('time-aware wording (D26)', () => {
       await expect(page.locator('main'), path).not.toContainText('Upcoming oral presentation');
       if (path !== '/')
         await expect(page.locator('main'), path).toContainText('Presented at DTRUE 2026');
+      else
+        for (const item of await dtrueInRecent(page).all())
+          await expect(item).toContainText('Presented at DTRUE 2026');
     }
   });
 
