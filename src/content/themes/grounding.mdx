@@ -6,18 +6,18 @@ summary: A unit-level check of every claim a model makes about a student — is 
 marks: true
 facts: ['5.2']
 publications: [icalt-2026-interest-extraction]
-builds: [interest-extraction-pipeline, pair-audit]
+builds: [interest-extraction-pipeline]
 ---
 
 import Figure from '../../components/figures/Figure.astro';
 import SplitBar from '../../components/figures/SplitBar.astro';
 import { GROUNDING } from '../../data/figures.ts';
 
-In two studies, I checked every claim a model made about a student, one unit at a time: is it
-**grounded** in the student’s own material, or **inferred**?
+In my IEEE ICALT 2026 study, I checked every claim the model made about a student, one unit at a
+time: is it **grounded** in the student’s own material, or **inferred**?
 
 <Figure
-  title="What models asserted about students, unit by unit"
+  title="What the model asserted about students, unit by unit"
   note="“Inferred” means the student’s material doesn’t show it, not that it is false: an inferred claim may still be true. The check compares claims with what the student provided; it does not test truth."
 >
   <SplitBar rows={GROUNDING} />

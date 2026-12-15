@@ -19,9 +19,11 @@ stories:
       - "The night before the big test — pop! The robot's power converter breaks."
       - "Pip can't fix everything in one night, so Pip keeps the one thing that counts: the handshake."
       - "When things break, protect what matters most."
+  # TODO(jimmy): keep, reword or drop this story before /hands goes live (Study 1 stays a teaser
+  # until its tutoring-dialogue paper is out; Jimmy, Dec 15, 2026).
   - id: interest-detective
     title: "The Interest Detective"
-    about: { text: "Dissertation Study 1: what students disclose when a tutor asks", link: /research/interest-identification/ }
+    about: { text: "My dissertation on students' interests", link: /research/interest-identification/ }
     lines:
       - "Pip is a tutor. Today's lesson: fractions."
       - "Pip asks Sam, \"What are you into?\" Sam says, \"Soccer.\" That's all."

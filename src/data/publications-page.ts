@@ -45,28 +45,25 @@ export const PUB_FACET_LABELS = {
   year: 'Year',
 } as const;
 
-/**
- * Work facts.md calls a working paper, listed apart from the peer-reviewed papers. Only what
- * facts.md says it is: today PairAudit (§5.11), whose status the page takes from its build
- * page's datasheet and shows exactly ("Working paper and local evaluation suite, Dec 2026"),
- * with no conference or journal name, no submission status and never "open source".
- * The manuscripts in preparation (facts.md §6, D28) are not working papers in this sense and stay
- * off the page until Jimmy approves them (FLAGS.showWorkingPapers).
- * TODO(jimmy): the working paper's own title and author list, for a citation and BibTeX; until
- * then the entry names the work, says what it is in facts.md §5.11's words, and links its page.
- */
-export const WORKING_PAPERS = [
-  {
-    /** Its id on the page, for links to it. */
-    id: 'working-paper-pair-audit',
-    name: 'PairAudit',
-    /** facts.md §5.11's heading, without its parenthesis. */
-    description: 'Longitudinal multi-stream AI grounding and evaluation benchmark',
-    /** Its build page (src/content/builds/), which holds its status and is its "Project". */
-    build: 'pair-audit',
-    facts: '5.11',
-  },
-] as const;
+/** A work facts.md calls a working paper: named, described and linked to its build page. */
+export interface WorkingPaper {
+  /** Its id on the page, for links to it. */
+  id: string;
+  name: string;
+  /** What it is, in facts.md's words. */
+  description: string;
+  /** Its build page (src/content/builds/), which holds its status and is its "Project". */
+  build: string;
+  /** Its status, exactly as facts.md gives it and its build page's datasheet shows it. */
+  status: string;
+  facts: string;
+}
 
-/** facts.md §5.11: "Status, exactly". */
-export const WORKING_PAPER_STATUS = 'Working paper and local evaluation suite, Dec 2026';
+/**
+ * Work facts.md calls a working paper, listed apart from the peer-reviewed papers, with its status
+ * exactly as facts.md gives it, no conference or journal name, no submission status and never
+ * "open source". None today: the section is hidden while the list is empty. The manuscripts in
+ * preparation (facts.md §6, D28) are not working papers in this sense and stay off the page until
+ * Jimmy approves them (FLAGS.showWorkingPapers).
+ */
+export const WORKING_PAPERS: readonly WorkingPaper[] = [];

@@ -89,7 +89,7 @@ numbers, URL paths and query strings; a live character count; "Clear everything"
 
 Per source, up to 5 candidate interests, each with **units** (one fact beyond the name):
 - `category`: affect | function | knowledge | engagement (Jimmy's coding scheme,
-  `source/coding-scheme-definitions.md`)
+  `source/coding-scheme-definitions.md`; credit: adapted from Rao et al., IEEE ICALT 2026)
 - `basis`: grounded (with a ≤ 12-word quote from the visitor's text) | inferred
 - `phase_guess`: triggered-situational | maintained-situational | emerging-individual |
   well-developed-individual, with a confidence of low, medium, or high
@@ -114,7 +114,7 @@ added 38.2% of validated interests missing from self-report; 44.7% of the units 
 explanations were inferred. Caveat line: "One person and one run aren't a study. This shows the
 method, not a result about you."
 
-Self-curation note, from the dissertation's own limitations (§8.1): "You chose what to share, so
+Self-curation note, from the dissertation's own limitations: "You chose what to share, so
 this shows what you were willing to share, not everything you do. My Study 2 had the same limit:
 participants curated their samples." Keep it in these terms; don't frame it with Goffman or
 self-presentation theory, which the dissertation explicitly does not adopt.
@@ -151,7 +151,7 @@ Model `ANTHROPIC_MODEL` (default `claude-haiku-5-5`). Force structured output wi
 (tool use, or the API's structured-output feature if the docs confirm support for the model).
 
 **/interests system prompt**: adapt the Study 2 extraction prompt in
-`source/study2-extraction-prompt.md` (Rao, 2026, Appendix C). Keep its steps: group related items,
+`source/study2-extraction-prompt.md` (credit: adapted from Rao et al., IEEE ICALT 2026). Keep its steps: group related items,
 extract keywords, and exclude email, learning-management systems, academic or work activities, and
 sensitive/NSFW content. Change: 5 interests per source instead of 6 keywords; replace the three
 explanation styles with unit-level output (category, basis, quote, phase guess) defined by

@@ -156,7 +156,7 @@ export const buildSchema = <T extends z.ZodType>(image: ImageValidator<T>) =>
      */
     live: z
       .object({
-        // A demo run elsewhere (https), or one this site serves under /demos/ (D107: PairAudit).
+        // A demo run elsewhere (https), or one this site serves under /demos/ (CS-UDT).
         href: z.string().regex(/^(?:https:\/\/[a-z0-9.-]+(?:\/\S*)?|\/demos\/[a-z0-9-]+\/)$/),
         label: z.string().min(1).optional(),
         note: z.string().min(1),
@@ -179,7 +179,7 @@ export const buildSchema = <T extends z.ZodType>(image: ImageValidator<T>) =>
       })
       .optional(),
     themes: z.array(z.string()).default([]),
-    /** D107: shown at the top of /builds with its demo button. At most one build is featured. */
+    /** Shown at the top of /builds with its demo button. At most one build is featured. */
     featured: z.boolean().default(false),
     /*
      * The project passport (D111, src/lib/passport.ts), the card at the top of the build page.

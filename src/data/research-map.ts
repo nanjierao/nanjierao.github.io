@@ -103,10 +103,10 @@ export const MAP_NODES: readonly MapNode[] = [
     year: 2026,
     href: '/research/interest-identification/#study-1-asking',
     themes: ['interest-identification'],
-    cells: ['ask-rely', 'ask-accuracy'],
+    cells: ['ask-rely'],
     reason:
-      'Rely: the asking half of the dissertation’s question, from what student interests should be identified. Accuracy: of the 57 units the tutor asserted about participants’ interests, 34 (59.6%) were inferred (not shown in what they said, which does not make them false).',
-    facts: '§5.1, §5.2',
+      'Rely: the asking half of the dissertation’s question, from what student interests should be identified.',
+    facts: '§5.1',
   },
   {
     id: 'study-2',
@@ -136,35 +136,6 @@ export const MAP_NODES: readonly MapNode[] = [
     reason:
       'Accuracy: the pipeline that extracted Study 2’s interests, with explanations, used by 77 participants. Privacy: no cross-call retention.',
     facts: '§7, §5.1',
-  },
-  // ── Personal: PairAudit (facts.md §5.11; working paper and local evaluation suite) ──
-  {
-    id: 'pair-audit',
-    label: 'PairAudit',
-    type: 'project',
-    context: 'personal',
-    year: 2026,
-    href: '/builds/pair-audit/',
-    build: 'pair-audit',
-    themes: ['grounding'],
-    cells: ['records-accuracy', 'records-privacy'],
-    reason:
-      'Accuracy: joins AI chat logs with one person’s records across 18 data streams to see what the chat log alone misses. Privacy: processed on his own computer, with nothing uploaded.',
-    facts: '§5.11, §7',
-  },
-  {
-    id: 'pair-audit-sandbox',
-    label: 'PairAudit sandbox',
-    type: 'demo',
-    context: 'personal',
-    year: 2026,
-    href: { tryCard: 'pair-audit' },
-    build: 'pair-audit',
-    themes: ['grounding'],
-    cells: ['records-accuracy', 'records-privacy'],
-    reason:
-      'Accuracy: four labs on grounding, on synthetic personas. Privacy: nothing a visitor types or clicks leaves the browser.',
-    facts: '§5.11, §7',
   },
   // ── Personal: teacher support (facts.md §5.5) ─────────────────────────────
   {

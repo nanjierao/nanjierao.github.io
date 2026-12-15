@@ -90,11 +90,6 @@ teaching (teaching assistant for eight courses at UF, Fall 2021 to Fall 2026, D8
                        the static build of D92 is retired), at its own path there (D104);
                        /builds/locivision has one "Try it" to that demo (D93, D101), and
                        /builds/fengshui-hci one to the spatial reading's, on the same Worker
-/demos/pair-audit      PairAudit's sandbox (D107): one self-contained page from public/, four
-                       labs on synthetic personas and a fifth tab of six measured figures (D108),
-                       nothing sent from the browser, English and Chinese; /builds/pair-audit
-                       has its "Try the interactive sandbox" and the same six figures, and
-                       /builds features it above the list
 /talks/dtrue-2026      Talk page (the talk's QR codes open the talk's version of the demo, D87)
 /teaching · /cv (HTML + PDF) · /about · /privacy · /credits · /404
 /ambience/findings.json Built data, not a page: the backgrounds' findings (D80)
@@ -124,9 +119,10 @@ the first screen. The page is about 3,900 px high on a wide screen.
   · City · Home · Teachers, with a link to /scenes/. A link to a scene (`/#sk-…`) opens it here;
   links to the home page's old sections go on to the pages that hold them now (a small script at
   the end of the page).
-- **Featured builds** (a minute): three cards, PairAudit, LociVision with the spatial reading, and
-  the CS-UDT flood digital twin, each with "Try it" and "How it was built" links taken from the
-  /try/ hub's data; then links to all builds, to /try/, and to the newest blog post.
+- **Featured builds** (a minute): LociVision with the spatial reading, and the CS-UDT flood
+  digital twin, each with "Try it" and "How it was built" links taken from the /try/ hub's data;
+  then links to all builds, to /try/, and to the newest blog post. /builds features LociVision
+  above the list.
 - **Research** (ten minutes): the umbrella line over the three contexts, Ongoing and Experiments,
   as one grid, and the link to the research overview, which holds the research map, the keyword
   index, the learner and teacher studies and "How to read this site".
@@ -200,7 +196,7 @@ the first screen. The page is about 3,900 px high on a wide screen.
   and roll move the head; each mouth "open-and-close" advances a caption line; an open palm held
   for 1 s goes to the next story. Original character, built in three.js from simple geometry or a
   CC0 model.
-- Stories: `content/hand-stories.yaml` (three short scripts tied to XPRIZE, Study 1, CS-UDT), each
+- Stories: `content/hand-stories.yaml` (three short scripts tied to XPRIZE, the dissertation, CS-UDT), each
   with an "about this story" link.
 - Entry (D23): the page opens playing story 1 in **scripted mode**: recorded landmark JSON
   (`public/hands/recordings/*.json`) drives Pip, captions on. Jimmy records these with
@@ -271,7 +267,7 @@ Full spec and copy: `content/life-portal.md`. Five acts:
 ## 7. Classic pages
 
 - **Research**: overview with the umbrella line and the three contexts (D27, D45), then theme
-  pages adapted from facts.md and `source/dissertation-abstract.md`; no job-specific framing.
+  pages adapted from facts.md; no job-specific framing.
   The Experiments page (D74) lists the controlled experiments across the contexts: one table,
   first-author studies first, then co-authored ones, and what the designs support. The home
   page's Research section and the overview link it with the counts (six and three).
@@ -285,7 +281,8 @@ Full spec and copy: `content/life-portal.md`. Five acts:
   a timeline marking each paper first-authored (filled) or co-authored (hollow); filters for
   Theme, My role, Type and Year, kept in the address, with the whole list shown without JS;
   DOI · Video · Project · Code · Copy citation where each exists, and BibTeX built from the
-  entry; Working papers at the foot, only what facts.md calls one (PairAudit; D112). Each paper links
+  entry; Working papers at the foot, only what facts.md calls one (none today, so the section is
+  hidden; D112). Each paper links
   its DOI where facts.md has one, and a hosted copy (`/papers/<id>.pdf`) where the publisher and
   facts.md §15 allow it (D78; none is hosted yet). The timeline above the lists marks 2024 and
   2025, which have no paper, "Full-time dad", with small line drawings of everyday care that
@@ -453,8 +450,8 @@ Before S1 (in the browser; steps in SESSION_PROMPTS "Setup in the browser")
 4. claude.ai/code: install the Claude GitHub App for this repository and start S1.
 
 While S1 is open
-5. Make a public CV PDF (no phone number or home address; Study 1's name-only figure as 29%) and
-   upload it to `inbox/`.
+5. Make a public CV PDF (no phone number or home address; no Study 1 results until the
+   tutoring-dialogue paper is out) and upload it to `inbox/`.
 6. Pick the status line (§2) (the headline is chosen: facts.md §3, D82), and whether to link LinkedIn and
    ORCID (§13). (The DTRUE author list is verified, D72. The public email is set:
    raon@ufl.edu, §1, D70.)

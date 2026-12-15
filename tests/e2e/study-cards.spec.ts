@@ -193,9 +193,9 @@ test.describe('study at a glance (D112)', () => {
     await expect(details).toHaveAttribute('open', '');
     await expect(details.locator('table')).toBeVisible();
     await expect(page).toHaveURL(/#glance-study-2-data$/);
-    await page.goto('/builds/pair-audit/#glance-pair-audit-data');
-    await expect(page.locator('#glance-pair-audit-data')).toHaveAttribute('open', '');
-    await expect(page.locator('#glance-pair-audit-data table')).toBeInViewport({ ratio: 0.01 });
+    await page.goto('/research/embodied-learning/#glance-hands-data');
+    await expect(page.locator('#glance-hands-data')).toHaveAttribute('open', '');
+    await expect(page.locator('#glance-hands-data table')).toBeInViewport({ ratio: 0.01 });
   });
 
   test.describe('without JavaScript', () => {

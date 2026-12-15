@@ -409,7 +409,7 @@ test.describe('on a phone', () => {
           chips: el.querySelectorAll('.btl__chip').length,
         })),
       );
-    expect(items[0]!.id).toBe('pair-audit');
+    expect(items[0]!.id).toBe('local-ai-video-pipeline');
     const dated = items.filter((item) => !Number.isNaN(item.to));
     const undated = items.filter((item) => Number.isNaN(item.to));
     expect(undated.map((item) => item.id).sort()).toEqual(UNDATED);

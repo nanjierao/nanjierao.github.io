@@ -7,6 +7,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import sharp from 'sharp';
 import { parse as parseYaml } from 'yaml';
+import { comparePartialDatesDesc } from '../../src/lib/format.ts';
 import { BLOG_NOTE_DAYS } from '../../src/lib/notes.ts';
 import {
   MAP_COLUMNS,
@@ -3983,10 +3984,22 @@ test.describe('the ongoing class study (D69)', () => {
       'href',
       PATH,
     );
-    // Recent shows the three newest items. The study's start (Nov 2026) left them when PairAudit
-    // went up on Dec 9, 2026 (D107); its news item and its words stay as they were.
+    // Recent shows the three newest news items, ordered as getNews orders them: the study's
+    // start (Nov 2026) is there exactly when it is among them. Its news item and its words stay
+    // as they were.
     await expect(page.locator('.news__item')).toHaveCount(3);
-    await expect(page.locator(`.news__item a[href="${PATH}"]`)).toHaveCount(0);
+    const newest = (
+      parseYaml(readFileSync(new URL('../../src/content/news.yaml', import.meta.url), 'utf8')) as {
+        id: string;
+        date: string;
+      }[]
+    )
+      .sort((a, b) => comparePartialDatesDesc(a.date, b.date) || a.id.localeCompare(b.id))
+      .slice(0, 3)
+      .map((item) => item.id);
+    await expect(page.locator(`.news__item a[href="${PATH}"]`)).toHaveCount(
+      newest.includes('class-study') ? 1 : 0,
+    );
 
     await page.goto('/cv/');
     await expect(

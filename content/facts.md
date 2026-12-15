@@ -111,8 +111,8 @@ Research overview grouping (D27, D45):
   could blur).
 
 ### 5.1 Dissertation: where should an AI tutor's knowledge of a student's interests come from?
-Source: final dissertation (Dec 2026, "RDoc_UseThis" version, 227 pp.). Use these numbers;
-they supersede the CVs and the research statement wherever they differ.
+Source: final dissertation (Dec 2026). Use these numbers; they supersede the CVs and the
+research statement wherever they differ.
 
 - How to describe it (Jimmy, Nov 25, 2026): two evaluations of AI in learning. Study 1 asks
   what an LLM tutor finds out by asking students about their interests. Study 2 asks how
@@ -131,19 +131,13 @@ they supersede the CVs and the research statement wherever they differ.
   Depth = number of units; Richness = number of categories covered.
 - Study 1 (asking): existing transcripts of **35** college students tutored by an interest-based
   LLM tutor (Dr. Abhishek Kulkarni's dataset).
-  - Every participant named an interest. The reply to the tutor's opening question had a mean of
-    **2.5** units, and **29%** of participants said nothing beyond the interest's name.
-  - Knowledge of the interest's domain was **10%** of the units in that reply (9 of 86) but
-    **88%** of the units participants added later, while using the interest during teaching
-    (29 of 33, from 14 participants).
-  - 12 of the 35 participants' disclosures placed the interest in an individual (later) phase.
-    Evidence of a later, individual phase also correlated with perceived usefulness.
-  - More disclosure went with higher perceived usefulness of the interest-based session
-    (**r = .34**; 0.11 points per unit on a seven-point scale, adjusted), but not significantly
-    with motivation, relatedness, or quiz scores.
-  - Coding reliability: two coders; on 25 double-coded transcripts they agreed on **90.7%** of
-    700 code-by-transcript decisions; code-level **Cohen's κ = .51**; 65 case-level disagreements
-    resolved under written rules.
+  - Teaser (Jimmy, Dec 15, 2026): Study 1 compares what students share in live tutoring
+    conversations with what an AI gleans from digital footprints; the full tutoring-dialogue
+    paper is in preparation.
+  - Coding: two coders double-coded 25 of the transcripts; disagreements were resolved under
+    written rules.
+  - Its results stay off the site and out of this file until that paper is out (Jimmy, Dec 15,
+    2026). The earlier text is in this file's history.
 - Study 2 (reading records; IEEE ICALT 2026): within-subjects; **77** initial participants,
   **32** retained after data-quality screening. An LLM extracted interests, with explanations,
   from each student's samples of browsing history and social-media posts; students confirmed or
@@ -159,24 +153,20 @@ they supersede the CVs and the research statement wherever they differ.
     average; 54% of those missing interests were in the two situational phases.
   - Privacy protocol: participant self-curation, sensitive-content filtering, non-retention.
     Supported by NSF CAREER #1942937.
-- Takeaways (the dissertation's own wording, OK to quote): "Browsing history suits finding the
+- Takeaway (the dissertation's own wording, OK to quote): "Browsing history suits finding the
   right interest, posts suit learning about it, and both suit covering more interests."
-  "Asking gives the interest in the student's own words, teaching draws out what the student
-  knows about it, and data sources, used with consent, add interests the student did not name."
 - Reusable materials published in the appendices: the coding scheme with worked examples and
   rules, the survey instrument, and the extraction prompts with synthetic examples.
   (`TODO(jimmy)`: GitHub URL for the prompts, and a UF Digital Collections link once the
   dissertation is released.)
-- Manuscript: two-study synthesis in preparation (target ACM CHI).
-- Retired framing — do not use: "decision matrix", "18% name-only", "self-report missed 38%".
+- Manuscript: two-study synthesis in preparation.
+- Retired framing — do not use: "decision matrix", "self-report missed 38%".
 
 ### 5.2 Grounding: checking what models assert about people
 - Unit-level check of every claim a model made about a student: is it **grounded** in the
   student's own material, or **inferred**?
-- Study 2 extractor: the 384 explanations contained **1,130** units — 625 grounded and
-  **505 (44.7%) inferred**. Only grounded units count toward Depth and Richness.
-- Study 1 tutor (Appendix E): of the **57** units the tutor asserted about participants' interests,
-  **34 (59.6%) were inferred** and 23 (40.4%) grounded in something the participant had said.
+- Study 2 extractor (IEEE ICALT 2026): the 384 explanations contained **1,130** units — 625
+  grounded and **505 (44.7%) inferred**. Only grounded units count toward Depth and Richness.
 - Required caveat wherever these numbers appear: "inferred" means the student's material doesn't
   show it, not that it is false — an inferred claim may still be true. The check compares claims
   with what the student provided; it does not test truth.
@@ -391,7 +381,7 @@ they supersede the CVs and the research statement wherever they differ.
 ### 5.5 Teacher support technologies
 - Survey of **81** studies on teacher autonomy vs. automation (An & Holstein's TA framework,
   automation levels, Norman's action cycle); update covering 2021–2026 generative-AI systems in
-  preparation for IEEE Transactions on Learning Technologies.
+  preparation.
 - Teacher-facing papers: ICALT 2021 (Best Short Paper nomination), HCII 2022, ICALT 2023.
 - What they did, from their abstracts (read through web-search listings on Nov 25, 2026; the
   publisher pages are not reachable from the session; check):
@@ -759,8 +749,8 @@ First-author studies:
 
 | Study | Design | Participants | Comparison | Analysis | Source |
 |---|---|---|---|---|---|
-| Rao, Huang, Kulkarni, Ragan, Chu. Identifying Student Interests for Interest-Based Learning: A Comparison of Interest Extraction from Browsing History and Social Media Posts. IEEE ICALT 2026 (dissertation Study 2) | Within-subjects; each participant gave both samples, in random order | 32 college students, retained of 77 after data-quality screening | Browsing history vs. social media posts, with a self-reported list as the baseline | Paired t-tests with Wilcoxon signed-rank checks; precision 69.8% vs. 56.3%, paired t(31) = 8.59 | Dissertation §6.4.1–6.4.2 and Study 2 results. Note: the dissertation says "in random order"; the ICALT paper says the order was counterbalanced. Use the dissertation's wording |
-| Dissertation Study 1 (2026), secondary analysis | My analysis of a colleague's within-subjects experiment: each student met an interest-based and a generic tutor; tutor order alternated across enrollment; each student's two topics were randomly assigned to the tutors | 35 undergraduate computer-science majors | How much students told the tutor about their interests vs. four session outcomes | ANCOVA adjusted for the same student's generic-session score and condition order, with Benjamini–Hochberg adjustment; reported as an association | Dissertation §5.4.1, §5.6.3, §5.7 |
+| Rao, Huang, Kulkarni, Ragan, Chu. Identifying Student Interests for Interest-Based Learning: A Comparison of Interest Extraction from Browsing History and Social Media Posts. IEEE ICALT 2026 (dissertation Study 2) | Within-subjects; each participant gave both samples, in random order | 32 college students, retained of 77 after data-quality screening | Browsing history vs. social media posts, with a self-reported list as the baseline | Paired t-tests with Wilcoxon signed-rank checks; precision 69.8% vs. 56.3%, paired t(31) = 8.59 | Dissertation, Study 2 method and results. Note: the dissertation says "in random order"; the ICALT paper says the order was counterbalanced. Use the dissertation's wording |
+| Dissertation Study 1 (2026), secondary analysis | My analysis of a colleague's within-subjects experiment: each student met an interest-based and a generic tutor; tutor order alternated across enrollment; each student's two topics were randomly assigned to the tutors | 35 undergraduate computer-science majors | How much students told the tutor about their interests vs. four session outcomes | ANCOVA adjusted for the same student's generic-session score and condition order, with Benjamini–Hochberg adjustment; reported as an association | Dissertation, Study 1 method |
 | Rao, Chu, Jing, Kuang, Tang, Dong. Exploring Information Retrieval for Personalized Teaching Support. HCII 2022 (Late Breaking Posters) | Within-subjects; condition order and topics counterbalanced | 8 participants teaching simulated online classes | PRIS vs. normal notecards (usual practice) | Paired t-tests | Paper, study section |
 | Rao, Chu. Enhancing the Visual Efficiency for Communicating Students' Personal Relevant Information. IEEE ICALT 2021 (short paper) | Within-subjects; topics, visualizations and virtual students randomized across conditions | 70 university students | Plain text (baseline) vs. graphical mind map vs. story illustration | One-way ANOVAs with Tukey HSD on response time, response accuracy and mental effort | Paper, sections III to VI |
 | Rao, Chu, Chenore. Flexible Low-Cost Digital Puppet System. HCII 2021 | Online 2 × 2 mixed design; puppetry type within participants, order counterbalanced; story design between participants | 23 valid MTurk responses of 54 | Physical puppet enactment vs. the system's virtual animation | Two-way mixed ANOVA | Paper, §5 |
@@ -775,155 +765,9 @@ Co-authored studies (Jimmy's author position; he did not lead them):
 | Li, Chu, Rao, Nourani. Understanding the Effects of Explanation Types and User Motivations on Recommender System Use. HCOMP 2020 | Third author | Online mixed design; motivation scenario randomly assigned between participants; explanation type within participants, order randomized | 78 participants | Explanation types under three motivation scenarios | Mixed ANOVA |
 | Zarei, Chu, Quek, Rao, Brown. Investigating the Effects of Self-Avatars and Story-Relevant Avatars on Children's Creative Storytelling. ACM CHI 2020 | Fourth author | Within-subjects, counterbalanced | 16 children aged 8 to 12 (20 recruited) | Self-avatar vs. story-relevant avatar | Repeated-measures ANOVA |
 
-### 5.11 Longitudinal multi-stream AI grounding and evaluation benchmark (PairAudit; working paper and local evaluation suite, Dec 2026; D107)
-Source: Jimmy, Dec 9, 2026, in a session, with the numbers below (his own analysis of his own
-records). His file asked for this section as "5.4"; §5.4 was taken, so it is §5.11.
-
-Rules for this section, everywhere on the site:
-- Status, exactly: "Working paper and local evaluation suite, Dec 2026". No conference or
-  journal name and no submission status, anywhere (Jimmy). No co-author data and no chat text.
-  `TODO(jimmy)`: the suite's public repository. Jimmy, Dec 9, 2026: none yet; the code goes
-  public after the working paper's preprint. Until then the site does not call it open source.
-- Data: Jimmy's own records, one person (N = 1), 2016–2026, processed on his own computer;
-  nothing uploaded. The interactive sandbox on the site uses synthetic personas only and says so.
-  Jimmy, Dec 9, 2026: no record in this section comes from a classroom, a student or a teaching
-  assistant; sessions about teaching were removed before counting. Study 1 (N = 35) and Study 2
-  (N = 32) are the studies of his dissertation (§5.1, §5.2).
-- Plain words (CLAUDE.md content rule 7): these are observations from one person's records, so
-  the site says "curve", "rise" or "consistent with", never "law" or "proving".
-- The §5.2 caveat applies wherever 44.7% or 59.6% appear beside these numbers: "inferred" means
-  the source material does not show it, not that it is false.
-
-His numbers:
-- Scope: a single-subject (N = 1) local telemetry archive, 2016–2026, processed on-device in
-  SQLite with local multilingual `MiniLM-L12-v2` ONNX embeddings, 0 bytes uploaded.
-  - **285,991** timestamped events joined across **18** personal data streams, among them a
-    10-year Google Search baseline (**64,282** queries, 2016–2026), **64,825** Chrome history
-    visits, and **7,950** prompt-reply turns across two commercial LLM ecosystems (**4,796**
-    30-minute multi-stream episodes and **1,642** 72-hour cross-lingual task arcs).
-  - **200** full, untruncated episodes audited by three-pass grounded qualitative coding: the
-    taxonomy saturated by episode **80** (0% new codes in episodes 81–200); an isolated blind
-    second pass gave **κ = 0.827**, Gwet's **AC1 = 0.829**.
-- Comparisons: within-subject placebos shifted in time by ±7 days, ±14 days and +60 days.
-- Finding 1, explicit feedback vs. checks in other streams: across **5,344** prompts outside
-  teaching, thumbs-up was **5** (0.09%) and thumbs-down **0** (0.00%); **218** "Cleared" rows
-  were automatic client UI resets. Within 30 minutes of an answer, **397 of 7,950** turns
-  (**4.99%**, vs. **0.088%** for the shifted placebo, **56.8×**) were followed by validated
-  same-topic transitions in four channels: Search **2.72%** (107.6×); Chrome pages (Docs,
-  Scholar, forums) **1.58%** (42.3×); **85** consultations of the other vendor's AI (**1.07%**,
-  37.5×), **67 of 85 (78.8%)** unannounced; and **9** YouTube checks. **8 of 9 (88.9%)** of those
-  YouTube checks were missing from the paused YouTube watch history and survived only in Chrome
-  URLs. A pre-registered falsification test excluded Google Lens use (1.40× < the 1.5× threshold).
-- Finding 2, splitting at the exact reply completion (`t_reply_done`): across **2,419**
-  tool-bearing turns with completion timestamps, a fixed [4 s, 180 s] window gave a U-curve
-  (2.46% → 1.00% → 3.04%) that mixed post-completion breaks (1.32% on 0-tool turns, which finish
-  in a median 22.6 s) with waits while the reply was still running. Split at `t_reply_done`, the
-  in-flight rate rose monotonically, **9.15×**: **0.57%** (0 tools, 22.6 s) → **0.83%** (1–3 tools,
-  41.6 s) → **1.40%** (4–9 tools, 95.9 s) → **5.19%** (10+ tools, 368.5 s median wait; 41 of 790
-  turns).
-- Finding 3, ten years of search (interrupted time series): matched fall-semester daily searches
-  fell **44.6%** (33.0 → 18.3 per day) while the remaining queries grew longer (≥ 50 characters:
-  15.8% → 22.6%, +43%) and higher in entropy (1.12 → 1.57 bits). AI topic entropy on equal
-  subsamples (k = 250) held flat (**1.87 → 1.94** bits), consistent with shorthand that relies on
-  shared context (Chinese prompts a median 46 characters, English 91) rather than narrower
-  topics. Short prompts had a **4.26×** higher within-stratum rate of ungrounded inference
-  (**7.21%**, 15 of 208, vs. **1.69%**).
-- Finding 4, vendor silos, reused wording and the export format: research and writing looked like
-  **6.3%** of traffic in one vendor's log alone and **24.8%** in the other's (93.2% at the monthly
-  peak), with **3.38 MB** of copying and pasting by hand across **266** turns. Three-word
-  sequences first coined in a visible AI reply reappeared in Jimmy's own text within 30 days in
-  **11.01%** of turns (519 of 4,713, vs. 0.233% for the +60-day placebo, **47.3×**). Auditing the
-  export format caught **2,145** JSON turns that put hidden Extended Thinking text ahead of the
-  visible `type == "text"` reply; with those blocks removed, English polite openers in the first
-  token (4.79% vs. 2.28%) separated from first-sentence epistemic validation in Chinese,
-  **2.31×** higher (6.54% vs. 2.83%).
-
-Figure series (Jimmy, Dec 9, 2026, a second file: aggregate counts and rates behind the six
-figures on /builds/pair-audit/ and in the sandbox's fifth tab, D108). "Ecosystem A" and
-"ecosystem B" are the two vendors' logs; "assistant A" and "assistant B" their assistants.
-
-Series 1, annual Google searches, 2016–2026 (85,970 query events; 64,282 non-duplicate text
-queries):
-
-| Year | Query events | Active days | Queries per active day | Queries ≥ 50 characters | Entropy, equal subsample (k = 500), bits |
-|---|---:|---:|---:|---:|---:|
-| 2016 | 3,306 | 146 | 22.6 | 3.5% | 0.71 |
-| 2017 | 6,595 | 272 | 24.2 | 10.7% | 0.97 |
-| 2018 | 8,630 | 359 | 24.0 | 11.9% | 0.93 |
-| 2019 | 14,457 | 365 | 39.6 | 16.0% | 1.11 |
-| 2020 | 16,304 | 366 | 44.5 | 18.8% | 1.17 |
-| 2021 | 9,919 | 354 | 28.0 | 15.8% | 1.16 |
-| 2022 | 7,402 | 362 | 20.4 | 12.7% | 1.17 |
-| 2023 | 4,805 | 358 | 13.4 | 18.2% | 1.47 |
-| 2024 | 4,113 | 351 | 11.7 | 16.6% | 1.39 |
-| 2025 | 5,643 | 355 | 15.9 | 19.8% | 1.41 |
-| 2026 | 4,796 | 333 | 14.4 | 22.0% | 1.46 |
-
-- Matched fall semesters: 2018–2022, before LLMs (18,819 queries across 570 active days, 33.0
-  per day; ≥ 50 characters 15.8%; entropy (k = 500) 1.12 bits) vs. 2025–2026, the AI era (18.3
-  per day, −44.6%; ≥ 50 characters 22.6%, +43%; entropy 1.57 bits).
-- Prompt length within (context × quarter) strata, N = 417 coded turns (without the single
-  marathon thread T7): below-median prompts (n = 208) carried 7.21% (15 of 208) inferred
-  personal claims without record support vs. 1.69% above the median (4.26×), consistent with
-  shorthand that relies on shared context, while AI topic entropy on equal subsamples (k = 250)
-  held flat (1.87 → 1.94 bits).
-
-Series 2, within 30 minutes after an answer vs. placebos shifted by ±7 and ±14 days (N = 7,950
-turns):
-
-| Channel | Hits / turns | Observed | Shifted placebo | Ratio | Status |
-|---|---:|---:|---:|---:|---|
-| Validated four-channel union (without Lens) | 397 / 7,950 | 4.99% | 0.088% | 56.8× | validated candidate union (213 episodes) |
-| Cross-lingual semantic search (Search) | 216 / 7,950 | 2.72% | 0.025% | 107.6× | validated (≥ 1.5×) |
-| Chrome docs, Scholar, arXiv and forums | 126 / 7,950 | 1.58% | 0.038% | 42.3× | validated (≥ 1.5×) |
-| The other vendor's AI (67 of 85, 78.8%, unannounced) | 85 / 7,950 | 1.07% | 0.029% | 37.5× | validated (≥ 1.5×) |
-| YouTube repair tutorials (8 of 9 survive only in Chrome URLs) | 9 / 7,950 | 0.11% | 0.000% | 8 of 9 recovered from Chrome | validated (4 DIY episodes) |
-| Google Lens (visual search) | 97 / 7,950 | 1.22% | 0.869% | 1.40× | excluded: below the pre-registered 1.5× bar (a null result) |
-
-Series 3, split at the exact reply completion `t_reply_done` (N = 2,419 tool-bearing turns):
-
-| Tool calls | Turns | Median completion | Fixed [4 s, 180 s] window | Break after completion (180 s, t > t_reply_done) | Switch while still running (t ≤ t_reply_done) |
-|---|---:|---:|---:|---:|---:|
-| 0 (direct chat) | 529 | 22.6 s | 2.46% | 1.32% (7 of 529) | 0.57% (3 of 529) |
-| 1–3 (light) | 599 | 41.6 s | 2.34% | 1.67% (10 of 599) | 0.83% (5 of 599) |
-| 4–9 (medium) | 501 | 95.9 s | 1.00% | 0.40% (2 of 501) | 1.40% (7 of 501) |
-| 10+ (heavy agent) | 790 | 368.5 s | 3.04% | 1.14% (9 of 790) | 5.19% (41 of 790) |
-
-Series 4, one vendor's log alone (5,719 ecosystem A web and mobile turns; 2,476 ecosystem B
-repository and thinking turns; 8,195 together):
-
-| Share of turns | Ecosystem A alone | Ecosystem B alone | Both logs |
-|---|---:|---:|---:|
-| Academic prose and research framing | 6.3% (4.4% + 1.9%) | 24.8% (17.1% + 7.8%) | 11.9% (8.3% + 3.7%) |
-| Software coding and debugging | 3.3% | 4.8% | 3.7% |
-| DIY troubleshooting and shopping lookups | 11.8% (3.8% + 8.0%) | 3.7% (0.9% + 2.8%) | 9.3% (2.9% + 6.4%) |
-| Late-night work (00:00–05:00 local) | 5.2% | 10.2% | 6.7% |
-| Prompts in English script | 64.7% | 74.7% | 67.7% |
-| Median prompt length | 62 characters | 117 characters | 72 characters |
-
-Series 5, polite openers and first-sentence validation, with the 2,145 hidden `thinking`
-prefixes removed:
-
-| Assistant and script | Detector | Count / replied turns | Rate |
-|---|---|---:|---:|
-| Assistant B, English | first-token polite opener | 78 / 1,627 | 4.79% |
-| Assistant A, English | first-token polite opener | 72 / 3,157 | 2.28% |
-| Assistant A, Chinese | first-clause epistemic validation | 128 / 1,957 | 6.54% |
-| Assistant B, Chinese (visible `type == "text"` reply only) | first-clause epistemic validation | 16 / 565 | 2.83% |
-| Assistant B, Chinese (raw export, hidden `thinking` not removed) | prefix window | 0 / 589 | 0.00% |
-
-Series 6, semantic searches in the hour around each prompt (24 five-minute bins, N = 7,950
-turns):
-- In the 30 minutes before a prompt, 3.96% of turns (315 of 7,950; with any channel, 4.09%, 325
-  of 7,950) vs. 2.72% in the 30 minutes after (216 of 7,950; with any channel, 2.81%, 223 of
-  7,950); lead-lag asymmetry −0.186. The peak is the last five minutes before the prompt
-  (−5 to 0 min: 2.34%), then −10 to −5 min (0.79%) and 0 to +5 min (1.57%).
-- Per bin, from −60 to +60 minutes: −60 to −55: 0.09%; −55 to −50: 0.13%; −50 to −45: 0.16%;
-  −45 to −40: 0.16%; −40 to −35: 0.07%; −35 to −30: 0.20%; −30 to −25: 0.19%; −25 to −20:
-  0.23%; −20 to −15: 0.29%; −15 to −10: 0.57%; −10 to −5: 0.79%; −5 to 0: 2.34%; 0 to +5: 1.57%;
-  +5 to +10: 0.54%; +10 to +15: 0.34%; +15 to +20: 0.16%; +20 to +25: 0.20%; +25 to +30: 0.26%;
-  +30 to +35: 0.20%; +35 to +40: 0.11%; +40 to +45: 0.11%; +45 to +50: 0.09%; +50 to +55: 0.07%;
-  +55 to +60: 0.04%.
+### 5.11 (held back until its preprint)
+- This section is held off the site and out of this file until its preprint (Jimmy, Dec 15, 2026).
+- The earlier text is in this file's history.
 
 ## 6. Publications (12 peer-reviewed; * = first author)
 
@@ -1114,9 +958,9 @@ TL;DR lines for first-author papers (D28) — DRAFT; each stays hidden until Jim
   and usable.
 
 In preparation (list only if Jimmy approves — D28 "Working papers")
-- *Rao, N., et al. Two-study synthesis of the dissertation. Target: ACM CHI.
+- *Rao, N., et al. Two-study synthesis of the dissertation.
 - *Rao, N. Teacher autonomy and automation in teacher-support technologies: a survey of 81
-  studies, updated for 2021–2026 generative-AI systems. Target: IEEE TLT.
+  studies, updated for 2021–2026 generative-AI systems.
 
 Optional (on Google Scholar, omitted from recent CVs — ask Jimmy): 饶正寿, 饶楠杰, 孙晖, 翁雨雄
 (2019). 人工智能改变医院管理之探讨. 中国数字医学 14(1), 24–25.
@@ -1125,7 +969,6 @@ Optional (on Google Scholar, omitted from recent CVs — ask Jimmy): 饶正寿, 
 
 | Build | When | Facts | Media |
 |---|---|---|---|
-| PairAudit: multi-stream AI grounding and evaluation lab (interactive sandbox on this site, D107) | Dec 2026 | A local evaluation suite that uploads nothing (Python 3.8+ standard library and SQLite, a local multilingual MiniLM ONNX model, and a static web lab). It joins the grounding check of 5.2 (Study 2: 505 of 1,130 units, 44.7%, inferred; Study 1: 34 of 57 assertions, 59.6%, inferred) with the 18-stream N = 1 benchmark of 5.11 (285,991 events, 2016–2026): 4.99% post-answer transitions in four channels (56.8×) behind 0 thumbs-down; a monotonic 9.15× rise when the reply is split at `t_reply_done`; a 44.6% drop in fall-semester searches over ten years, with a 4.26× higher rate of ungrounded inference on short prompts; and 11.01% three-word reuse (47.3×). The sandbox's four labs run on synthetic personas only. Status as in 5.11. `TODO(jimmy)`: the suite's repository, if public | `/demos/pair-audit/` and `/builds/pair-audit/` |
 | Self-healing local AI video pipeline and native macOS power tool (the Dec 8, 2026 blog post; added Dec 9, 2026; no build page yet) | Dec 2026 | Jimmy, Dec 9, 2026, matching his Dec 8 post: a whiteboard-video pipeline that runs fully offline on a 16 GB Apple Silicon iMac (Metal MPS), with $0 in cloud API cost. An 18-second zero-shot clone of his own voice (VoiceStudio / OmniVoice) is checked by Faster-Whisper forced alignment across 26 segments: the check caught 7 slurred CLI acronyms, which he patched by keeping the code spelling on screen and changing only the speech input, reaching 26 of 26 zero-diff transcripts and about 30 ms audio-video sync while reusing the cached audio of the other 19 segments (73%). With it, a macOS blackout tool that runs no daemon (`ioreg` / `IOHIDSystem`, `caffeinate`, `pmset`, `osascript`) | blog post `/blog/2026-12-08-imac-blackout/` and his YouTube video `3cQPw02PDNg` (both already on the site) |
 | CS-UDT flood digital twin (demo files on this site; the talk's version: 5.3) | 2026 | See 5.3 | demo files; `TODO` screenshots |
 | LociVision (public demo on Jimmy's Cloudflare Worker, D93, D101; AWS backend, D100; the static demo this site served, D92, retired by D101) | 2026 | See "LociVision" below | the public demo; `TODO` screenshots |
@@ -1509,12 +1352,6 @@ audit of the demos: the words each demo shows along its main path, read at 230 w
 plus its actions and any loading; estimates, not timings of visitors. They replace the "About 2
 minutes" each card said (Jimmy's estimate of Dec 9, 2026), which was too short (Jimmy, Dec 11,
 2026: "改掉对不上的说明").
-- PairAudit sandbox: one lab takes about 2 minutes (94 to 142 s); all five tabs about 515 s
-  (8.6 minutes), so the hub says about 10.
-- PairAudit sandbox, after the same day's changes (Lab 1's guidance, feedback and score
-  sentence; each lab's "What you do / What to look for"): Lab 1 takes about 3 minutes (about 620
-  words on its main path, 2.7 minutes at 230 words a minute, plus 14 presses), so the hub says
-  about 3 for Lab 1 and "10 or more" for all five tabs, which were not measured again.
 - LociVision: about 3 minutes after the first load (its main path, from a pin with a photo
   layer to a saved proposal, measured 178 to 215 s, about 11 s of it loading on a fast line).
 - The spatial reading: about 3 minutes to read the sample (the head of the page, one whole card
@@ -1554,12 +1391,6 @@ latest-video card (D50, D54) skips them, and `tests/unit/videos.test.ts` and
 - Humanoid telepresence robot (XPRIZE): the power converter failed the night before testing; he
   disconnected the drive train, ran on a borrowed lower-rated unit, and kept the scored
   manipulation task.
-- PairAudit (5.11): the export put hidden Extended Thinking text ahead of the visible
-  `type == "text"` reply in 2,145 JSON turns, which skewed the opening-sentence and three-word
-  reuse measures; he removed those blocks first. He also recovered 8 of 9 YouTube checks, missing
-  from the paused watch history, from Chrome URLs, and split the fixed 180-second window after a
-  prompt at the exact reply completion (`t_reply_done`), which separated breaks taken after the
-  reply from a monotonic 9.15× rise in waits while it was still running.
 - Self-healing local AI video pipeline and macOS power tool (Jimmy, Dec 9, 2026; the Dec 8
   post): (1) polling the old Intel `IODisplayWrangler` for the display's power state failed
   silently on the M4; he switched to `IOHIDSystem`'s `HIDIdleTime`, in nanoseconds. (2) An 8 GB+
@@ -1734,9 +1565,8 @@ From the Gemini Argon review (Oct 24, 2026). Move a line into the right section 
 confirms it; delete it if he says it's wrong.
 - Go (the programming language) as a working language (§12 lists C/C++, not Go).
 - A Wear OS (Galaxy Watch) app for passive sensing.
-- Journal targets ACM TOCHI or IJHCS for the dissertation synthesis (§5.1 says ACM CHI).
 - Grice's maxims and the Johari window as foundations of the dissertation (the final dissertation
-  cites neither). Goffman's model is explicitly not adopted (dissertation Ch. 2).
+  cites neither). Goffman's model is explicitly not adopted by the dissertation.
 - Personal details used in the drafted reflections (home repairs, an older V6 car, kayaking,
   cooking braised pork and taro balls, following a football club, dumbbell training): fine once
   Jimmy approves the reflection that mentions them.

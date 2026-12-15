@@ -55,7 +55,7 @@ test.describe("the Lucky's Purple Adventure build page (D96)", () => {
   test('is third on /builds, after CS-UDT and LociVision', async ({ page }) => {
     await isolate(page);
     await page.goto('/builds/');
-    const titles = await page.locator('main a[href^="/builds/"]').allTextContents();
+    const titles = await page.locator('main .card-grid a[href^="/builds/"]').allTextContents();
     const order = titles
       .map((text) => text.trim())
       .filter((text) => /CS-UDT|LociVision|Lucky/.test(text));

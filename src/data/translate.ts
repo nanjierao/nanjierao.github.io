@@ -64,12 +64,11 @@ export const KEEP_TERMS: readonly string[] = [
   'IEEE',
   'IFIP',
   'INTERACT',
-  'TLT',
   'UF',
   'VR',
 ];
 
-/** Statistics: a Greek-letter statistic or a p-value with its number ("κ = .51", "p < .001"). */
+/** Statistics: a Greek-letter statistic or a p-value with its number ("κ = .87", "p < .001"). */
 const STATISTIC = String.raw`(?:[κα]|\bp)\s*[=<>≤≥]\s*[−-]?\d*\.?\d+`;
 
 const escape = (term: string) => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

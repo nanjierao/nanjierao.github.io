@@ -1,6 +1,6 @@
 // The home page's three layers (D109, redesign brief 02): what a visitor takes in within ten
 // seconds (the intro strip, its core claim and three pieces of evidence), within a minute (the
-// research in brief and three featured builds) and within ten minutes (Recent, GitHub). Since
+// research in brief and the featured builds) and within ten minutes (Recent, GitHub). Since
 // D111 the sketch scenes, all eleven, come right after the intro strip. The words live here so tests/unit/home.test.ts can check every number against
 // content/facts.md; the count of papers is the publication list's own.
 
@@ -44,7 +44,7 @@ export function evidence(papers: PaperCount): Evidence[] {
   ];
 }
 
-/** Layer 2: three featured builds, each with its demos and the pages that explain them. */
+/** Layer 2: the featured builds, each with its demos and the pages that explain them. */
 export interface Featured {
   id: string;
   title: string;
@@ -56,12 +56,6 @@ export interface Featured {
 export const FEATURED_TITLE = 'Featured builds';
 
 export const FEATURED: readonly Featured[] = [
-  {
-    id: 'pair-audit',
-    title: 'PairAudit',
-    text: 'A local evaluation suite and a four-lab sandbox. It joins AI chat logs with my own records across 18 data streams to see what the chat log alone misses.',
-    parts: ['pair-audit'],
-  },
   {
     id: 'locivision',
     title: 'LociVision and the spatial reading',

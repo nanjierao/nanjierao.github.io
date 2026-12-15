@@ -78,19 +78,13 @@ describe('the findings of the backgrounds (D80)', () => {
   // filed under another paper or moved to another thread fails here, even though its numbers are
   // all still in facts.md.
   it('pin every card to its work, its threads, its words and facts.md’s sentence', () => {
-    /** A passage of facts.md §5.1's Study 1, the asking study (the dissertation). */
-    const study1 = (part: string) =>
-      new RegExp(`Study 1 \\(asking\\): existing transcripts(?:(?!Study 2 \\().)*${part}`);
     /** A passage of facts.md §5.1's Study 2, the records study (IEEE ICALT 2026). */
     const study2 = (part: string) =>
-      new RegExp(`Study 2 \\(reading records; IEEE ICALT 2026\\)(?:(?!Takeaways).)*${part}`);
+      new RegExp(`Study 2 \\(reading records; IEEE ICALT 2026\\)(?:(?!Takeaway).)*${part}`);
     const RECORDS = /^32 participants after data-quality screening\.$/;
     const RECORDS_FACTS = study2(
       '77 initial participants, 32 retained after data-quality screening',
     );
-    const ASKING = /^35 college students tutored by an interest-based LLM tutor\.$/;
-    const ASKING_FACTS =
-      /Study 1 \(asking\): existing transcripts of 35 college students tutored by an interest-based LLM tutor/;
     const CAVEAT =
       /^Inferred does not mean false, and an inferred claim may still be true\. The check compares claims with what the student provided; it does not test truth\.$/;
     const CAVEAT_FACTS =
@@ -180,7 +174,7 @@ describe('the findings of the backgrounds (D80)', () => {
       },
       'Situational interests the sources added': {
         work: I26,
-        threads: ['interest phases'],
+        threads: ['asking vs. reading records'],
         big: '54%',
         lead: true,
         text: /^54% of the interests missing from self-report were in the two situational phases\.$/,
@@ -192,87 +186,23 @@ describe('the findings of the backgrounds (D80)', () => {
           RECORDS_FACTS,
         ],
       },
-      'Asking, teaching, records': {
-        work: DISSERTATION,
-        threads: ['asking vs. reading records'],
-        text: /^In the dissertation’s words: “Asking gives the interest in the student’s own words, teaching draws out what the student knows about it, and data sources, used with consent, add interests the student did not name\.”$/,
-        facts: [
-          /Takeaways \(the dissertation's own wording, OK to quote\): .{0,200}"Asking gives the interest in the student's own words, teaching draws out what the student knows about it, and data sources, used with consent, add interests the student did not name\."/,
-        ],
-      },
-      'What students said when asked': {
-        work: DISSERTATION,
-        threads: ['asking vs. reading records', 'LLM tutors'],
-        big: '2.5',
-        lead: true,
-        text: /^2\.5 units, on average, in the reply to the tutor’s opening question; 29% said nothing beyond the interest’s name\.$/,
-        note: ASKING,
-        facts: [
-          study1(
-            "The reply to the tutor's opening question had a mean of 2\\.5 units, and 29% of participants said nothing beyond the interest's name",
-          ),
-          ASKING_FACTS,
-        ],
-      },
-      'Domain knowledge, added later': {
-        work: DISSERTATION,
-        threads: ['LLM tutors'],
-        big: '88%',
-        text: /^Knowledge of the interest’s domain was 10% of the units in the reply to the tutor’s opening question, but 88% of the units added later, while using the interest in teaching\.$/,
-        note: /^Counts: 9 of 86 units in the reply; 29 of 33 added later, from 14 participants\.$/,
-        facts: [
-          study1(
-            "Knowledge of the interest's domain was 10% of the units in that reply \\(9 of 86\\) but 88% of the units participants added later, while using the interest during teaching \\(29 of 33, from 14 participants\\)",
-          ),
-        ],
-      },
-      'Disclosure and usefulness': {
-        work: DISSERTATION,
-        threads: ['LLM tutors', 'asking vs. reading records'],
-        big: 'r = .34',
-        text: /^More disclosure went with higher perceived usefulness of the interest-based session \(r = \.34\), but not significantly with motivation, relatedness or quiz scores\.$/,
-        note: /^The asking study reports an association, not an effect, because what students disclosed was not assigned\.$/,
-        facts: [
-          study1(
-            'More disclosure went with higher perceived usefulness of the interest-based session \\(r = \\.34;[^)]*\\), but not significantly with motivation, relatedness, or quiz scores',
-          ),
-          /the dissertation's Study 1 reports an association, not an effect, because what students disclosed was not assigned/,
-        ],
-      },
-      'Interests in a later phase': {
-        work: DISSERTATION,
-        threads: ['interest phases', 'LLM tutors'],
-        big: '12 of 35',
-        lead: true,
-        text: /^12 of 35 participants’ disclosures placed the interest in an individual \(later\) phase\.$/,
-        note: ASKING,
-        facts: [
-          study1(
-            "12 of the 35 participants' disclosures placed the interest in an individual \\(later\\) phase",
-          ),
-          ASKING_FACTS,
-        ],
-      },
       'Inferred units in the explanations': {
-        work: DISSERTATION,
+        work: I26,
         threads: ['grounded vs. inferred'],
         big: '44.7%',
-        text: /^In the records study I checked every unit of information the LLM stated about a student\. Of 1,130 units in its explanations, 505 \(44\.7%\) were inferred: the student’s own material did not show them\.$/,
+        text: /^In the records study \(IEEE ICALT 2026\) I checked every unit of information the LLM stated about a student\. Of 1,130 units in its explanations, 505 \(44\.7%\) were inferred: the student’s own material did not show them\.$/,
         note: CAVEAT,
         facts: [
-          /5\.2 Grounding: .{0,300}Study 2 extractor: the 384 explanations contained 1,130 units . 625 grounded and 505 \(44\.7%\) inferred/,
+          /5\.2 Grounding: .{0,300}Study 2 extractor \(IEEE ICALT 2026\): the 384 explanations contained 1,130 units . 625 grounded and 505 \(44\.7%\) inferred/,
           CAVEAT_FACTS,
         ],
       },
-      'What the tutor inferred': {
+      'Which source suits what': {
         work: DISSERTATION,
-        threads: ['grounded vs. inferred', 'LLM tutors'],
-        big: '59.6%',
-        text: /^Of the 57 units the asking study’s tutor stated about students’ interests, 34 \(59\.6%\) were inferred and 23 \(40\.4%\) grounded in something the student had said\.$/,
-        note: CAVEAT,
+        threads: ['asking vs. reading records'],
+        text: /^In the dissertation’s words: “Browsing history suits finding the right interest, posts suit learning about it, and both suit covering more interests\.”$/,
         facts: [
-          /Study 1 tutor \(Appendix E\): of the 57 units the tutor asserted about participants' interests, 34 \(59\.6%\) were inferred and 23 \(40\.4%\) grounded in something the participant had said/,
-          CAVEAT_FACTS,
+          /Takeaway \(the dissertation's own wording, OK to quote\): "Browsing history suits finding the right interest, posts suit learning about it, and both suit covering more interests\."/,
         ],
       },
       'Returning to hand enactments': {
@@ -462,7 +392,7 @@ describe('the findings of the backgrounds (D80)', () => {
         ),
     ).map((f) => f.short);
     expect(inside).toEqual([
-      'Domain knowledge, added later',
+      'Inferred units in the explanations',
       'Returning to hand enactments',
       'By hour 19 of the replay',
     ]);

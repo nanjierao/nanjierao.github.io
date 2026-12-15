@@ -1,9 +1,9 @@
 # Interest-information coding scheme: definitions only
 
-Adapted from Rao (2026), dissertation Appendix A, Table A-1 (28 codes in four categories).
+Adapted from Jimmy's dissertation (28 codes in four categories).
 The dissertation's anchoring quotations come from study participants, so none are reproduced
 here. Use only these names and definitions; write new synthetic examples when you need them.
-Attribution on the site: "adapted from Rao, 2026, Appendix A".
+Attribution on the site: "adapted from Rao et al., IEEE ICALT 2026" (Jimmy, Dec 15, 2026).
 
 How a code is applied: one code per **interest information unit (IIU)**, meaning one distinct fact
 a person states about their own interest beyond its name. Naming the interest is recorded as a

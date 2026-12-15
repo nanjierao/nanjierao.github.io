@@ -83,13 +83,12 @@ items:
     keywords: framework constructs measures
     status: ready
   - id: study1
-    q: "What happens when an AI tutor simply asks students about their interests?"
+    q: "What is Study 1 of his dissertation about?"
     a: >-
-      In Study 1, every student named an interest, but the reply to the tutor's opening question
-      averaged 2.5 units of information and 29% said nothing beyond the name. Knowledge of the
-      interest was 10% of what that reply contained but 88% of what students added later while
-      using the interest during teaching. More disclosure went with higher perceived usefulness
-      (r = .34).
+      It compares what students share in live tutoring conversations with what an AI gleans from
+      their digital footprints, using existing transcripts of 35 college students tutored by an
+      interest-based LLM tutor. The full tutoring-dialogue paper is in preparation; its results
+      will be on the site once it is out.
     sources: [/research/interest-identification/]
     audience: [faculty, general]
     keywords: asking asked tutor opening question disclosure
@@ -110,9 +109,9 @@ items:
     q: "What is the 'grounded vs. inferred' check?"
     a: >-
       Each fact a model writes about a student is checked against the student's own material.
-      In Study 2, 505 of 1,130 units (44.7%) in the extractor's explanations were inferred rather
-      than grounded; in Study 1, 34 of 57 units (59.6%) the tutor asserted were inferred. Inferred
-      doesn't mean false — it means the student's data doesn't show it.
+      In his IEEE ICALT 2026 study, 505 of 1,130 units (44.7%) in the extractor's explanations
+      were inferred rather than grounded. Inferred doesn't mean false — it means the student's
+      data doesn't show it.
     sources: [/research/grounding/]
     audience: [faculty, industry]
     keywords: grounded inferred claims hallucination check checking
@@ -121,9 +120,8 @@ items:
     q: "How does he handle privacy when studying personal data?"
     a: >-
       His Study 2 pipeline used participant self-curation, filtering of sensitive content, and
-      non-retention. His PairAudit benchmark reads only his own records, processed on his own
-      computer, and uploads nothing.
-    sources: [/research/interest-identification/, /builds/pair-audit/]
+      non-retention.
+    sources: [/research/interest-identification/]
     audience: [general, faculty]
     keywords: data protection consent personal
     status: ready
@@ -251,35 +249,6 @@ items:
     sources: [/cv/, /builds/interest-extraction-pipeline/, /builds/cte-activity-recognition/]
     audience: [industry]
     keywords: ai large language models gpt chatgpt claude gemini prompts prompt
-    status: ready
-  # PairAudit (D107; facts.md §5.11). No venue, no submission status.
-  - id: pair-audit-sandbox
-    q: "What is PairAudit?"
-    a: >-
-      PairAudit is Jimmy's local AI evaluation suite, a working paper from December 2026. It
-      extends his dissertation's grounding check, where 44.7% and 59.6% of what models asserted
-      about students was inferred (not shown in the students' material, though not necessarily
-      false), to his own records: 285,991 events across 18 data streams, 2016–2026, processed on
-      his computer. He gave 0 thumbs-down across 5,344 prompts, yet 4.99% of answers were followed
-      within 30 minutes by a same-topic check in another channel, 56.8 times a time-shifted
-      placebo. Visitors can try four labs built on synthetic personas.
-    sources: [/builds/pair-audit/, /demos/pair-audit/, /research/grounding/]
-    audience: [industry, faculty, general]
-    keywords: pairaudit pair audit evaluation benchmark sandbox
-    status: ready
-  - id: ai-eval-post-training-fit
-    q: "How does his work apply to evaluating LLMs?"
-    a: >-
-      Chat logs alone treat a user's silence as satisfaction. Jimmy builds evaluation pipelines
-      that run on the user's own computer, join chat logs with other records, and compare each rate
-      with time-shifted placebos. In his 2026 benchmark he found 2,145 exported replies with hidden
-      Extended Thinking text ahead of the visible answer and removed it before measuring, recovered
-      8 of 9 YouTube checks from browser URLs, and split waits at the moment each reply finished,
-      which showed a monotonic 9.15-fold rise with tool use. His dissertation checks each claim a
-      model makes about a person against that person's own material.
-    sources: [/builds/pair-audit/, /demos/pair-audit/, /research/grounding/]
-    audience: [industry, faculty]
-    keywords: llm evaluation evals benchmark
     status: ready
   - id: class-study
     q: "What is he working on now?"

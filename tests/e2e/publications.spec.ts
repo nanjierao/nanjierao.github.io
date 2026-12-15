@@ -1,8 +1,8 @@
 // The publications page (D112, redesign brief 07): the 2019 → 2026 timeline with its filled and
 // hollow circles, the four filters and their address, each entry's actions (DOI · Video · Project
 // · Copy citation) and BibTeX, and the working papers apart. tests/unit/publications-page.test.ts
-// holds every entry's fields, the BibTeX records and the working paper's status to facts.md;
-// here the built page is checked in a browser, with and without scripts.
+// holds every entry's fields and the BibTeX records to facts.md, and a working paper's status to
+// its build page; here the built page is checked in a browser, with and without scripts.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -323,8 +323,6 @@ test.describe('the filters (D112)', () => {
     ]);
     for (const none of await page.locator('[data-pub-none]').all())
       await expect(none).toBeVisible();
-    // The working papers are not filtered: they stay, apart.
-    await expect(page.locator('#working-paper-pair-audit')).toBeVisible();
   });
 
   test('let a link to one paper through: filters that would hide it are cleared', async ({
@@ -474,34 +472,13 @@ test.describe('each entry (D112)', () => {
 });
 
 test.describe('the working papers (D112)', () => {
-  test('list PairAudit apart, with its status exactly as facts.md §5.11 has it', async ({
-    page,
-  }) => {
+  test('show no section while facts.md calls nothing a working paper', async ({ page }) => {
     await isolate(page);
     await page.goto(PATH);
-    const section = page.locator('#pubs-working');
-    await expect(section).toHaveText('Working papers');
-    const items = page.locator('.wp-list > li');
-    await expect(items).toHaveCount(1);
-    await expect(items.first()).toHaveAttribute('id', 'working-paper-pair-audit');
-    await expect(items.first().locator('.wp__status')).toHaveText(
-      'Working paper and local evaluation suite, Dec 2026.',
-    );
-    await expect(items.first().getByRole('link')).toHaveAttribute('href', '/builds/pair-audit/');
-    const text = (await page.locator('.wp-list').innerText()).toLowerCase();
-    for (const word of [
-      'open source',
-      'open-source',
-      'submitted',
-      'under review',
-      'journal',
-      'conference',
-      'preprint',
-    ])
-      expect(text, word).not.toContain(word);
-    // Not one of the filtered papers, and not on the timeline.
-    await expect(page.locator('.wp [data-pub], .wp[data-pub]')).toHaveCount(0);
-    await expect(page.locator('[data-pub-chip="working-paper-pair-audit"]')).toHaveCount(0);
+    await expect(page.locator('#pubs-working')).toHaveCount(0);
+    await expect(page.locator('.wp-list')).toHaveCount(0);
+    // Nor a line for it in "On this page".
+    await expect(page.locator('a[href="#pubs-working"]')).toHaveCount(0);
   });
 });
 
