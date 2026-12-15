@@ -52,12 +52,16 @@ Chosen (Jimmy, Nov 29, 2026; D82): option 2 as a statement, "I study where an AI
 person should come from, and how anyone can check it." It is the home page's description. Since
 D109 (Jimmy, Dec 9, 2026) it is the intro strip's core claim, on the home page's first screen, and
 /scenes/ keeps it under the scenes' heading ("How AI learns about people and places", kept); from
-D82 to D109 it sat under that heading on the home page. The bios below are still drafts.
+D82 to D109 it sat under that heading on the home page. Since Dec 15, 2026 /about opens with it
+too, after the name.
 
-What I'm building next (Jimmy, Dec 15, 2026), his own line, word for word, for /about only:
+What I'm building next (Jimmy, Dec 15, 2026), his own line, word for word, for /about only (not a
+draft; `tests/unit/content.test.ts` pins it):
 "Right now I'm building local-first tools for auditing how people and AI assistants work together
 over time, spatial AI interfaces (LociVision), and human-in-the-loop qualitative research
 workflows."
+
+The bios below are still drafts.
 
 1. "I study what AI systems can know about a person — by asking, or by reading the records
    people already produce — how well grounded those inferences are, and what they cost in privacy."
