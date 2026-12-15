@@ -9,7 +9,7 @@ publications:
 # After the text, a list of the teacher scenes (D73, D75: one per paper, and the PRIS pilot),
 # each linking to its scene on /scenes/ (D76, D109).
 scenes: teachers
-# The survey of 81 studies (update in preparation for IEEE TLT) is a working paper: listed only if
+# The survey of 81 studies (its update is in preparation) is a working paper: listed only if
 # Jimmy approves working papers (D28). TODO(jimmy): decide.
 ---
 

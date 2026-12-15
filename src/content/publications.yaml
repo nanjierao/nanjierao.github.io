@@ -224,7 +224,7 @@
   type: in-preparation
   authors: ['Rao, N.', 'et al.']
   title: 'Two-study synthesis of the dissertation'
-  venue: 'Target: ACM CHI'
+  venue: 'In preparation'
   firstAuthor: true
   themes: [interest-identification]
 
@@ -232,7 +232,7 @@
   type: in-preparation
   authors: ['Rao, N.']
   title: 'Teacher autonomy and automation in teacher-support technologies: a survey of 81 studies, updated for 2021–2026 generative-AI systems'
-  venue: 'Target: IEEE TLT'
+  venue: 'In preparation'
   firstAuthor: true
   themes: [teacher-support]
 # Optional, not listed (facts.md §6): the 2019 Chinese-language paper in 中国数字医学.

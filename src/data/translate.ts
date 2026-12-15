@@ -64,7 +64,6 @@ export const KEEP_TERMS: readonly string[] = [
   'IEEE',
   'IFIP',
   'INTERACT',
-  'TLT',
   'UF',
   'VR',
 ];

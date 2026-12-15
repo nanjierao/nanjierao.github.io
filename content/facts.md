@@ -159,7 +159,7 @@ research statement wherever they differ.
   rules, the survey instrument, and the extraction prompts with synthetic examples.
   (`TODO(jimmy)`: GitHub URL for the prompts, and a UF Digital Collections link once the
   dissertation is released.)
-- Manuscript: two-study synthesis in preparation (target ACM CHI).
+- Manuscript: two-study synthesis in preparation.
 - Retired framing — do not use: "decision matrix", "self-report missed 38%".
 
 ### 5.2 Grounding: checking what models assert about people
@@ -958,9 +958,9 @@ TL;DR lines for first-author papers (D28) — DRAFT; each stays hidden until Jim
   and usable.
 
 In preparation (list only if Jimmy approves — D28 "Working papers")
-- *Rao, N., et al. Two-study synthesis of the dissertation. Target: ACM CHI.
+- *Rao, N., et al. Two-study synthesis of the dissertation.
 - *Rao, N. Teacher autonomy and automation in teacher-support technologies: a survey of 81
-  studies, updated for 2021–2026 generative-AI systems. Target: IEEE TLT.
+  studies, updated for 2021–2026 generative-AI systems.
 
 Optional (on Google Scholar, omitted from recent CVs — ask Jimmy): 饶正寿, 饶楠杰, 孙晖, 翁雨雄
 (2019). 人工智能改变医院管理之探讨. 中国数字医学 14(1), 24–25.
@@ -1565,7 +1565,6 @@ From the Gemini Argon review (Oct 24, 2026). Move a line into the right section 
 confirms it; delete it if he says it's wrong.
 - Go (the programming language) as a working language (§12 lists C/C++, not Go).
 - A Wear OS (Galaxy Watch) app for passive sensing.
-- Journal targets ACM TOCHI or IJHCS for the dissertation synthesis (§5.1 says ACM CHI).
 - Grice's maxims and the Johari window as foundations of the dissertation (the final dissertation
   cites neither). Goffman's model is explicitly not adopted by the dissertation.
 - Personal details used in the drafted reflections (home repairs, an older V6 car, kayaking,
