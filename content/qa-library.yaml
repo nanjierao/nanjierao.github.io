@@ -121,8 +121,8 @@ items:
   - id: privacy
     q: "How does he handle privacy when studying personal data?"
     a: >-
-      His Study 2 pipeline built privacy in from the start: participant self-curation,
-      filtering of sensitive content, and non-retention.
+      His Study 2 pipeline followed a privacy protocol: participant self-curation, filtering
+      of sensitive content, and non-retention.
     sources: [/research/interest-identification/]
     audience: [general, faculty]
     keywords: data protection consent personal
@@ -153,11 +153,12 @@ items:
     a: >-
       When a hurricane floods a city, which reports should it believe? The CS-UDT prototype
       for Jacksonville flooding confirms an event only when a sensor anomaly, a resident's
-      report, and a social post co-occur in the same map cell. It comes with
-      Sense–Engage–Govern, a design framework for gamified, LLM-assisted crowd-sourced urban
-      digital twins, coauthored with Jatin Verma and Ava Prator; it received a Best Paper
-      Mention at DTRUE 2026. In a simulated Hurricane Irma replay with phone barometers in 14
-      neighborhoods, the first three-channel confirmation came 10.8 hours in. With a citywide
+      report, and a social post co-occur in the same map cell. The paper, coauthored with
+      Jatin Verma and Ava Prator, sets out Sense–Engage–Govern, a design framework for
+      gamified, LLM-assisted crowd-sourced urban digital twins, with the prototype beside it,
+      and received a Best Paper Mention at DTRUE 2026. A simulated Hurricane Irma
+      replay used phone barometers in 14 neighborhoods. Its first confirmation came 10.8
+      hours in. With a citywide
       simulated pressure drop, confirmations mark where reports and posts coincided: mechanism
       behavior, not detection performance.
     sources: [/research/civic-digital-twins/, /demos/csudt/]
@@ -170,9 +171,9 @@ items:
       In "Hands as Narrators" (ICIDS 2026), writers acted out a story with their hands in
       front of a webcam, then wrote it down about a week later beside their own video. Going
       back to that recording took about a quarter of their writing time, on average. A remote
-      platform he built logged every video scrub and keystroke alongside webcam gaze. Across
-      24 participants, the paper names four strategies and five behaviorally inferred reasons
-      for going back.
+      platform he built logged every video scrub and keystroke alongside webcam gaze. The
+      study had 24 participants. The paper names four strategies and five behaviorally
+      inferred reasons for going back.
     sources: [/research/embodied-learning/, /scenes/#sk-reuptake]
     audience: [faculty, general]
     keywords: hands hand enactment gesture gestures writing writers story stories narrators
@@ -180,9 +181,9 @@ items:
   - id: ar-glasses
     q: "What did his AR smart-glasses study show?"
     a: >-
-      He built two Android apps for Vuzix Blade glasses, one that showed information when the
-      camera recognized an object and one that showed it on a spoken request, and compared
-      them with 25 participants (IEEE VR 2020). Speech-triggered display produced better
+      He built two Android apps for Vuzix Blade glasses: one showed information when the camera
+      recognized an object, the other on a spoken request. He compared them with 25
+      participants (IEEE VR 2020). Speech-triggered display produced better
       learning and task scores; object-anchored display produced higher immersion and
       usability.
     sources: [/builds/ar-smart-glasses/, /research/embodied-learning/]
@@ -193,9 +194,9 @@ items:
     q: "Has he worked on tools for teachers?"
     a: >-
       Yes: three teacher-facing papers on getting students' own experiences to their teachers.
-      IEEE ICALT 2021, a Best Short Paper nomination, compared ways to show them. HCI
-      International 2022 retrieved them while the teacher speaks, and IEEE ICALT 2023 asked
-      teachers about context. He also surveyed 81 studies of teacher-support technologies on
+      His IEEE ICALT 2021 paper, a Best Short Paper nomination, compared ways to show them.
+      His HCI International 2022 paper retrieved them while the teacher speaks. His IEEE
+      ICALT 2023 paper asked teachers about context. He also surveyed 81 studies of teacher-support technologies on
       teacher autonomy versus automation; an update covering generative-AI systems is in
       preparation.
     sources: [/research/teacher-support/, /research/]
@@ -218,12 +219,12 @@ items:
   - id: hardware
     q: "Does he build hardware, or only software?"
     a: >-
-      Both. He trained in electrical engineering (PCB design, FPGA, microcontrollers) and
-      still builds hardware: a puppet system that fuses a YOLO detector with IMU sensors, a
-      wearable baby thermometer that was later commercialized, and, as on-site team lead, a
+      Both. He trained in electrical engineering (PCB design, FPGA, microcontrollers). His
+      hardware runs from a wearable baby thermometer that was later commercialized to a puppet
+      system that fuses a YOLO detector with IMU sensors. As on-site team lead, he worked on a
       300+ lb telepresence robot that reached the XPRIZE semifinals. Its power converter
-      failed the night before testing; he disconnected the drive train and kept the scored
-      manipulation task.
+      failed the night before testing; he disconnected the drive train, ran on a borrowed
+      lower-rated unit and kept the scored manipulation task.
     sources: [/cv/, /builds/]
     audience: [industry, general]
     keywords: electronics electrical engineering pcb hardware build builds
@@ -231,7 +232,7 @@ items:
   - id: puppet-system
     q: "How does the digital puppet system work?"
     a: >-
-      Move a 3D-printed puppet and its digital double moves in Unity, in real time. A YOLO
+      Move a 3D-printed puppet, and its digital double moves with it in Unity, in real time. A YOLO
       detector trained on 148 labeled images finds where the puppet is, BBC micro:bit and
       Aimxy IMU sensors report over Bluetooth how it turns, and a Python bridge streams both
       into Unity. It was built for the NSF project "To Enact, To Tell, To Write" and supported
@@ -243,8 +244,8 @@ items:
   - id: xprize
     q: "What happened at the XPRIZE semifinals?"
     a: >-
-      The night before testing, the robot's power converter failed. He was the on-site leader
-      of four-person Team Limitless, so he disconnected the drive train, ran on a borrowed
+      The night before testing, the robot's power converter failed. As on-site leader of
+      four-person Team Limitless, he disconnected the drive train, ran on a borrowed
       lower-rated unit and kept the scored manipulation task. The team's 300+ lb humanoid
       telepresence robot was a semifinalist in the ANA Avatar XPRIZE (Sept 2021). The field
       had 37 teams from 15 countries.
@@ -311,8 +312,8 @@ items:
   - id: teaching
     q: "What has he taught?"
     a: >-
-      As a teaching assistant in CISE at the University of Florida, from Fall 2021 to Fall
-      2026, he worked in eight courses over eleven semesters. In Fall 2026 he led weekly
+      He was a teaching assistant in CISE at the University of Florida from Fall 2021 to Fall
+      2026. Over those eleven semesters he worked in eight courses. In Fall 2026 he led weekly
       discussion sections in COP 3530 Data Structures and Algorithms. The other courses ranged
       from computer security and cryptology to enterprise software engineering, legal and
       social issues, and a graduate course in data science. Across them: grading, office
@@ -348,7 +349,7 @@ items:
     q: "Any awards?"
     a: >-
       A Best Paper Mention at DTRUE 2026. The CISE Gartner Group Graduate Fellowship, four
-      times (2021–2024). A Best Short Paper nomination at IEEE ICALT 2021. Semifinalist in the
+      times. A Best Short Paper nomination at IEEE ICALT 2021. Semifinalist in the
       ANA Avatar XPRIZE (2021). And the Outstanding Thesis Award at Huazhong University of
       Science and Technology, given to the top 1% of undergraduates.
     sources: [/cv/]

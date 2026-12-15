@@ -1165,7 +1165,7 @@ describe('the papers the scenes come from, and the teacher scenes (D73)', () => 
       ).items.map((item) => [item.id, item.a]),
     );
     expect(answers['teacher-support']).toContain(
-      'IEEE ICALT 2021, a Best Short Paper nomination, compared ways to show them.',
+      'His IEEE ICALT 2021 paper, a Best Short Paper nomination, compared ways to show them.',
     );
     expect(answers['teacher-support']).not.toMatch(/(?:2022|2023)[^.]*nominat/);
     expect(answers.honors).toContain('A Best Short Paper nomination at IEEE ICALT 2021.');
