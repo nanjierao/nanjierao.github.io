@@ -2,15 +2,13 @@
 // comes from content/facts.md, from the sections the card names; each number a panel draws is in
 // the card's "Figure data" table; the panels are honest (values match their display, start at zero
 // and stay on their scale; parts add up); and the cards keep the rules that bite here: the §5.2
-// caveat beside 44.7% and 59.6%, facts.md's own words for Study 1 (never the plan's "19/65" or the
-// retired "name-only"), no IEEE VR 2020 scores (§5.10), §5.11's rules for PairAudit, and nothing
-// about the class study (§5.9, content rule 12).
+// caveat beside 44.7%, Study 1's design without its results (Jimmy, Dec 15, 2026), no IEEE VR 2020
+// scores (§5.10), and nothing about the class study (§5.9, content rule 12).
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
-import { GROUNDING, STUDY1_KNOWLEDGE, STUDY2_SOURCES } from '../../src/data/figures.ts';
-import { PAIRAUDIT_FIGURES } from '../../src/data/pair-audit-figures.ts';
+import { GROUNDING, STUDY2_SOURCES } from '../../src/data/figures.ts';
 import {
   CARD_PAGES,
   INFERRED_CAVEAT,
@@ -83,14 +81,8 @@ function shown(item: StudyCard): string[] {
 }
 
 describe('study cards: where they are and what they hold', () => {
-  it('are the five studies of brief 06, on the pages that present them', () => {
-    expect(CARDS.map((item) => item.id)).toEqual([
-      'study-1',
-      'study-2',
-      'hands',
-      'ar-glasses',
-      'pair-audit',
-    ]);
+  it('are the studies of brief 06, on the pages that present them', () => {
+    expect(CARDS.map((item) => item.id)).toEqual(['study-1', 'study-2', 'hands', 'ar-glasses']);
     expect(Object.values(CARD_PAGES).flat()).toEqual(CARDS);
     const source: Record<string, string> = {
       '/research/interest-identification/': read(
@@ -100,7 +92,6 @@ describe('study cards: where they are and what they hold', () => {
         'interest-identification.mdx',
       ),
       '/research/embodied-learning/': read('src', 'content', 'themes', 'embodied-learning.mdx'),
-      '/builds/pair-audit/': read('src', 'content', 'builds', 'pair-audit.mdx'),
     };
     const keys = Object.fromEntries(
       Object.entries(STUDY_CARDS).map(([key, item]) => [item.id, key]),
@@ -200,26 +191,12 @@ describe('study cards: every number and sentence from facts.md', () => {
       expect(panel.note).toBe(metric.note);
     });
     expect(study2[3]!.kind === 'split' && study2[3]!.row).toBe(GROUNDING[0]);
-    const study1 = card('study1').found.panels;
-    expect(study1[3]!.kind === 'split' && study1[3]!.row).toBe(GROUNDING[1]);
-    const knowledge = study1[1]!;
-    expect(knowledge.kind === 'bars' && knowledge.bars.map((bar) => bar.base)).toEqual(
-      STUDY1_KNOWLEDGE.map(
-        (row) => `${row.segments[0]!.display} of ${row.total.display} ${row.total.unit}`,
-      ),
-    );
   });
 
   // Each sentence of the cards, whole, beside the facts.md text it says (as learners-teachers.test.ts
   // does for the research overview): numbers alone would not catch a changed meaning.
   it('keep each sentence with the study and the meaning facts.md gives it', () => {
-    const [study1, study2, hands, ar, pair] = CARDS as [
-      StudyCard,
-      StudyCard,
-      StudyCard,
-      StudyCard,
-      StudyCard,
-    ];
+    const [study1, study2, hands, ar] = CARDS as [StudyCard, StudyCard, StudyCard, StudyCard];
     const pinned: Array<[inFacts: RegExp, copy: string, inCopy: RegExp]> = [
       // Study 1
       [
@@ -253,29 +230,19 @@ describe('study cards: every number and sentence from facts.md', () => {
         /coded as affect, function, knowledge or engagement\./,
       ],
       [
-        /of the 57 units the tutor asserted about participants' interests, 34 \(59\.6%\) were inferred and 23 \(40\.4%\) grounded in something the participant had said/,
-        study1.measured,
-        /whether what the tutor asserted about a student’s interest was grounded in something the student had said, or inferred\.$/,
+        /the full tutoring-dialogue paper is in preparation\. - Coding: .{0,200}Its results stay off the site and out of this file until that paper is out/,
+        study1.found.text!.join(' '),
+        /^Its results come with the tutoring-dialogue paper, in preparation\.$/,
       ],
       [
-        /Every participant named an interest\. The reply to the tutor's opening question had a mean of 2\.5 units, and 29% of participants said nothing beyond the interest's name/,
-        study1.found.lead!,
-        /^Every participant named an interest\. The reply to the tutor’s opening question had a mean of 2\.5 units\.$/,
+        /the dissertation's Study 1 reports an association, not an effect, because what students disclosed was not assigned/,
+        study1.caveats[0]!,
+        /what students disclosed was not assigned, so the study reports associations, not effects\.$/,
       ],
       [
-        /29% of participants said nothing beyond the interest's name/,
-        (study1.found.panels[0] as { title: string }).title,
-        /^Said nothing beyond the interest’s name$/,
-      ],
-      [
-        /Knowledge of the interest's domain was 10% of the units in that reply \(9 of 86\) but 88% of the units participants added later/,
-        (study1.found.panels[1] as { title: string }).title,
-        /^Units that were knowledge of the interest’s domain$/,
-      ],
-      [
-        /12 of the 35 participants' disclosures placed the interest in an individual \(later\) phase/,
-        (study1.found.panels[2] as { title: string }).title,
-        /^Disclosures that placed the interest in an individual \(later\) phase$/,
+        /Dissertation Study 1 \(2026\), secondary analysis \| My analysis of a colleague's within-subjects experiment/,
+        study1.caveats[0]!,
+        /^A secondary analysis of a colleague’s experiment:/,
       ],
       // Study 2
       [
@@ -438,83 +405,14 @@ describe('study cards: every number and sentence from facts.md', () => {
         ar.caveats[0]!,
         /^An older study: this site shows its design and the direction of its results, not its scores\.$/,
       ],
-      // PairAudit
-      [
-        /Status, exactly: "Working paper and local evaluation suite, Dec 2026"/,
-        pair.where,
-        /^Working paper and local evaluation suite, Dec 2026$/,
-      ],
-      [
-        /a single-subject \(N = 1\) local telemetry archive, 2016–2026, processed on-device .{0,120}0 bytes uploaded\. - 285,991 timestamped events joined across 18 personal data streams/,
-        pair.design,
-        /^My own records, one person \(N = 1\): 285,991 timestamped events across 18 data streams, 2016–2026, processed on my computer, with nothing uploaded\./,
-      ],
-      [
-        /Comparisons: within-subject placebos shifted in time by ±7 days, ±14 days and \+60 days/,
-        pair.design,
-        /Comparisons: placebos shifted in time by ±7, ±14 and \+60 days, and matched fall semesters before LLMs and in the AI era\.$/,
-      ],
-      [
-        /2018–2022, before LLMs .{0,120}vs\. 2025–2026, the AI era/,
-        pair.design,
-        /before LLMs and in the AI era/,
-      ],
-      [
-        /Within 30 minutes of an answer, 397 of 7,950 turns \(4\.99%, vs\. 0\.088% for the shifted placebo, 56\.8×\) were followed by validated same-topic transitions in four channels/,
-        pair.measured,
-        /^Same-topic moves in other channels within 30 minutes of an answer;/,
-      ],
-      [
-        /Finding 2, splitting at the exact reply completion \(t_reply_done\)/,
-        pair.measured,
-        /switching away while a reply was still running, split at the moment it finished \(t_reply_done\);/,
-      ],
-      [/Finding 3, ten years of search/, pair.measured, /daily Google searches over ten years;/],
-      [
-        /Short prompts had a 4\.26× higher within-stratum rate of ungrounded inference/,
-        pair.measured,
-        /and ungrounded inference by prompt length\.$/,
-      ],
-      [
-        /thumbs-up was 5 \(0\.09%\) and thumbs-down 0 \(0\.00%\)/,
-        JSON.stringify(pair.found.panels[0]),
-        /A thumbs-up.*0\.09%.*5 of 5,344 prompts outside teaching.*A thumbs-down.*0\.00%.*0 of 5,344 prompts outside teaching/,
-      ],
-      [
-        /Split at t_reply_done, the in-flight rate rose monotonically, 9\.15×/,
-        (pair.found.panels[1] as { note: string }).note,
-        /^A monotonic rise: 9\.15×\.$/,
-      ],
-      [
-        /below-median prompts \(n = 208\) carried 7\.21% \(15 of 208\) inferred personal claims without record support vs\. 1\.69% above the median \(4\.26×\), consistent with shorthand that relies on shared context/,
-        (pair.found.panels[3] as { note: string }).note,
-        /^Short prompts: 4\.26× higher, consistent with shorthand that relies on shared context\.$/,
-      ],
-      [
-        /fell 44\.6% \(33\.0 → 18\.3 per day\)/,
-        (pair.found.panels[2] as { note: string }).note,
-        /^44\.6% fewer\.$/,
-      ],
     ];
     for (const [factsText, copy, copyText] of pinned) {
       expect(factsText.test(FACTS_LINE), `facts.md: ${String(factsText)}`).toBe(true);
       expect(copy, String(copyText)).toMatch(copyText);
     }
-    // PairAudit's caveat is the build page's own sentence, from facts.md §5.11.
-    const page = plain(read('src', 'content', 'builds', 'pair-audit.mdx'));
-    expect(page).toContain(
-      "One person's records (N = 1), observed rather than set up as an experiment.",
-    );
-    expect(page).toContain(
-      "Sessions about teaching were removed before counting, and nothing comes from anyone else's data.",
-    );
-    expect(FACTS_LINE).toContain('sessions about teaching were removed before counting');
-    expect(pair.caveats[1]).toBe(
-      'One person’s records, observed rather than set up as an experiment. Sessions about teaching were removed before counting, and nothing comes from anyone else’s data.',
-    );
   });
 
-  it('quote §5.2’s caveat, whole, wherever 44.7% or 59.6% appear, and draw inferred parts as inferred', () => {
+  it('quote §5.2’s caveat, whole, wherever 44.7% appears, and draw inferred parts as inferred', () => {
     expect(FACTS_LINE).toContain(
       `"inferred" means the student's material doesn't show it, not that it is false — an inferred claim may still be true. The check compares claims with what the student provided; it does not test truth.`,
     );
@@ -535,7 +433,7 @@ describe('study cards: every number and sentence from facts.md', () => {
         ]);
       }
     }
-    expect(seen).toBe(2);
+    expect(seen).toBe(1);
     // Bars never stand for grounded or inferred shares: those are always split panels.
     for (const item of CARDS)
       for (const panel of item.found.panels)
@@ -548,13 +446,17 @@ describe('study cards: every number and sentence from facts.md', () => {
 describe('study cards: what stays off them', () => {
   const all = CARDS.flatMap(shown).join('\n');
 
-  it('use facts.md’s words for Study 1, never the plan’s or the retired framing', () => {
+  it('show Study 1’s design without its results, and never the retired framing', () => {
+    const study1 = shown(card('study1')).join(' ');
+    expect(card('study1').found.panels).toEqual([]);
+    // No result of Study 1: no share, no count of what students said, no statistic.
+    expect(study1).not.toMatch(/%|\b(?:2\.5|57|86|33|12 of)\b|\br\s*=|κ|\bp\s*[=<]/);
+    expect(study1).toContain('tutoring-dialogue paper');
     expect(all).not.toMatch(/19\s*\/\s*65|19 of 65/);
     expect(all).not.toMatch(/name[- ]only/i);
     expect(all).not.toMatch(
       /\b18%|decision matrix|self-report(?: form)? missed|missed by (?:the )?self-report/i,
     );
-    expect(shown(card('study1')).join(' ')).toContain('29%');
   });
 
   it('show none of IEEE VR 2020’s results (facts.md §5.10)', () => {
@@ -564,23 +466,6 @@ describe('study cards: what stays off them', () => {
     for (const text of [ar, all]) {
       expect(text).not.toMatch(/52\.9|38\.9|5\.06|t\(24\)|17 of 25|\bquiz\b|prefer/i);
     }
-  });
-
-  it('keep §5.11’s rules on the PairAudit card', () => {
-    const pair = card('pairAudit');
-    const text = shown(pair).join('\n');
-    expect(pair.where).toBe('Working paper and local evaluation suite, Dec 2026');
-    expect(FACTS).toContain(
-      'Status, exactly: "Working paper and local evaluation suite, Dec 2026"',
-    );
-    expect(text).not.toMatch(
-      /\b(?:ICALT|CHI|IUI|CSCW|UIST|NeurIPS|ICML|ICLR|EMNLP|ACL|NAACL|ICIDS|DTRUE|IEEE|ACM|AAAI|arXiv)\b|under review|submitted|submission|accepted (?:at|to|by)|camera-ready|preprint/i,
-    );
-    expect(text).not.toMatch(/open[- ]source/i);
-    expect(text).not.toMatch(/\blaws?\b|\bprov(?:e|es|ed|en|ing)\b|\bproof\b/i);
-    // 44.7% and 59.6% stay with the dissertation's cards.
-    expect(text).not.toMatch(/44\.7|59\.6/);
-    expect(pair.paper).toBeUndefined();
   });
 
   it('say nothing about the class study (facts.md §5.9, content rule 12)', () => {
@@ -637,24 +522,12 @@ describe('study cards: links', () => {
         expect(file, href).toBeDefined();
         const title = /^title: '?(.+?)'?$/m.exec(readFileSync(file!, 'utf8'))?.[1];
         expect(label, href).toBe(title);
-      } else {
-        expect(href).toBe('/demos/pair-audit/');
-        expect(existsSync(join(ROOT, 'public', 'demos', 'pair-audit', 'index.html'))).toBe(true);
-        expect(label).toBe('PairAudit sandbox');
-      }
+      } else expect.fail(`${item.id}: a related project must be a build page, not ${href}`);
     }
     expect(card('study1').related).toBeUndefined();
   });
 
-  it('link PairAudit’s six figures by their anchors and titles', () => {
-    expect(card('pairAudit').figures).toEqual(
-      PAIRAUDIT_FIGURES.map((figure, index) => ({
-        href: `#figure-${figure.id}`,
-        label: `Figure ${index + 1}. ${figure.title.en}`,
-      })),
-    );
-    expect(card('pairAudit').figures).toHaveLength(6);
-    for (const item of CARDS.filter((entry) => entry.id !== 'pair-audit'))
-      expect(item.figures).toBeUndefined();
+  it('link no full figures elsewhere on their pages', () => {
+    for (const item of CARDS) expect(item.figures, item.id).toBeUndefined();
   });
 });

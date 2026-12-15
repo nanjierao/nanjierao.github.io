@@ -7,6 +7,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import sharp from 'sharp';
 import { parse as parseYaml } from 'yaml';
+import { comparePartialDatesDesc } from '../../src/lib/format.ts';
 import { BLOG_NOTE_DAYS } from '../../src/lib/notes.ts';
 import {
   MAP_COLUMNS,
@@ -177,37 +178,73 @@ test('theme toggle switches to dark and remembers the choice', async ({ page }) 
 });
 
 test.describe('time-aware wording (D26)', () => {
+  // The talks list on /cv and /about always carries the DTRUE 2026 talk. Recent on the home page
+  // shows only the three newest news items, so the talk's item is checked there while it is one.
+  const dtrueInRecent = (page: Page) =>
+    page.locator('.news__item', { has: page.locator('time[datetime="2026-11-20"]') });
+
   test('says "Upcoming" before DTRUE 2026', async ({ page }) => {
     await isolate(page);
     await page.clock.setFixedTime(new Date('2026-11-10T12:00:00-05:00'));
+    for (const path of ['/cv/', '/about/']) {
+      await page.goto(path);
+      await expect(page.locator('main'), path).toContainText(
+        'Upcoming oral presentation at DTRUE 2026',
+      );
+    }
     await page.goto('/');
-    await expect(page.locator('main')).toContainText('Upcoming oral presentation at DTRUE 2026');
-    await page.goto('/cv/');
-    await expect(page.locator('main')).toContainText('Upcoming oral presentation at DTRUE 2026');
+    for (const item of await dtrueInRecent(page).all())
+      await expect(item).toContainText('Upcoming oral presentation at DTRUE 2026');
   });
 
   test('says "Presented" after 2026-11-20, even on a page built earlier', async ({ page }) => {
     await isolate(page);
     await page.clock.setFixedTime(new Date('2026-11-21T09:00:00-05:00'));
-    await page.goto('/');
-    await expect(page.locator('main')).toContainText('Presented at DTRUE 2026');
-    await expect(page.locator('main')).not.toContainText('Upcoming oral presentation');
-    await page.goto('/about/');
-    await expect(page.locator('main')).toContainText('Presented at DTRUE 2026');
+    for (const path of ['/', '/cv/', '/about/']) {
+      await page.goto(path);
+      await expect(page.locator('main'), path).not.toContainText('Upcoming oral presentation');
+      if (path !== '/')
+        await expect(page.locator('main'), path).toContainText('Presented at DTRUE 2026');
+      else
+        for (const item of await dtrueInRecent(page).all())
+          await expect(item).toContainText('Presented at DTRUE 2026');
+    }
   });
 
-  test('shows the degree note through December 2026 and drops it after (D65)', async ({ page }) => {
+  test('shows the conferred degree on any date, with no status in brackets (Dec 15, 2026)', async ({
+    page,
+  }) => {
     await isolate(page);
-    await page.clock.setFixedTime(new Date('2026-12-31T23:00:00-05:00'));
-    await page.goto('/');
-    await expect(page.locator('.intro__role')).toHaveText(
-      'Ph.D., Human-Centered Computing, University of Florida (defense passed and dissertation accepted; degree will be granted December 2026) · ELX Lab, advised by Dr. Sharon Lynn Chu',
+    const role =
+      'Ph.D., Human-Centered Computing, University of Florida, December 2026 · ELX Lab, advised by Dr. Sharon Lynn Chu';
+    for (const now of ['2026-12-31T23:00:00-05:00', '2027-01-01T00:30:00-05:00']) {
+      await page.clock.setFixedTime(new Date(now));
+      await page.goto('/');
+      await expect(page.locator('.intro__role')).toHaveText(role);
+    }
+    // Recent opens with the commencement, a dated item in plain past tense.
+    const item = page.locator('.news__item', {
+      has: page.locator('time[datetime="2026-12-11"]'),
+    });
+    await expect(item).toHaveCount(1);
+    await expect(item.locator('.news__text')).toHaveText(
+      'Crossed the Ph.D. finish line: commencement at the University of Florida, with a Ph.D. in Human-Centered Computing. About me',
     );
-    await page.clock.setFixedTime(new Date('2027-01-01T00:30:00-05:00'));
-    await page.goto('/');
-    await expect(page.locator('.intro__role')).toHaveText(
-      'Ph.D., Human-Centered Computing, University of Florida · ELX Lab, advised by Dr. Sharon Lynn Chu',
+    await expect(item.getByRole('link', { name: 'About me' })).toHaveAttribute('href', '/about/');
+    await page.goto('/about/');
+    await expect(page.locator('.about .prose p').nth(1)).toContainText(
+      'I defended my dissertation in October and graduated at commencement on December 11.',
     );
+    await page.goto('/cv/');
+    await expect(page.locator('.cv-header')).toContainText(
+      'Dissertation defended October 2026; commencement December 11, 2026.',
+    );
+    for (const path of ['/', '/about/', '/cv/', '/ask/']) {
+      await page.goto(path);
+      await expect(page.locator('body'), path).not.toContainText(
+        /(?:Ph\.D\.|doctoral) candidate|will be granted|to be conferred/,
+      );
+    }
   });
 });
 
@@ -2649,6 +2686,13 @@ test.describe('the Hands as Narrators scene, beside the puppet (D89)', () => {
     await expect(active.locator('[data-scene-videos]')).toHaveText(
       'On video, a whiteboard summary of the paper: Hands as Narrators (4:19)',
     );
+    // After the paper, the platform the study ran on, with its page.
+    const platform = active.locator('[data-scene-platform]');
+    await expect(platform).toHaveText('Platform: Gaze and interaction-log study platform');
+    await expect(platform.getByRole('link')).toHaveAttribute('href', '/builds/gaze-log-platform/');
+    expect(
+      await platform.evaluate((el) => el.previousElementSibling?.classList.contains('sk__paper')),
+    ).toBe(true);
     await context.close();
   });
 });
@@ -3449,7 +3493,7 @@ test.describe('the Experiments page (D74)', () => {
         `https://doi.org/${doi}`,
       );
     await expect(page.locator('li[id="icids-2026-hands-as-narrators"]')).toContainText(
-      'ICIDS 2026, Springer LNCS vol. 17343, pp. 144–163. Full paper.',
+      'International Conference on Interactive Digital Storytelling (ICIDS 2026), Springer LNCS vol. 17343, pp. 144–163. Full paper.',
     );
     // No copy of a paper is hosted yet.
     await expect(page.locator('a[href^="/papers/"]')).toHaveCount(0);
@@ -3567,7 +3611,7 @@ test.describe('the Experiments page (D74)', () => {
     await isolate(page);
     await page.goto('/research/interest-identification/');
     await expect(page.locator('main')).toContainText(
-      'My dissertation is two evaluations of AI in learning. Study 1 asks what an LLM tutor finds out by asking students about their interests. Study 2 asks how accurately an LLM reads those interests from students’ browsing history and social media posts.',
+      'My dissertation is two evaluations of AI in learning. Study 1 asks what an LLM tutor finds out by asking students about their interests. Study 2, my IEEE ICALT 2026 paper, asks how accurately an LLM reads those interests from the browsing history and social media posts of 32 students.',
     );
     await page.goto('/research/');
     await expect(page.locator('main')).toContainText(
@@ -3983,10 +4027,22 @@ test.describe('the ongoing class study (D69)', () => {
       'href',
       PATH,
     );
-    // Recent shows the three newest items. The study's start (Nov 2026) left them when PairAudit
-    // went up on Dec 9, 2026 (D107); its news item and its words stay as they were.
+    // Recent shows the three newest news items, ordered as getNews orders them: the study's
+    // start (Nov 2026) is there exactly when it is among them. Its news item and its words stay
+    // as they were.
     await expect(page.locator('.news__item')).toHaveCount(3);
-    await expect(page.locator(`.news__item a[href="${PATH}"]`)).toHaveCount(0);
+    const newest = (
+      parseYaml(readFileSync(new URL('../../src/content/news.yaml', import.meta.url), 'utf8')) as {
+        id: string;
+        date: string;
+      }[]
+    )
+      .sort((a, b) => comparePartialDatesDesc(a.date, b.date) || a.id.localeCompare(b.id))
+      .slice(0, 3)
+      .map((item) => item.id);
+    await expect(page.locator(`.news__item a[href="${PATH}"]`)).toHaveCount(
+      newest.includes('class-study') ? 1 : 0,
+    );
 
     await page.goto('/cv/');
     await expect(

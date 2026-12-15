@@ -68,7 +68,6 @@ const COPY = [
 describe('the "Try it" hub (D109, brief 09)', () => {
   it('lists the demos in Jimmy’s order, each with its time, data and what leaves the browser', () => {
     expect(TRY_CARDS.map((card) => card.id)).toEqual([
-      'pair-audit',
       'locivision',
       'fengshui-hci',
       'cs-udt',
@@ -84,7 +83,6 @@ describe('the "Try it" hub (D109, brief 09)', () => {
   it('gives the times measured on Dec 11, 2026, and says so in its source (facts.md §7)', () => {
     // At 230 words a minute plus the actions; "About 2 minutes" each was too short (Jimmy, Dec 11).
     expect(Object.fromEntries(TRY_CARDS.map((card) => [card.id, card.time]))).toEqual({
-      'pair-audit': 'About 3 minutes for Lab 1, 10 or more for all five tabs',
       locivision: 'About 3 minutes after the first load',
       'fengshui-hci': 'About 3 minutes to read the sample, longer to read every card',
       'cs-udt': 'About 3 minutes, with a report filed',
@@ -94,7 +92,6 @@ describe('the "Try it" hub (D109, brief 09)', () => {
     for (const line of [
       'The "Try it" hub\'s times (/try/, D109). Measured on Dec 11, 2026',
       'read at 230 words a minute',
-      '- PairAudit sandbox: one lab takes about 2 minutes (94 to 142 s); all five tabs about 515 s',
       '- LociVision: about 3 minutes after the first load',
       '- The spatial reading: about 3 minutes to read the sample',
       '- CS-UDT: about 3 minutes with a report filed',
@@ -155,18 +152,27 @@ describe('the "Try it" hub (D109, brief 09)', () => {
   it('tells a newcomer where to start, with the two demos that take least', () => {
     expect(TRY_START.label).toBe('New here?');
     expect(TRY_START.parts.map((part) => part.text).join('')).toBe(
-      'Start with the sketch scenes: about a minute each, with nothing to wait for or send. Then try PairAudit’s Lab 1, about three minutes.',
+      'Start with the sketch scenes: about a minute each, with nothing to wait for or send. Then try the CS-UDT flood digital twin in three steps (watch a storm, file a report, watch again), about three minutes.',
     );
     expect(TRY_START.parts.flatMap((part) => (part.href ? [part.href] : []))).toEqual([
       '/scenes/',
-      '/demos/pair-audit/',
+      '/demos/csudt/',
     ]);
     for (const part of TRY_START.parts)
       if (part.href) expect(isPage(part.href), part.href).toBe(true);
     // The same times as the cards give.
     const time = (id: string) => TRY_CARDS.find((card) => card.id === id)!.time;
     expect(time('scenes')).toBe('About 1 minute each');
-    expect(time('pair-audit')).toMatch(/^About 3 minutes for Lab 1/);
+    expect(time('cs-udt')).toMatch(/^About 3 minutes/);
+    // CS-UDT's three steps, as its demo page gives them.
+    const steps = read('src', 'pages', 'demos', 'csudt', 'index.astro');
+    expect(steps).toContain('Try it in three steps');
+    for (const step of [
+      '<strong>Watch.</strong>',
+      '<strong>Report.</strong>',
+      '<strong>Watch again.</strong>',
+    ])
+      expect(steps, step).toContain(step);
   });
 
   it('takes each demo’s address from its build, and links pages that exist', () => {
@@ -218,9 +224,8 @@ describe('the "Try it" hub (D109, brief 09)', () => {
 });
 
 describe('the home page’s three layers (D109, brief 02)', () => {
-  it('features PairAudit, LociVision with the spatial reading, and CS-UDT, from the hub’s cards', () => {
+  it('features LociVision with the spatial reading, and CS-UDT, from the hub’s cards', () => {
     expect(FEATURED.map((card) => card.parts)).toEqual([
-      ['pair-audit'],
       ['locivision', 'fengshui-hci'],
       ['cs-udt'],
     ]);

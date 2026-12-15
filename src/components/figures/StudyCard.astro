@@ -3,7 +3,7 @@
 // src/data/study-cards.ts. Question, Design, Measured, Found, Caveat and Links, then the numbers
 // in a "Figure data" table. Found is small multiples drawn at build time in HTML and CSS (D59):
 // one panel per measure, each on its own scale from zero, every value printed at its bar's tip in
-// the text color. The second series is hatched, a placebo muted, and grounded and inferred parts
+// the text color. The second series is hatched, a baseline muted, and grounded and inferred parts
 // keep the site's convention (solid vs. hatched with a dotted edge, plus their words, D30), so
 // color never carries a meaning alone. A link with nothing behind it is muted and says "none yet"
 // in text, as the Project Passport does. The one script opens the table when its link is used;
@@ -198,7 +198,7 @@ const links = [
   {panels.length > 0 && (
     <details class="glance__data" id={dataId} data-glance-data>
       <summary>Figure data</summary>
-      {/* eslint-disable-next-line astro/jsx-a11y/no-noninteractive-tabindex -- a table that scrolls sideways must be reachable by keyboard (axe: scrollable-region-focusable), as in PairAuditFigure.astro */}
+      {/* eslint-disable-next-line astro/jsx-a11y/no-noninteractive-tabindex -- a table that scrolls sideways must be reachable by keyboard (axe: scrollable-region-focusable), as in BuildMatrix.astro */}
       <div class="glance__scroll" tabindex="0" role="region" aria-label={tableName}>
         <table class="data-table">
           <thead>
@@ -263,7 +263,7 @@ const links = [
     border-radius: var(--radius);
     background: var(--color-surface);
     scroll-margin-top: var(--space-4);
-    /* A long word ("t_reply_done", "2016–2026,") breaks rather than leave the card on a narrow
+    /* A long word (a code identifier, "2016–2026,") breaks rather than leave the card on a narrow
        window with large text; the table keeps its columns and scrolls in its own frame. */
     overflow-wrap: break-word;
   }
@@ -622,7 +622,7 @@ const links = [
   }
 
   /* Forced colors: every bar in the text color; the second series keeps its hatching and a
-     placebo its dashes, so the kinds stay apart without color. */
+     baseline its dashes, so the kinds stay apart without color. */
   @media (forced-colors: active) {
     .glance__fill {
       forced-color-adjust: none;

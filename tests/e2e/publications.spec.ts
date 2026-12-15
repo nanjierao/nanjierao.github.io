@@ -1,8 +1,8 @@
 // The publications page (D112, redesign brief 07): the 2019 → 2026 timeline with its filled and
 // hollow circles, the four filters and their address, each entry's actions (DOI · Video · Project
 // · Copy citation) and BibTeX, and the working papers apart. tests/unit/publications-page.test.ts
-// holds every entry's fields, the BibTeX records and the working paper's status to facts.md;
-// here the built page is checked in a browser, with and without scripts.
+// holds every entry's fields and the BibTeX records to facts.md, and a working paper's status to
+// its build page; here the built page is checked in a browser, with and without scripts.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -71,7 +71,7 @@ const CO_AUTHORED = [
 const ICIDS_2026_CITATION =
   'Rao, N., Lanzino, A., Chenore, R., Adhikari, I., Brown, S. A., Quek, F., & Chu, S. L. (2026). ' +
   'Hands as Narrators: Characterizing Idea Reuptake from Hand Enactment in Story Writing. ' +
-  'ICIDS 2026, Springer LNCS vol. 17343, pp. 144–163. ' +
+  'International Conference on Interactive Digital Storytelling (ICIDS 2026), Springer LNCS vol. 17343, pp. 144–163. ' +
   'https://doi.org/10.1007/978-3-032-46125-4_11';
 
 test.describe('the timeline (D112)', () => {
@@ -323,8 +323,6 @@ test.describe('the filters (D112)', () => {
     ]);
     for (const none of await page.locator('[data-pub-none]').all())
       await expect(none).toBeVisible();
-    // The working papers are not filtered: they stay, apart.
-    await expect(page.locator('#working-paper-pair-audit')).toBeVisible();
   });
 
   test('let a link to one paper through: filters that would hide it are cleared', async ({
@@ -382,10 +380,29 @@ test.describe('each entry (D112)', () => {
       const response = await page.request.get(href);
       expect(response.status(), href).toBe(200);
     }
-    // D28: no TL;DR line shows while facts.md §6 marks them DRAFT.
-    await expect(page.locator('.pub__tldr')).toHaveCount(0);
+    // D28: a TL;DR line shows only where facts.md §6 has it without DRAFT: the three published
+    // 2026 papers since Dec 15, 2026.
+    await expect(page.locator('.pub__tldr')).toHaveCount(3);
+    for (const id of [
+      'icids-2026-hands-as-narrators',
+      'icalt-2026-interest-extraction',
+      'dtrue-2026-csudt-framework',
+    ])
+      await expect(page.locator(`li[id="${id}"] .pub__tldr`), id).toHaveCount(1);
+    await expect(page.locator('li[id="icids-2026-hands-as-narrators"] .pub__tldr')).toHaveText(
+      'TL;DR: Writers who acted out story ideas with their hands spent, on average, about a quarter of their writing time revisiting those recordings.',
+    );
     await expect(page.locator('main')).not.toContainText('DRAFT');
-    await expect(page.locator('main')).not.toContainText('TL;DR');
+    // IEEE ICALT 2026 as Jimmy cited it (Dec 15, 2026), here and on /cv.
+    const icalt =
+      '2026 IEEE International Conference on Advanced Learning Technologies (ICALT), IEEE, pp. 59–63.';
+    await expect(page.locator('li[id="icalt-2026-interest-extraction"] .pub__venue')).toHaveText(
+      icalt,
+    );
+    await page.goto('/cv/');
+    await expect(page.locator('li[id="icalt-2026-interest-extraction"] .pub__venue')).toHaveText(
+      icalt,
+    );
     expect(external).toEqual([]);
   });
 
@@ -458,7 +475,9 @@ test.describe('each entry (D112)', () => {
     expect(record).toMatch(
       /^ {2}author\s+= \{Rao, N\. and Lanzino, A\. and .* and Chu, S\. L\.\},$/m,
     );
-    expect(record).toMatch(/^ {2}booktitle\s+= \{ICIDS 2026\},$/m);
+    expect(record).toMatch(
+      /^ {2}booktitle\s+= \{International Conference on Interactive Digital Storytelling \(ICIDS 2026\)\},$/m,
+    );
     expect(record).toMatch(/^ {2}pages\s+= \{144--163\}/m);
     expect(record).toMatch(/^ {2}doi\s+= \{10\.1007\/978-3-032-46125-4_11\}/m);
     expect(record.trim().endsWith('}')).toBe(true);
@@ -474,34 +493,13 @@ test.describe('each entry (D112)', () => {
 });
 
 test.describe('the working papers (D112)', () => {
-  test('list PairAudit apart, with its status exactly as facts.md §5.11 has it', async ({
-    page,
-  }) => {
+  test('show no section while facts.md calls nothing a working paper', async ({ page }) => {
     await isolate(page);
     await page.goto(PATH);
-    const section = page.locator('#pubs-working');
-    await expect(section).toHaveText('Working papers');
-    const items = page.locator('.wp-list > li');
-    await expect(items).toHaveCount(1);
-    await expect(items.first()).toHaveAttribute('id', 'working-paper-pair-audit');
-    await expect(items.first().locator('.wp__status')).toHaveText(
-      'Working paper and local evaluation suite, Dec 2026.',
-    );
-    await expect(items.first().getByRole('link')).toHaveAttribute('href', '/builds/pair-audit/');
-    const text = (await page.locator('.wp-list').innerText()).toLowerCase();
-    for (const word of [
-      'open source',
-      'open-source',
-      'submitted',
-      'under review',
-      'journal',
-      'conference',
-      'preprint',
-    ])
-      expect(text, word).not.toContain(word);
-    // Not one of the filtered papers, and not on the timeline.
-    await expect(page.locator('.wp [data-pub], .wp[data-pub]')).toHaveCount(0);
-    await expect(page.locator('[data-pub-chip="working-paper-pair-audit"]')).toHaveCount(0);
+    await expect(page.locator('#pubs-working')).toHaveCount(0);
+    await expect(page.locator('.wp-list')).toHaveCount(0);
+    // Nor a line for it in "On this page".
+    await expect(page.locator('a[href="#pubs-working"]')).toHaveCount(0);
   });
 });
 

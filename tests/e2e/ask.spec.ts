@@ -497,7 +497,7 @@ test.describe('accessibility', () => {
         await expect(cards(page).first()).toBeVisible();
         await page.locator('.ask-chip').first().click();
       }
-      await page.locator('details[data-ask-item="ai-eval-post-training-fit"] summary').click();
+      await page.locator('details[data-ask-item="llm-skills"] summary').click();
       const { scrollWidth, spills } = await page.evaluate(() => {
         const edge = document.documentElement.clientWidth + 0.5;
         const found: string[] = [];

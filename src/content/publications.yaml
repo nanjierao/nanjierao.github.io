@@ -3,7 +3,9 @@
 # `url`: a DOI link where facts.md §6 has the DOI, and facts.md §6 says where each one comes
 # from: Jimmy, a paper's own PDF, or web search. TODO(jimmy): check the ones found by web search
 # (D73, D78). [12] waits on his choice between two IEEE records; [10] has no link yet.
-# TL;DRs (D28) stay hidden while `draft: true`; Jimmy approves each by setting it to false.
+# TL;DRs (D28) stay hidden while `draft: true`; Jimmy approves each by setting it to false. He
+# asked for one-line takeaways for the published 2026 papers on Dec 15, 2026: [1], [2] and [10]
+# are live, word for word as facts.md §6 gives them.
 # `verify: true` mirrors a VERIFY mark in facts.md: hidden from the site until Jimmy confirms.
 # `video`: the paper's video on Jimmy's YouTube channel, linked beside the paper with its length
 # (D85). Only [1] and [10] have one; id, title as uploaded and length as facts.md §6 "Videos"
@@ -25,10 +27,10 @@
     ]
   year: 2026
   title: 'Hands as Narrators: Characterizing Idea Reuptake from Hand Enactment in Story Writing'
-  venue: 'ICIDS 2026'
+  # The conference's full name as Jimmy's citation gives it (Dec 15, 2026); volume, pages and
+  # DOI as the author's copy Jimmy sent on Nov 28, 2026 prints them (facts.md §6 [1]).
+  venue: 'International Conference on Interactive Digital Storytelling (ICIDS 2026)'
   venueShort: 'ICIDS'
-  # Volume, pages and DOI as the author's copy Jimmy sent on Nov 28, 2026 prints them
-  # (facts.md §6 [1]).
   details: 'Springer LNCS vol. 17343, pp. 144–163'
   notes: ['Full paper']
   url: 'https://doi.org/10.1007/978-3-032-46125-4_11'
@@ -38,8 +40,8 @@
     length: '4:19'
   firstAuthor: true
   tldr:
-    text: 'Writers who first acted out story ideas with their hands went back to those recordings for about a quarter of their writing time; the paper maps four strategies and five reasons for doing so.'
-    draft: true
+    text: 'Writers who acted out story ideas with their hands spent, on average, about a quarter of their writing time revisiting those recordings.'
+    draft: false
   themes: [embodied-learning]
 
 - id: icalt-2026-interest-extraction
@@ -48,14 +50,17 @@
   authors: ['Rao, N.', 'Huang, Z.', 'Kulkarni, A.', 'Ragan, E.', 'Chu, S. L.']
   year: 2026
   title: 'Identifying Student Interests for Interest-Based Learning: A Comparison of Interest Extraction from Browsing History and Social Media Posts'
-  venue: 'IEEE ICALT 2026'
+  # Proceedings name, publisher and pages as Jimmy's citation gives them (Dec 15, 2026; facts.md
+  # §6 [2]).
+  venue: '2026 IEEE International Conference on Advanced Learning Technologies (ICALT)'
   venueShort: 'ICALT'
+  details: 'IEEE, pp. 59–63'
   notes: ['Full paper']
   url: 'https://doi.org/10.1109/ICALT68022.2026.00023'
   firstAuthor: true
   tldr:
-    text: 'Browsing history found the right interests more often (69.8% vs. 56.3% confirmed); social-media posts said more about each one.'
-    draft: true
+    text: 'Students confirmed about 70% of the interests an AI read from their browsing history, a higher share than from their social posts, but the posts said more about each interest.'
+    draft: false
   themes: [interest-identification, grounding]
 
 - id: interact-2023-everyday-inspired-movies
@@ -183,8 +188,8 @@
     length: '0:50'
   firstAuthor: true
   tldr:
-    text: 'A design framework for crowd-sourced urban digital twins, and a flood prototype that confirms an event only when a sensor, a resident, and a social post agree.'
-    draft: true
+    text: 'A flood map that confirms an event only when a sensor, a resident and a social post all report from the same map cell.'
+    draft: false
   # facts.md §6 [10] and §5.3: authors, order and title as the DTRUE 2026 certificate gives them
   # (Jimmy, Nov 25, 2026).
   themes: [civic-digital-twins]
@@ -224,7 +229,7 @@
   type: in-preparation
   authors: ['Rao, N.', 'et al.']
   title: 'Two-study synthesis of the dissertation'
-  venue: 'Target: ACM CHI'
+  venue: 'In preparation'
   firstAuthor: true
   themes: [interest-identification]
 
@@ -232,7 +237,7 @@
   type: in-preparation
   authors: ['Rao, N.']
   title: 'Teacher autonomy and automation in teacher-support technologies: a survey of 81 studies, updated for 2021–2026 generative-AI systems'
-  venue: 'Target: IEEE TLT'
+  venue: 'In preparation'
   firstAuthor: true
   themes: [teacher-support]
 # Optional, not listed (facts.md §6): the 2019 Chinese-language paper in 中国数字医学.

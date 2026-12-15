@@ -147,7 +147,7 @@ ${timeline(finding, index)}`
 <div class="amb-card__main">
 <p class="amb-card__text" tabindex="-1">${text}</p>
 ${finding.note ? `<p class="amb-card__note">${escape(finding.note)}</p>` : ''}
-<p class="amb-card__src">From <a href="${escape(work.href)}">${escape(work.title)}</a> (${escape(work.venue)})</p>
+<p class="amb-card__src">From <a href="${escape(work.href)}">${escape(work.title)}</a> (${escape(/\(/.test(work.venue) ? work.label : work.venue)})</p>
 <p class="amb-card__act"><button type="button" class="amb-next" data-next>Another finding</button></p>
 </div>
 <div class="amb-card__threads">

@@ -84,53 +84,17 @@ export const STUDY2_STATS: Stat[] = [
   },
 ];
 
-/** facts.md §5.1, Study 1: what students said when the tutor asked. */
-export const STUDY1_STATS: Stat[] = [
-  { value: '35', label: 'college students tutored by an interest-based LLM tutor' },
-  { value: '2.5', label: 'units, on average, in the reply to the tutor’s opening question' },
-  { value: '29%', label: 'said nothing beyond the interest’s name' },
-  {
-    value: '12 of 35',
-    label: 'participants’ disclosures placed the interest in an individual (later) phase',
-  },
-];
-
-/** facts.md §5.1, Study 1: share of units that were knowledge of the interest's domain. */
-export const STUDY1_KNOWLEDGE: SplitRow[] = [
-  {
-    label: 'Reply to the tutor’s opening question',
-    total: { value: 86, display: '86', unit: 'units' },
-    segments: [
-      { value: 9, display: '9', label: 'domain knowledge', kind: 'focus', share: '(10%)' },
-      { value: 77, display: '', label: 'other information', kind: 'rest' },
-    ],
-  },
-  {
-    label: 'Added later, while using the interest in teaching',
-    total: { value: 33, display: '33', unit: 'units from 14 participants' },
-    segments: [
-      { value: 29, display: '29', label: 'domain knowledge', kind: 'focus', share: '(88%)' },
-      { value: 4, display: '', label: 'other information', kind: 'rest' },
-    ],
-  },
-];
-
-/** facts.md §5.2: grounded vs. inferred units in what models asserted about students. */
+/**
+ * facts.md §5.2: grounded vs. inferred units in what the model asserted about students, in the
+ * records study (Study 2, IEEE ICALT 2026).
+ */
 export const GROUNDING: SplitRow[] = [
   {
-    label: 'Study 2 extractor: 384 explanations',
+    label: 'IEEE ICALT 2026 extractor: 384 explanations',
     total: { value: 1130, display: '1,130', unit: 'units' },
     segments: [
       { value: 625, display: '625', label: 'grounded', kind: 'grounded' },
       { value: 505, display: '505', label: 'inferred', kind: 'inferred', share: '(44.7%)' },
-    ],
-  },
-  {
-    label: 'Study 1 tutor (dissertation Appendix E)',
-    total: { value: 57, display: '57', unit: 'units' },
-    segments: [
-      { value: 23, display: '23', label: 'grounded', kind: 'grounded', share: '(40.4%)' },
-      { value: 34, display: '34', label: 'inferred', kind: 'inferred', share: '(59.6%)' },
     ],
   },
 ];

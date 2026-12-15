@@ -1,7 +1,7 @@
 // The publications page (D112, redesign brief 07): every entry as facts.md §6 gives it (year,
 // venue, authors, title, DOI), no TL;DR that facts.md still marks DRAFT, BibTeX and the copied
-// citation built from the entry's own fields only, the filters' words from facts.md, and the
-// working paper's status exactly as facts.md §5.11 has it, with no venue, no submission status
+// citation built from the entry's own fields only, the filters' words from facts.md, and a
+// working paper's status exactly as its build page has it, with no venue, no submission status
 // and never "open source".
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -15,7 +15,6 @@ import {
   PUB_FILTER_THEMES,
   PUB_FILTER_TYPES,
   WORKING_PAPERS,
-  WORKING_PAPER_STATUS,
 } from '../../src/data/publications-page.ts';
 import { FLAGS } from '../../src/data/site.ts';
 import { joinAuthors } from '../../src/lib/format.ts';
@@ -44,7 +43,6 @@ const section = (start: string, end: string) =>
   FACTS.slice(FACTS.indexOf(start), FACTS.indexOf(end, FACTS.indexOf(start) + 1));
 const SECTION_6 = section('\n## 6. ', '\n## 7. ');
 const SECTION_5 = section('\n## 5. ', '\n## 6. ');
-const SECTION_511 = section('\n### 5.11 ', '\n## 6. ');
 
 /** Entry "N. ..." of facts.md §6, on one line, up to the next entry or blank line. */
 function factsEntry(number: number): string {
@@ -146,14 +144,39 @@ describe('one-line takeaways (D28)', () => {
     }
   });
 
-  it('has every TL;DR line in DRAFT today, so the page shows none', () => {
-    expect(LISTED.map(approvedTldr).filter(Boolean)).toEqual([]);
+  it('shows the three takeaways of the published 2026 papers, one number at most (Dec 15, 2026)', () => {
+    const shown = LISTED.filter((pub) => approvedTldr(pub));
+    expect(shown.map((pub) => pub.factsNumber).sort((a, b) => a! - b!)).toEqual([1, 2, 10]);
+    for (const pub of shown) {
+      expect(pub.year, pub.id).toBe(2026);
+      // A rounded figure in a takeaway, never a decimal; at most one per line.
+      const numbers = approvedTldr(pub)!.match(/\d+(?:[.,]\d+)?%?/g) ?? [];
+      expect(numbers.length, pub.id).toBeLessThanOrEqual(1);
+      for (const number of numbers) expect(number, pub.id).not.toMatch(/[.,]/);
+    }
   });
 });
 
 describe('BibTeX and the copied citation come from the entry alone (D112)', () => {
   it('reads every part of every entry’s details, and gives each paper its own key', () => {
     for (const pub of LISTED) expect(detailParts(pub.details).unread, pub.id).toEqual([]);
+    // The two 2026 full papers as Jimmy cited them (Dec 15, 2026): full names, pages, publisher.
+    const icalt = LISTED.find((pub) => pub.id === 'icalt-2026-interest-extraction')!;
+    expect(icalt.venue).toBe(
+      '2026 IEEE International Conference on Advanced Learning Technologies (ICALT)',
+    );
+    expect(Object.fromEntries(bibtexFields(icalt))).toMatchObject({
+      publisher: 'IEEE',
+      pages: '59--63',
+    });
+    const icids = LISTED.find((pub) => pub.id === 'icids-2026-hands-as-narrators')!;
+    expect(icids.venue).toBe(
+      'International Conference on Interactive Digital Storytelling (ICIDS 2026)',
+    );
+    expect(Object.fromEntries(bibtexFields(icids))).toMatchObject({
+      publisher: 'Springer',
+      pages: '144--163',
+    });
     const keys = LISTED.map(bibtexKey);
     expect(new Set(keys).size).toBe(keys.length);
     for (const key of keys) expect(key).toMatch(/^[a-z]+\d{4}[a-z]+$/);
@@ -278,32 +301,43 @@ describe('the filters’ words and values (D112)', () => {
   });
 });
 
-describe('working papers (D112; facts.md §5.11)', () => {
-  it('shows PairAudit’s status exactly as facts.md §5.11 gives it, from its build page', () => {
-    const exact = /Status, exactly: "([^"]+)"/.exec(flat(SECTION_511))?.[1];
-    expect(exact).toBe('Working paper and local evaluation suite, Dec 2026');
-    expect(WORKING_PAPER_STATUS).toBe(exact);
-    for (const paper of WORKING_PAPERS) {
-      const build = BUILDS.find((item) => item.id === paper.build)!;
-      expect(build.data.datasheet.find((row) => row.label === 'Status')?.value).toBe(exact);
-    }
-  });
-
-  it('lists only work facts.md calls a working paper, in facts.md’s words', () => {
-    expect(WORKING_PAPERS.map((paper) => paper.name)).toEqual(['PairAudit']);
-    const heading = /\n### 5\.11 ([^(]+?) \(PairAudit; working paper/.exec(SECTION_511)?.[1];
-    expect(WORKING_PAPERS[0]!.description).toBe(heading);
+describe('working papers (D112)', () => {
+  it('lists none while facts.md calls nothing a working paper, and the page then hides the section', () => {
+    expect(WORKING_PAPERS).toEqual([]);
+    const page = read('src', 'pages', 'publications.astro');
+    // The section, and its line in "On this page", only when there is something to list.
+    expect(page.match(/workingPapers\.length > 0 \|\| inPreparation\.length > 0/g)).toHaveLength(2);
     // The manuscripts in preparation (D28) stay off: they are not working papers here.
     expect(FLAGS.showWorkingPapers).toBe(false);
     expect(PUBLICATIONS.filter((pub) => pub.type === 'in-preparation')).toHaveLength(2);
   });
 
-  it('names no conference or journal, no submission status, and nothing open source', () => {
+  it('names no venue for a manuscript in preparation, in facts.md, the list or the Q&A', () => {
+    const venue =
+      /\b(?:ICALT|CHI|IUI|CSCW|UIST|NeurIPS|ICML|ICLR|EMNLP|ACL|NAACL|ICIDS|DTRUE|IEEE|ACM|AAAI|arXiv)\b|Transactions on|Journal of|target/i;
+    const preparing = (text: string) =>
+      flat(text)
+        .split(/(?<=[.;])\s+/)
+        .filter((sentence) => /in preparation/i.test(sentence));
+    const sentences = [...preparing(FACTS), ...preparing(read('content', 'qa-library.yaml'))];
+    expect(sentences.length).toBeGreaterThan(2);
+    for (const sentence of sentences) expect(sentence).not.toMatch(venue);
+    const start = SECTION_6.indexOf('In preparation (');
+    expect(start).toBeGreaterThan(0);
+    expect(flat(SECTION_6.slice(start, SECTION_6.indexOf('Optional', start)))).not.toMatch(venue);
+    for (const pub of PUBLICATIONS.filter((item) => item.type === 'in-preparation'))
+      expect(`${pub.title} ${pub.venue}`, pub.id).not.toMatch(venue);
+  });
+
+  it('shows a working paper’s status exactly as its build page has it, and names no venue', () => {
+    for (const paper of WORKING_PAPERS) {
+      const build = BUILDS.find((item) => item.id === paper.build)!;
+      expect(build.data.datasheet.find((row) => row.label === 'Status')?.value).toBe(paper.status);
+    }
     const page = read('src', 'pages', 'publications.astro');
     const group = page.slice(page.indexOf('<section aria-labelledby="pubs-working">'));
     const words = [
-      ...WORKING_PAPERS.flatMap((paper) => [paper.name, paper.description]),
-      WORKING_PAPER_STATUS,
+      ...WORKING_PAPERS.flatMap((paper) => [paper.name, paper.description, paper.status]),
       group.replace(/\{[^}]*\}/g, ''),
     ].join('\n');
     expect(words).not.toMatch(

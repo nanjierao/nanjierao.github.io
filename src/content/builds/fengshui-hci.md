@@ -26,7 +26,7 @@ areas: [ai, sensing, web]
 # can switch sample photos: the second has no reading made in advance.
 live:
   href: https://locivision-demo.raon-3fc.workers.dev/demos/fengshui/
-  note: 'Opens the spatial reading on its own page of the public demo: a sample photo and a reading that Claude made in advance, ready to read. The first visit downloads about 17 MB (Python running in your browser) and takes about 10 to 25 seconds on home broadband; later visits about 9 seconds. Send a photo of your own room for a live reading through a Cloudflare Worker, within the limit it shares with LociVision: 10 per hour per IP address. In English and Chinese.'
+  note: 'Opens the spatial reading on its own page of the public demo: a sample photo and a reading that Claude made in advance, ready to read. The first visit downloads about 17 MB (Python running in your browser). On home broadband that takes about 10 to 25 seconds. Later visits take about 9 seconds. Send a photo of your own room for a live reading through a Cloudflare Worker, within the limit it shares with LociVision: 10 per hour per IP address. In English and Chinese.'
 # D104, D111: the spatial reading was split from LociVision, so its passport says "Part of
 # LociVision". Status: the datasheet's.
 partOf: locivision

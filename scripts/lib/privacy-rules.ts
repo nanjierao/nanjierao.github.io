@@ -2113,7 +2113,10 @@ const CITATION_RULES: TermRule[] = [
   },
 ];
 
-/** Words that signal a facts.md §15 category, plus the retired framing from facts.md §5.1. */
+/**
+ * Words that signal a facts.md §15 category, plus retired framing: phrases facts.md §5.1 retired,
+ * kept here as a guard although facts.md no longer lists all of them.
+ */
 export const SECTION_15_TERMS: readonly TermRule[] = [
   ...GRADE_RULES,
   ...IMMIGRATION_RULES,
@@ -2124,7 +2127,7 @@ export const SECTION_15_TERMS: readonly TermRule[] = [
   ...PARTICIPANT_RULES,
   ...CITATION_RULES,
   {
-    category: 'retired framing (facts.md §5.1)',
+    category: 'retired framing',
     pattern: /\bdecision matrix\b|\b18% name-only\b|\bself-report missed 38%/gi,
   },
 ];

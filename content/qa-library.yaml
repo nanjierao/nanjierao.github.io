@@ -24,12 +24,12 @@ items:
   - id: who
     q: "Who is Jimmy Rao, in one paragraph?"
     a: >-
-      Nanjie (Jimmy) Rao is a human-computer interaction researcher. His Ph.D. is in
-      Human-Centered Computing at the University of Florida (defense passed and dissertation
-      accepted; degree will be granted December 2026). He studies what AI systems can learn about
-      people — by asking them, or by reading records they already produce — and how to check what
-      those systems claim. He also builds hardware and sensing systems, from classroom puppet
-      storytelling to a telepresence robot that reached the ANA Avatar XPRIZE semifinals.
+      Nanjie (Jimmy) Rao, Ph.D., is a human-computer interaction researcher who earned his
+      doctorate in Human-Centered Computing at the University of Florida (December 2026). He
+      studies what AI systems can learn about people, by asking them or by reading records
+      they already produce, and how to check what those systems then claim. He also builds
+      things: puppets for classroom storytelling, AR glasses apps, and a telepresence robot
+      that reached the ANA Avatar XPRIZE semifinals.
     sources: [/about/, /research/]
     audience: [general, faculty, industry]
     keywords: bio biography introduction overview summary where work works affiliation
@@ -37,9 +37,9 @@ items:
   - id: one-line-research
     q: "What is his research about, in one sentence?"
     a: >-
-      Where an AI tutor's knowledge of a student's interests should come from — asking the
-      student, the tutoring conversation itself, or records like browsing history and social-media
-      posts — and how complete, well grounded, and privacy-conscious each route is.
+      Where an AI tutor should learn what a student cares about (by asking, from the tutoring
+      conversation itself, or from records like browsing history and social posts), and how
+      complete, well grounded and privacy-conscious each route is.
     sources: [/research/interest-identification/]
     audience: [general, faculty]
     keywords: focus topic topics summary
@@ -47,11 +47,11 @@ items:
   - id: background
     q: "What is his academic background?"
     a: >-
-      A bachelor's degree from Huazhong University of Science and Technology (2016), doctoral
-      coursework in electrical engineering at the University of
-      Houston and Texas A&M (2016–2018), and a Ph.D. in Human-Centered Computing at the University
-      of Florida (2018–2026), advised by Dr. Sharon Lynn Chu in the Embodied Learning & Experience
-      Lab.
+      A bachelor's degree from Huazhong University of Science and Technology in China (2016).
+      Then doctoral coursework in electrical engineering at the University of Houston and
+      Texas A&M (2016–2018). Then a Ph.D. in Human-Centered Computing at the University of
+      Florida, conferred in December 2026, advised by Dr. Sharon Lynn Chu in the Embodied
+      Learning & Experience Lab.
     sources: [/cv/, /about/]
     audience: [faculty, industry]
     keywords: >-
@@ -62,11 +62,11 @@ items:
   - id: dissertation
     q: "What is his dissertation about?"
     a: >-
-      It is two evaluations of AI in learning. Study 1 asks what an LLM tutor finds out by asking
-      students about their interests (35 tutoring transcripts). Study 2 asks how accurately an LLM
-      reads those interests from students' browsing history and social media posts (32 students,
-      IEEE ICALT 2026). The dissertation judges identification on four constructs: Accuracy,
-      Depth, Richness, and Phase.
+      It is two evaluations of AI in learning. Study 1 asks what an LLM tutor finds out by
+      asking students about their interests, in 35 tutoring transcripts. Study 2, published at
+      IEEE ICALT 2026, asks how accurately an LLM reads those interests from 32 students'
+      browsing history and social posts. The dissertation judges identification on four
+      constructs: Accuracy, Depth, Richness, and Phase.
     sources: [/research/interest-identification/]
     audience: [faculty, general]
     keywords: thesis doctoral phd
@@ -75,21 +75,21 @@ items:
     q: "What are Accuracy, Depth, Richness, and Phase?"
     a: >-
       Accuracy: whether the identified interest is really the student's. Depth: how much
-      information beyond the interest's name reaches the tutor, counted in interest information
-      units. Richness: how many kinds of information — affect, function, knowledge, engagement.
-      Phase: where the interest sits in its development, from situational to individual.
+      information beyond the interest's name reaches the tutor, counted in interest
+      information units. Richness: how many kinds of information it covers (affect, function,
+      knowledge, engagement). Phase: where the interest sits in its development, from
+      situational to individual.
     sources: [/research/interest-identification/]
     audience: [faculty, students]
     keywords: framework constructs measures
     status: ready
   - id: study1
-    q: "What happens when an AI tutor simply asks students about their interests?"
+    q: "What is Study 1 of his dissertation about?"
     a: >-
-      In Study 1, every student named an interest, but the reply to the tutor's opening question
-      averaged 2.5 units of information and 29% said nothing beyond the name. Knowledge of the
-      interest was 10% of what that reply contained but 88% of what students added later while
-      using the interest during teaching. More disclosure went with higher perceived usefulness
-      (r = .34).
+      It compares what students share in live tutoring conversations with what an AI gleans from
+      their digital footprints, using existing transcripts of 35 college students tutored by an
+      interest-based LLM tutor. The full tutoring-dialogue paper is in preparation; its results
+      will be on the site once it is out.
     sources: [/research/interest-identification/]
     audience: [faculty, general]
     keywords: asking asked tutor opening question disclosure
@@ -97,11 +97,12 @@ items:
   - id: study2
     q: "Which is better for finding interests: browsing history or social media?"
     a: >-
-      It depends on the goal. In Study 2 (N = 32, IEEE ICALT 2026), browsing history had higher
-      precision — 69.8% of proposed interests confirmed vs. 56.3% for posts — while posts carried
-      more grounded detail per confirmed interest. Together they added interests missing from
-      self-report: 38.2% of each student's validated interests on average. In the dissertation's
-      words: browsing history suits finding the right interest, posts suit learning about it.
+      It depends on the goal. His IEEE ICALT 2026 study had 32 students check the interests an
+      AI read from their records. Browsing history named the right interest more often (69.8%
+      confirmed, against 56.3% for posts), while posts said more about each one. Together the
+      two sources added interests missing from the self-report form: 38.2% of each student's
+      validated interests, on average. In the dissertation's words, browsing history suits
+      finding the right interest, posts suit learning about it.
     sources: [/research/interest-identification/, /publications/]
     audience: [faculty, industry, general]
     keywords: browsing history social media posts records precision
@@ -109,10 +110,10 @@ items:
   - id: grounding
     q: "What is the 'grounded vs. inferred' check?"
     a: >-
-      Each fact a model writes about a student is checked against the student's own material.
-      In Study 2, 505 of 1,130 units (44.7%) in the extractor's explanations were inferred rather
-      than grounded; in Study 1, 34 of 57 units (59.6%) the tutor asserted were inferred. Inferred
-      doesn't mean false — it means the student's data doesn't show it.
+      Each fact a model writes about a student is checked against the student's own material:
+      grounded if the material shows it, inferred if not. In his IEEE ICALT 2026 study, nearly
+      half of the units in the AI's explanations were inferred (44.7%). Inferred doesn't mean
+      false; it means the student's data doesn't show it.
     sources: [/research/grounding/]
     audience: [faculty, industry]
     keywords: grounded inferred claims hallucination check checking
@@ -120,19 +121,18 @@ items:
   - id: privacy
     q: "How does he handle privacy when studying personal data?"
     a: >-
-      His Study 2 pipeline used participant self-curation, filtering of sensitive content, and
-      non-retention. His PairAudit benchmark reads only his own records, processed on his own
-      computer, and uploads nothing.
-    sources: [/research/interest-identification/, /builds/pair-audit/]
+      His Study 2 pipeline followed a privacy protocol: participant self-curation, filtering
+      of sensitive content, and non-retention.
+    sources: [/research/interest-identification/]
     audience: [general, faculty]
     keywords: data protection consent personal
     status: ready
   - id: iiu
     q: "What is an interest information unit (IIU)?"
     a: >-
-      One distinct fact stated about an interest beyond its name — for example, how long someone
-      has done it or why they enjoy it. Counting units measures Depth; counting the categories they
-      fall into (affect, function, knowledge, engagement) measures Richness.
+      One distinct fact stated about an interest beyond its name, for example how long someone
+      has done it or why they enjoy it. Counting units measures Depth; counting the categories
+      they fall into (affect, function, knowledge, engagement) measures Richness.
     sources: [/research/interest-identification/]
     audience: [faculty, students]
     keywords: unit units coding scheme
@@ -151,14 +151,16 @@ items:
   - id: digital-twin
     q: "What is the crowd-sourced urban digital twin work?"
     a: >-
-      Sense–Engage–Govern is a design framework for gamified, LLM-assisted crowd-sourced urban
-      digital twins, coauthored with Jatin Verma and Ava Prator and presented orally at DTRUE 2026,
-      where it received a Best Paper Mention. The CS-UDT prototype for
-      Jacksonville flooding confirms an event only when a sensor anomaly, a resident's report, and
-      a social post co-occur in the same map cell. In a simulated Hurricane Irma replay with phone
-      barometers in 14 neighborhoods, the first three-channel confirmation came 10.8 hours into a
-      30-hour window. With a citywide simulated pressure drop, confirmations mark where reports
-      and posts coincided: mechanism behavior, not detection performance.
+      When a hurricane floods a city, which reports should it believe? The CS-UDT prototype
+      for Jacksonville flooding confirms an event only when a sensor anomaly, a resident's
+      report, and a social post co-occur in the same map cell. The paper, coauthored with
+      Jatin Verma and Ava Prator, sets out Sense–Engage–Govern, a design framework for
+      gamified, LLM-assisted crowd-sourced urban digital twins, with the prototype beside it,
+      and received a Best Paper Mention at DTRUE 2026. A simulated Hurricane Irma
+      replay used phone barometers in 14 neighborhoods. Its first confirmation came 10.8
+      hours in. With a citywide
+      simulated pressure drop, confirmations mark where reports and posts coincided: mechanism
+      behavior, not detection performance.
     sources: [/research/civic-digital-twins/, /demos/csudt/]
     audience: [faculty, industry]
     keywords: flood flooding hurricane city urban twin csudt cs-udt jacksonville
@@ -166,10 +168,12 @@ items:
   - id: hand-enactment
     q: "What did he find about hands and storytelling?"
     a: >-
-      In "Hands as Narrators" (ICIDS 2026), writers first acted out story ideas with their hands,
-      then wrote. A remote platform logged every video scrub and keystroke with webcam gaze.
-      Across 24 participants, returning to the recorded hand enactments took about a quarter of
-      writing time; the paper identifies four strategies and five behaviorally inferred reasons.
+      In "Hands as Narrators" (ICIDS 2026), writers acted out a story with their hands in
+      front of a webcam, then wrote it down about a week later beside their own video. Going
+      back to that recording took about a quarter of their writing time, on average. A remote
+      platform he built logged every video scrub and keystroke alongside webcam gaze. The
+      study had 24 participants. The paper names four strategies and five behaviorally
+      inferred reasons for going back.
     sources: [/research/embodied-learning/, /scenes/#sk-reuptake]
     audience: [faculty, general]
     keywords: hands hand enactment gesture gestures writing writers story stories narrators
@@ -177,10 +181,11 @@ items:
   - id: ar-glasses
     q: "What did his AR smart-glasses study show?"
     a: >-
-      He built two Android apps for Vuzix Blade glasses — one showing information when the camera
-      recognized an object, one on a spoken request — and compared them with 25 participants (IEEE
-      VR 2020). Speech-triggered display produced better learning and task scores; object-anchored
-      display produced higher immersion and usability.
+      He built two Android apps for Vuzix Blade glasses: one showed information when the camera
+      recognized an object, the other on a spoken request. He compared them with 25
+      participants (IEEE VR 2020). Speech-triggered display produced better
+      learning and task scores; object-anchored display produced higher immersion and
+      usability.
     sources: [/builds/ar-smart-glasses/, /research/embodied-learning/]
     audience: [industry, faculty]
     keywords: augmented reality glasses smart vuzix
@@ -188,10 +193,12 @@ items:
   - id: teacher-support
     q: "Has he worked on tools for teachers?"
     a: >-
-      Yes. He surveyed 81 studies of teacher-support technologies, coded on teacher autonomy versus
-      automation, and published three teacher-facing papers on retrieving and visualizing students'
-      experiences: IEEE ICALT 2021 (a Best Short Paper nomination), HCI International 2022 and
-      IEEE ICALT 2023. An update covering generative-AI systems is in preparation.
+      Yes: three teacher-facing papers on getting students' own experiences to their teachers.
+      His IEEE ICALT 2021 paper, a Best Short Paper nomination, compared ways to show them.
+      His HCI International 2022 paper retrieved them while the teacher speaks. His IEEE
+      ICALT 2023 paper asked teachers about context. He also surveyed 81 studies of teacher-support technologies on
+      teacher autonomy versus automation; an update covering generative-AI systems is in
+      preparation.
     sources: [/research/teacher-support/, /research/]
     audience: [faculty]
     keywords: teachers teacher tools survey
@@ -199,10 +206,11 @@ items:
   - id: publications
     q: "Where has he published?"
     a: >-
-      Twelve peer-reviewed papers, including first-author work at IEEE ICALT (2021, 2023, 2026),
-      ICIDS (2019, 2026), HCI International (2021, 2022), and IEEE VR (2020), plus co-authored
-      papers at ACM CHI 2020, AAAI HCOMP 2020, and IFIP INTERACT 2023, and a DTRUE 2026 extended
-      abstract with an oral presentation.
+      Twelve peer-reviewed papers, nine of them as first author. The newest, from 2026, are at
+      IEEE ICALT (student interests), ICIDS (writers' hands) and DTRUE (an extended abstract
+      on a crowd-sourced flood map, presented orally). Earlier first-author work appeared at
+      IEEE ICALT, ICIDS, HCI International and IEEE VR, and co-authored papers at ACM CHI,
+      AAAI HCOMP and IFIP INTERACT. The Publications page lists each with its year.
     sources: [/publications/]
     audience: [faculty]
     keywords: papers paper published publish conferences venues
@@ -211,10 +219,12 @@ items:
   - id: hardware
     q: "Does he build hardware, or only software?"
     a: >-
-      Both. He trained in electrical engineering (PCB design, FPGA, microcontrollers), built a
-      puppet system that fuses a YOLO detector with IMU sensors, led the on-site team for a 300+ lb
-      telepresence robot at the XPRIZE semifinals, and designed a wearable baby thermometer that
-      was later commercialized.
+      Both. He trained in electrical engineering (PCB design, FPGA, microcontrollers). His
+      hardware runs from a wearable baby thermometer that was later commercialized to a puppet
+      system that fuses a YOLO detector with IMU sensors. As on-site team lead, he worked on a
+      300+ lb telepresence robot that reached the XPRIZE semifinals. Its power converter
+      failed the night before testing; he disconnected the drive train, ran on a borrowed
+      lower-rated unit and kept the scored manipulation task.
     sources: [/cv/, /builds/]
     audience: [industry, general]
     keywords: electronics electrical engineering pcb hardware build builds
@@ -222,10 +232,11 @@ items:
   - id: puppet-system
     q: "How does the digital puppet system work?"
     a: >-
-      3D-printed puppets are tracked in real time: position from a YOLO detector trained on 148
-      labeled images, rotation from BBC micro:bit and Aimxy IMU sensors over Bluetooth, and a Python
-      bridge streams both into Unity, where avatars animate. It was part of the NSF project "To
-      Enact, To Tell, To Write" and was supported on site with elementary-school teachers.
+      Move a 3D-printed puppet, and its digital double moves with it in Unity, in real time. A YOLO
+      detector trained on 148 labeled images finds where the puppet is, BBC micro:bit and
+      Aimxy IMU sensors report over Bluetooth how it turns, and a Python bridge streams both
+      into Unity. It was built for the NSF project "To Enact, To Tell, To Write" and supported
+      on site with elementary-school teachers.
     sources: [/builds/puppet-system/]
     audience: [industry, faculty]
     keywords: puppets puppet unity tracking yolo
@@ -233,10 +244,11 @@ items:
   - id: xprize
     q: "What happened at the XPRIZE semifinals?"
     a: >-
-      He was on-site leader of four-person Team Limitless at the ANA Avatar XPRIZE semifinals
-      (Sept 2021), among 37 teams from 15 countries. When the power converter failed
-      the night before testing, he re-scoped the robot to keep the scored manipulation task. The
-      team reached the semifinals.
+      The night before testing, the robot's power converter failed. As on-site leader of
+      four-person Team Limitless, he disconnected the drive train, ran on a borrowed
+      lower-rated unit and kept the scored manipulation task. The team's 300+ lb humanoid
+      telepresence robot was a semifinalist in the ANA Avatar XPRIZE (Sept 2021). The field
+      had 37 teams from 15 countries.
     sources: [/builds/xprize-avatar-robot/]
     audience: [industry, general]
     keywords: robot robotics avatar telepresence competition
@@ -244,42 +256,13 @@ items:
   - id: llm-skills
     q: "What is his experience with LLMs?"
     a: >-
-      He builds LLM pipelines with OpenAI, Claude, and Gemini models — structured outputs,
-      retrieval, tool use — and audits what they produce for grounding, checking each generated
-      claim against its source. Examples: the interest-extraction pipeline in his dissertation and
-      GPT-4o vision for recognizing hands-on activities in bench electronics.
+      He builds LLM pipelines with OpenAI, Claude, and Gemini models (structured outputs,
+      retrieval, tool use), then checks what they produce against its source, claim by claim.
+      Examples: the interest-extraction pipeline behind his IEEE ICALT 2026 study, and GPT-4o
+      vision for recognizing hands-on activities at an electronics bench.
     sources: [/cv/, /builds/interest-extraction-pipeline/, /builds/cte-activity-recognition/]
     audience: [industry]
     keywords: ai large language models gpt chatgpt claude gemini prompts prompt
-    status: ready
-  # PairAudit (D107; facts.md §5.11). No venue, no submission status.
-  - id: pair-audit-sandbox
-    q: "What is PairAudit?"
-    a: >-
-      PairAudit is Jimmy's local AI evaluation suite, a working paper from December 2026. It
-      extends his dissertation's grounding check, where 44.7% and 59.6% of what models asserted
-      about students was inferred (not shown in the students' material, though not necessarily
-      false), to his own records: 285,991 events across 18 data streams, 2016–2026, processed on
-      his computer. He gave 0 thumbs-down across 5,344 prompts, yet 4.99% of answers were followed
-      within 30 minutes by a same-topic check in another channel, 56.8 times a time-shifted
-      placebo. Visitors can try four labs built on synthetic personas.
-    sources: [/builds/pair-audit/, /demos/pair-audit/, /research/grounding/]
-    audience: [industry, faculty, general]
-    keywords: pairaudit pair audit evaluation benchmark sandbox
-    status: ready
-  - id: ai-eval-post-training-fit
-    q: "How does his work apply to evaluating LLMs?"
-    a: >-
-      Chat logs alone treat a user's silence as satisfaction. Jimmy builds evaluation pipelines
-      that run on the user's own computer, join chat logs with other records, and compare each rate
-      with time-shifted placebos. In his 2026 benchmark he found 2,145 exported replies with hidden
-      Extended Thinking text ahead of the visible answer and removed it before measuring, recovered
-      8 of 9 YouTube checks from browser URLs, and split waits at the moment each reply finished,
-      which showed a monotonic 9.15-fold rise with tool use. His dissertation checks each claim a
-      model makes about a person against that person's own material.
-    sources: [/builds/pair-audit/, /demos/pair-audit/, /research/grounding/]
-    audience: [industry, faculty]
-    keywords: llm evaluation evals benchmark
     status: ready
   - id: class-study
     q: "What is he working on now?"
@@ -329,14 +312,13 @@ items:
   - id: teaching
     q: "What has he taught?"
     a: >-
-      As a teaching assistant in CISE at the University of Florida, Fall 2021 to Fall 2026, he
-      worked in eight courses over eleven semesters. They include COP 3530 Data Structures and
-      Algorithms, where he led weekly discussion sections; CIS 4360 Computer and Info Security;
-      CIS 4362 Intro to Cryptology; CIS 4930 Enterprise Software Engineering; CGS 3065 Legal and
-      Social Issues; and the graduate course CAP 5771 Intro to Data Science. His work across these
-      courses: grading, office hours, discussion sections and exam review. Earlier, he taught
-      English in an after-school program and tutored school students in English, mathematics and
-      science.
+      He was a teaching assistant in CISE at the University of Florida from Fall 2021 to Fall
+      2026. Over those eleven semesters he worked in eight courses. In Fall 2026 he led weekly
+      discussion sections in COP 3530 Data Structures and Algorithms. The other courses ranged
+      from computer security and cryptology to enterprise software engineering, legal and
+      social issues, and a graduate course in data science. Across them: grading, office
+      hours, discussion sections and exam review. Earlier, he taught English in an
+      after-school program and tutored school students in English, mathematics and science.
     sources: [/teaching/]
     audience: [faculty, students]
     keywords: taught ta courses classes teaching assistant
@@ -366,10 +348,10 @@ items:
   - id: honors
     q: "Any awards?"
     a: >-
-      A Best Paper Mention at DTRUE 2026, the CISE Gartner Group Graduate Fellowship four times
-      (2021–2024), a Best Short Paper nomination at IEEE ICALT 2021, ANA Avatar XPRIZE
-      semifinalist (2021), and the Outstanding Thesis Award
-      (top 1%) at Huazhong University of Science and Technology.
+      A Best Paper Mention at DTRUE 2026. The CISE Gartner Group Graduate Fellowship, four
+      times. A Best Short Paper nomination at IEEE ICALT 2021. Semifinalist in the
+      ANA Avatar XPRIZE (2021). And the Outstanding Thesis Award at Huazhong University of
+      Science and Technology, given to the top 1% of undergraduates.
     sources: [/cv/]
     audience: [faculty, industry]
     keywords: awards award prizes prize won win fellowship honors recognition
@@ -377,11 +359,11 @@ items:
   - id: talk-dtrue
     q: "What did he present at DTRUE 2026?"
     a: >-
-      He presented the Sense–Engage–Govern framework orally at DTRUE 2026 on UF's Jacksonville
-      campus on Nov 20, 2026, where it received a Best Paper Mention. A version of the talk's
-      flood demo runs on this site. In the live demo at DTRUE 2026, a server sent each report and
-      post to an LLM (Claude) to parse into a hazard event, with keyword rules as a fallback. The
-      copy on this site has no server and uses keyword rules only.
+      He presented the Sense–Engage–Govern framework orally on Nov 20, 2026, at DTRUE on UF's
+      Jacksonville campus, where it received a Best Paper Mention. A version of the talk's
+      flood demo runs on this site. In the live demo at DTRUE 2026, a server sent each report
+      and post to an LLM (Claude) to parse into a hazard event, with keyword rules as a
+      fallback. The copy on this site has no server and uses keyword rules only.
     sources: [/research/civic-digital-twins/, /demos/csudt/]
     audience: [general, faculty]
     keywords: talk talks presentation presented conference oral

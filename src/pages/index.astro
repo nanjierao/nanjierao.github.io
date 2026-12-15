@@ -1,7 +1,7 @@
 ---
 // The home page (D109, reordered by D111). First screen: a compact intro strip, with the core
 // claim (facts.md §3) and three pieces of evidence, each a claim with its source card, and under
-// it the sketch scenes' stage, where all eleven switch in place. Then three featured builds, the
+// it the sketch scenes' stage, where all eleven switch in place. Then the featured builds, the
 // research in brief, and Recent with GitHub. The topics and the learner and teacher studies are
 // on /research/, and /scenes/ keeps all eleven scenes at its own address.
 import { Image } from 'astro:assets';
@@ -83,12 +83,6 @@ const buildCount = (await getBuilds()).length;
     />
     <p class="intro__role">
       {STATUS.role}
-      <TimeAware
-        start={STATUS.degreeMonth.start}
-        end={STATUS.degreeMonth.end}
-        upcoming={` (${STATUS.degreeNote})`}
-        past=""
-      />
       {' · '}
       <a href={STATUS.labUrl}>{STATUS.labShort}</a>, advised by{' '}
       <a href={STATUS.advisorUrl}>{STATUS.advisor}</a>
@@ -419,6 +413,11 @@ const buildCount = (await getBuilds()).length;
     color: var(--color-text-muted);
   }
 
+  /* Since the line carries the degree's month it wraps on wide screens too; a name wraps whole. */
+  .intro__role a {
+    white-space: nowrap;
+  }
+
   /* The core claim (D82, D109): the one sentence of what I study, the largest text after the name. */
   .intro__claim {
     grid-area: claim;
@@ -605,6 +604,9 @@ const buildCount = (await getBuilds()).length;
 
   .featured {
     margin-top: var(--space-4);
+    /* auto-fit, not the grid's auto-fill: however many builds are featured, they share the row
+       rather than leave an empty column beside them. */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
   }
 
   .featured__card {

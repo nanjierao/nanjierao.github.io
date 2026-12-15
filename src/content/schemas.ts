@@ -149,6 +149,16 @@ export const buildSchema = <T extends z.ZodType>(image: ImageValidator<T>) =>
     images: z.array(z.object({ src: image(), alt: z.string().min(10) })).default([]),
     /** D29: optional "Hardest bug & fix", only from facts.md §7. */
     hardestBug: z.string().optional(),
+    /**
+     * Content rule 7 (Dec 15, 2026): the page's opening, under its subtitle and before its demo:
+     * a few short paragraphs, each with a run-in label (what it feels like to use, how it works,
+     * what stays in your browser), told in plain words from what the page's datasheet already says.
+     */
+    story: z
+      .array(z.strictObject({ label: z.string().min(1), text: z.string().min(1) }))
+      .min(2)
+      .max(4)
+      .optional(),
     links: z.array(z.object({ label: z.string(), href: z.string() })).default([]),
     /**
      * D93, D101: the build's demo, run elsewhere, as the page's primary button, with what it does.
@@ -156,7 +166,7 @@ export const buildSchema = <T extends z.ZodType>(image: ImageValidator<T>) =>
      */
     live: z
       .object({
-        // A demo run elsewhere (https), or one this site serves under /demos/ (D107: PairAudit).
+        // A demo run elsewhere (https), or one this site serves under /demos/ (CS-UDT).
         href: z.string().regex(/^(?:https:\/\/[a-z0-9.-]+(?:\/\S*)?|\/demos\/[a-z0-9-]+\/)$/),
         label: z.string().min(1).optional(),
         note: z.string().min(1),
@@ -179,7 +189,7 @@ export const buildSchema = <T extends z.ZodType>(image: ImageValidator<T>) =>
       })
       .optional(),
     themes: z.array(z.string()).default([]),
-    /** D107: shown at the top of /builds with its demo button. At most one build is featured. */
+    /** Shown at the top of /builds with its demo button. At most one build is featured. */
     featured: z.boolean().default(false),
     /*
      * The project passport (D111, src/lib/passport.ts), the card at the top of the build page.

@@ -20,7 +20,7 @@ import {
   isListedWorkingPaper,
 } from '../../src/lib/visibility.ts';
 import { isSelf } from '../../src/lib/format.ts';
-import { FLAGS, PERSON, POSITIONING } from '../../src/data/site.ts';
+import { BUILDING_NEXT, FLAGS, PERSON, POSITIONING } from '../../src/data/site.ts';
 import { SKILLS, STATUS } from '../../src/data/cv.ts';
 import { CLASS_STUDY_FORBIDDEN, VENUE_YEAR } from './class-study-patterns.ts';
 
@@ -76,15 +76,27 @@ describe('identity in the intro strip (facts.md §1, §2; D64)', () => {
   it('builds the role line only from facts.md §2', () => {
     const lines = section(2);
     const status = lines.replace(/\s+/g, ' ');
-    expect(status).toContain(`- ${STATUS.role} (Dept.`);
+    expect(status).toContain(`- ${STATUS.role} (Jimmy, Dec 15, 2026) (Dept.`);
     expect(status).toContain(`(${STATUS.labShort.replace(' Lab', '')}) Lab`);
     expect(lines.match(/advised by (.+)$/m)?.[1]).toBe(STATUS.advisor);
     expect(STATUS.lab).toContain(STATUS.advisor);
-    // /cv prints the whole sentence; the homepage puts Jimmy's shorter wording in brackets.
-    const degree = lines.match(/^- (Defense passed .+)$/m)?.[1];
-    expect(degree).toBe(STATUS.defense.replace(/\.$/, ''));
-    expect(status).toContain(`("${STATUS.degreeNote}")`);
-    expect(STATUS.role).not.toContain('candidate');
+    // /cv prints the defense and the commencement under the lab, dated as §2 dates them.
+    const dates = status.match(
+      /- Defended (\w+ \d{4}) \(Jimmy, Nov 16, 2026; D65\); commencement completed \w+, (.+?) \(/,
+    );
+    expect(dates?.slice(1)).toEqual(['October 2026', 'December 11, 2026']);
+    expect(STATUS.defense).toBe(`Dissertation defended ${dates![1]}; commencement ${dates![2]}.`);
+  });
+
+  it('shows the degree as conferred, with no status in brackets (Jimmy, Dec 15, 2026)', () => {
+    // The role line is the degree itself; D65's bracketed status ended with the conferral.
+    expect(STATUS.role).toBe(
+      'Ph.D., Human-Centered Computing, University of Florida, December 2026',
+    );
+    expect(Object.keys(STATUS)).not.toContain('degreeNote');
+    const shown = [STATUS.role, STATUS.defense].join(' ');
+    expect(shown).not.toMatch(/candidate|\(|will be|to be conferred|expected/i);
+    expect(section(2)).toMatch(/ended when the degree\s+was conferred \(Jimmy, Dec 15, 2026\)/);
   });
 
   it('takes the positioning line word for word from facts.md §3, as Jimmy chose it (D82)', () => {
@@ -98,10 +110,29 @@ describe('identity in the intro strip (facts.md §1, §2; D64)', () => {
     );
   });
 
-  it('drops the bracketed note after the month facts.md §2 names (D26, D65)', () => {
-    expect(STATUS.degreeNote).toContain('December 2026');
-    expect(STATUS.defense).toContain('December 2026');
-    expect(STATUS.degreeMonth).toEqual({ start: '2026-12-01', end: '2026-12-31' });
+  it('takes "What I\'m building next" word for word from facts.md §3, for /about only', () => {
+    // Jimmy's own line (Dec 15, 2026), set apart from the draft bios.
+    const text = section(3).replace(/\s+/g, ' ');
+    const line = text.match(/What I'm building next \(Jimmy, Dec 15, 2026\)[^"]*"([^"]+)"/);
+    expect(line?.[1]).toBe(BUILDING_NEXT.replace(/’/g, "'"));
+    expect(text.indexOf('The bios below are still drafts.')).toBeGreaterThan(
+      text.indexOf(line![1]!),
+    );
+    // Only /about imports it.
+    const importers: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = join(dir, entry.name);
+        if (entry.isDirectory()) walk(path);
+        else if (/\.(astro|ts|tsx|mdx?)$/.test(entry.name)) {
+          const source = readFileSync(path, 'utf8');
+          if (/\bBUILDING_NEXT\b/.test(source) || source.includes('local-first tools'))
+            importers.push(path.slice(ROOT.length + 1));
+        }
+      }
+    };
+    walk(join(ROOT, 'src'));
+    expect(importers.sort()).toEqual(['src/data/site.ts', 'src/pages/about.astro']);
   });
 });
 
@@ -174,8 +205,11 @@ describe('publications (facts.md §6)', () => {
     for (const pub of publications) {
       if (pub.tldr?.draft) expect(approvedTldr(pub), pub.id).toBeNull();
     }
-    // facts.md §6 marks every drafted TL;DR as DRAFT today.
-    expect(publications.filter((pub) => pub.tldr && !pub.tldr.draft)).toEqual([]);
+    // Live since Jimmy asked for one-line takeaways for the published 2026 papers (Dec 15, 2026);
+    // facts.md §6 marks the others DRAFT or TODO.
+    expect(
+      publications.filter((pub) => pub.tldr && !pub.tldr.draft).map((pub) => pub.factsNumber),
+    ).toEqual([1, 2, 10]);
   });
 
   it('keeps in-preparation items behind a flag that is off (D28)', () => {
@@ -472,11 +506,16 @@ describe('builds (facts.md §7, D29)', () => {
     }
   });
 
-  it('has a "Hardest bug & fix" only where facts.md §7 gives one (PairAudit, XPRIZE)', () => {
+  it('has a "Hardest bug & fix" only where facts.md §7 gives one (XPRIZE)', () => {
     expect(builds.filter((b) => b.data.hardestBug).map((b) => b.id)).toEqual([
-      'pair-audit',
       'xprize-avatar-robot',
     ]);
+  });
+
+  it('features one build on /builds: LociVision, with its demo', () => {
+    const featured = builds.filter((b) => b.data.featured);
+    expect(featured.map((b) => b.id)).toEqual(['locivision']);
+    expect(featured[0]!.data.live?.href).toMatch(/^https:\/\//);
   });
 
   it('keeps builds without a description hidden', () => {

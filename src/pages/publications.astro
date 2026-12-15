@@ -5,7 +5,7 @@ import PublicationList from '../components/PublicationList.astro';
 import Figure from '../components/figures/Figure.astro';
 import PubTimeline from '../components/figures/PubTimeline.astro';
 import Stats from '../components/figures/Stats.astro';
-import { WORKING_PAPERS, WORKING_PAPER_STATUS } from '../data/publications-page.ts';
+import { WORKING_PAPERS } from '../data/publications-page.ts';
 import { getBuilds, getPublications, getThemes, getWorkingPapers } from '../lib/content.ts';
 import { tocItems, type PageLink } from '../lib/page.ts';
 import { ELSEWHERE, NAV } from '../data/site.ts';
@@ -58,10 +58,8 @@ for (const pub of published) {
 const workingPapers = WORKING_PAPERS.map((paper) => {
   const build = builds.find((item) => item.id === paper.build);
   const status = build?.data.datasheet.find((row) => row.label === 'Status')?.value;
-  if (!build || status !== WORKING_PAPER_STATUS)
-    throw new Error(
-      `Working paper ${paper.id}: its build's status is not "${WORKING_PAPER_STATUS}"`,
-    );
+  if (!build || status !== paper.status)
+    throw new Error(`Working paper ${paper.id}: its build's status is not "${paper.status}"`);
   return { ...paper, status, project: { href: `/builds/${build.id}/`, label: build.data.title } };
 });
 
@@ -87,7 +85,8 @@ const tab = NAV.findIndex((item) => item.href === '/publications/');
 >
   <Fragment slot="head">
     <p class="lede">
-      Peer-reviewed work, newest first. My name is in bold. Citation counts are on{' '}
+      Peer-reviewed work, newest first: from writers’ hands and students’ interests to a
+      crowd-sourced flood map. My name is in bold, and citation counts live on{' '}
       <a href={scholar.href}>Google Scholar</a>.
     </p>
 

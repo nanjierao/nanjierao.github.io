@@ -15,6 +15,8 @@ const { title, description } = Astro.props;
   <h1>{title}</h1>
   <div class="prose">
     <p class="lede">{description}</p>
+    {/* An optional line of the page's own, such as related work that is already published. */}
+    <slot />
     <p>This part of the site is still being built. Meanwhile:</p>
     <ul>
       <li>

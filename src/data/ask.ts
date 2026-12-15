@@ -26,7 +26,7 @@ export const ASK_CHIPS: ReadonlyArray<{ audience: Audience; label: string; ids: 
   {
     audience: 'general',
     label: 'For anyone',
-    ids: ['who', 'one-line-research', 'study2', 'pair-audit-sandbox', 'hand-enactment', 'contact'],
+    ids: ['who', 'one-line-research', 'study2', 'hand-enactment', 'xprize', 'contact'],
   },
   {
     audience: 'faculty',
@@ -36,7 +36,7 @@ export const ASK_CHIPS: ReadonlyArray<{ audience: Audience; label: string; ids: 
   {
     audience: 'industry',
     label: 'For industry',
-    ids: ['llm-skills', 'ai-eval-post-training-fit', 'hardware', 'stack', 'xprize', 'cv'],
+    ids: ['llm-skills', 'digital-twin', 'hardware', 'stack', 'xprize', 'cv'],
   },
   {
     audience: 'students',
@@ -65,8 +65,4 @@ export const ASK_PAGES: Readonly<Record<string, { title: string; file: string }>
   '/try/': { title: 'Try it', file: 'src/pages/try.astro' },
   '/scenes/': { title: 'Sketch scenes', file: 'src/pages/scenes.astro' },
   '/demos/csudt/': { title: 'CS-UDT demo', file: 'src/pages/demos/csudt/index.astro' },
-  '/demos/pair-audit/': {
-    title: 'PairAudit sandbox',
-    file: 'public/demos/pair-audit/index.html',
-  },
 };

@@ -247,20 +247,12 @@ describe('the research map’s items (D111)', () => {
 
   it('says an inferred share is not a falsehood wherever it gives one (facts.md §5.2)', () => {
     const shares = MAP_NODES.filter((node) => /%\)\s+(?:were\s+)?inferred/.test(node.reason));
-    expect(shares.map((node) => node.id)).toEqual(['study-1', 'study-2']);
+    expect(shares.map((node) => node.id)).toEqual(['study-2']);
     for (const node of shares) expect(node.reason, node.id).toMatch(/does not make them false/);
   });
 
   it('places the work where Jimmy’s plan puts it', () => {
     const cellsOf = (id: string) => MAP_NODES.find((node) => node.id === id)?.cells ?? [];
-    // PairAudit, project and demo: reading records, for accuracy and for privacy.
-    for (const id of ['pair-audit', 'pair-audit-sandbox']) {
-      expect(cellsOf(id), id).toContain('records-accuracy');
-      expect(cellsOf(id), id).toContain('records-privacy');
-    }
-    expect(hrefOf(MAP_NODES.find((node) => node.id === 'pair-audit-sandbox')!)).toBe(
-      '/demos/pair-audit/',
-    );
     // Study 2 (IEEE ICALT 2026) reads records; Study 1 asks.
     expect(cellsOf('study-2')).toContain('records-accuracy');
     expect(cellsOf('study-2')).toContain('records-privacy');
@@ -296,16 +288,8 @@ describe('the research map’s items (D111)', () => {
     // Every demo on the map is a demo of the "Try it" hub.
     const demos = MAP_NODES.filter((node) => node.type === 'demo');
     expect(demos.map((node) => (node.href as { tryCard: string }).tryCard).sort()).toEqual(
-      ['cs-udt', 'fengshui-hci', 'locivision', 'pair-audit'].sort(),
+      ['cs-udt', 'fengshui-hci', 'locivision'].sort(),
     );
-  });
-
-  it('keeps PairAudit’s status as facts.md §5.11 gives it, with no venue', () => {
-    const text = MAP_NODES.filter((node) => node.build === 'pair-audit')
-      .flatMap((node) => [node.label, node.reason])
-      .join(' ');
-    expect(text).not.toMatch(/open[- ]source|submitted|under review|accepted|conference|journal/i);
-    expect(FACTS).toContain('Working paper and local evaluation suite, Dec 2026');
   });
 
   it('lists every cell’s items in one place, and shows nothing in preparation', () => {
@@ -383,7 +367,7 @@ describe('links into the map (D111)', () => {
       'map-records-accuracy',
       'map-records-privacy',
     ]);
-    expect(mapCellsFor('build', 'pair-audit')).toEqual([
+    expect(mapCellsFor('build', 'interest-extraction-pipeline')).toEqual([
       'map-records-accuracy',
       'map-records-privacy',
     ]);

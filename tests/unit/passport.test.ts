@@ -78,7 +78,6 @@ const PASSPORTS = BUILDS.map((build) => ({ build, passport: buildPassport(build,
 
 /** What each build's evidence row links, as the front matter has it today (D111). */
 const LINKED: Record<string, EvidenceKind[]> = {
-  'pair-audit': ['demo'],
   'cs-udt': ['paper', 'demo'],
   locivision: ['demo', 'code'],
   'fengshui-hci': ['demo'],
@@ -128,10 +127,6 @@ const FROM_FACTS: Record<string, string[]> = {
   'Founder and team lead, Galaxy Studio': ['Founder & team lead, Galaxy Studio'],
   // §7, the row of the engagement dashboards.
   'Intern at The Teaching Lab': ['Engagement dashboards — The Teaching Lab (internship) | 2022'],
-  // §5.11, "Status, exactly".
-  'Working paper and local evaluation suite, Dec 2026': [
-    'Status, exactly: "Working paper and local evaluation suite, Dec 2026"',
-  ],
   // §7, LociVision (D102), for both of its pages (D104).
   'System built; no user study yet': [
     'Status: system built; evaluation not started',
@@ -337,24 +332,15 @@ describe('the project passport on every build page (D111)', () => {
 });
 
 describe('one name for each build on /try/ and the home page (D111: no drift)', () => {
-  /** The halves of a build's title around its colon: "PairAudit", "Spatial Reading". */
+  /** The halves of a build's title around its colon: "Feng Shui × HCI", "Spatial Reading". */
   const names = (title: string) => title.split(/:\s+/).map((part) => part.toLowerCase());
-  /** The /try/ card that names a demo differently from its build page, on purpose. */
-  const TRY_TITLE_EXCEPTIONS: Record<string, string> = {
-    // The card opens the sandbox, not the suite: the build's name and "sandbox" (D107, D109).
-    'pair-audit': 'PairAudit sandbox',
-  };
-
   it('titles each demo on /try/ as its build page does', () => {
     for (const card of TRY_CARDS) {
       const page = /^\/builds\/([a-z0-9-]+)\/$/.exec(card.built)?.[1];
       if (!page) continue;
       if ('build' in card.tryIt) expect(card.tryIt.build, card.id).toBe(page);
       const { title } = byId(page).data;
-      if (card.id in TRY_TITLE_EXCEPTIONS) {
-        expect(card.title).toBe(TRY_TITLE_EXCEPTIONS[card.id]);
-        expect(card.title).toBe(`${title.split(':')[0]} sandbox`);
-      } else expect(card.title, card.id).toBe(title);
+      expect(card.title, card.id).toBe(title);
     }
   });
 

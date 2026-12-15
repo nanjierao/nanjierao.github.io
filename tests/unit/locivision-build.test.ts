@@ -148,14 +148,21 @@ describe('the two pages say what the demos do (Jimmy, Dec 11, 2026: "改掉对�
     summary: string;
     datasheet: Array<{ label: string; value: string }>;
     live: { href: string; note: string; start?: string[] };
+    story?: Array<{ label: string; text: string }>;
   };
   const front = (slug: 'locivision' | 'fengshui-hci') => BOTH[slug].data as unknown as Front;
   const row = (slug: 'locivision' | 'fengshui-hci', label: string) =>
     front(slug).datasheet.find((item) => item.label === label)!.value;
-  /** Every word a visitor reads in the front matter: summary, datasheet, note, first steps. */
+  /** Every word a visitor reads in the front matter: summary, opening, datasheet, note, steps. */
   const shown = (slug: 'locivision' | 'fengshui-hci') => {
-    const { summary, datasheet, live } = front(slug);
-    return [summary, ...datasheet.map((item) => item.value), live.note, ...(live.start ?? [])];
+    const { summary, story, datasheet, live } = front(slug);
+    return [
+      summary,
+      ...(story ?? []).flatMap((part) => [part.label, part.text]),
+      ...datasheet.map((item) => item.value),
+      live.note,
+      ...(live.start ?? []),
+    ];
   };
 
   it('show only numbers that facts.md §7 holds for LociVision, in the front matter too', () => {
@@ -208,7 +215,7 @@ describe('the two pages say what the demos do (Jimmy, Dec 11, 2026: "改掉对�
   it('say what the first load costs, beside "Try it" (measured Dec 11, 2026)', () => {
     for (const slug of ['locivision', 'fengshui-hci'] as const)
       expect(front(slug).live.note, slug).toContain(
-        'The first visit downloads about 17 MB (Python running in your browser) and takes about 10 to 25 seconds on home broadband; later visits about 9 seconds.',
+        'The first visit downloads about 17 MB (Python running in your browser). On home broadband that takes about 10 to 25 seconds. Later visits take about 9 seconds.',
       );
   });
 

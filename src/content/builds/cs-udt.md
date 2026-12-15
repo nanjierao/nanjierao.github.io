@@ -2,7 +2,7 @@
 title: CS-UDT flood digital twin
 when: '2026'
 order: 1
-summary: A crowd-sourced urban digital twin for hurricane flooding in Jacksonville, with a zero-install citizen client and a planner dashboard. The demo runs on simulated data.
+summary: Which flood reports should a city believe? This crowd-sourced digital twin for Jacksonville confirms an event only when a sensor, a resident and a social post line up in the same map cell. The demo is simulated.
 datasheet:
   - { label: Client, value: 'Zero-install browser client' }
   - { label: Pipeline, value: 'In the live demo at DTRUE 2026, a server sent each report and post to an LLM (Claude) to parse into a hazard event, with keyword rules as a fallback. The copy on this site has no server and uses keyword rules only' }
@@ -30,4 +30,14 @@ papers: [dtrue-2026-csudt-framework]
 facts: ['5.3', '7']
 # Coauthored (D46): authors as the DTRUE 2026 certificate gives them (facts.md §6 [10]).
 # TODO(jimmy): screenshots of the demo (facts.md §7 media) for a preview image.
+# The page's opening (Dec 15, 2026, content rule 7) retells the datasheet and the demo's three
+# steps in plain words (facts.md §5.3); it adds no fact. A report counts only where it has a
+# place in the replay area (facts.md §5.3), and the story says so.
+story:
+  - label: What it feels like
+    text: You press Play on the planner dashboard and a simulated storm, modeled on Hurricane Irma, runs past in 36 seconds. Sensor readings, residents’ reports and social posts appear on the map, and a cell turns confirmed only when all three line up in it. Then you open the citizen client and file a report or answer a one-tap quest. The dashboard in the same browser counts each report that has a place in the replay area.
+  - label: Under the hood
+    text: A zero-install browser client for residents, a planner dashboard and one convergence rule. When only two channels are present, nearby residents get a one-tap quest naming what is missing.
+  - label: What stays in your browser
+    text: Your reports. The two halves share them through your browser’s local storage, with no server; only the map’s tiles come from OpenStreetMap.
 ---

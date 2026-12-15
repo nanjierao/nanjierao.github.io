@@ -14,7 +14,7 @@ const cards = await getTryCards();
 
 <BaseLayout
   title={TRY_TITLE}
-  description="Demos by Nanjie (Jimmy) Rao that run in your browser: PairAudit, LociVision, a spatial reading of a room, a flood digital twin and eleven sketch scenes, each with its time, data and what leaves your browser."
+  description="Demos by Nanjie (Jimmy) Rao that run in your browser: LociVision, a spatial reading of a room, a flood digital twin and eleven sketch scenes, each with its time, data and what leaves your browser."
 >
   <h1>{TRY_TITLE}</h1>
   <p class="lede">{TRY_LEDE}</p>
@@ -77,6 +77,13 @@ const cards = await getTryCards();
 <style>
   .try-grid {
     margin-top: var(--space-5);
+  }
+
+  /* Four cards in two rows of two, rather than three and one left over, wherever two fit. */
+  @media (min-width: 44rem) {
+    .try-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .try-card {

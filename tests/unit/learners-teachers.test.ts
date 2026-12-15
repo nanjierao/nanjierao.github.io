@@ -114,11 +114,7 @@ describe('copy of the home page section and its sketch scenes', () => {
     const coding = page.STEPS[2]!.items[2]!.detail;
     const pinned: Array<[inFacts: RegExp, copy: string, inCopy: RegExp]> = [
       [/transcripts of 35 college students/, dissertation!.who, /35 in the asking study/],
-      [
-        /77 initial participants, 32 retained after data-quality screening/,
-        dissertation!.who,
-        /77 initial participants in the records study, 32 after data-quality screening/,
-      ],
+      [/32 retained after data-quality screening/, dissertation!.who, /32 in the records study/],
       [
         /Browsing history had higher precision: 69\.8% confirmed vs\. 56\.3% for posts/,
         icalt!.found,
@@ -148,12 +144,22 @@ describe('copy of the home page section and its sketch scenes', () => {
       [
         /1,130 units . 625 grounded and 505 \(44\.7%\) inferred/,
         page.GROUNDING_NOTE[0]!,
-        /Of 1,130 units in its explanations, 505 \(44\.7%\) were inferred/,
+        /Nearly half of the units in its explanations \(44\.7%\) were inferred/,
       ],
       [
-        /Study 1 \(asking\).*two coders; on 25 double-coded transcripts they agreed on 90\.7% of 700 code-by-transcript decisions; code-level Cohen's κ = \.51/,
+        /Study 1 \(asking\).*Coding: two coders double-coded 25 of the transcripts/,
         coding,
-        /^in the asking study, two coders agreed on 90\.7% of decisions on 25 double-coded transcripts \(Cohen’s κ = \.51\)$/,
+        /^in the asking study, two coders double-coded 25 of the transcripts$/,
+      ],
+      [
+        /Study 2 extractor \(IEEE ICALT 2026\)/,
+        page.GROUNDING_NOTE[0]!,
+        /^In the records study \(IEEE ICALT 2026\) I also checked/,
+      ],
+      [
+        /Teaser \(Jimmy, Dec 15, 2026\): .{0,200}the full tutoring-dialogue paper is in preparation/,
+        dissertation!.found,
+        /The asking study’s results come with the tutoring-dialogue paper, in preparation\.$/,
       ],
       [
         /Survey of 81 studies on teacher autonomy vs\. automation/,
@@ -599,6 +605,12 @@ describe('the Hands as Narrators scene (D89)', () => {
     const labels = sketch.SCENES.map((item) => item.label);
     expect(new Set(labels).size).toBe(labels.length);
     expect(scene.paper).toBe('icids-2026-hands-as-narrators');
+    // After the paper, the platform its study ran on, which has a page of its own.
+    expect(scene.platform).toBe('gaze-log-platform');
+    expect(existsSync(join(ROOT, 'src', 'content', 'builds', 'gaze-log-platform.md'))).toBe(true);
+    expect(sketch.CONTROLS.platform).toBe('Platform:');
+    for (const other of sketch.SCENES)
+      if (other.id !== 'reuptake') expect(other.platform, other.id).toBeUndefined();
     expect(scene.source).toMatch(/\(ICIDS 2026\)\.$/);
     // The note says the drawing is made up, and keeps the paper's two cautions.
     expect(scene.note).toMatch(/^The drawing is an illustration, not a picture of the study: /);
@@ -1153,9 +1165,10 @@ describe('the papers the scenes come from, and the teacher scenes (D73)', () => 
       ).items.map((item) => [item.id, item.a]),
     );
     expect(answers['teacher-support']).toContain(
-      'IEEE ICALT 2021 (a Best Short Paper nomination), HCI International 2022 and IEEE ICALT 2023.',
+      'His IEEE ICALT 2021 paper, a Best Short Paper nomination, compared ways to show them.',
     );
-    expect(answers.honors).toContain('a Best Short Paper nomination at IEEE ICALT 2021,');
+    expect(answers['teacher-support']).not.toMatch(/(?:2022|2023)[^.]*nominat/);
+    expect(answers.honors).toContain('A Best Short Paper nomination at IEEE ICALT 2021.');
   });
 
   it('keeps the teacher scenes to what facts.md §5.5 says the papers did and found', () => {
