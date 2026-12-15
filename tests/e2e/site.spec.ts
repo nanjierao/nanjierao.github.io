@@ -16,6 +16,8 @@ import {
   cellLabel,
   type MapCell,
 } from '../../src/data/research-map.ts';
+import { isKeptOffVideo } from '../../scripts/lib/kept-off-videos.ts';
+import { isPublishableVideoTitle } from '../../scripts/lib/privacy-rules.ts';
 
 const PAGES = [
   '/',
@@ -1007,20 +1009,46 @@ test('the browser refresh shows only repositories the build approved', async ({ 
   await expect(root).not.toContainText('not-approved-by-the-build');
 });
 
+/** Where the build read the video from (fetch-external.ts): fixtures, the network, a kept copy. */
+function externalSource(): string | null {
+  try {
+    const data = JSON.parse(
+      readFileSync(new URL('../../src/generated/external.json', import.meta.url), 'utf8'),
+    ) as {
+      source?: unknown;
+    };
+    return typeof data.source === 'string' ? data.source : null;
+  } catch {
+    return null;
+  }
+}
+
 test('the latest-video card shows the newest title that passes the filters (D54)', async ({
   page,
 }) => {
   const external = await isolate(page);
   await page.goto('/');
   const card = page.locator('section[aria-labelledby="latest-video"]');
-  test.skip((await card.count()) === 0, 'Build with EXTERNAL_DATA=fixtures to test the card');
-  // The newest fixture title names a child, so the card skips to the next one.
-  await expect(card).toContainText(
-    'Fixture video: testing a common piece of advice & what happened',
-  );
-  await expect(card).not.toContainText('daughter');
+  test.skip((await card.count()) === 0, 'This build has no video (its feed and cache were empty)');
+  // On every build, fixtures or the live feed: a title that passes the build's own filters (§15
+  // and the strict family rule), a link to the video on YouTube, its date, a poster served from
+  // this site, and nothing asked of YouTube before a click.
+  const link = card.locator('.latest-video__title a');
+  const title = (await link.textContent())?.trim() ?? '';
+  expect(title).not.toBe('');
+  expect(isPublishableVideoTitle(title), title).toBe(true);
+  const href = await link.getAttribute('href');
+  expect(href).toMatch(/^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/);
+  expect(isKeptOffVideo(new URL(href!).searchParams.get('v')!)).toBe(false);
+  await expect(card.locator('time')).toHaveAttribute('datetime', /^\d{4}-\d{2}-\d{2}$/);
   await expect(card.locator('img')).toHaveAttribute('src', /^\/_astro\//);
+  await expect(card).not.toContainText('daughter');
   expect(external.filter((host) => host.includes('youtube') || host.includes('ytimg'))).toEqual([]);
+  // A fixture build: the newest fixture title names a child, so the card skips to the next one.
+  if (externalSource() === 'fixtures')
+    await expect(card).toContainText(
+      'Fixture video: testing a common piece of advice & what happened',
+    );
 });
 
 test.describe('CS-UDT phone demo', () => {
