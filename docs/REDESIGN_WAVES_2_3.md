@@ -3,9 +3,8 @@ Jimmy's plan for redesign waves 2 and 3, as he sent it on Dec 9, 2026, committed
 this note. Notes added when committed:
 - The plan's D110 and D111 are recorded as D111 and D112: D110 went to the word cloud's fix,
   merged earlier the same day. The plan's "PR #53" became pull request 54.
-- Study 1's "29% name-only (19/65)" is not in content/facts.md: §5.1 says 29% of participants
-  said nothing beyond the interest's name, and lists "18% name-only" under retired framing. Wave 3
-  uses facts.md's words and numbers (rule 1), not the plan's.
+- Wave 3 used facts.md's words and numbers (rule 1), not the plan's, where they differed. Study 1's
+  numbers are held back until its paper is out (Dec 15, 2026), so they are not repeated here.
 - Wave 2 kept the tab name "Builds" (the plan allows "Projects" or "Builds"), so the tab, /builds/
   and "Featured builds" use one word.
 - What each wave did is in docs/DECISIONS.md (D111, D112); this file is the plan, not the record.
@@ -62,7 +61,7 @@ This specification uses neutral information-architecture language suitable for `
 
 ### 1. Brief 06 - Standardized `"Study at a glance"` Cards & Zero-JS Chart Grammar
 - Add a uniform `"Study at a glance"` card (`Question`, `Design`, `Measured`, `Found` [build-time HTML/CSS/SVG zero-origin small multiples with direct numeric labels], `Caveat: Each panel has its own scale, starting at zero`, `Links: Paper · Figure data · Related project`, plus collapsible HTML `Figure data` table) at the top of each empirical study section/page:
-  1. **Study 1 (`Asking the student`, `35` tutoring transcripts):** `29%` name-only mentions (`19/65`), `59.6%` (`34/57`) tutor assertions inferred beyond student statements.
+  1. **Study 1 (`Asking the student`, `35` tutoring transcripts):** (its numbers held back until its paper is out).
   2. **Study 2 (`Browsing history vs. social-media posts`, `N = 32`):** Precision `69.8% vs. 56.3%`; Jaccard overlap with self-report `.44 vs. .24`; Grounded units per confirmed interest `1.58 vs. 2.14` (`p = .023`); `44.7%` (`505/1,130`) inferred explanation units.
   3. **Hand Enactment in Story Writing (`ICIDS 2026`, `N = 24`)** and **AR Smart-Glasses Context Anchoring (`IEEE VR 2020`, `N = 25`)** using strictly `content/facts.md` figures.
   4. (Held back until its preprint.)

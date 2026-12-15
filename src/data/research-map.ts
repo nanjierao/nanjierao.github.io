@@ -105,8 +105,8 @@ export const MAP_NODES: readonly MapNode[] = [
     themes: ['interest-identification'],
     cells: ['ask-rely', 'ask-accuracy'],
     reason:
-      'Rely: the asking half of the dissertation’s question, from what student interests should be identified. Accuracy: of the 57 units the tutor asserted about participants’ interests, 34 (59.6%) were inferred (not shown in what they said, which does not make them false).',
-    facts: '§5.1, §5.2',
+      'Rely: the asking half of the dissertation’s question, from what student interests should be identified. Accuracy: the first of the four constructs the dissertation judges identification on; Study 1’s results wait for its tutoring-dialogue paper.',
+    facts: '§5.1',
   },
   {
     id: 'study-2',

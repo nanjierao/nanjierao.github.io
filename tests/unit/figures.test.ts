@@ -11,8 +11,6 @@ import { CARE_SKETCHES } from '../../src/data/care-sketches.ts';
 import {
   GROUNDING,
   PUB_TIMELINE_MARK,
-  STUDY1_KNOWLEDGE,
-  STUDY1_STATS,
   STUDY2_SOURCES,
   STUDY2_STATS,
   CSUDT_REPLAY,
@@ -49,10 +47,10 @@ describe('figure numbers (src/data/figures.ts)', () => {
       for (const datum of metric.values) expectInFacts(datum.display, metric.label);
       if (metric.note) expectInFacts(metric.note, metric.label);
     }
-    for (const stat of [...STUDY1_STATS, ...STUDY2_STATS]) {
+    for (const stat of STUDY2_STATS) {
       expectInFacts(`${stat.value} ${stat.label}`, stat.label);
     }
-    for (const row of [...STUDY1_KNOWLEDGE, ...GROUNDING]) {
+    for (const row of GROUNDING) {
       expectInFacts(`${row.label} ${row.total.display} ${row.total.unit}`, row.label);
       for (const segment of row.segments) {
         expectInFacts(
@@ -99,13 +97,10 @@ describe('figure numbers (src/data/figures.ts)', () => {
         );
       }
     };
-    [...STUDY1_KNOWLEDGE, ...GROUNDING].forEach(check);
+    GROUNDING.forEach(check);
   });
 
-  it('use grounded/inferred styling only on the grounding check', () => {
-    for (const row of STUDY1_KNOWLEDGE) {
-      for (const segment of row.segments) expect(['focus', 'rest']).toContain(segment.kind);
-    }
+  it('use grounded/inferred styling on the grounding check', () => {
     for (const row of GROUNDING) {
       expect(row.segments.map((segment) => segment.kind).sort()).toEqual(['grounded', 'inferred']);
     }

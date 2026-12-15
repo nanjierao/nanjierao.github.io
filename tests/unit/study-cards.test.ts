@@ -2,14 +2,13 @@
 // comes from content/facts.md, from the sections the card names; each number a panel draws is in
 // the card's "Figure data" table; the panels are honest (values match their display, start at zero
 // and stay on their scale; parts add up); and the cards keep the rules that bite here: the §5.2
-// caveat beside 44.7% and 59.6%, facts.md's own words for Study 1 (never the plan's "19/65" or the
-// retired "name-only"), no IEEE VR 2020 scores (§5.10), and nothing about the class study (§5.9,
-// content rule 12).
+// caveat beside 44.7%, Study 1's design without its results (Jimmy, Dec 15, 2026), no IEEE VR 2020
+// scores (§5.10), and nothing about the class study (§5.9, content rule 12).
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
-import { GROUNDING, STUDY1_KNOWLEDGE, STUDY2_SOURCES } from '../../src/data/figures.ts';
+import { GROUNDING, STUDY2_SOURCES } from '../../src/data/figures.ts';
 import {
   CARD_PAGES,
   INFERRED_CAVEAT,
@@ -192,14 +191,6 @@ describe('study cards: every number and sentence from facts.md', () => {
       expect(panel.note).toBe(metric.note);
     });
     expect(study2[3]!.kind === 'split' && study2[3]!.row).toBe(GROUNDING[0]);
-    const study1 = card('study1').found.panels;
-    expect(study1[3]!.kind === 'split' && study1[3]!.row).toBe(GROUNDING[1]);
-    const knowledge = study1[1]!;
-    expect(knowledge.kind === 'bars' && knowledge.bars.map((bar) => bar.base)).toEqual(
-      STUDY1_KNOWLEDGE.map(
-        (row) => `${row.segments[0]!.display} of ${row.total.display} ${row.total.unit}`,
-      ),
-    );
   });
 
   // Each sentence of the cards, whole, beside the facts.md text it says (as learners-teachers.test.ts
@@ -239,29 +230,19 @@ describe('study cards: every number and sentence from facts.md', () => {
         /coded as affect, function, knowledge or engagement\./,
       ],
       [
-        /of the 57 units the tutor asserted about participants' interests, 34 \(59\.6%\) were inferred and 23 \(40\.4%\) grounded in something the participant had said/,
-        study1.measured,
-        /whether what the tutor asserted about a student’s interest was grounded in something the student had said, or inferred\.$/,
+        /the full tutoring-dialogue paper is in preparation\. - Coding: .{0,200}Its results stay off the site and out of this file until that paper is out/,
+        study1.found.text!.join(' '),
+        /^Its results come with the tutoring-dialogue paper, in preparation\.$/,
       ],
       [
-        /Every participant named an interest\. The reply to the tutor's opening question had a mean of 2\.5 units, and 29% of participants said nothing beyond the interest's name/,
-        study1.found.lead!,
-        /^Every participant named an interest\. The reply to the tutor’s opening question had a mean of 2\.5 units\.$/,
+        /the dissertation's Study 1 reports an association, not an effect, because what students disclosed was not assigned/,
+        study1.caveats[0]!,
+        /what students disclosed was not assigned, so the study reports associations, not effects\.$/,
       ],
       [
-        /29% of participants said nothing beyond the interest's name/,
-        (study1.found.panels[0] as { title: string }).title,
-        /^Said nothing beyond the interest’s name$/,
-      ],
-      [
-        /Knowledge of the interest's domain was 10% of the units in that reply \(9 of 86\) but 88% of the units participants added later/,
-        (study1.found.panels[1] as { title: string }).title,
-        /^Units that were knowledge of the interest’s domain$/,
-      ],
-      [
-        /12 of the 35 participants' disclosures placed the interest in an individual \(later\) phase/,
-        (study1.found.panels[2] as { title: string }).title,
-        /^Disclosures that placed the interest in an individual \(later\) phase$/,
+        /Dissertation Study 1 \(2026\), secondary analysis \| My analysis of a colleague's within-subjects experiment/,
+        study1.caveats[0]!,
+        /^A secondary analysis of a colleague’s experiment:/,
       ],
       // Study 2
       [
@@ -431,7 +412,7 @@ describe('study cards: every number and sentence from facts.md', () => {
     }
   });
 
-  it('quote §5.2’s caveat, whole, wherever 44.7% or 59.6% appear, and draw inferred parts as inferred', () => {
+  it('quote §5.2’s caveat, whole, wherever 44.7% appears, and draw inferred parts as inferred', () => {
     expect(FACTS_LINE).toContain(
       `"inferred" means the student's material doesn't show it, not that it is false — an inferred claim may still be true. The check compares claims with what the student provided; it does not test truth.`,
     );
@@ -452,7 +433,7 @@ describe('study cards: every number and sentence from facts.md', () => {
         ]);
       }
     }
-    expect(seen).toBe(2);
+    expect(seen).toBe(1);
     // Bars never stand for grounded or inferred shares: those are always split panels.
     for (const item of CARDS)
       for (const panel of item.found.panels)
@@ -465,13 +446,17 @@ describe('study cards: every number and sentence from facts.md', () => {
 describe('study cards: what stays off them', () => {
   const all = CARDS.flatMap(shown).join('\n');
 
-  it('use facts.md’s words for Study 1, never the plan’s or the retired framing', () => {
+  it('show Study 1’s design without its results, and never the retired framing', () => {
+    const study1 = shown(card('study1')).join(' ');
+    expect(card('study1').found.panels).toEqual([]);
+    // No result of Study 1: no share, no count of what students said, no statistic.
+    expect(study1).not.toMatch(/%|\b(?:2\.5|57|86|33|12 of)\b|\br\s*=|κ|\bp\s*[=<]/);
+    expect(study1).toContain('tutoring-dialogue paper');
     expect(all).not.toMatch(/19\s*\/\s*65|19 of 65/);
     expect(all).not.toMatch(/name[- ]only/i);
     expect(all).not.toMatch(
       /\b18%|decision matrix|self-report(?: form)? missed|missed by (?:the )?self-report/i,
     );
-    expect(shown(card('study1')).join(' ')).toContain('29%');
   });
 
   it('show none of IEEE VR 2020’s results (facts.md §5.10)', () => {

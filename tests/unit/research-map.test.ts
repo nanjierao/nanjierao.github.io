@@ -247,7 +247,7 @@ describe('the research map’s items (D111)', () => {
 
   it('says an inferred share is not a falsehood wherever it gives one (facts.md §5.2)', () => {
     const shares = MAP_NODES.filter((node) => /%\)\s+(?:were\s+)?inferred/.test(node.reason));
-    expect(shares.map((node) => node.id)).toEqual(['study-1', 'study-2']);
+    expect(shares.map((node) => node.id)).toEqual(['study-2']);
     for (const node of shares) expect(node.reason, node.id).toMatch(/does not make them false/);
   });
 

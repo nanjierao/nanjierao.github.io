@@ -111,8 +111,8 @@ Research overview grouping (D27, D45):
   could blur).
 
 ### 5.1 Dissertation: where should an AI tutor's knowledge of a student's interests come from?
-Source: final dissertation (Dec 2026, "RDoc_UseThis" version, 227 pp.). Use these numbers;
-they supersede the CVs and the research statement wherever they differ.
+Source: final dissertation (Dec 2026). Use these numbers; they supersede the CVs and the
+research statement wherever they differ.
 
 - How to describe it (Jimmy, Nov 25, 2026): two evaluations of AI in learning. Study 1 asks
   what an LLM tutor finds out by asking students about their interests. Study 2 asks how
@@ -131,19 +131,13 @@ they supersede the CVs and the research statement wherever they differ.
   Depth = number of units; Richness = number of categories covered.
 - Study 1 (asking): existing transcripts of **35** college students tutored by an interest-based
   LLM tutor (Dr. Abhishek Kulkarni's dataset).
-  - Every participant named an interest. The reply to the tutor's opening question had a mean of
-    **2.5** units, and **29%** of participants said nothing beyond the interest's name.
-  - Knowledge of the interest's domain was **10%** of the units in that reply (9 of 86) but
-    **88%** of the units participants added later, while using the interest during teaching
-    (29 of 33, from 14 participants).
-  - 12 of the 35 participants' disclosures placed the interest in an individual (later) phase.
-    Evidence of a later, individual phase also correlated with perceived usefulness.
-  - More disclosure went with higher perceived usefulness of the interest-based session
-    (**r = .34**; 0.11 points per unit on a seven-point scale, adjusted), but not significantly
-    with motivation, relatedness, or quiz scores.
-  - Coding reliability: two coders; on 25 double-coded transcripts they agreed on **90.7%** of
-    700 code-by-transcript decisions; code-level **Cohen's κ = .51**; 65 case-level disagreements
-    resolved under written rules.
+  - Teaser (Jimmy, Dec 15, 2026): Study 1 compares what students share in live tutoring
+    conversations with what an AI gleans from digital footprints; the full tutoring-dialogue
+    paper is in preparation.
+  - Coding: two coders double-coded 25 of the transcripts; disagreements were resolved under
+    written rules.
+  - Its results stay off the site and out of this file until that paper is out (Jimmy, Dec 15,
+    2026). The earlier text is in this file's history.
 - Study 2 (reading records; IEEE ICALT 2026): within-subjects; **77** initial participants,
   **32** retained after data-quality screening. An LLM extracted interests, with explanations,
   from each student's samples of browsing history and social-media posts; students confirmed or
@@ -159,24 +153,20 @@ they supersede the CVs and the research statement wherever they differ.
     average; 54% of those missing interests were in the two situational phases.
   - Privacy protocol: participant self-curation, sensitive-content filtering, non-retention.
     Supported by NSF CAREER #1942937.
-- Takeaways (the dissertation's own wording, OK to quote): "Browsing history suits finding the
+- Takeaway (the dissertation's own wording, OK to quote): "Browsing history suits finding the
   right interest, posts suit learning about it, and both suit covering more interests."
-  "Asking gives the interest in the student's own words, teaching draws out what the student
-  knows about it, and data sources, used with consent, add interests the student did not name."
 - Reusable materials published in the appendices: the coding scheme with worked examples and
   rules, the survey instrument, and the extraction prompts with synthetic examples.
   (`TODO(jimmy)`: GitHub URL for the prompts, and a UF Digital Collections link once the
   dissertation is released.)
 - Manuscript: two-study synthesis in preparation (target ACM CHI).
-- Retired framing — do not use: "decision matrix", "18% name-only", "self-report missed 38%".
+- Retired framing — do not use: "decision matrix", "self-report missed 38%".
 
 ### 5.2 Grounding: checking what models assert about people
 - Unit-level check of every claim a model made about a student: is it **grounded** in the
   student's own material, or **inferred**?
-- Study 2 extractor: the 384 explanations contained **1,130** units — 625 grounded and
-  **505 (44.7%) inferred**. Only grounded units count toward Depth and Richness.
-- Study 1 tutor (Appendix E): of the **57** units the tutor asserted about participants' interests,
-  **34 (59.6%) were inferred** and 23 (40.4%) grounded in something the participant had said.
+- Study 2 extractor (IEEE ICALT 2026): the 384 explanations contained **1,130** units — 625
+  grounded and **505 (44.7%) inferred**. Only grounded units count toward Depth and Richness.
 - Required caveat wherever these numbers appear: "inferred" means the student's material doesn't
   show it, not that it is false — an inferred claim may still be true. The check compares claims
   with what the student provided; it does not test truth.
@@ -759,8 +749,8 @@ First-author studies:
 
 | Study | Design | Participants | Comparison | Analysis | Source |
 |---|---|---|---|---|---|
-| Rao, Huang, Kulkarni, Ragan, Chu. Identifying Student Interests for Interest-Based Learning: A Comparison of Interest Extraction from Browsing History and Social Media Posts. IEEE ICALT 2026 (dissertation Study 2) | Within-subjects; each participant gave both samples, in random order | 32 college students, retained of 77 after data-quality screening | Browsing history vs. social media posts, with a self-reported list as the baseline | Paired t-tests with Wilcoxon signed-rank checks; precision 69.8% vs. 56.3%, paired t(31) = 8.59 | Dissertation §6.4.1–6.4.2 and Study 2 results. Note: the dissertation says "in random order"; the ICALT paper says the order was counterbalanced. Use the dissertation's wording |
-| Dissertation Study 1 (2026), secondary analysis | My analysis of a colleague's within-subjects experiment: each student met an interest-based and a generic tutor; tutor order alternated across enrollment; each student's two topics were randomly assigned to the tutors | 35 undergraduate computer-science majors | How much students told the tutor about their interests vs. four session outcomes | ANCOVA adjusted for the same student's generic-session score and condition order, with Benjamini–Hochberg adjustment; reported as an association | Dissertation §5.4.1, §5.6.3, §5.7 |
+| Rao, Huang, Kulkarni, Ragan, Chu. Identifying Student Interests for Interest-Based Learning: A Comparison of Interest Extraction from Browsing History and Social Media Posts. IEEE ICALT 2026 (dissertation Study 2) | Within-subjects; each participant gave both samples, in random order | 32 college students, retained of 77 after data-quality screening | Browsing history vs. social media posts, with a self-reported list as the baseline | Paired t-tests with Wilcoxon signed-rank checks; precision 69.8% vs. 56.3%, paired t(31) = 8.59 | Dissertation, Study 2 method and results. Note: the dissertation says "in random order"; the ICALT paper says the order was counterbalanced. Use the dissertation's wording |
+| Dissertation Study 1 (2026), secondary analysis | My analysis of a colleague's within-subjects experiment: each student met an interest-based and a generic tutor; tutor order alternated across enrollment; each student's two topics were randomly assigned to the tutors | 35 undergraduate computer-science majors | How much students told the tutor about their interests vs. four session outcomes | ANCOVA adjusted for the same student's generic-session score and condition order, with Benjamini–Hochberg adjustment; reported as an association | Dissertation, Study 1 method |
 | Rao, Chu, Jing, Kuang, Tang, Dong. Exploring Information Retrieval for Personalized Teaching Support. HCII 2022 (Late Breaking Posters) | Within-subjects; condition order and topics counterbalanced | 8 participants teaching simulated online classes | PRIS vs. normal notecards (usual practice) | Paired t-tests | Paper, study section |
 | Rao, Chu. Enhancing the Visual Efficiency for Communicating Students' Personal Relevant Information. IEEE ICALT 2021 (short paper) | Within-subjects; topics, visualizations and virtual students randomized across conditions | 70 university students | Plain text (baseline) vs. graphical mind map vs. story illustration | One-way ANOVAs with Tukey HSD on response time, response accuracy and mental effort | Paper, sections III to VI |
 | Rao, Chu, Chenore. Flexible Low-Cost Digital Puppet System. HCII 2021 | Online 2 × 2 mixed design; puppetry type within participants, order counterbalanced; story design between participants | 23 valid MTurk responses of 54 | Physical puppet enactment vs. the system's virtual animation | Two-way mixed ANOVA | Paper, §5 |
@@ -1577,7 +1567,7 @@ confirms it; delete it if he says it's wrong.
 - A Wear OS (Galaxy Watch) app for passive sensing.
 - Journal targets ACM TOCHI or IJHCS for the dissertation synthesis (§5.1 says ACM CHI).
 - Grice's maxims and the Johari window as foundations of the dissertation (the final dissertation
-  cites neither). Goffman's model is explicitly not adopted (dissertation Ch. 2).
+  cites neither). Goffman's model is explicitly not adopted by the dissertation.
 - Personal details used in the drafted reflections (home repairs, an older V6 car, kayaking,
   cooking braised pork and taro balls, following a football club, dumbbell training): fine once
   Jimmy approves the reflection that mentions them.

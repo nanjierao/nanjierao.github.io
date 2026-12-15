@@ -65,8 +65,7 @@ export const STEPS: Step[] = [
       },
       {
         term: 'Check the coding',
-        detail:
-          'in the asking study, two coders agreed on 90.7% of decisions on 25 double-coded transcripts (Cohen’s κ = .51)',
+        detail: 'in the asking study, two coders double-coded 25 of the transcripts',
       },
     ],
   },
@@ -109,7 +108,7 @@ export const LEARNER_STUDIES: Study[] = [
       'Study 1, the asking study, asks what an LLM tutor finds out by asking students about their interests, in existing transcripts of students tutored by an interest-based LLM tutor (Dr. Abhishek Kulkarni’s dataset). Study 2, the records study, asks how accurately an LLM reads those interests from students’ browsing history and social media posts.',
     who: 'College students: 35 in the asking study; 77 initial participants in the records study, 32 after data-quality screening.',
     found:
-      'In the dissertation’s words: “Asking gives the interest in the student’s own words, teaching draws out what the student knows about it, and data sources, used with consent, add interests the student did not name.”',
+      'In the dissertation’s words: “Browsing history suits finding the right interest, posts suit learning about it, and both suit covering more interests.” The asking study’s results come with the tutoring-dialogue paper, in preparation.',
     links: [{ href: '/research/interest-identification/', label: 'The dissertation in detail' }],
   },
   {
@@ -185,7 +184,7 @@ export const SOURCES_FIGURE = {
 
 /** The check behind "what those observations are worth" (facts.md §5.2, with its caveat). */
 export const GROUNDING_NOTE = [
-  'In the records study I also checked every unit of information the LLM stated about a student. Of 1,130 units in its explanations, 505 (44.7%) were inferred: the student’s own material did not show them.',
+  'In the records study (IEEE ICALT 2026) I also checked every unit of information the LLM stated about a student. Of 1,130 units in its explanations, 505 (44.7%) were inferred: the student’s own material did not show them.',
   'Inferred does not mean false, and an inferred claim may still be true. The check compares claims with what the student provided; it does not test truth.',
 ];
 

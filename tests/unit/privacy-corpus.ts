@@ -121,7 +121,7 @@ const phones: CorpusFamily = {
     '号码 1 3 9 1 2 3 4 5 6 7 8，知乎不让发数字只能这样了',
   ],
   pass: [
-    'NSF CAREER #1942937; pp. 160–169; 395-404; 2026-11-20; N = 24; 1,130 units; r = .34; COP 3530; 0.11 points; 2018–21',
+    'NSF CAREER #1942937; pp. 160–169; 395-404; 2026-11-20; N = 24; 1,130 units; r = .42; COP 3530; 0.27 points; 2018–21',
     '(212) 555-0123',
     'Context window grew +4096 tokens',
     '知乎 +3000 赞同',
@@ -1175,7 +1175,7 @@ const immigration: CorpusFamily = {
     '我也在排 EB2 的期',
   ],
   pass: [
-    'F1 score; the opt-in consent; Dr. Lucky Dad channel; interest development Phase; 29% said nothing beyond the name; Optical engineering',
+    'F1 score; the opt-in consent; Dr. Lucky Dad channel; interest development Phase; 47% said nothing beyond the name; Optical engineering',
     'We evaluated on OPT-175B.',
     'Error diagnosis for LLM agents; OPT-175B; continued pre-training (CPT).',
     'Payments go through Visa.',
@@ -3615,7 +3615,7 @@ const retiredFraming: CorpusFamily = {
   fn: 'terms',
   category: 'retired framing',
   flag: ['a decision matrix', '18% name-only'],
-  pass: ['29% said nothing beyond the name'],
+  pass: ['47% said nothing beyond the name'],
 };
 
 const videoTitles: CorpusFamily = {

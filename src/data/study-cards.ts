@@ -6,7 +6,7 @@
 // behind a link. Every sentence and number comes from content/facts.md (the sections in `facts`);
 // tests/unit/study-cards.test.ts checks them. Where a figure on the site already holds a series
 // (src/data/figures.ts), the card draws it from there, so the numbers live in one place.
-import { GROUNDING, STUDY1_KNOWLEDGE, STUDY2_SOURCES, type SplitRow } from './figures.ts';
+import { GROUNDING, STUDY2_SOURCES, type SplitRow } from './figures.ts';
 
 /** The caveat every card with panels carries, word for word (brief 06). */
 export const SCALE_CAVEAT = 'Each panel has its own scale, starting at zero.';
@@ -23,7 +23,7 @@ export interface Bar {
   value: number;
   /** The value as printed at the bar's tip: one number. */
   display: string;
-  /** What the value is out of, where facts.md says it, e.g. "9 of 86 units". */
+  /** What the value is out of, where facts.md says it, e.g. "249 of 397 episodes". */
   base?: string;
   tone?: BarTone;
 }
@@ -82,61 +82,29 @@ export interface StudyCard {
 }
 
 const [browsing, posts] = STUDY2_SOURCES.series;
-const [extractorUnits, tutorUnits] = GROUNDING;
+const [extractorUnits] = GROUNDING;
 
-/** facts.md §5.1, §5.2, §5.10: Study 1 of the dissertation, the asking study. */
+/**
+ * facts.md §5.1, §5.10: Study 1 of the dissertation, the asking study. Its design only: its
+ * results stay off the site until the tutoring-dialogue paper is out (Jimmy, Dec 15, 2026).
+ */
 const STUDY_1: StudyCard = {
   id: 'study-1',
   title: 'Study 1 at a glance',
   where: 'Dissertation Study 1 (2026), secondary analysis',
-  facts: ['5.1', '5.2', '5.10'],
+  facts: ['5.1', '5.10'],
   question: 'What does an LLM tutor find out by asking students about their interests?',
   design:
     'Existing transcripts of 35 college students tutored by an interest-based LLM tutor (Dr. Abhishek Kulkarni’s dataset). Each student met an interest-based and a generic tutor.',
   measured:
-    'Interest information units: each distinct fact stated about an interest beyond its name, coded as affect, function, knowledge or engagement. And, unit by unit, whether what the tutor asserted about a student’s interest was grounded in something the student had said, or inferred.',
+    'Interest information units: each distinct fact stated about an interest beyond its name, coded as affect, function, knowledge or engagement.',
   found: {
-    lead: 'Every participant named an interest. The reply to the tutor’s opening question had a mean of 2.5 units.',
-    panels: [
-      {
-        kind: 'bars',
-        title: 'Said nothing beyond the interest’s name',
-        max: 100,
-        unit: '%',
-        bars: [{ label: 'Of 35 participants', value: 29, display: '29%' }],
-      },
-      {
-        kind: 'bars',
-        title: 'Units that were knowledge of the interest’s domain',
-        max: 100,
-        unit: '%',
-        bars: STUDY1_KNOWLEDGE.map((row, index) => {
-          const part = row.segments[0]!;
-          const share = part.share!.replace(/[()]/g, '');
-          return {
-            label: row.label,
-            value: Number(share.replace('%', '')),
-            display: share,
-            base: `${part.display} of ${row.total.display} ${row.total.unit}`,
-            tone: index === 0 ? 'a' : 'b',
-          };
-        }),
-      },
-      {
-        kind: 'bars',
-        title: 'Disclosures that placed the interest in an individual (later) phase',
-        max: 35,
-        unit: ' participants',
-        bars: [{ label: 'Of 35 participants', value: 12, display: '12' }],
-      },
-      {
-        kind: 'split',
-        title: 'What the tutor asserted about students’ interests',
-        row: tutorUnits!,
-      },
-    ],
+    panels: [],
+    text: ['Its results come with the tutoring-dialogue paper, in preparation.'],
   },
-  caveats: [SCALE_CAVEAT, INFERRED_CAVEAT],
+  caveats: [
+    'A secondary analysis of a colleague’s experiment: what students disclosed was not assigned, so the study reports associations, not effects.',
+  ],
   // TODO(jimmy): the UF Digital Collections link once the dissertation is released (facts.md
   // §5.1); until then the card's Paper is muted. Study 1 has no build page of its own.
 };

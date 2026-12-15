@@ -151,9 +151,19 @@ describe('copy of the home page section and its sketch scenes', () => {
         /Of 1,130 units in its explanations, 505 \(44\.7%\) were inferred/,
       ],
       [
-        /Study 1 \(asking\).*two coders; on 25 double-coded transcripts they agreed on 90\.7% of 700 code-by-transcript decisions; code-level Cohen's κ = \.51/,
+        /Study 1 \(asking\).*Coding: two coders double-coded 25 of the transcripts/,
         coding,
-        /^in the asking study, two coders agreed on 90\.7% of decisions on 25 double-coded transcripts \(Cohen’s κ = \.51\)$/,
+        /^in the asking study, two coders double-coded 25 of the transcripts$/,
+      ],
+      [
+        /Study 2 extractor \(IEEE ICALT 2026\)/,
+        page.GROUNDING_NOTE[0]!,
+        /^In the records study \(IEEE ICALT 2026\) I also checked/,
+      ],
+      [
+        /Teaser \(Jimmy, Dec 15, 2026\): .{0,200}the full tutoring-dialogue paper is in preparation/,
+        dissertation!.found,
+        /The asking study’s results come with the tutoring-dialogue paper, in preparation\.$/,
       ],
       [
         /Survey of 81 studies on teacher autonomy vs\. automation/,

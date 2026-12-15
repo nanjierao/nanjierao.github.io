@@ -267,7 +267,7 @@ Full spec and copy: `content/life-portal.md`. Five acts:
 ## 7. Classic pages
 
 - **Research**: overview with the umbrella line and the three contexts (D27, D45), then theme
-  pages adapted from facts.md and `source/dissertation-abstract.md`; no job-specific framing.
+  pages adapted from facts.md; no job-specific framing.
   The Experiments page (D74) lists the controlled experiments across the contexts: one table,
   first-author studies first, then co-authored ones, and what the designs support. The home
   page's Research section and the overview link it with the counts (six and three).
@@ -450,8 +450,8 @@ Before S1 (in the browser; steps in SESSION_PROMPTS "Setup in the browser")
 4. claude.ai/code: install the Claude GitHub App for this repository and start S1.
 
 While S1 is open
-5. Make a public CV PDF (no phone number or home address; Study 1's name-only figure as 29%) and
-   upload it to `inbox/`.
+5. Make a public CV PDF (no phone number or home address; no Study 1 results until the
+   tutoring-dialogue paper is out) and upload it to `inbox/`.
 6. Pick the status line (§2) (the headline is chosen: facts.md §3, D82), and whether to link LinkedIn and
    ORCID (§13). (The DTRUE author list is verified, D72. The public email is set:
    raon@ufl.edu, §1, D70.)
