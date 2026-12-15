@@ -1,0 +1,172 @@
+---
+# D98: Jimmy's post of Dec 15, 2026, as his drafting session sent it, with "乍一看" as he asked:
+# his Chinese beside his English, paragraph by paragraph, and his sketch after paragraph 5. His
+# Gradcut screenshot (cropped to the page, as he chose) follows paragraph 1, and his clip from the
+# ceremony's recording, cut at 11 s before the next graduate walks on, with its sound (D115),
+# follows paragraph 8. Pair, Zh, En, Picture and Clip come from the post page
+# (src/pages/blog/[slug].astro). The formatter leaves this folder alone.
+title: 拿回我自己的 12 秒
+title_en: Getting my own 12 seconds back
+summary_en: 'After my doctoral commencement on December 11, the graduation video site offered my moment on stage with a watermark, at $24.95 to remove it, while the ceremony recording was public and free on UF’s Mediasite. The AI in search kept shortening the link and then hit an ffmpeg error; the agent on my own iMac fixed it, and I kept my own 12 seconds.'
+date: 2026-12-15
+bilingual: true
+tags: [graduation, AI agents, video]
+---
+
+import sketch from './my-own-12-seconds.svg';
+import gradcut from './gradcut-preview.png';
+import stage from './commencement-on-stage.mp4';
+import stagePoster from './commencement-on-stage-poster.png';
+import stageCaptions from './commencement-on-stage.en.vtt?url';
+import stageCaptionsZh from './commencement-on-stage.zh.vtt?url';
+
+<Pair>
+<Zh>
+
+12 月 11 日是博士毕业典礼。今天我打开 Gradcut，学校合作的毕业视频网站，我上台的那段已经剪好了，横屏、方形、竖屏三个版本，每个上面都压着一个大大的 Gradcut 水印。去水印，一个 $24.95，三个打包 $59.95。
+
+</Zh>
+<En>
+
+My doctoral commencement was December 11. Today I opened Gradcut, the graduation video site that works with the university. My moment on stage was already cut, in landscape, square and portrait, each with a big Gradcut watermark across it. To remove the watermark: $24.95 each, or $59.95 for all three.
+
+</En>
+</Pair>
+
+<Picture
+  src={gradcut}
+  alt="Gradcut's preview page: my moment on stage in landscape, square and portrait, each with a big Gradcut watermark across it; $24.95 each, or $59.95 for all three."
+  altZh="Gradcut 的预览页：三个带水印的版本"
+/>
+
+<Pair>
+<Zh>
+
+我顺手问了 Google 搜索里的 AI Mode，为什么我自己的毕业视频还得付钱才能拿到。它说 Gradcut 是一家第三方公司，卖的是剪辑和包装，典礼录像本身放在 UF 的 Mediasite 上，公开、免费。我去找，还真找到了。
+
+</Zh>
+<En>
+
+I asked Google's AI Mode in search why I had to pay to get my own graduation video. It said Gradcut is a third-party company selling the editing and packaging, and the ceremony recording itself is on UF's Mediasite, public and free. I went looking, and there it was.
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+接下来是十分钟的来回，下午 2:16 到 2:26。它给了三条路，命令行 yt-dlp、浏览器插件、直接录屏。我问，能不能干脆 vibe coding 一个油猴脚本。它说能，就是折腾。我想了想，还是 yt-dlp 省事。我把自己上台的时间点发给它，1:05:29 到 1:05:41。
+
+</Zh>
+<En>
+
+Then ten minutes of back and forth, 2:16 to 2:26 PM. It offered three routes: yt-dlp on the command line, a browser extension, or just screen recording. I asked if I could vibe-code a Tampermonkey script instead. It said yes, but it would be a hassle. I thought about it and went with yt-dlp. I sent it my timestamps on stage, 1:05:29 to 1:05:41.
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+它给的命令里，链接变成了 [https://ufl.edu](https://ufl.edu)。yt-dlp 很听话，跑去下载了 UF 的首页。它道歉，说是聊天系统把长链接自动缩短了，然后在下一条回复里，又给了我一遍 [https://ufl.edu](https://ufl.edu)。
+
+</Zh>
+<En>
+
+In the command it gave me, the link had become https://ufl.edu. yt-dlp did as told and went to download the UF homepage. It apologized, said the chat system had shortened the long link, and in the next reply handed me https://ufl.edu again.
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+第三次，它把链接拆成两个变量再拼起来。这回 yt-dlp 认出了 Mediasite，开始下载，然后 ffmpeg 报错退出，code 183。
+
+</Zh>
+<En>
+
+On the third try it split the link into two variables and joined them. This time yt-dlp recognized Mediasite and started downloading. Then ffmpeg quit with an error, code 183.
+
+</En>
+</Pair>
+
+<Picture
+  src={sketch}
+  alt="Three stops from left to right. A price tag reading $24.95 hangs on a film strip stamped with a big watermark. A search box with a speech bubble keeps handing over a slip that says ufl.edu, twice, then a red error 183. A small desktop computer with a stick figure beside it shows a terminal with two added flags and a green check, and a short film strip labeled 12 s comes out of it."
+  altZh="拿回我自己的 12 秒"
+/>
+
+<Pair>
+<Zh>
+
+我没在搜索框里接着耗，转到自己 iMac 上的 Antigravity。它看了报错，说新版 ffmpeg 会检查 HLS 切片的扩展名，而 Mediasite 的切片地址没有标准扩展名。加了两个参数，再让它直接存成 mp4。18 秒，1080p，6.24 MB，到手。
+
+</Zh>
+<En>
+
+I stopped there and moved to Antigravity on my own iMac. It read the error and explained that newer ffmpeg checks the file extensions of HLS segments, and Mediasite's segment addresses have none. It added two flags and saved straight to mp4. Eighteen seconds, 1080p, 6.24 MB, done.
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+顺手又让它把整场典礼，3.28 GB，存进了我的 Google Drive。Google Photos 没搞定，网页里从 Drive 导入报 401，自动上传也被拦住了，最后它把步骤写给我，让我自己点。
+
+</Zh>
+<En>
+
+While I was at it, I had it save the whole ceremony, 3.28 GB, to my Google Drive. Google Photos didn't work: importing from Drive gave a 401, and the automatic upload was blocked. In the end it wrote out the steps for me to click through myself.
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+发出来之前，我把片段开头前一位同学下台的那几秒剪掉了，只留我自己的 12 秒。$24.95 省下了。
+
+</Zh>
+<En>
+
+Before posting, I trimmed off the first few seconds, where the graduate before me is walking off. What's left is my own 12 seconds. And I kept the $24.95.
+
+</En>
+</Pair>
+
+<Clip
+  src={stage}
+  poster={stagePoster}
+  label="My moment on stage at the commencement, with sound"
+  sound={{ captions: stageCaptions, captionsZh: stageCaptionsZh }}
+  captionZh="只留我自己的 12 秒。"
+  caption="What's left is my own 12 seconds."
+/>
+
+<Pair>
+<Zh>
+
+回头看，同一个问题，搜索里的 AI 给我的是一段要我自己复制、粘贴、再把报错贴回去的文字；本地的 agent 能自己跑命令，自己看报错，自己改。搜索 AI Mode 不行，最后还是转到本地 Antigravity 才搞定。
+
+</Zh>
+<En>
+
+Looking back, it was the same question both times. The AI in search gave me text to copy, paste, and then paste the error back. The agent on my own machine could run the command, read the error and fix it. Search AI Mode couldn't do it. Moving to Antigravity on my own computer is what got it done.
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+信息差真的就是赚钱的根源。在ai时代，很多自己乍一看感觉不会的东西，完全可以稍微搜索尝试一下，也许就能在ai帮忙的情况下搞定
+
+</Zh>
+<En>
+
+Information gaps really are where the money is made. In the AI era, a lot of things that look at first glance like something you can't do, you can just search a little and give it a try, and with AI's help you may well get it done.
+
+</En>
+</Pair>

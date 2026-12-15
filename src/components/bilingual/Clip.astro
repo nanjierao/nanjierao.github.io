@@ -4,6 +4,9 @@
 // it. It plays, muted and looping, only while it is on screen and only when the visitor allows
 // motion (D36); under reduced motion, or without scripts, the poster stays and the controls play
 // it. A clip the visitor pauses stays paused. The caption is in both languages, side by side.
+// A clip with `sound` (D115) never plays on its own: no autoplay, no loop, not muted; its
+// controls play it, its poster is the frame the post chooses, and it carries captions in English
+// and in Chinese (WebVTT files beside the post, imported with `?url`).
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 
@@ -17,27 +20,49 @@ interface Props {
   /** The caption in English and in Chinese. */
   caption: string;
   captionZh: string;
+  /**
+   * D115: a clip with its sound, which plays only when the visitor presses play, with its
+   * captions in English and in Chinese.
+   */
+  sound?: { captions: string; captionsZh: string };
 }
 
-const { src, poster, label, caption, captionZh } = Astro.props;
+const { src, poster, label, caption, captionZh, sound } = Astro.props;
 const still = await getImage({ src: poster, format: 'webp' });
 ---
 
 <figure class="pair-clip">
-  <video
-    class="pair-clip__video"
-    src={src}
-    poster={still.src}
-    width={poster.width}
-    height={poster.height}
-    aria-label={label}
-    muted
-    loop
-    playsinline
-    controls
-    preload="none"
-    data-clip
-  ></video>
+  {sound ? (
+    <video
+      class="pair-clip__video"
+      src={src}
+      poster={still.src}
+      width={poster.width}
+      height={poster.height}
+      aria-label={label}
+      playsinline
+      controls
+      preload="none"
+    >
+      <track kind="captions" src={sound.captions} srclang="en" label="English" default />
+      <track kind="captions" src={sound.captionsZh} srclang="zh-Hans" label="中文" />
+    </video>
+  ) : (
+    <video
+      class="pair-clip__video"
+      src={src}
+      poster={still.src}
+      width={poster.width}
+      height={poster.height}
+      aria-label={label}
+      muted
+      loop
+      playsinline
+      controls
+      preload="none"
+      data-clip
+    />
+  )}
   <figcaption class="pair-clip__caption">
     <span lang="zh-CN">{captionZh}</span>
     <span>{caption}</span>
