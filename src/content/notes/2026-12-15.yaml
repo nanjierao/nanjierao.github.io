@@ -1,0 +1,18 @@
+pairs:
+  - zh: '**拿回我自己的 12 秒**'
+    en: '**Getting my own 12 seconds back**'
+  - zh: '毕业视频网站把我上台的那段剪好了，压着水印，去水印 $24.95。'
+    en: 'The graduation video site had already cut my moment on stage, with a watermark on it. $24.95 to remove it.'
+  - zh: '典礼回放其实在 UF 的 Mediasite 上，免费。我先问了 Google 搜索的 AI Mode，十分钟里它两次把链接缩成 ufl.edu，第三次又撞上 ffmpeg 报错。'
+    en: "The ceremony replay is actually free on UF's Mediasite. I asked Google's AI Mode in search first. In ten minutes it shortened the link to ufl.edu twice, and the third try ran into an ffmpeg error."
+  - zh: '我把那段报错原样贴给本地的 Antigravity。它加了两个参数，18 秒的片段就到手了。'
+    en: 'I pasted that error, as is, into Antigravity on my own computer. It added two flags, and I had the 18-second clip.'
+  - zh: '信息差真的就是赚钱的根源。在ai时代，很多自己乍一看感觉不会的东西，完全可以稍微搜索尝试一下，也许就能在ai帮忙的情况下搞定'
+    en: "Information gaps really are where the money is made. In the AI era, a lot of things that look at first glance like something you can't do, you can just search a little and give it a try, and with AI's help you may well get it done."
+  - zh: '完整经过、我打的每一句话和那条跑通的命令，都在博客里，https://nanjierao.github.io/blog/2026-12-15-my-own-12-seconds/'
+    en: 'The full story, every line I typed, and the command that worked are on the blog: https://nanjierao.github.io/blog/2026-12-15-my-own-12-seconds/'
+picture:
+  src: './2026-12-15.svg'
+  alt: 'Three stops from left to right. A price tag reading $24.95 hangs on a film strip stamped with a big watermark. A search box with a speech bubble keeps handing over a slip that says ufl.edu, twice, then a red error 183. A small desktop computer with a stick figure beside it shows a terminal with two added flags and a green check, and a short film strip labeled 12 s comes out of it.'
+  alt_zh: '拿回我自己的 12 秒'
+full: '2026-12-15-my-own-12-seconds'
