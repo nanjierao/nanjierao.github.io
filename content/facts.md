@@ -1653,8 +1653,9 @@ outside review.
 - First-author presentations: IEEE ICALT (2021, 2023, 2026), ICIDS (2019), HCI International
   (2021, 2022), IEEE VR (2020).
 - DTRUE 2026 oral presentation, UF Jacksonville campus, Nov 20, 2026 (the conference ran
-  Nov 19–20). Upcoming:
-  ICIDS 2026 (`TODO` date and location).
+  Nov 19–20); presented, so every page gives it in the past tense (talks list, Recent, Q&A).
+- ICIDS 2026 presentation: `TODO(jimmy)` date and location. This file gave it no date, so the
+  site lists no ICIDS 2026 talk and calls it neither upcoming nor given until Jimmy adds them.
 
 ## 12. Skills (for CV page and the assistant's knowledge pack)
 
