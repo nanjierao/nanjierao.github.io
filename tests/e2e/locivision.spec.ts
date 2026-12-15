@@ -114,7 +114,7 @@ test.describe('the LociVision build page (D92)', () => {
     await page.goto('/builds/locivision/');
     await expect(page.locator('h1')).toHaveText('LociVision');
     await expect(page.locator('.lede')).toHaveText(
-      'LociVision is a home memory for where things are. Pins on a floor plan keep dated photo layers; Claude reads each photo and proposes what is there, and nothing is saved until the owner confirms.',
+      'You know it is somewhere at home. LociVision remembers where. Pins on a floor plan keep dated photo layers, Claude proposes what each photo shows, and nothing is saved until you confirm.',
     );
     // D101: one entry, the public demo on the Worker, in plain words from Jimmy's messages of
     // Dec 4, 2026 (facts.md §7): a made-up household and floor plan, with some real photos. D104:

@@ -6,7 +6,7 @@ order: 2
 updated: '2026-12-11'
 # Shown at the top of /builds with its demo (Dec 15, 2026).
 featured: true
-summary: LociVision is a home memory for where things are. Pins on a floor plan keep dated photo layers; Claude reads each photo and proposes what is there, and nothing is saved until the owner confirms.
+summary: You know it is somewhere at home. LociVision remembers where. Pins on a floor plan keep dated photo layers, Claude proposes what each photo shows, and nothing is saved until you confirm.
 datasheet:
   - { label: Built with, value: 'Claude Code' }
   - { label: Stack, value: 'FastAPI and React. In the public demo, the FastAPI and SQLite backend runs in your browser via Pyodide; only a photo you choose to send goes through a Cloudflare Worker to Claude, and its reading comes back in one piece, not streamed' }
@@ -55,6 +55,12 @@ facts: ['7']
 # from Jimmy's Build Fact Sheet of Dec 4, 2026, and the public AWS repository as read that day. The
 # spatial reading's sections moved to /builds/fengshui-hci/ (D104). No user study has started.
 ---
+
+**What it feels like.** You open the floor plan of a made-up household, pick a pin, and leaf through its photo and note layers by date, newest first. Claude has already made a few proposals for you to review: keep the rows you want, press Save, and the counts and the search change with it.
+
+**Under the hood.** The app's Python backend runs inside your browser, through Pyodide. When you send a photo of your own, a Cloudflare Worker passes it to Claude, which proposes each thing it sees as a draft, placed on a 4 × 4 grid over the photo.
+
+**What stays in your browser.** Everything you browse and change. A photo leaves only when you choose to send it, and the Worker keeps no photos and no readings.
 
 ## How it works
 
