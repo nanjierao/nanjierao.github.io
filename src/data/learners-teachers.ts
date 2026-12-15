@@ -229,7 +229,7 @@ export const TEACHER_PUBLICATIONS = [
 
 /** Topics in the order of the citations below them. */
 export const BREADTH_INTRO =
-  'Four more papers, three as a co-author and one as first author: avatars in children’s creative storytelling, explanations in recommender systems, movie recommendation from personal social media, and emotional priming in storytelling (first author).';
+  'Four more papers, all but the last as a co-author: avatars in children’s creative storytelling, explanations in recommender systems, movie recommendation from personal social media, and emotional priming in storytelling (first author).';
 
 /** Section 3, in the order Jimmy gave (facts.md §5.4, §5.6, §6). */
 export const BREADTH_PUBLICATIONS = [

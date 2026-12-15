@@ -11,7 +11,6 @@ import KeywordIndex from '../../components/KeywordIndex.astro';
 import ResearchMap from '../../components/ResearchMap.astro';
 import Figure from '../../components/figures/Figure.astro';
 import Flow from '../../components/figures/Flow.astro';
-import { UMBRELLA } from '../../data/site.ts';
 import { CONTEXT_LABELS, ONGOING_LABEL } from '../../content/schemas.ts';
 import { getOngoingThemes, getThemesByContext } from '../../lib/content.ts';
 import * as EXPERIMENTS from '../../data/experiments.ts';
@@ -26,15 +25,14 @@ const ongoing = await getOngoingThemes();
   marks
 >
   <h1>Research</h1>
-  {/* The opening (content rule 7, Dec 15, 2026): a question first, then the umbrella line of
-      facts.md §5 in its own words; the figure below draws the same question. */}
+  {/* The opening (content rule 7, Dec 15, 2026): the umbrella line of facts.md §5 as a
+      question, with records an AI in this work did read; the figure below draws the same
+      question, so the umbrella line is not repeated for screen readers. */}
   <p class="lede">
-    Every AI that adapts to a person has to learn about them first. It can ask, or it can read what
-    they already left behind: browser tabs, social posts, a webcam’s view of their hands, a report
-    from a flooded street. I study which of those to rely on, how to check what the AI then says,
-    and what it costs in privacy.
+    Before an AI can adapt to you, it has to learn about you. Should it ask, or read what you
+    already left behind: browser tabs, social posts, a report from a flooded street? I study which
+    to rely on, how to check what the AI then says, and what it costs in privacy.
   </p>
-  <p class="visually-hidden">{UMBRELLA}</p>
 
   <div class="research-question">
     <Figure title="The question behind the work">
@@ -61,7 +59,7 @@ const ongoing = await getOngoingThemes();
     </Figure>
   </div>
   <p class="prose">
-    It plays out in three contexts: personal (what a system learns about one student or user),
+    The work plays out in three contexts: personal (what a system learns about one student or user),
     embodied (learning through hands, puppets, avatars and AR glasses) and civic (a city’s flood map
     built from sensors, residents and social posts).
   </p>
