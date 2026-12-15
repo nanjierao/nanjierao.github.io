@@ -1,6 +1,6 @@
 <!--
-Jimmy's plan for redesign waves 2 and 3, as he sent it on Dec 9, 2026, committed unchanged below
-this note. Notes added when committed:
+Jimmy's plan for redesign waves 2 and 3, as he sent it on Dec 9, 2026, committed below this
+note. Notes added when committed:
 - The plan's D110 and D111 are recorded as D111 and D112: D110 went to the word cloud's fix,
   merged earlier the same day. The plan's "PR #53" became pull request 54.
 - Wave 3 used facts.md's words and numbers (rule 1), not the plan's, where they differed. Study 1's
@@ -23,7 +23,7 @@ This specification uses neutral information-architecture language suitable for `
 - **New Homepage Vertical Order (Keeping Total Desktop Height `~3,900-4,050 px` and Zero React Runtime):**
   1. **Compact Top Intro Strip (`~280-330 px` tall at `1280 px` desktop):** Name, identity line, core claim (`facts.md §3`), action row (`CV · Publications · Try it · Email` + external profile links), and the 3 clickable evidence capsules (plus the one-line solid/dotted mark key). Tighten vertical padding slightly so **`"How AI learns about people and places"` begins immediately inside the bottom half of the first `1280 x 800` desktop screen (and peeks visibly near the bottom of the first mobile screen)** without scrolling!
   2. **Interactive Hand-Drawn Scene Stage (Position #2, visible on arrival):** Restore the compact in-place group/scene switcher pills (`Learners · Hands · City · Home · Teachers` across the 11 scenes, plus the `"Open full /scenes/ page"` link) inside this single fixed-height stage so visitors can switch across all 11 scenes right at the top of `/` with almost zero added vertical page height, while preserving `/scenes/` and `/#sk-*` anchors intact.
-  3. **Featured Builds (`LociVision & Spatial Reading`, `CS-UDT`; one more item held back until its preprint)**: Immediately connects the conceptual sketch scenes above to real working systems and benchmarks.
+  3. **Featured Builds (`LociVision & Spatial Reading`, `CS-UDT`)**: Immediately connects the conceptual sketch scenes above to real working systems and benchmarks.
   4. **Research Overview Grid (`Personal · Embodied · Civic · Ongoing · Experiments`)**
   5. **Recent (4-column single row on desktop)**
 
@@ -64,7 +64,6 @@ This specification uses neutral information-architecture language suitable for `
   1. **Study 1 (`Asking the student`, `35` tutoring transcripts):** (its numbers held back until its paper is out).
   2. **Study 2 (`Browsing history vs. social-media posts`, `N = 32`):** Precision `69.8% vs. 56.3%`; Jaccard overlap with self-report `.44 vs. .24`; Grounded units per confirmed interest `1.58 vs. 2.14` (`p = .023`); `44.7%` (`505/1,130`) inferred explanation units.
   3. **Hand Enactment in Story Writing (`ICIDS 2026`, `N = 24`)** and **AR Smart-Glasses Context Anchoring (`IEEE VR 2020`, `N = 25`)** using strictly `content/facts.md` figures.
-  4. (Held back until its preprint.)
 
 ### 2. Brief 07 - Filterable Publications Timeline (`/publications/`)
 - Top `2019 -> 2026` visual timeline (filled circle = first author, hollow = co-author, keeping existing approved timeline annotations in `facts.md`).
