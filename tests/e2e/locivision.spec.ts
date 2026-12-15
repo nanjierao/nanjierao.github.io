@@ -345,7 +345,7 @@ test.describe('the LociVision build page (D92)', () => {
     await expect(first).toHaveCount(1);
     await expect(first.locator('time')).toHaveAttribute('datetime', '2026-11-30');
     await expect(first.locator('.news__text')).toHaveText(
-      'Put LociVision online, a home memory for where things are: browse a made-up household with sample photos and readings Claude made in advance, or send a photo for Claude to read. LociVision · Try the demo',
+      'Put LociVision online, a home memory for where things are. Browse a made-up household with sample photos and readings Claude made in advance, or send a photo of your own for Claude to read. LociVision · Try the demo',
     );
     await expect(first.getByRole('link', { name: 'LociVision' })).toHaveAttribute(
       'href',
