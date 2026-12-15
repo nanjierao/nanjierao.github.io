@@ -43,9 +43,10 @@ export const EDUCATION: EducationItem[] = [
   },
 ];
 
-/** facts.md §2. */
+/** facts.md §2: the conferred degree (Jimmy, Dec 15, 2026). */
 export const STATUS = {
-  role: 'Ph.D., Human-Centered Computing, University of Florida',
+  /** The role line of the home page's intro strip and /cv: the degree itself. */
+  role: 'Ph.D., Human-Centered Computing, University of Florida, December 2026',
   department:
     'Department of Computer & Information Science & Engineering, Herbert Wertheim College of Engineering',
   lab: 'Embodied Learning & Experience (ELX) Lab, advised by Dr. Sharon Lynn Chu',
@@ -53,16 +54,8 @@ export const STATUS = {
   advisor: 'Dr. Sharon Lynn Chu',
   labUrl: 'https://elxlab.cise.ufl.edu/',
   advisorUrl: 'https://www.cise.ufl.edu/~slchu/',
-  defense:
-    'Defense passed October 2026 and dissertation accepted; degree will be granted December 2026.',
-  /** The status in brackets after "Ph.D." (Jimmy's wording, D65). */
-  degreeNote: 'defense passed and dissertation accepted; degree will be granted December 2026',
-  /**
-   * D26, D65: the homepage shows the bracketed note through this month and then drops it; the
-   * line then reads "Ph.D., Human-Centered Computing, University of Florida".
-   * TODO(jimmy): update facts.md §2 after the degree is granted (/cv and /about follow that edit).
-   */
-  degreeMonth: { start: '2026-12-01', end: '2026-12-31' },
+  /** /cv's line under the lab: the defense and the commencement, as facts.md §2 dates them. */
+  defense: 'Dissertation defended October 2026; commencement December 11, 2026.',
 } as const;
 
 /** One row of the Teaching page's table: a course Jimmy assisted in, in one term. */

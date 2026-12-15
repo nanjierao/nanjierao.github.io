@@ -19,7 +19,7 @@ const themes = defineCollection({
 });
 
 const builds = defineCollection({
-  loader: glob({ base: './src/content/builds', pattern: '*.md' }),
+  loader: glob({ base: './src/content/builds', pattern: '*.{md,mdx}' }),
   schema: ({ image }) => buildSchema(image),
 });
 
@@ -67,7 +67,8 @@ const notes = defineCollection({
   schema: ({ image }) => noteSchemaWith(image),
 });
 
-// The homepage word cloud lives with the other editable drafts in content/.
+// The keyword index's words (D111; the word cloud's until then) live with the other editable
+// drafts in content/.
 const words = defineCollection({
   loader: file('content/wordcloud.yaml', {
     parser: (text) =>

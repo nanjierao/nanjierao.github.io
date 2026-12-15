@@ -1,0 +1,712 @@
+---
+// The build timeline (D112, brief 08): every build of facts.md §7 on a 2012 → 2026 axis, in a
+// lane for each area it involved, under three eras. Drawn at build time in HTML and CSS: no
+// JavaScript. Wide (a column of 50rem or more): six swimlanes, one mark per row, each labelled
+// beside it, and an "Undated" column for builds whose year facts.md does not confirm. Narrow (a
+// phone, or text at 200%): the same builds as a vertical timeline, 2026 → 2012, newest first,
+// with each build's areas written under it. Color never carries meaning: lanes differ by their
+// names and places, a span by its bar, one year by its dot, no year by its ring and its column.
+// The data and the layout's rules are in src/data/build-timeline.ts.
+import {
+  ERAS,
+  TIMELINE_YEARS,
+  UNDATED_LINE,
+  chartLanes,
+  eraYears,
+  listGroups,
+  spanText,
+  timelineEntries,
+  yearLine,
+  type TimelineEntry,
+} from '../../data/build-timeline.ts';
+import { BUILD_AREA_LABELS } from '../../content/schemas.ts';
+import type { Build } from '../../lib/content.ts';
+
+interface Props {
+  builds: Build[];
+  /** The blog's post folders on this build of the site (a page-less build may link its post). */
+  posts: readonly string[];
+}
+
+const { builds, posts } = Astro.props;
+const entries = timelineEntries(builds, posts);
+const lanes = chartLanes(entries);
+const groups = listGroups(entries);
+
+/** In the chart's grid, the lane names take column 1, so a year's line is one more. */
+const chartLine = (year: number) => yearLine(year) + 1;
+
+/**
+ * Each era's label sits over its bracket; an era narrower than four years lends its label the
+ * empty years before it (the bracket keeps the era's own years), aligned to its end.
+ */
+const eras = ERAS.map((era, i) => {
+  const previousEnd = i > 0 ? ERAS[i - 1]!.to : era.from - 1;
+  const labelFrom = Math.max(previousEnd + 1, Math.min(era.from, era.to - 3));
+  return {
+    ...era,
+    years: eraYears(era),
+    start: yearLine(labelFrom),
+    end: yearLine(era.to) + 1,
+    bracket: [
+      yearLine(era.from) - yearLine(labelFrom) + 1,
+      yearLine(era.to) - yearLine(labelFrom) + 2,
+    ],
+    widened: labelFrom < era.from,
+  };
+});
+
+const markShape = (entry: TimelineEntry) =>
+  !entry.span ? 'ring' : entry.span.from === entry.span.to ? 'dot' : 'bar';
+
+/** What a page-less build's label adds after its name: where its link goes, or that it has none. */
+/** For screen readers: the build's other lanes, after its name in one lane. */
+const alsoIn = (entry: TimelineEntry, area: TimelineEntry['areas'][number]) =>
+  entry.areas
+    .filter((other) => other !== area)
+    .map((other) => BUILD_AREA_LABELS[other])
+    .join(', ');
+
+const kindNote = (entry: TimelineEntry) =>
+  entry.kind === 'post' ? 'blog post' : entry.kind === 'none' ? 'no page' : undefined;
+---
+
+<div class="btl" data-build-timeline>
+  <div class="btl__chart">
+    {eras.map((era) => (
+      <div
+        class="btl__band"
+        aria-hidden="true"
+        style={`grid-column: ${chartLine(era.from)} / ${chartLine(era.to) + 1}`}
+      />
+    ))}
+    <div class="btl__gridlines" aria-hidden="true"></div>
+    <div class="btl__undated-band" aria-hidden="true"></div>
+
+    <ol class="btl__eras" aria-label="Eras">
+      {eras.map((era) => (
+        <li
+          class:list={['btl__era', { 'btl__era--widened': era.widened }]}
+          style={`grid-column: ${era.start} / ${era.end}`}
+          data-era={era.id}
+        >
+          <span class="btl__era-label">
+            {era.label}
+            <span class="visually-hidden">, {era.years}</span>
+          </span>
+          <span
+            class="btl__era-bracket"
+            aria-hidden="true"
+            style={`grid-column: ${era.bracket[0]} / ${era.bracket[1]}`}
+          />
+        </li>
+      ))}
+    </ol>
+
+    <div class="btl__axis" aria-hidden="true">
+      {TIMELINE_YEARS.map((year) => (
+        <span
+          class:list={['btl__year', { 'btl__year--odd': year % 2 === 1 }]}
+          style={`grid-column: ${yearLine(year)}`}
+        >
+          {year}
+        </span>
+      ))}
+      <span class="btl__year btl__year--undated" style={`grid-column: ${UNDATED_LINE}`}>
+        Undated
+      </span>
+    </div>
+
+    <ul class="btl__lanes">
+      {lanes.map((lane) => (
+        <li class="btl__lane" data-lane={lane.area}>
+          <h3 class="btl__lane-name" id={`btl-lane-${lane.area}`}>
+            {lane.label}
+          </h3>
+          <ul
+            class="btl__marks"
+            aria-labelledby={`btl-lane-${lane.area}`}
+            style={`grid-template-rows: repeat(${lane.rows}, auto)`}
+          >
+            {lane.marks.map((mark) => {
+              const { entry } = mark;
+              const shape = markShape(entry);
+              const note = kindNote(entry);
+              const Tag = entry.href ? 'a' : 'span';
+              return (
+                <li
+                  class:list={['btl__row', `btl__row--${mark.side}`]}
+                  style={`grid-column: ${mark.start} / ${mark.end}; grid-row: ${mark.row}`}
+                  data-entry={entry.id}
+                  data-side={mark.side}
+                >
+                  <Tag class="btl__hit" {...(entry.href ? { href: entry.href } : {})}>
+                    <span
+                      class={`btl__mark btl__mark--${shape}`}
+                      style={
+                        mark.side === 'undated'
+                          ? undefined
+                          : `grid-column: ${mark.mark[0]} / ${mark.mark[1]}`
+                      }
+                      aria-hidden="true"
+                    />
+                    <span
+                      class="btl__label"
+                      style={
+                        mark.side === 'undated'
+                          ? undefined
+                          : `grid-column: ${mark.label[0]} / ${mark.label[1]}`
+                      }
+                    >
+                      <span class="btl__name">{entry.title}</span>
+                      {entry.when ? (
+                        <>
+                          {' '}
+                          <span class="btl__when">
+                            {entry.when}
+                            {note && ` · ${note}`}
+                          </span>
+                        </>
+                      ) : (
+                        <span class="visually-hidden"> (undated)</span>
+                      )}
+                      {entry.areas.length > 1 && (
+                        <span class="visually-hidden">{` (also in ${alsoIn(entry, lane.area)})`}</span>
+                      )}
+                    </span>
+                  </Tag>
+                </li>
+              );
+            })}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="btl__list">
+    {groups.map((group) => (
+      <section class="btl__group" aria-labelledby={`btl-group-${group.id}`}>
+        <h3 class="btl__group-title" id={`btl-group-${group.id}`}>
+          {group.label}
+          {group.years && <span class="btl__group-years">{group.years}</span>}
+        </h3>
+        {group.id === 'undated' && <p class="btl__group-note">No build year confirmed yet.</p>}
+        <ol class="btl__items">
+          {group.entries.map((entry) => {
+            const note = kindNote(entry);
+            return (
+              <li
+                class="btl__item"
+                data-entry={entry.id}
+                data-from={entry.span?.from}
+                data-to={entry.span?.to}
+              >
+                <span class={`btl__marker btl__marker--${markShape(entry)}`} aria-hidden="true" />
+                {entry.when && (
+                  <span class="btl__item-when">
+                    {entry.when}
+                    {entry.span && entry.span.from !== entry.span.to && (
+                      <span class="visually-hidden"> ({spanText(entry.span)})</span>
+                    )}
+                  </span>
+                )}
+                <span class="btl__item-name">
+                  {entry.href ? <a href={entry.href}>{entry.title}</a> : entry.title}
+                  {note && <span class="btl__item-note">{` · ${note}`}</span>}
+                </span>
+                <ul class="btl__chips" aria-label="Areas">
+                  {entry.areas.map((area) => (
+                    <li class="btl__chip" data-area={area}>
+                      {BUILD_AREA_LABELS[area]}
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+    ))}
+  </div>
+
+  <ul class="btl__key" aria-label="Key">
+    <li class="btl__key-item">
+      <span class="btl__key-glyph btl__key-glyph--bar" aria-hidden="true"></span>
+      Bar: the years a build ran
+    </li>
+    <li class="btl__key-item">
+      <span class="btl__key-glyph" aria-hidden="true"></span>
+      Dot: one year
+    </li>
+    <li class="btl__key-item">
+      <span class="btl__key-glyph btl__key-glyph--ring" aria-hidden="true"></span>
+      Ring: no confirmed year
+    </li>
+  </ul>
+</div>
+
+<style>
+  /* The figure decides between the chart and the list by its own width (rem follows the text
+     size, so text at 200% gets the list on a desktop too). */
+  .btl {
+    container: btl / inline-size;
+    overflow-wrap: anywhere;
+    --btl-lane: 8.5rem;
+    --btl-undated: 12rem;
+    --btl-ink: var(--color-series-a);
+  }
+
+  .btl__eras,
+  .btl__lanes,
+  .btl__marks,
+  .btl__items,
+  .btl__chips {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .btl__era,
+  .btl__lane,
+  .btl__row,
+  .btl__item,
+  .btl__chip {
+    margin: 0;
+  }
+
+  /* ── The chart ─────────────────────────────────────────────────────── */
+
+  .btl__chart {
+    display: none;
+    grid-template-columns: var(--btl-lane) repeat(15, minmax(0, 1fr)) var(--btl-undated);
+    grid-template-rows: auto auto auto;
+    font-size: var(--text-sm);
+    line-height: 1.3;
+  }
+
+  @container btl (min-width: 50rem) {
+    .btl__chart {
+      display: grid;
+    }
+
+    .btl__list {
+      display: none;
+    }
+  }
+
+  /* The eras' bands, behind everything. */
+  .btl__band {
+    grid-row: 1 / -1;
+    background: var(--color-surface);
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+
+  /* A faint line where each year begins, under the axis and the lanes. */
+  .btl__gridlines {
+    grid-column: 2 / 17;
+    grid-row: 2 / -1;
+    background-image: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-rule) 60%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: calc(100% / 15) 100%;
+  }
+
+  .btl__undated-band {
+    grid-column: 17;
+    grid-row: 2 / -1;
+    border-left: 2px dashed var(--color-border);
+  }
+
+  .btl__eras,
+  .btl__axis {
+    grid-column: 2 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+
+  .btl__eras {
+    grid-row: 1;
+    padding-top: var(--space-2);
+  }
+
+  .btl__era {
+    display: grid;
+    grid-template-columns: subgrid;
+    align-content: end;
+    padding-inline: var(--btl-era-pad, var(--space-2));
+  }
+
+  .btl__era-label {
+    grid-column: 1 / -1;
+    font-weight: 650;
+    text-align: center;
+    color: var(--color-text);
+  }
+
+  .btl__era--widened .btl__era-label {
+    text-align: right;
+  }
+
+  /* A bracket over the era's own years. */
+  .btl__era-bracket {
+    grid-row: 2;
+    height: 0.5rem;
+    margin-top: var(--space-1);
+    border: 2px solid var(--color-border);
+    border-bottom: 0;
+    border-radius: 3px 3px 0 0;
+  }
+
+  .btl__era--widened .btl__era-bracket {
+    margin-right: calc(-1 * var(--btl-era-pad, var(--space-2)));
+  }
+
+  .btl__era:not(.btl__era--widened) .btl__era-bracket {
+    margin-inline: calc(-1 * var(--btl-era-pad, var(--space-2)));
+  }
+
+  .btl__axis {
+    grid-row: 2;
+    padding-block: var(--space-1) var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .btl__year {
+    grid-row: 1;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    color: var(--color-text-muted);
+  }
+
+  /* Where a year's column is too narrow for four digits, the axis names every other year
+     and the eras' labels keep less padding. */
+  @container btl (max-width: 64rem) {
+    .btl__year--odd {
+      visibility: hidden;
+    }
+
+    .btl__era {
+      --btl-era-pad: var(--space-1);
+    }
+  }
+
+  .btl__year--undated {
+    padding-left: var(--space-2);
+    text-align: left;
+    font-weight: 650;
+    color: var(--color-text);
+  }
+
+  .btl__lanes {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+
+  .btl__lane {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    padding-block: var(--space-2);
+  }
+
+  .btl__lane + .btl__lane {
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .btl__lane-name {
+    grid-column: 1;
+    margin: 0;
+    padding: 0.3rem var(--space-3) 0 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    font-weight: 650;
+    line-height: 1.3;
+  }
+
+  .btl__marks {
+    grid-column: 2 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+
+  .btl__row {
+    position: relative;
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+
+  /* The mark and its label: one link (one target of at least 24 px) as wide as its row. */
+  .btl__hit {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: center;
+    min-height: 1.75rem;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .btl__row--undated .btl__hit {
+    display: flex;
+    gap: var(--space-2);
+    padding-left: var(--space-2);
+  }
+
+  .btl__mark {
+    position: relative;
+    grid-row: 1;
+    align-self: stretch;
+    min-height: 1.5rem;
+  }
+
+  .btl__row--undated .btl__mark {
+    flex: none;
+    width: 0.8rem;
+  }
+
+  .btl__mark::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0.8rem;
+    height: 0.8rem;
+    margin: -0.4rem 0 0 -0.4rem;
+    border-radius: 50%;
+    background: var(--btl-ink);
+  }
+
+  .btl__mark--bar::before {
+    left: 0.2rem;
+    right: 0.2rem;
+    width: auto;
+    height: 0.6rem;
+    margin: -0.3rem 0 0;
+    border-radius: 999px;
+  }
+
+  .btl__mark--ring::before {
+    border: 2px solid var(--btl-ink);
+    background: var(--color-bg);
+  }
+
+  .btl__label {
+    grid-row: 1;
+    min-width: 0;
+    padding: 0.15rem var(--space-2);
+    overflow-wrap: anywhere;
+  }
+
+  .btl__row--left .btl__label {
+    justify-self: end;
+    text-align: right;
+  }
+
+  .btl__row--right .btl__label {
+    justify-self: start;
+  }
+
+  .btl__row--undated .btl__label {
+    padding-left: 0;
+  }
+
+  a.btl__hit .btl__name {
+    color: var(--color-link);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+
+  a.btl__hit:hover .btl__name {
+    color: var(--color-link-hover);
+    text-decoration-thickness: 2px;
+  }
+
+  a.btl__hit:hover .btl__mark::before {
+    box-shadow:
+      0 0 0 2px var(--color-bg),
+      0 0 0 4px var(--btl-ink);
+  }
+
+  .btl__when {
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* ── The list: a vertical timeline, newest first ───────────────────── */
+
+  .btl__group + .btl__group {
+    margin-top: var(--space-4);
+  }
+
+  .btl__group-title {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    font-weight: 650;
+    line-height: 1.3;
+  }
+
+  .btl__group-years {
+    margin-left: var(--space-2);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+  }
+
+  .btl__group-note {
+    margin: calc(-1 * var(--space-1)) 0 var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .btl__items {
+    margin-left: 0.45rem;
+    padding-left: var(--space-5);
+    border-left: 2px solid var(--color-rule);
+  }
+
+  .btl__item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding-bottom: var(--space-3);
+    line-height: 1.35;
+  }
+
+  .btl__items > .btl__item:last-child {
+    padding-bottom: var(--space-1);
+  }
+
+  .btl__marker {
+    position: absolute;
+    top: 0.25rem;
+    left: calc(-1 * var(--space-5) - 1px - 0.4rem);
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    background: var(--btl-ink);
+  }
+
+  .btl__marker--bar {
+    left: calc(-1 * var(--space-5) - 1px - 0.3rem);
+    width: 0.6rem;
+    height: 2.4rem;
+    border-radius: 999px;
+  }
+
+  .btl__marker--ring {
+    border: 2px solid var(--btl-ink);
+    background: var(--color-bg);
+  }
+
+  .btl__item-when {
+    font-size: var(--text-sm);
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+  }
+
+  .btl__item-name {
+    overflow-wrap: anywhere;
+  }
+
+  .btl__item-note {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .btl__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+    margin-top: 0.15rem;
+  }
+
+  .btl__chip {
+    padding: 0 var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+  }
+
+  /* ── The key ───────────────────────────────────────────────────────── */
+
+  .btl__key {
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin: var(--space-3) 0 0;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .btl__key-item {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .btl__key-glyph {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .btl__key-glyph--bar {
+    width: 1.6rem;
+  }
+
+  .btl__key-glyph::before {
+    content: '';
+    position: absolute;
+    inset: 0.1rem;
+    border-radius: 50%;
+    background: var(--btl-ink);
+  }
+
+  .btl__key-glyph--bar::before {
+    inset: 0.2rem 0;
+    border-radius: 999px;
+  }
+
+  .btl__key-glyph--ring::before {
+    border: 2px solid var(--btl-ink);
+    background: var(--color-bg);
+  }
+
+  /* Forced colors: the system's own colors; the bands drop away, the marks and brackets stay. */
+  @media (forced-colors: active) {
+    .btl__mark::before,
+    .btl__key-glyph::before,
+    .btl__marker {
+      background: CanvasText;
+    }
+
+    .btl__mark--ring::before,
+    .btl__key-glyph--ring::before,
+    .btl__marker--ring {
+      border-color: CanvasText;
+      background: Canvas;
+    }
+
+    a.btl__hit .btl__name {
+      color: LinkText;
+    }
+  }
+</style>

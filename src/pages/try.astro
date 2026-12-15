@@ -1,0 +1,160 @@
+---
+// The "Try it" hub (D109, redesign brief 09): every demo in one place, one click from the home
+// page's "Try it" button. Each card says how long the demo takes, what data it runs on and what
+// leaves the browser, then links the demo and the page that explains how it was built. Portals
+// still being built are named in one line at the end, never shown as empty cards. Dec 11, 2026:
+// a line on where to start for a visitor with no context, and the first load of the two demos on
+// the Worker, before the button that opens them; a line that leads to Ask (/ask/, D113).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { TRY_ASK, TRY_LATER, TRY_LEDE, TRY_START, TRY_TITLE } from '../data/try.ts';
+import { getTryCards } from '../lib/try.ts';
+
+const cards = await getTryCards();
+---
+
+<BaseLayout
+  title={TRY_TITLE}
+  description="Demos by Nanjie (Jimmy) Rao that run in your browser: LociVision, a spatial reading of a room, a flood digital twin and eleven sketch scenes, each with its time, data and what leaves your browser."
+>
+  <h1>{TRY_TITLE}</h1>
+  <p class="lede">{TRY_LEDE}</p>
+  <p class="try-start">
+    <strong>{TRY_START.label}</strong>{' '}
+    {TRY_START.parts.map((part) => (part.href ? <a href={part.href}>{part.text}</a> : part.text))}
+  </p>
+
+  <ul class="card-grid try-grid">
+    {cards.map((card) => (
+      <li>
+        <article class="card try-card" aria-labelledby={`try-${card.id}`}>
+          <h2 id={`try-${card.id}`} class="try-card__title">
+            {card.title}
+          </h2>
+          <p class="try-card__what">{card.what}</p>
+          <dl class="try-card__facts small">
+            <div>
+              <dt>Time</dt>
+              <dd>{card.time}</dd>
+            </div>
+            {card.load && (
+              <div>
+                <dt>First load</dt>
+                <dd>{card.load}</dd>
+              </div>
+            )}
+            <div>
+              <dt>Data</dt>
+              <dd>{card.data}</dd>
+            </div>
+            <div>
+              <dt>Leaves your browser</dt>
+              <dd>{card.leaves}</dd>
+            </div>
+          </dl>
+          {/* Above the buttons, so the buttons line up at the foot of every card in a row. */}
+          {card.external && (
+            <p class="small muted try-card__where">The demo runs on its own site.</p>
+          )}
+          <p class="try-card__actions">
+            <a class="button button--primary" href={card.href}>
+              Try it<span class="visually-hidden"> ({card.title})</span>
+            </a>{' '}
+            <a href={card.built}>
+              How it was built<span class="visually-hidden"> ({card.title})</span>
+            </a>
+          </p>
+        </article>
+      </li>
+    ))}
+  </ul>
+
+  <p class="try-ask">
+    {TRY_ASK.map((part) => (part.href ? <a href={part.href}>{part.text}</a> : part.text))}
+  </p>
+  <p class="try-later small muted">{TRY_LATER}</p>
+</BaseLayout>
+
+<style>
+  .try-grid {
+    margin-top: var(--space-5);
+  }
+
+  /* Four cards in two rows of two, rather than three and one left over, wherever two fit. */
+  @media (min-width: 44rem) {
+    .try-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .try-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .try-card__title {
+    margin-top: 0;
+    font-size: 1.2rem;
+  }
+
+  .try-card__what {
+    margin-top: 0;
+  }
+
+  /* The three facts, each a label over its value, so a narrow card never squeezes a label. */
+  .try-card__facts {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-4);
+    padding: var(--space-3) 0 0;
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .try-card__facts div {
+    margin: 0;
+  }
+
+  .try-card__facts dt {
+    font-weight: 600;
+  }
+
+  .try-card__facts dd {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  /* The links sit at the foot of every card, so the buttons line up across a row. */
+  .try-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+    margin: auto 0 0;
+  }
+
+  /* The line on where a demo runs sits just above the buttons: it takes the free space above it,
+     so the buttons still end the card. */
+  .try-card__where {
+    margin: auto 0 var(--space-3);
+  }
+
+  .try-card__where + .try-card__actions {
+    margin-top: 0;
+  }
+
+  /* Where to start: one line under the lede, its links underlined like any link in text. */
+  .try-start {
+    max-width: var(--measure);
+    margin-top: var(--space-3);
+  }
+
+  /* Ask (D113) in one line under the cards, held to the reading measure like the line after it. */
+  .try-ask {
+    max-width: var(--measure);
+    margin-top: var(--space-5);
+  }
+
+  .try-later {
+    max-width: var(--measure);
+    margin-top: var(--space-4);
+  }
+</style>

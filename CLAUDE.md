@@ -55,8 +55,9 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   `client:idle`. Pages that don't need JavaScript ship none. Heavy libraries (three.js, MediaPipe,
   WebGL particles) load only inside their portal (/hands, /life), never on the homepage.
   The home page itself has no island: React's client runtime is about 68 KB gzipped, more than
-  the page's JavaScript budget, so its interactive pieces (the word cloud, D60; the sketch scenes,
-  D68) are small plain scripts over HTML that is complete without them.
+  the page's JavaScript budget, so its interactive pieces (the sketch scenes, D68) are small
+  plain scripts over HTML that is complete without them; so are the research map and the keyword
+  index (D111).
 - Styling: plain CSS with design tokens as custom properties (`src/styles/tokens.css`).
   No Tailwind, no CSS-in-JS, no UI kit. Each page carries its CSS inline
   (`build.inlineStylesheets: 'always'`, D73), so no page waits for a stylesheet.
@@ -137,8 +138,22 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
 6. Private sources stay private. Don't copy CVs, application materials, raw data, participant
    quotations, or unpublished drafts into the repository. Paraphrase facts already in facts.md.
    Drop job-specific framing.
-7. Copy style: plain and specific, first person on content pages, short paragraphs. No
-   "passionate", "cutting-edge", "leverage", "innovative". Numbers carry the claims.
+7. Copy style: engaging and effortless to read (Jimmy, Dec 15, 2026; D114). A personal site is
+   not a dissertation defense: facts stay exactly as facts.md has them, but readability, curiosity
+   and warmth come before defensive precision, so a visitor enjoys a page in 10 to 30 seconds and
+   remembers a builder and a thinker.
+   - Open with a real question or a concrete scene, not academic throat-clearing.
+   - One number per breath: at most two numbers in a sentence of running prose, and never a
+     p-value, a Jaccard or kappa value, a screening denominator or a test statistic in it. Exact
+     figures sit in a chip, a figure, a table, a study card or a source card; prose may round one
+     ("about 70%", "nearly half") when the exact figure is on the same page.
+   - Keep a qualifier only where the claim would mislead without it, in a few words ("inferred
+     doesn't mean false").
+   - Let the builder show: concrete details from facts.md (the robot's power converter failing the
+     night before testing, webcam hands as story puppets, a flood map that waits until a sensor, a
+     resident and a social post agree).
+   - First person on content pages, short paragraphs, plain words; dry wit is welcome. Still banned:
+     "passionate", "cutting-edge", "leverage", "innovative" and other hype.
 8. Outside reviews (other AI assistants, friends) are suggestions, not sources. A fact from one
    reaches the site only after Jimmy adds it to facts.md; facts.md §16 lists claims still waiting.
 9. Time-sensitive copy (D26): dated items carry dates in content, and pages compute "upcoming" vs.
@@ -178,30 +193,88 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
 ## Design rules
 
 - Follow `docs/DESIGN.md`. Until it exists, use the neutral baseline in SITE_PLAN §8.
-- Homepage order (D21, D64, D79, D82): intro strip (name with 饶楠杰, headshot, role line from
-  facts.md §2, CV / Publications / Email; no positioning line of its own) first, then the section
-  "How AI learns about people and places" (D68, D79), its heading followed by the positioning
-  line (facts.md §3, D82): eleven sketch scenes, the seven on learners, hands (the puppet and
-  Hands as Narrators, D89), a city and a home (LociVision's garage shelf, D94) and then the four
-  teacher scenes (D73, D75, D76), each with one hands-on step (the home's has two) and, when
-  it comes from a paper, that paper's reference with, where facts.md §6 has one, its DOI link.
-  Then the word cloud and portals, then the learner and teacher studies (D66, under their
-  original title "Modeling learners and teachers"). /research/teacher-support/ lists
-  the teacher scenes and links each to the home page. The Research section then
-  has an Experiments heading and a line on the controlled experiments, linking
-  /research/experiments/ (D74), before its Research overview link. The footer
-  carries the annotation legend (D30), the public email address (D70) and a link to the Daily
-  notes. In Recent, the cards after the three news items start with Daily notes, which links to
-  /notes/ and shows the newest note: a note in pairs by its opening pair, in Chinese and in
-  English (D99); a note of items by each item, one with a bold lead by its lead alone (D71).
-- The tab "Blog & notes" (D90) leads to /blog/: the newest five days of notes, drawn by the
-  component /notes/ uses (`NoteDay.astro`) with each day linking to `/notes/#<date>`, then the
-  posts (D98, D99: the full versions of notes; a post and its note link each other). /notes/ stays the
-  full archive at its address, and the tab is current there too. Below 61rem the header puts the
-  tabs on a row of their own, under the name and the Translate and theme buttons; from 61rem to
-  69rem the two buttons show icons alone (D95).
-- Translate (D95): the header's menu (`TranslateMenu.astro`, `src/scripts/translate.ts`,
-  `src/data/translate.ts`) loads nothing from Google until a visitor picks a language; then
+- Homepage (D111, amending D109's order): the compact intro strip first, about 300 px high at
+  1280 px (name with 饶楠杰, headshot, role line from facts.md §2, then the core claim, the
+  positioning line of facts.md §3 (D82); CV / Publications / Try it / Email and the Elsewhere
+  links; the key to the marks and three evidence pills, each a solid-line claim with its source
+  card, `src/data/home.ts`), then "How AI learns about people and places" (D68): all eleven sketch
+  scenes switching in place under their group tabs (Learners · Hands · City · Home · Teachers),
+  its heading in the lower half of a 1280 × 800 first screen and showing at the foot of a phone's,
+  with a link to /scenes/; then "Featured builds" (LociVision with the spatial reading and CS-UDT,
+  D114; their links come from the /try/ hub's data), then Research (the contexts, Ongoing and
+  Experiments in one grid, D74, and the Research overview link), then Recent. No island: the
+  scenes stay the plain script of D68. Since D113 a line over the tiles says what happens; "Skip
+  drawing" ends a drawing without answering; the first drawing starts once a fifth of it, or 60
+  px of it, is in the window. Three scenes ask first: a guess in Hands as Narrators and on the
+  classroom tablet, made with "Check my guess" or Enter and never by moving through the options
+  (Hands as Narrators then shows all five counts with the guess marked), and a sorting in the
+  staff room; the judging scenes put the visitor's share beside the study's. Each scene ends with
+  "Next scene" (the focus stays in the window), a done step ticks its tile (icon and "Step done"),
+  the address follows the open scene (replaceState, `#sk-<id>`), and every line a step can show
+  holds its room from the start (`tests/e2e/scenes.spec.ts`). /scenes/ holds the eleven scenes
+  under that heading and the positioning line: the seven on learners, hands (the puppet and Hands as Narrators, D89), a city
+  and a home (LociVision's garage shelf, D94) and then the four teacher scenes (D73, D75, D76),
+  each with one hands-on step (the home's has two) and, when it comes from a paper, that paper's
+  reference with, where facts.md §6 has one, its DOI link; `/#sk-<id>` opens a scene on the home
+  page. /research/teacher-support/ lists the teacher scenes and links each to /scenes/. The
+  research overview opens with a visible lede, the umbrella line as a question (D114), and holds
+  the research map (D111: a 4 × 4 table of where knowledge of a person or
+  place comes from by what the research asks, `src/data/research-map.ts`, `#research-map`), the
+  keyword index under it (it replaced the word cloud; every keyword at least 28 px high), the
+  learner and teacher studies (D66, under their original title "Modeling learners and teachers")
+  and "How to read this site", the explainer of the solid and dotted marks (`#how-to-read`). Old
+  links to the home page's sections go on to their new pages (a small script at the end of the
+  home page). /try/ is the "Try it" hub: every demo with its time (measured, D113), data and what
+  leaves the browser, the first load of the two demos on the Worker, a "New here?" line that points
+  to CS-UDT's three steps, its four cards in two rows of two from 44rem, and one line that leads
+  to /ask (not a card, D111). /about opens with the core claim (D82), then the degree, the lab and
+  advisor, the umbrella line and "What I'm building next", Jimmy's Dec 15 line from facts.md §3,
+  word for word and on /about only (D114). The footer carries the annotation legend (D30), the
+  public email address (D70), a link to the Daily notes and, beside it, one to the "Try it" hub;
+  at 320 px its links take two rows. In Recent, the cards after the three news items start with
+  Daily notes, which links to /notes/ and shows the newest note: a note in pairs by its opening pair, in
+  Chinese and in English (D99); a note of items by each item, one with a bold lead by its lead
+  alone (D71).
+- The header (D111): the name, six tabs (Research, Builds, Publications, Teaching, Writing,
+  About; `src/data/site.ts`), a CV button and Settings, a popover (`SiteSettings.astro`) with the
+  theme, the language (Translate, D95) and the background (D80); Enter opens it, Escape closes
+  it and returns to its button. Below 56rem the tabs fold into "Menu"; the name and its controls
+  keep one row at every width down to 320 px. The tab "Writing" (D90's "Blog & notes") leads to
+  /blog/: the newest five days of notes, drawn by the component /notes/ uses (`NoteDay.astro`)
+  with each day linking to `/notes/#<date>`, then the posts (D98, D99: the full versions of
+  notes; a post and its note link each other). /notes/ stays the full archive at its address, and
+  the tab is current there too.
+- Long pages (D111): the research topics, the build pages, /publications/ and /teaching/ use
+  `src/layouts/LongPage.astro`: a breadcrumb trail, the title with a one-sentence subtitle,
+  "Where this fits" (the research map's cells, `WhereFits.astro`), "Updated <month>" only where a
+  page carries a date set by hand (a build's `updated`), the key to the marks, "On this page"
+  beside the text from 64rem and behind a "Contents" button below it (only with three sections
+  or more; the current section marked by a bar and bold type, never color alone), and at the
+  foot the previous and next pages and "Back to the research map". Every build page carries a
+  Project Passport (`ProjectPassport.astro`, `src/lib/passport.ts`): the question it was built
+  for, my role, its years and status, then a fixed row Paper · Demo · Code · Video · Notes, a
+  link where there is one and muted, saying so, where there is none; every word in facts.md. A
+  build may carry a `story` (D114): two to four short paragraphs with run-in labels (what it feels
+  like, under the hood, what stays in your browser), under the subtitle and before "Try it", that
+  retell the page's datasheet and steps without a new fact (LociVision and CS-UDT; their unit
+  tests check its numbers against facts.md).
+- Publications (D112): the head of /publications/ holds a 2019–2026 timeline (a filled circle
+  for a first-author paper, a hollow one for a co-authored paper, the key in words; D83's marks
+  unchanged) and filters, Theme · My role · Type · Year (`PublicationFilters.astro`,
+  `src/scripts/publications-filter.ts`), kept in the address with `replaceState`; without
+  scripts there are no filters and the whole list shows. Each entry shows only the actions it
+  has, DOI · Video · Project · Code · Copy citation, then BibTeX built from its own fields
+  (`src/lib/publications.ts`); a TL;DR only from a facts.md §6 line without DRAFT. "Working
+  papers" at the foot holds only what facts.md calls a working paper, outside the filters, and is
+  hidden while there is none.
+- /builds/ (D112): the featured build (LociVision), the cards, then "At a glance": a 2012–2026 timeline
+  (`BuildTimeline.astro`, `src/data/build-timeline.ts`) in six lanes by area, three eras, and an
+  "Undated" column for every build whose year facts.md §7 leaves as `TODO`, never a guessed
+  year; a "Timeline | Table" toggle (`?view=table`) whose Table is the build matrix. Without
+  scripts both show, the table first; below a 50rem container the timeline is a list, newest
+  first. A build without a page appears only where §7 gives its year.
+- Translate (D95): the language menu in the header's Settings (`TranslateMenu.astro`,
+  `src/scripts/translate.ts`, `src/data/translate.ts`) loads nothing from Google until a visitor picks a language; then
   Google's page widget translates the page in place for the rest of the visit, and "Original
   English" ends it. Without scripts, or when the widget fails, each language is a link to the page
   on Google Translate's site. The name, author lists and venues carry `translate="no"` in the
@@ -210,6 +283,11 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
 - Accessibility: WCAG 2.2 AA. Keyboard reachable, visible focus, semantic landmarks, skip link,
   alt text for every meaningful image, `prefers-reduced-motion` respected, color never the only
   carrier of meaning. The grounded/inferred convention always uses line style + label + color.
+  Under reduced motion `global.css` gives every element a 0.01 ms transition of every property,
+  so a script that sets a size or position and measures it in the same frame reads the old value
+  unless what it measures has `transition-property: none` (D110, found in the word cloud that D111
+  retired). Run axe with reduced motion too where a page lays itself out with a script (the
+  research overview's test does, at four widths).
 - Light and dark themes from the same tokens: respect `prefers-color-scheme` and offer a toggle.
 - Performance budgets on content pages (mobile Lighthouse): Performance ≥ 95,
   Accessibility 100, Best Practices ≥ 95, SEO 100; ≤ 50 KB gzipped JS; LCP < 2.0 s; CLS < 0.05.
@@ -221,13 +299,22 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   `/demos/fengshui/`; and this site's /demos/locivision/ only redirects to the first (the static
   build of D92 is retired; `tests/unit/locivision-demo.test.ts` pins the redirect).
   The repository holds no copy of the app, and its private source is still never linked or
-  named. The home page carries all eleven sketch scenes and may go over the LCP budget (D76:
-  Jimmy accepted a slower home page).
+  named.
+  Work that is not yet published stays off the site and out of the current files until its
+  preprint or paper is out (D114): no protocol, no unpublished numbers, no venue of a planned
+  submission, and no reason for holding it back, in any file, commit message or pull request.
+  The CS-UDT demo (`public/demos/csudt/`, D113) loads MapLibre GL JS and qrcode.js from its own
+  `vendor/` folder; only the map's tiles come from tile.openstreetmap.org. Its two pages share the
+  visitor's reports in one browser through localStorage (`csudt`), with no server: the dashboard
+  counts them and writes back confirmations and points (`tests/e2e/csudt.spec.ts`). /scenes/
+  carries all eleven sketch scenes and may go over the LCP budget (D76: Jimmy accepted a slower page for them); the home page carries
+  them too, switching in place (D111).
 - Backgrounds (D80, D84): Plain, Sea life and Memory pieces. The head script (BaseHead) picks one
   before first paint: the visitor's stored choice, else one at random for the visit; Plain under
   forced colors, Save-Data, print and blocked storage, and nothing of it without JavaScript. The
-  control is the band under the header's rule (`AmbienceBand.astro`; its script runs at the end
-  of the body, from BaseLayout), 2rem over 0.5rem of main's own padding: with scripts every page
+  choice is in the header's Settings (D111); the band under the header's rule
+  (`AmbienceBand.astro`, with "Show a finding"; its script runs at the end of the body, from
+  BaseLayout) is 2rem over 0.5rem of main's own padding: with scripts every page
   sits 0.5rem lower than without, the same on every background and set before first paint, so no
   page moves once drawn. Art goes only where the art module (`src/scripts/ambience/art.ts`)
   measures free margin around the boxes marked `data-amb-content`, never by window width alone,
@@ -254,7 +341,15 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
 - Prefer a figure or a table to a paragraph of numbers (D59). Figures are build-time HTML/CSS
   components in `src/components/figures/` (no JavaScript); research pages are MDX so figures
   sit in the text. Figure numbers live in `src/data/figures.ts`, and tests check that every
-  number a figure, theme page or word-cloud blurb shows is in `content/facts.md`.
+  number a figure, theme page or keyword blurb shows is in `content/facts.md`.
+- Study at a glance (D112): each empirical study's section, or its build page, opens with a card
+  (`StudyCard.astro`, `src/data/study-cards.ts`): Question · Design · Measured · Found · Caveat ·
+  Links (Paper · Figure data · Related project), then a closed "Figure data" table with every
+  number it draws. Found is small multiples, each panel on its own scale from zero ("Each panel
+  has its own scale, starting at zero."), values printed beside the bars; grounded and inferred
+  parts keep D30's marks and the facts.md §5.2 caveat; a link with nothing behind it is muted
+  and says "none yet". A new empirical study gets a card; `tests/unit/study-cards.test.ts` pins
+  its numbers and sentences to facts.md.
 
 ## Images and media (D31)
 
@@ -321,9 +416,11 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   Worker, set by Jimmy himself in the Cloudflare dashboard. Never ask for it, and never place a
   real key in `.dev.vars`, the repository, logs, or chat. Worker development in sessions uses STUB
   mode.
-- Static modes, always available: **/ask** = the reviewed Q&A library plus in-browser fuzzy search
-  (MiniSearch) and "not covered on this site → email"; **/life** = sample people plus "use your own
-  AI" (the visitor runs a prompt in their own assistant and pastes JSON back; everything is
+- Static modes, always available: **/ask** (live since D113) = the `ready` answers of
+  `content/qa-library.yaml` (drafted from facts.md; Jimmy's read is pending, so never call them
+  reviewed) plus in-browser search (MiniSearch: the stored question first, then the titles of the
+  site's pages, then "not covered on this site → email"); nothing typed is sent or stored;
+  **/life** = sample people plus "use your own AI" (the visitor runs a prompt in their own assistant and pastes JSON back; everything is
   computed in the browser).
 - Live modes (S8) appear only when `PUBLIC_API_URL` is set and the Worker answers. On any failure
   (no URL, CORS, Turnstile, rate limit, exhausted credits, 4xx/5xx, timeout), fall back to the
@@ -345,7 +442,7 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
 - Loading and status text says what the system is doing ("Searching this site's pages…"), never
   more (D32).
 - /life prompts adapt `source/study2-extraction-prompt.md` and `source/coding-scheme-definitions.md`
-  (credit: adapted from Rao, 2026, Appendices A and C). Spec: `content/life-portal.md`.
+  (credit: adapted from Rao et al., IEEE ICALT 2026). Spec: `content/life-portal.md`.
 
 ## Camera and visitor data
 

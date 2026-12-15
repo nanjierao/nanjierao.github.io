@@ -1,0 +1,60 @@
+---
+// The trail at the top of a long page (D111): Home, its section, the page itself. A list in a
+// labelled navigation landmark, the page marked with aria-current; the separators are drawn by
+// CSS and hidden from screen readers.
+import type { PageLink } from '../../lib/page.ts';
+
+interface Props {
+  /** The pages above this one, from Home down. */
+  trail: readonly PageLink[];
+  /** This page's own name. */
+  current: string;
+}
+
+const { trail, current } = Astro.props;
+---
+
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol>
+    {trail.map((item) => (
+      <li>
+        <a href={item.href}>{item.label}</a>
+      </li>
+    ))}
+    <li>
+      <span aria-current="page">{current}</span>
+    </li>
+  </ol>
+</nav>
+
+<style>
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0 0 var(--space-3);
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .crumbs li {
+    margin: 0;
+  }
+
+  .crumbs li + li::before {
+    content: '›' / '';
+    padding-inline: var(--space-2);
+  }
+
+  /* Each step is a 24 px target at least (WCAG 2.2, 2.5.8). */
+  .crumbs a {
+    display: inline-block;
+    padding-block: 0.15rem;
+  }
+
+  .crumbs [aria-current] {
+    color: var(--color-text);
+  }
+</style>

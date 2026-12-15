@@ -67,6 +67,16 @@ describe('SEO', () => {
     expect(ELSEWHERE.map((link) => link.id)).toEqual(['scholar', 'github', 'youtube', 'zhihu']);
     // D70: the one public email address.
     expect(person.email).toBe('mailto:raon@ufl.edu');
+    // facts.md §2 (Jimmy, Dec 15, 2026): the Ph.D. is conferred; the name itself carries no "Dr.".
+    expect(person.honorificSuffix).toBe('Ph.D.');
+    expect(person).not.toHaveProperty('honorificPrefix');
+    const uf = {
+      '@type': 'CollegeOrUniversity',
+      name: 'University of Florida',
+      url: 'https://www.ufl.edu/',
+    };
+    expect(person.alumniOf).toEqual(uf);
+    expect(person.affiliation).toEqual(uf);
   });
 
   it('cannot close its script element', () => {

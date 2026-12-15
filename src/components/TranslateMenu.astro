@@ -209,19 +209,6 @@ const page = new URL(Astro.url.pathname, Astro.site).href;
     padding-block: var(--space-1);
   }
 
-  /* Between 61rem and 69rem the name, the tabs and both buttons share one row only with the
-     buttons' words hidden (Header.astro); below 40rem, the first row has room only for icons. */
-  @media (min-width: 61.001rem) and (max-width: 69rem), (max-width: 40rem) {
-    .translate__label {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-    }
-  }
-
   @media print {
     .translate {
       display: none;

@@ -2,37 +2,39 @@
 title: Where should an AI tutor’s knowledge of a student’s interests come from?
 context: personal
 order: 1
-summary: 'My dissertation’s two evaluations of AI in learning: what an LLM tutor finds out by asking students, and how accurately an LLM reads their interests from browsing history and social media posts.'
+summary: 'My dissertation’s two evaluations of AI in learning: should an AI tutor ask students what they care about, or read their browsing history and social posts?'
 # The page's own text says it (D74), so the summary is not repeated on top.
 lede: false
+marks: true
 facts: ['5.1', '4']
 publications: [icalt-2026-interest-extraction]
 builds: [interest-extraction-pipeline]
 # TODO(jimmy): GitHub URL for the extraction prompts, and the UF Digital Collections link once
-# the dissertation is released (facts.md §5.1). The two-study synthesis (target ACM CHI) is listed
+# the dissertation is released (facts.md §5.1). The two-study synthesis (in preparation) is listed
 # only if you approve working papers (D28).
 ---
 
 import Figure from '../../components/figures/Figure.astro';
 import Flow from '../../components/figures/Flow.astro';
-import PairedBars from '../../components/figures/PairedBars.astro';
-import SplitBar from '../../components/figures/SplitBar.astro';
 import Stats from '../../components/figures/Stats.astro';
-import {
-  STUDY1_KNOWLEDGE,
-  STUDY1_STATS,
-  STUDY2_SOURCES,
-  STUDY2_STATS,
-} from '../../data/figures.ts';
+import StudyCard from '../../components/figures/StudyCard.astro';
+import { STUDY2_STATS } from '../../data/figures.ts';
+import { STUDY_CARDS } from '../../data/study-cards.ts';
 
-Interest-based learning connects instruction to topics each student cares about. Large language
-model (LLM) tutors could scale it if they identified students’ interests automatically and
-effectively. My dissertation asks, as its abstract puts it: “From what should student interests
-be identified?”
+If an AI tutor wants to explain hash tables through something you genuinely care about, it first
+has to find out what that is. It could ask you. Or it could peek at your browser tabs and your
+social posts. Teaching through what a student cares about is called interest-based learning, and
+large language model (LLM) tutors could scale it if they could find each student’s interests on
+their own.
 
 My dissertation is two evaluations of AI in learning. Study 1 asks what an LLM tutor finds out by
-asking students about their interests. Study 2 asks how accurately an LLM reads those interests
-from students’ browsing history and social media posts.
+asking students about their interests. Study 2, my IEEE ICALT 2026 paper, asks how accurately an
+LLM reads those interests from the browsing history and social media posts of 32 students.
+
+The short answer from Study 2: browsing history names the right interest more often (students
+confirmed about 70% of the interests it surfaced), while posts say more about each one. And nearly
+half of what the AI’s explanations said about a student was inferred: the student’s own material
+didn’t show it, which doesn’t make it false.
 
 ## A tutor teaches from what reaches it
 
@@ -78,37 +80,14 @@ tutor. So I compared where that information comes from and measured what each so
 
 ## Study 1: asking
 
-Existing transcripts of college students tutored by an interest-based LLM tutor (Dr. Abhishek
-Kulkarni’s dataset). Every participant named an interest.
+<StudyCard card={STUDY_CARDS.study1} />
 
-<Stats stats={STUDY1_STATS} />
-
-How much of what students said was knowledge of the interest’s domain, before and after the tutor
-used the interest in teaching:
-
-<Figure title="Share of units that were knowledge of the interest’s domain">
-  <SplitBar rows={STUDY1_KNOWLEDGE} />
-</Figure>
-
-- More disclosure went with higher perceived usefulness of the interest-based session (r = .34;
-  0.11 points per unit on a seven-point scale, adjusted), but not significantly with motivation,
-  relatedness, or quiz scores. Evidence of a later, individual phase also correlated with
-  perceived usefulness.
-- Two coders double-coded 25 transcripts and agreed on 90.7% of 700 code-by-transcript
-  decisions; code-level Cohen’s κ was .51, and 65 case-level disagreements were resolved under
-  written rules.
+Study 1 compares what students share in live tutoring conversations with what an AI gleans from
+their digital footprints.
 
 ## Study 2: reading records (IEEE ICALT 2026)
 
-A within-subjects study. An LLM extracted interests, with explanations, from each student’s
-samples of browsing history and social-media posts, and students confirmed or rejected each one.
-
-<Figure
-  title="Browsing history vs. social-media posts"
-  note="Each panel has its own scale, starting at zero."
->
-  <PairedBars series={STUDY2_SOURCES.series} metrics={STUDY2_SOURCES.metrics} />
-</Figure>
+<StudyCard card={STUDY_CARDS.study2} />
 
 <Stats stats={STUDY2_STATS} />
 
@@ -121,20 +100,16 @@ sensitive-content filtering, and non-retention. The study was supported by NSF C
 
 <div class="table-wrap">
 
-| Source             | Suits                                       | Evidence                                                                                                             |
-| ------------------ | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Browsing history   | finding the right interest                  | 69.8% of its interests confirmed, vs. 56.3% for posts                                                                |
-| Social-media posts | learning about the interest                 | 2.14 vs. 1.58 grounded units per confirmed interest                                                                  |
-| Both together      | covering more interests                     | added confirmed interests missing from the self-report form: 38.2% of each student’s validated interests, on average |
-| Asking             | the interest in the student’s own words     | every participant named one                                                                                          |
-| Teaching           | drawing out what the student knows about it | 88% of the units added later were domain knowledge                                                                   |
+| Source             | Suits                       | Evidence                                                                                                             |
+| ------------------ | --------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Browsing history   | finding the right interest  | 69.8% of its interests confirmed, vs. 56.3% for posts                                                                |
+| Social-media posts | learning about the interest | 2.14 vs. 1.58 grounded units per confirmed interest                                                                  |
+| Both together      | covering more interests     | added confirmed interests missing from the self-report form: 38.2% of each student’s validated interests, on average |
 
 </div>
 
 > “Browsing history suits finding the right interest, posts suit learning about it, and both suit
-> covering more interests.” “Asking gives the interest in the student’s own words, teaching draws
-> out what the student knows about it, and data sources, used with consent, add interests the
-> student did not name.”
+> covering more interests.”
 
 The appendices publish the materials for reuse: the coding scheme with worked examples and
 rules, the survey instrument, and the extraction prompts with synthetic examples.

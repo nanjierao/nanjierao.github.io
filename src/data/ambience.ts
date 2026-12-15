@@ -7,13 +7,13 @@
 // (figures.ts), the sketch scenes (sketch-scenes.ts) and the Experiments page (experiments.ts).
 // The few sentences and notes written here put those modules' numbers into words, or use a
 // number that tests/unit/ambience.test.ts finds in facts.md; that test also holds what each of
-// them says, and in which order, to facts.md's own sentence. Thread names are terms of the word
-// cloud (content/wordcloud.yaml), with its blurbs where they fit. Left out on purpose: the
+// them says, and in which order, to facts.md's own sentence. Thread names are terms of the keyword
+// index (content/wordcloud.yaml; the word cloud's until D111), with its blurbs where they fit. Left out on purpose: the
 // IEEE VR 2020 study, whose quiz result waits on Jimmy (experiments.ts), and the class study
 // (facts.md §5.9, CLAUDE.md rule 12). No participant quotation: the one quotation is the
 // dissertation's own takeaway, which facts.md §5.1 allows.
-import { CO_AUTHORED, FIRST_AUTHOR, NOTES as EXPERIMENT_NOTES } from './experiments.ts';
-import { GROUNDING, STUDY1_KNOWLEDGE, STUDY1_STATS, STUDY2_STATS } from './figures.ts';
+import { CO_AUTHORED, FIRST_AUTHOR } from './experiments.ts';
+import { GROUNDING, STUDY2_STATS } from './figures.ts';
 import { GROUNDING_NOTE, LEARNER_STUDIES, SOURCES_FIGURE } from './learners-teachers.ts';
 import { SCENES, SUMMARY_LABELS, type Result, type SceneId } from './sketch-scenes.ts';
 
@@ -63,9 +63,9 @@ export const WORKS = [
 export type WorkId = (typeof WORKS)[number]['id'];
 
 export interface Thread {
-  /** A term of the word cloud. */
+  /** A term of the keyword index (once the word cloud). */
   term: string;
-  /** Written here where the word cloud's blurb speaks of one paper only; otherwise its blurb. */
+  /** Written here where the keyword's blurb speaks of one paper only; otherwise its blurb. */
   line?: string;
 }
 
@@ -73,11 +73,9 @@ export interface Thread {
 export const THREADS: Thread[] = [
   { term: 'asking vs. reading records' },
   { term: 'grounded vs. inferred' },
-  { term: 'LLM tutors' },
-  { term: 'interest phases' },
   {
     term: 'social media posts',
-    // The word cloud's blurb compares posts with browsing history in IEEE ICALT 2026 only. For
+    // The keyword's blurb compares posts with browsing history in IEEE ICALT 2026 only. For
     // the flood twin the line says only that posts are one of its three channels (D86): the live
     // demo parsed them with Claude, the copy on this site with keyword rules (facts.md §5.3, D87).
     line: 'An LLM reads posts for a student’s interests; in a flood twin, posts are one of three channels.',
@@ -147,9 +145,7 @@ function leadResult(id: SceneId, index: number): Pick<Finding, 'big' | 'lead' | 
 const icalt2026 = study('icalt-2026');
 const icids2026 = study('icids-2026');
 const dissertation = study('dissertation');
-const [askedTotal, askedUnits, nameOnly, individualPhase] = STUDY1_STATS;
-const [replyKnowledge, laterKnowledge] = STUDY1_KNOWLEDGE;
-const [extractorUnits, tutorUnits] = GROUNDING;
+const [extractorUnits] = GROUNDING;
 const addedBySources = STUDY2_STATS[2]!;
 const city = scene('city');
 
@@ -159,21 +155,8 @@ const caveat = GROUNDING_NOTE[1]!;
  * on the card.
  */
 const extractorCheck = swap(GROUNDING_NOTE[0]!, 'I also checked', 'I checked');
-const inferred = (row: typeof tutorUnits) =>
+const inferred = (row: typeof extractorUnits) =>
   row!.segments.find((part) => part.kind === 'inferred')!;
-const grounded = (row: typeof tutorUnits) =>
-  row!.segments.find((part) => part.kind === 'grounded')!;
-const domain = (row: typeof replyKnowledge) => row!.segments.find((part) => part.kind === 'focus')!;
-
-/**
- * The dissertation's Study 1 reports an association (experiments.ts, the note on claims), named
- * as the other findings name it: the asking study (learners-teachers.ts).
- */
-const ASSOCIATION = swap(
-  sentences(EXPERIMENT_NOTES[0]!.text[0]!).find((text) => text.includes('association'))!,
-  'My dissertation’s Study 1',
-  'The asking study',
-);
 
 /**
  * The flood replay's data are simulated: the first sentence of the city scene's own note, as a
@@ -192,9 +175,6 @@ const SIMULATED_DATA = swap(
   'the replay is modeled on a past hurricane, and the reports',
   'the reports',
 );
-
-/** "units from 14 participants" → "from 14 participants". */
-const laterWho = swap(laterKnowledge!.total.unit, 'units ', '');
 
 export const FINDINGS: Finding[] = [
   {
@@ -249,7 +229,7 @@ export const FINDINGS: Finding[] = [
     // sentence /research/interest-identification/ shows under that study; "self-report missed"
     // is framing facts.md retires.
     work: 'icalt-2026-interest-extraction',
-    threads: ['interest phases'],
+    threads: ['asking vs. reading records'],
     short: 'Situational interests the sources added',
     big: '54%',
     lead: true,
@@ -257,50 +237,8 @@ export const FINDINGS: Finding[] = [
     note: sentences(SOURCES_FIGURE.note)[0],
   },
   {
-    work: DISSERTATION,
-    threads: ['asking vs. reading records'],
-    short: 'Asking, teaching, records',
-    text: dissertation.found,
-  },
-  {
-    work: DISSERTATION,
-    threads: ['asking vs. reading records', 'LLM tutors'],
-    short: 'What students said when asked',
-    big: askedUnits!.value,
-    lead: true,
-    text: `${askedUnits!.value} ${askedUnits!.label}; ${nameOnly!.value} ${nameOnly!.label}.`,
-    note: sentence(`${askedTotal!.value} ${askedTotal!.label}`),
-  },
-  {
-    work: DISSERTATION,
-    threads: ['LLM tutors'],
-    short: 'Domain knowledge, added later',
-    big: share(domain(laterKnowledge).share),
-    text: `Knowledge of the interest’s domain was ${share(domain(replyKnowledge).share)} of the units in the reply to the tutor’s opening question, but ${share(domain(laterKnowledge).share)} of the units ${laterKnowledge!.label.toLowerCase()}.`,
-    // In the order of the sentence, as facts.md §5.1 gives them: "(9 of 86)", then "(29 of 33,
-    // from 14 participants)".
-    note: `Counts: ${domain(replyKnowledge).display} of ${replyKnowledge!.total.display} ${replyKnowledge!.total.unit} in the reply; ${domain(laterKnowledge).display} of ${laterKnowledge!.total.display} added later, ${laterWho}.`,
-  },
-  {
-    work: DISSERTATION,
-    threads: ['LLM tutors', 'asking vs. reading records'],
-    short: 'Disclosure and usefulness',
-    big: 'r = .34',
-    // facts.md §5.1, as /research/interest-identification/ gives it.
-    text: 'More disclosure went with higher perceived usefulness of the interest-based session (r = .34), but not significantly with motivation, relatedness or quiz scores.',
-    note: ASSOCIATION,
-  },
-  {
-    work: DISSERTATION,
-    threads: ['interest phases', 'LLM tutors'],
-    short: 'Interests in a later phase',
-    big: individualPhase!.value,
-    lead: true,
-    text: sentence(`${individualPhase!.value} ${individualPhase!.label}`),
-    note: sentence(`${askedTotal!.value} ${askedTotal!.label}`),
-  },
-  {
-    work: DISSERTATION,
+    // facts.md §5.2 gives the 44.7% to Study 2's extractor, the records study (IEEE ICALT 2026).
+    work: 'icalt-2026-interest-extraction',
     threads: ['grounded vs. inferred'],
     short: 'Inferred units in the explanations',
     big: share(inferred(extractorUnits).share),
@@ -309,11 +247,10 @@ export const FINDINGS: Finding[] = [
   },
   {
     work: DISSERTATION,
-    threads: ['grounded vs. inferred', 'LLM tutors'],
-    short: 'What the tutor inferred',
-    big: share(inferred(tutorUnits).share),
-    text: `Of the ${tutorUnits!.total.display} units the asking study’s tutor stated about students’ interests, ${inferred(tutorUnits).display} ${inferred(tutorUnits).share} were inferred and ${grounded(tutorUnits).display} ${grounded(tutorUnits).share} grounded in something the student had said.`,
-    note: caveat,
+    threads: ['asking vs. reading records'],
+    short: 'Which source suits what',
+    // The takeaway alone: the card's second sentence says where the asking study's results are.
+    text: sentences(dissertation.found)[0]!,
   },
   {
     work: 'icids-2026-hands-as-narrators',
@@ -400,7 +337,7 @@ export interface AmbiencePayload {
 }
 
 /**
- * The payload, from the publications the site lists, the word cloud's words and the research
+ * The payload, from the publications the site lists, the keyword index's words and the research
  * pages. A finding whose work the site does not list (a VERIFY entry, for one) is left out.
  */
 export function ambiencePayload(
@@ -452,7 +389,7 @@ export function ambiencePayload(
   }
   const threads = THREADS.map((thread) => {
     const word = words.find((item) => item.text === thread.term);
-    if (!word) throw new Error(`"${thread.term}" is not a word of the word cloud`);
+    if (!word) throw new Error(`"${thread.term}" is not a word of the keyword index`);
     const line = thread.line ?? word.blurb;
     if (!line) throw new Error(`"${thread.term}" needs a line: its word has no blurb`);
     return { term: thread.term, line, href: word.link };

@@ -11,6 +11,8 @@ datasheet:
 tags: [robotics, Kinect]
 areas: [sensing, spatial]
 themes: []
+# TODO(jimmy): passport (D111): question for robot-imitation-thesis, my role and status.
+# facts.md has nothing to quote for them, so the passport leaves them out.
 facts: ['7', '4']
 # TODO(jimmy): media (facts.md §7).
 ---

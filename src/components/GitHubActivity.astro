@@ -11,9 +11,12 @@ interface Props {
   activity: ActivityItem[];
   /** Repositories that passed the build's filter; null when the build had no GitHub data. */
   allowedRepos: string[] | null;
+  /** How many items to show, here and after the browser's refresh (D109: three on the home page). */
+  limit?: number;
 }
 
-const { activity, allowedRepos } = Astro.props;
+const { activity: all, allowedRepos, limit = 5 } = Astro.props;
+const activity = all.slice(0, limit);
 const profile = `https://github.com/${GITHUB_USER}`;
 ---
 
@@ -21,6 +24,7 @@ const profile = `https://github.com/${GITHUB_USER}`;
   class="gh-activity"
   data-github-activity
   data-allowed-repos={allowedRepos ? JSON.stringify(allowedRepos) : undefined}
+  data-limit={limit}
 >
   <ul class="gh-activity__list plain-list" data-list hidden={activity.length === 0}>
     {activity.map((item) => (
@@ -103,7 +107,8 @@ const profile = `https://github.com/${GITHUB_USER}`;
     list.hidden = items.length === 0;
   }
 
-  const LIMIT = 5;
+  /** The component's `limit`, as the page set it. */
+  const limitOf = (root: HTMLElement): number => Number(root.dataset.limit) || 5;
 
   /** Repositories the build approved, or null when it had no GitHub data to approve them from. */
   function allowedRepos(root: HTMLElement): Set<string> | null {
@@ -116,8 +121,8 @@ const profile = `https://github.com/${GITHUB_USER}`;
     }
   }
 
-  function approved(allowed: Set<string>, items: ActivityItem[]): ActivityItem[] {
-    return items.filter((item) => allowed.has(item.repo.toLowerCase())).slice(0, LIMIT);
+  function approved(allowed: Set<string>, items: ActivityItem[], limit: number): ActivityItem[] {
+    return items.filter((item) => allowed.has(item.repo.toLowerCase())).slice(0, limit);
   }
 
   async function refresh(): Promise<void> {
@@ -130,7 +135,7 @@ const profile = `https://github.com/${GITHUB_USER}`;
     if (!allowed) return;
     const cached = readCache();
     if (cached) {
-      const items = approved(allowed, cached);
+      const items = approved(allowed, cached, limitOf(root));
       if (items.length > 0) render(list, items);
       return;
     }
@@ -142,7 +147,7 @@ const profile = `https://github.com/${GITHUB_USER}`;
       if (!response.ok) return;
       const all = summarizeEvents(await response.json(), 50);
       writeCache(all);
-      const items = approved(allowed, all);
+      const items = approved(allowed, all, limitOf(root));
       if (items.length > 0) render(list, items);
     } catch {
       // Offline, rate-limited or blocked: keep the build-time list quietly.

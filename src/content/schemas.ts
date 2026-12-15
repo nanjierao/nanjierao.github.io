@@ -56,8 +56,10 @@ export const themeSchema = z
     /** Publication ids (see publications.yaml) to list at the end of the page. */
     publications: z.array(z.string()).default([]),
     builds: z.array(z.string()).default([]),
-    /** After the text, a list of this work's sketch scenes, which are on the home page (D73, D76). */
+    /** After the text, a list of this work's sketch scenes, which are on /scenes/ (D73, D109). */
     scenes: z.enum(['teachers']).optional(),
+    /** The page marks claims grounded or inferred (D30), so the key sits on top of it (D109). */
+    marks: z.boolean().default(false),
   })
   .refine((theme) => Boolean(theme.context) !== (theme.status === 'ongoing'), {
     error: 'A research page has one of the three contexts, or is ongoing: not both, not neither',
@@ -147,6 +149,16 @@ export const buildSchema = <T extends z.ZodType>(image: ImageValidator<T>) =>
     images: z.array(z.object({ src: image(), alt: z.string().min(10) })).default([]),
     /** D29: optional "Hardest bug & fix", only from facts.md §7. */
     hardestBug: z.string().optional(),
+    /**
+     * Content rule 7 (Dec 15, 2026): the page's opening, under its subtitle and before its demo:
+     * a few short paragraphs, each with a run-in label (what it feels like to use, how it works,
+     * what stays in your browser), told in plain words from what the page's datasheet already says.
+     */
+    story: z
+      .array(z.strictObject({ label: z.string().min(1), text: z.string().min(1) }))
+      .min(2)
+      .max(4)
+      .optional(),
     links: z.array(z.object({ label: z.string(), href: z.string() })).default([]),
     /**
      * D93, D101: the build's demo, run elsewhere, as the page's primary button, with what it does.
@@ -154,9 +166,15 @@ export const buildSchema = <T extends z.ZodType>(image: ImageValidator<T>) =>
      */
     live: z
       .object({
-        href: z.string().regex(/^https:\/\/[a-z0-9.-]+(?:\/\S*)?$/),
+        // A demo run elsewhere (https), or one this site serves under /demos/ (CS-UDT).
+        href: z.string().regex(/^(?:https:\/\/[a-z0-9.-]+(?:\/\S*)?|\/demos\/[a-z0-9-]+\/)$/),
         label: z.string().min(1).optional(),
         note: z.string().min(1),
+        /**
+         * Dec 11, 2026 (Jimmy: "把第一次交互提前 - 这个也需要更多的引导"): a newcomer's first steps
+         * in the demo, in plain words, shown as a numbered list under the button.
+         */
+        start: z.array(z.string().min(1)).min(2).max(4).optional(),
       })
       .optional(),
     /**
@@ -171,6 +189,41 @@ export const buildSchema = <T extends z.ZodType>(image: ImageValidator<T>) =>
       })
       .optional(),
     themes: z.array(z.string()).default([]),
+    /** Shown at the top of /builds with its demo button. At most one build is featured. */
+    featured: z.boolean().default(false),
+    /*
+     * The project passport (D111, src/lib/passport.ts), the card at the top of the build page.
+     * Its Role and Status are the datasheet's rows of those names, shown there and not repeated
+     * in the datasheet; its years are `when`. Every field below is left out where facts.md has
+     * nothing for it (a TODO(jimmy) comment in the file says what is missing).
+     */
+    /** What the build was for, as a question in facts.md's words (§7, or its research section). */
+    question: z
+      .string()
+      .min(1)
+      .refine((text) => text.endsWith('?'), { error: 'The passport’s question ends with “?”' })
+      .optional(),
+    /** The peer-reviewed papers facts.md ties the build to, by their id in publications.yaml. */
+    papers: z.array(z.string().regex(/^[a-z0-9-]+$/)).default([]),
+    /**
+     * Daily notes (by date) and blog posts (by folder name) about this build, and only those
+     * whose subject is the build.
+     */
+    notes: z
+      .array(
+        z.string().regex(/^\d{4}-\d{2}-\d{2}(?:-[a-z0-9]+(?:-[a-z0-9]+)*)?$/, {
+          error: 'A note’s date (YYYY-MM-DD) or a blog post’s folder name',
+        }),
+      )
+      .default([]),
+    /** D104: the build this one was split from, by its id (the spatial reading: LociVision). */
+    partOf: z
+      .string()
+      .regex(/^[a-z0-9-]+$/)
+      .optional(),
+    /** D111: when the page's own words were last revised (YYYY-MM-DD), shown as "Updated
+     *  December 2026". Set by hand with a revision of substance, never for a formatting pass. */
+    updated: isoDay.optional(),
     facts: factsRefs,
     /** Hidden until the missing facts arrive (TODO(jimmy) in the file). */
     draft: z.boolean().default(false),
@@ -364,7 +417,8 @@ export const blogSchema = z
     error: 'Only a post written for this site is the full version of a daily note',
   });
 
-/** Homepage word-cloud groups, named after the planned portals (SITE_PLAN §4). */
+/** Keyword-index groups (once the homepage word cloud's), named after the planned portals
+ *  (SITE_PLAN §4). */
 export const WORD_GROUPS = ['ask', 'hands', 'life'] as const;
 export const WORD_GROUP_LABELS: Record<(typeof WORD_GROUPS)[number], string> = {
   ask: 'Research',
@@ -372,13 +426,21 @@ export const WORD_GROUP_LABELS: Record<(typeof WORD_GROUPS)[number], string> = {
   life: 'Teaching and life',
 };
 
-/** Homepage word cloud (content/wordcloud.yaml). */
+/** The keyword index on the research overview (content/wordcloud.yaml; D111). */
 export const wordSchema = z.object({
   text: z.string().min(1).max(40),
   weight: z.number().int().min(1).max(5),
   portal: z.enum(WORD_GROUPS),
   /** A page on this site. */
   link: z.string().regex(/^\/(?:[a-z0-9-]+\/)*$/, { error: 'Use a site path like /research/' }),
+  /** The research map's cell the word belongs to (src/data/research-map.ts), as
+   *  <column>-<row>; the keyword then links to that cell. */
+  cell: z
+    .string()
+    .regex(/^(?:ask|records|body|places)-(?:rely|accuracy|privacy|teachers)$/, {
+      error: 'Use a research-map cell like records-accuracy',
+    })
+    .optional(),
   /** At most 15 words; true per facts.md. */
   blurb: z
     .string()

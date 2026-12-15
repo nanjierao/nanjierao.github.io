@@ -1,15 +1,16 @@
-// Copy for the home page's section on the studies its sketch scenes come from (D66, D68, D79);
+// Copy for the section on the studies the sketch scenes come from (D66, D68, D79), on the
+// research overview since D109;
 // the scenes' own words are in sketch-scenes.ts. Every statement comes from
 // content/facts.md (§5.1, §5.2, §5.4, §5.5, §5.7, §6); tests/unit/learners-teachers.test.ts
 // checks its numbers against that file. Plain data only, so the test can read every sentence
 // and number the page shows. Part headings and the fixed labels are in the template.
 
-/** The heading over the sketch scenes, which come right after the intro strip (D79). It was
+/** The heading over the sketch scenes: the home page's one scene and /scenes/ (D79, D109). It was
  *  "Modeling Learners and Teachers" until the scenes arrived: they also show a puppet and a
  *  city, which that title did not cover (D68). */
 export const TITLE = 'How AI learns about people and places';
 
-/** The heading of the learner and teacher studies, which follow the word cloud (D79): the
+/** The heading of the learner and teacher studies, after Experiments on /research/ (D79, D109, D111): the
  *  section's title from Jimmy's outline (D66), which it kept until the scenes, with a puppet and
  *  a city, joined it (D68). Not every scene comes from these studies, nor every study a scene. */
 export const STUDIES_TITLE = 'Modeling learners and teachers';
@@ -64,8 +65,7 @@ export const STEPS: Step[] = [
       },
       {
         term: 'Check the coding',
-        detail:
-          'in the asking study, two coders agreed on 90.7% of decisions on 25 double-coded transcripts (Cohen’s κ = .51)',
+        detail: 'in the asking study, two coders double-coded 25 of the transcripts',
       },
     ],
   },
@@ -106,9 +106,9 @@ export const LEARNER_STUDIES: Study[] = [
     where: 'Dissertation, 2026',
     observed:
       'Study 1, the asking study, asks what an LLM tutor finds out by asking students about their interests, in existing transcripts of students tutored by an interest-based LLM tutor (Dr. Abhishek Kulkarni’s dataset). Study 2, the records study, asks how accurately an LLM reads those interests from students’ browsing history and social media posts.',
-    who: 'College students: 35 in the asking study; 77 initial participants in the records study, 32 after data-quality screening.',
+    who: 'College students: 35 in the asking study and 32 in the records study.',
     found:
-      'In the dissertation’s words: “Asking gives the interest in the student’s own words, teaching draws out what the student knows about it, and data sources, used with consent, add interests the student did not name.”',
+      'In the dissertation’s words: “Browsing history suits finding the right interest, posts suit learning about it, and both suit covering more interests.” The asking study’s results come with the tutoring-dialogue paper, in preparation.',
     links: [{ href: '/research/interest-identification/', label: 'The dissertation in detail' }],
   },
   {
@@ -184,7 +184,7 @@ export const SOURCES_FIGURE = {
 
 /** The check behind "what those observations are worth" (facts.md §5.2, with its caveat). */
 export const GROUNDING_NOTE = [
-  'In the records study I also checked every unit of information the LLM stated about a student. Of 1,130 units in its explanations, 505 (44.7%) were inferred: the student’s own material did not show them.',
+  'In the records study (IEEE ICALT 2026) I also checked every unit of information the LLM stated about a student. Nearly half of the units in its explanations (44.7%) were inferred: the student’s own material did not show them.',
   'Inferred does not mean false, and an inferred claim may still be true. The check compares claims with what the student provided; it does not test truth.',
 ];
 
@@ -229,7 +229,7 @@ export const TEACHER_PUBLICATIONS = [
 
 /** Topics in the order of the citations below them. */
 export const BREADTH_INTRO =
-  'Four more papers, three as a co-author and one as first author: avatars in children’s creative storytelling, explanations in recommender systems, movie recommendation from personal social media, and emotional priming in storytelling (first author).';
+  'Four more papers, all but the last as a co-author: avatars in children’s creative storytelling, explanations in recommender systems, movie recommendation from personal social media, and emotional priming in storytelling (first author).';
 
 /** Section 3, in the order Jimmy gave (facts.md §5.4, §5.6, §6). */
 export const BREADTH_PUBLICATIONS = [

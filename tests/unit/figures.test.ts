@@ -1,5 +1,6 @@
-// Figures and the homepage word cloud: every number they show must be in content/facts.md, the
-// parts of each bar must add up, and every word must link to a page that exists today.
+// Figures and the keyword index (once the homepage word cloud): every number they show must be in
+// content/facts.md, the parts of each bar must add up, and every word must link to a page that
+// exists today, and to a cell of the research map where it names one (D111).
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -10,8 +11,6 @@ import { CARE_SKETCHES } from '../../src/data/care-sketches.ts';
 import {
   GROUNDING,
   PUB_TIMELINE_MARK,
-  STUDY1_KNOWLEDGE,
-  STUDY1_STATS,
   STUDY2_SOURCES,
   STUDY2_STATS,
   CSUDT_REPLAY,
@@ -19,6 +18,7 @@ import {
   type SplitRow,
 } from '../../src/data/figures.ts';
 import { TIMELINE } from '../../src/data/cv.ts';
+import { MAP_CELLS, isMapCell, nodesIn, type MapCell } from '../../src/data/research-map.ts';
 import { isListedPublication } from '../../src/lib/visibility.ts';
 
 const ROOT = join(import.meta.dirname, '..', '..');
@@ -47,10 +47,10 @@ describe('figure numbers (src/data/figures.ts)', () => {
       for (const datum of metric.values) expectInFacts(datum.display, metric.label);
       if (metric.note) expectInFacts(metric.note, metric.label);
     }
-    for (const stat of [...STUDY1_STATS, ...STUDY2_STATS]) {
+    for (const stat of STUDY2_STATS) {
       expectInFacts(`${stat.value} ${stat.label}`, stat.label);
     }
-    for (const row of [...STUDY1_KNOWLEDGE, ...GROUNDING]) {
+    for (const row of GROUNDING) {
       expectInFacts(`${row.label} ${row.total.display} ${row.total.unit}`, row.label);
       for (const segment of row.segments) {
         expectInFacts(
@@ -97,13 +97,10 @@ describe('figure numbers (src/data/figures.ts)', () => {
         );
       }
     };
-    [...STUDY1_KNOWLEDGE, ...GROUNDING].forEach(check);
+    GROUNDING.forEach(check);
   });
 
-  it('use grounded/inferred styling only on the grounding check', () => {
-    for (const row of STUDY1_KNOWLEDGE) {
-      for (const segment of row.segments) expect(['focus', 'rest']).toContain(segment.kind);
-    }
+  it('use grounded/inferred styling on the grounding check', () => {
     for (const row of GROUNDING) {
       expect(row.segments.map((segment) => segment.kind).sort()).toEqual(['grounded', 'inferred']);
     }
@@ -188,7 +185,7 @@ describe('CV timeline (src/data/cv.ts)', () => {
   });
 });
 
-describe('homepage word cloud (content/wordcloud.yaml)', () => {
+describe('keyword index, once the word cloud (content/wordcloud.yaml)', () => {
   const raw = parseYaml(readFileSync(join(ROOT, 'content', 'wordcloud.yaml'), 'utf8')) as {
     words: unknown[];
   };
@@ -202,8 +199,8 @@ describe('homepage word cloud (content/wordcloud.yaml)', () => {
       (name) =>
         !/^draft:\s*true$/m.test(readFileSync(join(ROOT, 'src/content/builds', name), 'utf8')),
     )
-    .map((name) => name.replace(/\.md$/, ''));
-  const PLACEHOLDERS = ['/hands/', '/ask/', '/life/'];
+    .map((name) => name.replace(/\.mdx?$/, ''));
+  const PLACEHOLDERS = ['/hands/', '/life/'];
 
   function pageExists(link: string): boolean {
     const research = /^\/research\/([a-z0-9-]+)\/$/.exec(link);
@@ -241,5 +238,27 @@ describe('homepage word cloud (content/wordcloud.yaml)', () => {
       );
       expectInFacts(word.blurb, word.text);
     }
+  });
+
+  it('gives a map cell only where the research map has that cell, with items in it (D111)', () => {
+    const cells = words.filter((word) => word.cell !== undefined);
+    expect(cells.length).toBeGreaterThan(0);
+    for (const word of cells) {
+      expect(isMapCell(word.cell!), `${word.text} → ${word.cell}`).toBe(true);
+      expect(MAP_CELLS, word.text).toContain(word.cell);
+      expect(nodesIn(word.cell as MapCell).length, `${word.text} → ${word.cell}`).toBeGreaterThan(
+        0,
+      );
+    }
+    // A cell that is not on the map is refused when the content is loaded.
+    expect(() =>
+      wordSchema.parse({
+        text: 'x',
+        weight: 1,
+        portal: 'ask',
+        link: '/research/',
+        cell: 'records',
+      }),
+    ).toThrow();
   });
 });

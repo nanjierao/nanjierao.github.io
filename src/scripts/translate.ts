@@ -159,6 +159,9 @@ function setUp(menu: HTMLDetailsElement) {
     link.href = linkFor(code).href;
     link.textContent = 'Open this page on Google Translate’s site';
     status.replaceChildren('Google Translate did not load here. ', link, '.');
+    // The menu sits in the header's Settings (D111): open both, so the visitor sees why.
+    const settings = menu.parentElement?.closest('details');
+    if (settings) settings.open = true;
     menu.open = true;
   };
 

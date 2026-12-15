@@ -128,7 +128,7 @@ Read CLAUDE.md, docs/DESIGN.md, docs/SITE_PLAN.md §4 and §7, content/wordcloud
 content/ideas.yaml. Build the homepage from the chosen design: intro strip, sketch scenes (D79),
 word cloud, portals
 (pointing to coming-soon pages until the portals exist), "Recent" with time-aware wording (D26),
-and the easter egg (luopan glyph → side panel with the three bilingual idea cards;
+and the easter egg (luopan glyph → side panel with the two bilingual idea cards;
 keyboard-reachable last in tab order; accessible name "Things I want to try next"; hint 未完待续 /
 to be continued). Luopan teaser: a cursor-following needle on desktop that settles with a slight
 damped spring; on phones, after a tap, DeviceOrientation points it north (iOS permission flow);

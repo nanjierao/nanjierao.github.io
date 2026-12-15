@@ -6,7 +6,7 @@ import sitemap from '@astrojs/sitemap';
 
 // Pages that are placeholders or not meant for search engines stay out of the sitemap.
 // Keep this list in sync with the `noindex` prop on those pages.
-const NOT_IN_SITEMAP = ['/hands/', '/ask/', '/life/', '/404/'];
+const NOT_IN_SITEMAP = ['/hands/', '/life/', '/404/'];
 
 export default defineConfig({
   site: 'https://nanjierao.github.io',

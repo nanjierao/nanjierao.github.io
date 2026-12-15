@@ -10,7 +10,7 @@ entry that ships goes on `/credits`.
 
 | Use | Project | License | Latest release (checked) | Notes |
 |---|---|---|---|---|
-| Home word-cloud layout | `d3-cloud` (Jason Davies) | BSD-3-Clause | 1.2.9 · 2026-03 | Proven layout; animate with Motion. Small. |
+| Home word-cloud layout | `d3-cloud` (Jason Davies) | BSD-3-Clause | 1.2.9 · 2026-03 | Proven layout; animate with Motion. Small. Shipped from 28 Oct 2026 until D111 (Dec 2026) replaced the word cloud with a keyword index. |
 | Animation | `motion` (motion.dev) | MIT | 14.6.0 · 2026-10 | Springs, layout and scroll animation; respects reduced motion. |
 | Left portal starting point | collidingScopes/threejs-handtracking-101 | MIT | GitHub (no release) | three.js + MediaPipe hand tracking in the browser. Fork/vendor with LICENSE kept. |
 | Hand tracking | `@mediapipe/tasks-vision` (HandLandmarker) | Apache-2.0 | 1.1.1 · 2026-10 | Self-host the WASM files and `hand_landmarker.task` under `public/mediapipe/`. |
@@ -21,7 +21,7 @@ entry that ships goes on `/credits`.
 | Claude API (server) | `@anthropic-ai/sdk` | Apache-2.0 | 1.3.0 · 2026-10 | Official SDK; used only in the optional Worker (S8). Check docs for citations and caching. |
 | Astro integrations | `@astrojs/react`, `@astrojs/sitemap`, `@astrojs/rss` | MIT | 7.1.1 / 3.7.4 / 4.0.19 · 2026 | No adapter: the site is static. |
 | Deploy | `withastro/action` + `actions/deploy-pages` (GitHub Actions) | MIT | versions from the Astro GitHub Pages guide | The official Astro → GitHub Pages path. |
-| In-browser search (/ask) | `minisearch` | MIT | 7.2.0 · 2025-09 | Fuzzy + prefix search over the Q&A library; small; no server. |
+| In-browser search (/ask) | `minisearch` | MIT | 7.2.0 · 2025-09 | Fuzzy + prefix search over the Q&A library; small; no server. Shipped Dec 11, 2026 (D113): see below. |
 | Worker tooling (S8, optional) | `wrangler` | MIT OR Apache-2.0 | 4.153.0 · 2026-10 | Only inside `worker/`. |
 | Image metadata check (CI, D31) | `sharp` (already pulled in by Astro's image service) or `exifr` | Apache-2.0 / MIT | check at install | Fail the build if any output image has GPS/EXIF location tags. Prefer `sharp` to avoid a new dependency. |
 
@@ -37,8 +37,16 @@ Shipped or used to build pages (also on `/credits`):
 | `@fontsource-variable/inter`, `@fontsource-variable/source-serif-4`, `@fontsource/ibm-plex-mono` | 5.3.0, 5.3.1, 5.3.0 | OFL-1.1 | Self-hosted fonts (SITE_PLAN §8 baseline). |
 | `fast-xml-parser` | 5.11.2 | MIT | Parses the YouTube RSS feed in the build script. |
 | `sharp` | 0.35.5 | Apache-2.0 | Already Astro's image service; declared so the privacy check can read image metadata (EXIF/XMP/IPTC). |
-| `d3-cloud` (+ its `d3-dispatch` 1.0.6, BSD-3-Clause) | 1.2.9 | BSD-3-Clause | Homepage word cloud (visual pass, 28 Oct 2026): about 4 KB gzipped, loaded only on `/`. Places the same links the page already has, so the cloud stays keyboard- and screen-reader-friendly. |
 | `@astrojs/mdx` | 8.1.1 | MIT | Research pages are MDX so figures can sit inside the text. Official Astro integration. |
+| `minisearch` (Luca Ongaro) | 7.2.0 (exact) | MIT | /ask's search (D113): prefix and fuzzy matching over the stored questions, keywords and answers, bundled into that page's own script (about 9 KB gzipped with the page's code); no dependencies, nothing from another host. Compared with Fuse.js 7.5.0 (Apache-2.0; fuzzy only, no index) and the platform alone (no fuzzy matching). |
+
+Vendored, unchanged, into `public/demos/csudt/vendor/` (D113, Dec 11, 2026), each with its
+license and a NOTES.md; before, the demo loaded them from unpkg.com and cdnjs.cloudflare.com:
+
+| Project | Version | License | Why |
+|---|---|---|---|
+| MapLibre GL JS (`maplibre-gl`, from the npm tarball) | 3.6.2 | BSD-3-Clause | The CS-UDT planner dashboard's map. Only its tiles still come from tile.openstreetmap.org. |
+| qrcode.js (davidshimjs/qrcodejs) | 1.0.0 | MIT | The CS-UDT citizen client's offline QR relay. |
 
 Development and CI only (never reach visitors):
 
@@ -52,7 +60,6 @@ Development and CI only (never reach visitors):
 | `@playwright/test` | 1.64.1 | Apache-2.0 | End-to-end tests (uses the session's pre-installed Chromium when present). |
 | `@axe-core/playwright` (+ `axe-core`) | 4.14.0 | **MPL-2.0** | Accessibility checks; requested by name in the S1 prompt. MPL-2.0 is OSI-approved file-level copyleft; it is a dev dependency and nothing of it is shipped or modified. |
 | `yaml` | 2.9.1 | ISC | Reads content YAML in the content tests and `content/wordcloud.yaml` at build time. |
-| `@types/d3-cloud` | 1.2.9 | MIT | Types for the word-cloud script. |
 
 Compared and not used:
 
@@ -65,7 +72,10 @@ Compared and not used:
   light and dark from the same tokens, and layouts that reflow on a phone.
 - **Word cloud.** `wordcloud` (wordcloud2.js, MIT) draws on a canvas, so its words aren't links
   a keyboard can reach; `TagCloud` (MIT) spins a 3D sphere that moves on its own. `d3-cloud`
-  only computes positions, which lets the page place its own links.
+  only computes positions, which lets the page place its own links, and it shipped until D111
+  (Dec 2026): a packed cloud gave its smaller words targets under 24 px, so the research
+  overview now lists the same words as a keyword index of plain links (no library) beside a
+  research map.
 
 - **YouTube facade.** `lite-youtube-embed` 0.3.4 (Apache-2.0) and `@justinribeiro/lite-youtube`
   1.9.0 (MIT) both load the poster from `i.ytimg.com` as soon as the page renders, and the first

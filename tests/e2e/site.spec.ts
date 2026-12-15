@@ -7,7 +7,15 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import sharp from 'sharp';
 import { parse as parseYaml } from 'yaml';
+import { comparePartialDatesDesc } from '../../src/lib/format.ts';
 import { BLOG_NOTE_DAYS } from '../../src/lib/notes.ts';
+import {
+  MAP_COLUMNS,
+  MAP_NODES,
+  MAP_ROWS,
+  cellLabel,
+  type MapCell,
+} from '../../src/data/research-map.ts';
 
 const PAGES = [
   '/',
@@ -46,6 +54,8 @@ const PAGES = [
   '/ask/',
   '/life/',
   '/demos/csudt/',
+  '/try/',
+  '/scenes/',
 ];
 
 const githubEvents = readFileSync(
@@ -116,15 +126,11 @@ test.describe('every page', () => {
         await isolate(page);
         await page.emulateMedia({ colorScheme: scheme });
         await page.goto(path);
-        // Check the page as a visitor sees it once it has settled: the homepage word cloud is
-        // laid out after the fonts load and then fades in for 0.4 s, and axe would otherwise
-        // measure the half-transparent words.
-        await page.waitForFunction(() => {
-          const cloud = document.querySelector('[data-wordcloud]');
-          const box = cloud?.querySelector<HTMLElement>('[data-cloud]');
-          const laidOut = !box || box.clientWidth < 600 || cloud!.classList.contains('is-cloud');
-          return laidOut && document.getAnimations().every((a) => a.playState !== 'running');
-        });
+        // Check the page as a visitor sees it once it has settled, so axe never measures
+        // something half-way through a transition.
+        await page.waitForFunction(() =>
+          document.getAnimations().every((a) => a.playState !== 'running'),
+        );
         const results = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
           .analyze();
@@ -158,6 +164,8 @@ test('theme toggle switches to dark and remembers the choice', async ({ page }) 
   await isolate(page);
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
+  // D111: the theme button is in the header's Settings.
+  await page.locator('[data-settings] > summary').click();
   const toggle = page.getByRole('button', { name: 'Dark theme' });
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   await toggle.click();
@@ -170,37 +178,73 @@ test('theme toggle switches to dark and remembers the choice', async ({ page }) 
 });
 
 test.describe('time-aware wording (D26)', () => {
+  // The talks list on /cv and /about always carries the DTRUE 2026 talk. Recent on the home page
+  // shows only the three newest news items, so the talk's item is checked there while it is one.
+  const dtrueInRecent = (page: Page) =>
+    page.locator('.news__item', { has: page.locator('time[datetime="2026-11-20"]') });
+
   test('says "Upcoming" before DTRUE 2026', async ({ page }) => {
     await isolate(page);
     await page.clock.setFixedTime(new Date('2026-11-10T12:00:00-05:00'));
+    for (const path of ['/cv/', '/about/']) {
+      await page.goto(path);
+      await expect(page.locator('main'), path).toContainText(
+        'Upcoming oral presentation at DTRUE 2026',
+      );
+    }
     await page.goto('/');
-    await expect(page.locator('main')).toContainText('Upcoming oral presentation at DTRUE 2026');
-    await page.goto('/cv/');
-    await expect(page.locator('main')).toContainText('Upcoming oral presentation at DTRUE 2026');
+    for (const item of await dtrueInRecent(page).all())
+      await expect(item).toContainText('Upcoming oral presentation at DTRUE 2026');
   });
 
   test('says "Presented" after 2026-11-20, even on a page built earlier', async ({ page }) => {
     await isolate(page);
     await page.clock.setFixedTime(new Date('2026-11-21T09:00:00-05:00'));
-    await page.goto('/');
-    await expect(page.locator('main')).toContainText('Presented at DTRUE 2026');
-    await expect(page.locator('main')).not.toContainText('Upcoming oral presentation');
-    await page.goto('/about/');
-    await expect(page.locator('main')).toContainText('Presented at DTRUE 2026');
+    for (const path of ['/', '/cv/', '/about/']) {
+      await page.goto(path);
+      await expect(page.locator('main'), path).not.toContainText('Upcoming oral presentation');
+      if (path !== '/')
+        await expect(page.locator('main'), path).toContainText('Presented at DTRUE 2026');
+      else
+        for (const item of await dtrueInRecent(page).all())
+          await expect(item).toContainText('Presented at DTRUE 2026');
+    }
   });
 
-  test('shows the degree note through December 2026 and drops it after (D65)', async ({ page }) => {
+  test('shows the conferred degree on any date, with no status in brackets (Dec 15, 2026)', async ({
+    page,
+  }) => {
     await isolate(page);
-    await page.clock.setFixedTime(new Date('2026-12-31T23:00:00-05:00'));
-    await page.goto('/');
-    await expect(page.locator('.intro__role')).toHaveText(
-      'Ph.D., Human-Centered Computing, University of Florida (defense passed and dissertation accepted; degree will be granted December 2026) · ELX Lab, advised by Dr. Sharon Lynn Chu',
+    const role =
+      'Ph.D., Human-Centered Computing, University of Florida, December 2026 · ELX Lab, advised by Dr. Sharon Lynn Chu';
+    for (const now of ['2026-12-31T23:00:00-05:00', '2027-01-01T00:30:00-05:00']) {
+      await page.clock.setFixedTime(new Date(now));
+      await page.goto('/');
+      await expect(page.locator('.intro__role')).toHaveText(role);
+    }
+    // Recent opens with the commencement, a dated item in plain past tense.
+    const item = page.locator('.news__item', {
+      has: page.locator('time[datetime="2026-12-11"]'),
+    });
+    await expect(item).toHaveCount(1);
+    await expect(item.locator('.news__text')).toHaveText(
+      'Crossed the Ph.D. finish line: commencement at the University of Florida, with a Ph.D. in Human-Centered Computing. About me',
     );
-    await page.clock.setFixedTime(new Date('2027-01-01T00:30:00-05:00'));
-    await page.goto('/');
-    await expect(page.locator('.intro__role')).toHaveText(
-      'Ph.D., Human-Centered Computing, University of Florida · ELX Lab, advised by Dr. Sharon Lynn Chu',
+    await expect(item.getByRole('link', { name: 'About me' })).toHaveAttribute('href', '/about/');
+    await page.goto('/about/');
+    await expect(page.locator('.about .prose p').nth(1)).toContainText(
+      'I defended my dissertation in October and graduated at commencement on December 11.',
     );
+    await page.goto('/cv/');
+    await expect(page.locator('.cv-header')).toContainText(
+      'Dissertation defended October 2026; commencement December 11, 2026.',
+    );
+    for (const path of ['/', '/about/', '/cv/', '/ask/']) {
+      await page.goto(path);
+      await expect(page.locator('body'), path).not.toContainText(
+        /(?:Ph\.D\.|doctoral) candidate|will be granted|to be conferred/,
+      );
+    }
   });
 });
 
@@ -248,7 +292,8 @@ test.describe('GitHub activity in the browser (D40)', () => {
     );
     const list = page.locator('[data-github-activity] [data-list]');
     await expect(list).toBeVisible();
-    await expect(list.locator('li')).toHaveCount(4);
+    // The home page shows the newest three (D109), refreshed as at build time.
+    await expect(list.locator('li')).toHaveCount(3);
     await expect(list).toContainText('Pushed commits to JimmyRaoUF/fixture-study-tools');
     await expect(list.locator('script')).toHaveCount(0);
     const cached = await page.evaluate(() => sessionStorage.getItem('github-activity-v1'));
@@ -682,13 +727,13 @@ test.describe('Blog & notes (D90)', () => {
       return ids.filter((id, i) => ids.indexOf(id) !== i);
     });
 
-  test('the tab reads "Blog & notes" and is current on /blog/, its posts and /notes/', async ({
+  test('the tab reads "Writing" (D111) and is current on /blog/, its posts and /notes/', async ({
     page,
   }) => {
     await isolate(page);
     const tab = page.locator(TAB);
     await page.goto('/blog/');
-    await expect(tab).toHaveText('Blog & notes');
+    await expect(tab).toHaveText('Writing');
     await expect(tab).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('.site-nav a[aria-current]')).toHaveCount(1);
     await page.goto('/notes/');
@@ -705,28 +750,33 @@ test.describe('Blog & notes (D90)', () => {
     }
   });
 
-  test('the header keeps every tab whole and on screen, at every width', async ({ page }) => {
+  test('the header keeps the name and its controls on one row, at every width (D111)', async ({
+    page,
+  }) => {
     await isolate(page);
-    // D95: the Translate button joins the row; the buttons show icons alone from 61rem to 69rem.
     for (const width of [
-      320, 360, 390, 430, 480, 560, 640, 641, 700, 768, 900, 976, 990, 1087, 1104, 1105, 1200, 1440,
+      320, 360, 383, 384, 390, 430, 480, 560, 640, 700, 768, 800, 880, 895, 896, 900, 976, 1024,
+      1104, 1200, 1440,
     ]) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto('/blog/');
       const layout = await page.evaluate(() => {
         const rect = (el: Element) => el.getBoundingClientRect();
+        const shown = (el: Element | null): el is Element => !!el && rect(el).width > 0;
         const lines = (el: Element) => {
           const range = document.createRange();
           range.selectNodeContents(el);
           return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
         };
-        const links = [...document.querySelectorAll('.site-nav a')];
-        const others = [
+        const links = [...document.querySelectorAll('.site-nav a')].filter(shown);
+        const menu = document.querySelector('.menu > summary');
+        const controls = [
           document.querySelector('.site-header__name')!,
-          document.querySelector('[data-theme-toggle]')!,
-          document.querySelector('[data-translate] summary')!,
+          document.querySelector('.site-header__cv')!,
+          document.querySelector('[data-settings] > summary')!,
+          ...(shown(menu) ? [menu] : []),
         ];
-        const boxes = [...links, ...others].map(rect);
+        const boxes = [...links, ...controls].map(rect);
         const overlaps = boxes.some((a, i) =>
           boxes.some(
             (b, j) =>
@@ -737,24 +787,28 @@ test.describe('Blog & notes (D90)', () => {
               b.top < a.bottom - 0.5,
           ),
         );
-        // The name and the theme button share the first row; the tabs never push either of them
-        // to a row below the tabs.
-        const firstTab = rect(links[0]!);
+        const tops = controls.map((el) => Math.round(rect(el).top + rect(el).height / 2));
         return {
           scrollWidth: document.documentElement.scrollWidth,
-          belowTabs: others.filter((el) => rect(el).top >= firstTab.bottom).length,
+          tabs: links.length,
+          menu: shown(menu),
+          rows: Math.max(...tops) - Math.min(...tops),
           split: links.filter((link) => lines(link) > 1).map((link) => link.textContent),
-          outside: links
-            .filter((link) => rect(link).left < 0 || rect(link).right > window.innerWidth)
-            .map((link) => link.textContent),
+          outside: [...links, ...controls]
+            .filter((el) => rect(el).left < 0 || rect(el).right > window.innerWidth)
+            .map((el) => el.textContent?.trim()),
           overlaps,
         };
       });
       expect(layout.scrollWidth, `${width}px`).toBeLessThanOrEqual(width);
+      // Six tabs from 56rem (896 px); below that, the Menu holds them.
+      expect(layout.tabs, `${width}px`).toBe(width >= 896 ? 6 : 0);
+      expect(layout.menu, `${width}px`).toBe(width < 896);
+      // The name, CV, Settings (and Menu) share one row: their middles within a few pixels.
+      expect(layout.rows, `${width}px`).toBeLessThanOrEqual(12);
       expect(layout.split, `${width}px`).toEqual([]);
       expect(layout.outside, `${width}px`).toEqual([]);
       expect(layout.overlaps, `${width}px`).toBe(false);
-      expect(layout.belowTabs, `${width}px`).toBe(0);
     }
   });
 
@@ -1101,8 +1155,9 @@ test('the CS-UDT pages say what the live demo did and what the replay shows (D86
   );
   await expect(page.locator('main')).not.toContainText('In the design');
 
-  // On /builds the prototype has the "AI and LLMs" mark and the "LLM pipeline" tag (D61, D87).
-  await page.goto('/builds/');
+  // On /builds the prototype has the "AI and LLMs" mark and the "LLM pipeline" tag (D61, D87);
+  // the matrix is the Table view since D112.
+  await page.goto('/builds/?view=table');
   const row = page
     .locator('.matrix tbody tr')
     .filter({ has: page.getByRole('link', { name: 'CS-UDT flood digital twin' }) });
@@ -1117,20 +1172,20 @@ test('the CS-UDT pages say what the live demo did and what the replay shows (D86
 
   await page.goto('/demos/csudt/');
   // The two sentences, then the note on the copy's own labels (facts.md §5.3, D87).
-  await expect(page.locator('main .lede')).toContainText(
-    `${liveDemo}. Where its labels say “LLM”, keyword rules do the parsing.`,
+  await expect(page.locator('main #about-copy')).toContainText(
+    `${liveDemo}. Its labels name the keyword rule and the word that matched.`,
   );
   await expect(page.locator('main')).not.toContainText('In the design');
 });
 
-test.describe('learners and teachers on the home page (D66)', () => {
+test.describe('learners and teachers on the research overview (D66, D109)', () => {
   const SECTION = '#learners-and-teachers';
 
-  test('is a section after the word cloud, with its parts in order and the shared citations', async ({
+  test('is a section after Experiments, with its parts in order and the shared citations', async ({
     page,
   }) => {
     await isolate(page);
-    await page.goto('/');
+    await page.goto('/research/');
     const section = page.locator(SECTION);
     await expect(section.locator('h2')).toHaveText('Modeling learners and teachers');
     await expect(section.locator('.lt__part > h3')).toHaveText([
@@ -1138,14 +1193,13 @@ test.describe('learners and teachers on the home page (D66)', () => {
       'Modeling teachers',
       'Supporting breadth',
     ]);
-    // Home page order (D79): intro strip, the scenes, the word cloud, this section, then Research
-    // and Recent.
-    await expect(page.locator('main h2')).toHaveText([
-      'How AI learns about people and places',
-      'Topics',
+    // The research overview ends with Experiments, this section and the key to the marks (D109;
+    // since D111 the map and the keyword index come first).
+    const headings = await page.locator('main h2').allTextContents();
+    expect(headings.slice(-3)).toEqual([
+      'Experiments',
       'Modeling learners and teachers',
-      'Research',
-      'Recent',
+      'How to read this site',
     ]);
     // Inside the section: the lede, then the diagram and the three parts. The scenes have a
     // section of their own (D79).
@@ -1165,20 +1219,29 @@ test.describe('learners and teachers on the home page (D66)', () => {
     await expect(section.locator('.study cite')).toHaveCount(4);
     await expect(section.locator('#teachers-heading ~ .pub-list .pub')).toHaveCount(3);
     await expect(section.locator('#breadth-heading ~ .pub-list .pub')).toHaveCount(4);
+    // The home page (D109, reordered by D111): the intro strip, then these.
+    await page.goto('/');
+    await expect(page.locator('main h2')).toHaveText([
+      'How AI learns about people and places',
+      'Featured builds',
+      'Research',
+      'Recent',
+    ]);
   });
 
   test('has no tab and no page of its own', async ({ page }) => {
     await isolate(page);
-    await page.goto('/');
+    await page.goto('/research/');
+    // D111: six tabs; CV is a button beside them.
     await expect(page.locator('.site-nav a')).toHaveText([
       'Research',
-      'Publications',
       'Builds',
+      'Publications',
       'Teaching',
-      'CV',
-      'Blog & notes',
+      'Writing',
       'About',
     ]);
+    await expect(page.locator('.site-header__cv')).toHaveText('CV');
     const response = await page.goto('/learners-and-teachers/');
     expect(response?.status()).toBe(404);
   });
@@ -1187,7 +1250,7 @@ test.describe('learners and teachers on the home page (D66)', () => {
     page,
   }) => {
     await isolate(page);
-    await page.goto('/');
+    await page.goto('/research/');
     const text = await page.locator(SECTION).innerText();
     expect(text).toContain('learner model');
     expect(text).not.toMatch(/world model/i);
@@ -1196,7 +1259,7 @@ test.describe('learners and teachers on the home page (D66)', () => {
 
   test('every link in the study cards leads to a page that has its target', async ({ page }) => {
     await isolate(page);
-    await page.goto('/');
+    await page.goto('/research/');
     const hrefs = await page
       .locator(`${SECTION} .study__links a`)
       .evaluateAll((links) => links.map((link) => link.getAttribute('href')!));
@@ -1219,7 +1282,7 @@ test.describe('learners and teachers on the home page (D66)', () => {
 
   test('a citation link marks the citation it points at', async ({ page }) => {
     await isolate(page);
-    await page.goto('/');
+    await page.goto('/research/');
     const link = page.locator(`${SECTION} #ieeevr-2020 .study__links a`, { hasText: 'Citation' });
     await expect(link).toHaveAccessibleName('Citation: IEEE VR 2020');
     await link.click();
@@ -1234,7 +1297,7 @@ test.describe('learners and teachers on the home page (D66)', () => {
     await isolate(page);
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto('/');
+      await page.goto('/research/');
       await expect(page.locator(`${SECTION} .study`).first()).toBeVisible();
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
@@ -1244,7 +1307,7 @@ test.describe('learners and teachers on the home page (D66)', () => {
   });
 });
 
-test.describe('sketch scenes on the home page (D68)', () => {
+test.describe('sketch scenes on /scenes/ (D68, D109)', () => {
   const SK = '#scenes .sk';
   const SCENES = ['tracker', 'dorm', 'dining', 'puppet', 'reuptake', 'city', 'home'];
   const scene = (page: Page, id: string) => page.locator(`${SK} [data-scene="${id}"]`);
@@ -1263,14 +1326,14 @@ test.describe('sketch scenes on the home page (D68)', () => {
   async function openStill(page: Page) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await isolate(page);
-    await page.goto('/');
+    await page.goto('/scenes/');
     await page.locator(SK).scrollIntoViewIfNeeded();
   }
 
   /** The home page with motion on, at a given speed, scrolled so the first drawing is in view. */
   async function openMoving(page: Page, speed: number) {
     await isolate(page);
-    await page.goto('/');
+    await page.goto('/scenes/');
     await page.locator(SK).evaluate((el, value) => {
       (el as HTMLElement).dataset.speed = String(value);
     }, speed);
@@ -1283,9 +1346,13 @@ test.describe('sketch scenes on the home page (D68)', () => {
     page,
   }) => {
     await openStill(page);
-    // The subtitle, then the cue as its last words (D79).
+    // The subtitle, then a line that starts with the cue and says what happens (D79; Dec 11,
+    // 2026, for visitors with no context).
     await expect(page.locator(`${SK} .sk__sub`)).toHaveText(
-      /^Each scene shows where the data comes from, what the system builds from it, and who checks it\.\s*Pick a scene\s*↓$/,
+      'Each scene shows where the data comes from, what the system builds from it, and who checks it.',
+    );
+    await expect(page.locator(`${SK} .sk__guide`)).toHaveText(
+      'Pick a scene: it draws itself in under half a minute, then it is your turn. Nothing you pick leaves this browser.',
     );
     await expect(page.locator(`${SK} [data-scene-button]`)).toHaveText([
       'Desk, browser',
@@ -1398,7 +1465,10 @@ test.describe('sketch scenes on the home page (D68)', () => {
     }
     await expect(dorm).toHaveAttribute('data-state', 'done');
     await expect(dorm.locator('[data-tally]')).toBeVisible();
-    await expect(dorm.locator('[data-tally]')).toHaveText('You confirmed 2 of 4.');
+    // The visitor's count, beside the study's share (Dec 11, 2026).
+    await expect(dorm.locator('[data-tally]')).toHaveText(
+      'You confirmed 2 of 4 (50%). Students in the study confirmed 69.8% of theirs.',
+    );
     await expect(dorm.locator('.sk__results')).toBeVisible();
     await expect(dorm.locator('.sk__result')).toContainText(
       '69.8% of the interests extracted from browsing history were confirmed',
@@ -1419,7 +1489,9 @@ test.describe('sketch scenes on the home page (D68)', () => {
     await expect(dining.locator('.sk__after > .sk__results')).toBeHidden();
     for (const row of await dining.locator('.sk__marks').all())
       await row.getByRole('radio', { name: 'Confirm' }).check();
-    await expect(dining.locator('[data-tally]')).toHaveText('You confirmed 4 of 4.');
+    await expect(dining.locator('[data-tally]')).toHaveText(
+      'You confirmed 4 of 4 (100%). Students in the study confirmed 56.3% of theirs.',
+    );
     const results = dining.locator('.sk__after > .sk__results');
     await expect(results).toBeVisible();
     await expect(results).toContainText('56.3% of the interests extracted from posts');
@@ -1677,10 +1749,10 @@ test.describe('sketch scenes on the home page (D68)', () => {
     page,
   }) => {
     await isolate(page);
-    // A short window: the scenes are first on the page (D79), and a taller one shows enough of
-    // the first drawing for it to start as the page opens (tested further down).
-    await page.setViewportSize({ width: page.viewportSize()!.width, height: 600 });
-    await page.goto('/');
+    // A short window: the scenes are first on /scenes/ (D79, D109), and a taller one shows enough
+    // of the first drawing for it to start as the page opens (tested further down).
+    await page.setViewportSize({ width: page.viewportSize()!.width, height: 500 });
+    await page.goto('/scenes/');
     await page.locator(SK).evaluate((el) => ((el as HTMLElement).dataset.speed = '25'));
     const tracker = scene(page, 'tracker');
     const live = page.locator(`${SK} [data-live]`);
@@ -1692,15 +1764,16 @@ test.describe('sketch scenes on the home page (D68)', () => {
     await page.locator(`${SK} .sk__sub`).evaluate((el) => el.scrollIntoView({ block: 'end' }));
     await page.waitForTimeout(400);
     await expect(tracker.locator('[data-step][data-on]')).toHaveCount(0);
-    // Nor is a third of the drawing, when it is reached by scrolling: it starts at half (D79).
-    const third = await tracker.locator('svg[data-svg]').evaluate((el) => {
+    // Nor is a tenth of the drawing, when it is reached by scrolling: it starts at a fifth, or at
+    // 60 px of it (D79 waited for half; Dec 11, 2026, sooner).
+    const tenth = await tracker.locator('svg[data-svg]').evaluate((el) => {
       const box = el.getBoundingClientRect();
-      window.scrollBy(0, box.top + box.height / 3 - window.innerHeight);
+      window.scrollBy(0, box.top + box.height / 10 - window.innerHeight);
       const now = el.getBoundingClientRect();
       return (window.innerHeight - now.top) / now.height;
     });
-    expect(third).toBeGreaterThan(0.25);
-    expect(third).toBeLessThan(0.45);
+    expect(tenth).toBeGreaterThan(0.05);
+    expect(tenth).toBeLessThan(0.16);
     await page.waitForTimeout(400);
     await expect(tracker.locator('[data-step][data-on]')).toHaveCount(0);
     expect(await undrawn(tracker)).toBeGreaterThan(20);
@@ -1712,15 +1785,15 @@ test.describe('sketch scenes on the home page (D68)', () => {
         if (el.textContent) said.push(el.textContent);
       }).observe(el, { childList: true, characterData: true, subtree: true });
     });
-    // A little over half of the drawing in view: it starts.
-    const half = await tracker.locator('svg[data-svg]').evaluate((el) => {
+    // A quarter of the drawing in view: it starts.
+    const quarter = await tracker.locator('svg[data-svg]').evaluate((el) => {
       const box = el.getBoundingClientRect();
-      window.scrollBy(0, box.top + box.height * 0.56 - window.innerHeight);
+      window.scrollBy(0, box.top + box.height * 0.26 - window.innerHeight);
       const now = el.getBoundingClientRect();
       return (window.innerHeight - now.top) / now.height;
     });
-    expect(half).toBeGreaterThan(0.5);
-    expect(half).toBeLessThan(0.65);
+    expect(quarter).toBeGreaterThan(0.2);
+    expect(quarter).toBeLessThan(0.35);
     await expect(tracker.locator('[data-step][data-on]').first()).toBeVisible();
     await tracker.locator('svg[data-svg]').evaluate((el) => el.scrollIntoView({ block: 'center' }));
     await expect(tracker).toHaveAttribute('data-state', 'ready', { timeout: 20_000 });
@@ -1752,9 +1825,10 @@ test.describe('sketch scenes on the home page (D68)', () => {
     await expect(mark).toBeChecked();
 
     // On a fresh page, leave the first scene before it has drawn: it draws when picked again.
-    // (A short window, so the drawing has not started by itself: D79.)
-    await page.setViewportSize({ width: page.viewportSize()!.width, height: 600 });
-    await page.goto('/');
+    // (A window short enough that under a fifth of the drawing shows, so it has not started by
+    // itself: D79, and Dec 11, 2026.)
+    await page.setViewportSize({ width: page.viewportSize()!.width, height: 460 });
+    await page.goto('/scenes/');
     await page.locator(SK).evaluate((el) => ((el as HTMLElement).dataset.speed = '100'));
     await tab(page, 'puppet').click();
     await expect(scene(page, 'puppet')).toHaveAttribute('data-state', 'ready', {
@@ -1775,8 +1849,11 @@ test.describe('sketch scenes on the home page (D68)', () => {
       timeout: 20_000,
     });
     await page.locator(SK).evaluate((el) => ((el as HTMLElement).dataset.speed = '8'));
-    for (const id of ['dorm', 'dining', 'puppet', 'reuptake', 'city']) {
-      await tab(page, id).click();
+    // The tracker and the garage too (Dec 11, 2026: the garage grew when its tally appeared).
+    for (const id of ['tracker', 'dorm', 'dining', 'puppet', 'reuptake', 'city', 'home']) {
+      // The tracker is open already: Replay draws it again.
+      if (id === 'tracker') await page.getByRole('button', { name: 'Replay' }).click();
+      else await tab(page, id).click();
       const active = scene(page, id);
       // Sampled on every frame of the drawing: the caption being drawn, the rows and the
       // cards must not change the height of the scene.
@@ -1852,7 +1929,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
   }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
-    await page.goto('/');
+    await page.goto('/scenes/');
     await expect(page.locator(`${SK} .sk__scene:visible`)).toHaveCount(11);
     await expect(page.locator(`${SK} .sk__heading`)).toHaveText([
       'Clicks, scrolls, searches and gaze in a browser',
@@ -1870,12 +1947,12 @@ test.describe('sketch scenes on the home page (D68)', () => {
     // The scene buttons could do nothing, so none is shown.
     await expect(page.locator(`${SK} [data-scene-button]:visible`)).toHaveCount(0);
     await expect(page.locator(`${SK} .sk__cue`)).toBeHidden();
-    // The eleven scenes come before everything else on the page (D79), so a link leads past them.
+    // The eleven scenes come before the rest of /scenes/ (D79, D109), so a link leads past them.
     const skip = page.locator(`${SK} .sk__skip a`);
     await expect(skip).toBeVisible();
     await expect(skip).toHaveText('Skip the scenes');
     await skip.click();
-    await expect(page).toHaveURL(/#topics-heading$/);
+    await expect(page).toHaveURL(/#how-made$/);
     const landed = await page.evaluate(() => {
       const target = document.querySelector(':target')!;
       const scenes = document.querySelector('#scenes')!.getBoundingClientRect();
@@ -1885,8 +1962,8 @@ test.describe('sketch scenes on the home page (D68)', () => {
         scenesBottom: scenes.bottom,
       };
     });
-    expect(landed.id).toBe('topics-heading');
-    // The scenes are above the window now, and the topics begin in it.
+    expect(landed.id).toBe('how-made');
+    // The scenes are above the window now, and how they were made begins in it.
     expect(landed.scenesBottom).toBeLessThanOrEqual(landed.top);
     expect(landed.top).toBeLessThan(page.viewportSize()!.height);
     await expect(page.locator(`${SK} .sk__ctl`)).toBeHidden();
@@ -1944,7 +2021,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
     test.slow();
     await isolate(page);
     await page.route(/SketchScenes.*\.js$/, (route) => route.abort());
-    await page.goto('/');
+    await page.goto('/scenes/');
     // Until the script starts, the open scene is blank paper (D79): the finished drawing the
     // page ships would be wiped a moment later, in the first screen. Hidden, not removed, so
     // the scene keeps its place.
@@ -1997,9 +2074,10 @@ test.describe('sketch scenes on the home page (D68)', () => {
     await openStill(page);
     for (const id of SCENES) {
       await tab(page, id).click();
-      // The link in a scene's reference is part of a sentence: WCAG 2.5.8 leaves it out.
+      // The link in a scene's reference is part of a sentence: WCAG 2.5.8 leaves it out. The
+      // "Skip drawing" of the other layout, and both under reduced motion, are not shown.
       const controls = page.locator(
-        `${SK} .sk__bar :is(button, a), ${SK} [data-scene="${id}"] :is(button, input)`,
+        `${SK} .sk__bar :is(button, a):visible, ${SK} [data-scene="${id}"] :is(button, input):visible`,
       );
       for (const control of await controls.all()) {
         const box = (await control.boundingBox())!;
@@ -2029,7 +2107,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
     await isolate(page);
     for (const width of [320, 375, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto('/');
+      await page.goto('/scenes/');
       for (const id of SCENES) {
         await tab(page, id).click();
         await page.getByRole('button', { name: 'Show all' }).click();
@@ -2044,7 +2122,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
       viewport: { width: 375, height: 800 },
     });
     const plain = await context.newPage();
-    await plain.goto('/');
+    await plain.goto('/scenes/');
     expect(await plain.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       375,
     );
@@ -2072,22 +2150,49 @@ test.describe('sketch scenes on the home page (D68)', () => {
     );
   });
 
-  test('come right after the intro strip, before the word cloud and the studies (D79)', async ({
+  test('the home page has all eleven scenes under the intro, switching in place, and links /scenes/ (D111)', async ({
     page,
   }) => {
-    await openStill(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await isolate(page);
+    await page.goto('/');
     const ids = await page
       .locator('main > section')
       .evaluateAll((sections) => sections.map((el) => el.getAttribute('aria-labelledby')));
     expect(ids).toEqual([
       'intro-name',
       'scenes-heading',
-      'topics-heading',
-      'lt-heading',
+      'featured-heading',
       'research-heading',
       'recent-heading',
     ]);
-    await expect(page.locator('#scenes > h2')).toHaveText('How AI learns about people and places');
+    const home = page.locator('section[aria-labelledby="scenes-heading"]');
+    await expect(home.locator('h2')).toHaveText('How AI learns about people and places');
+    await expect(home.locator('.sk__scene')).toHaveCount(11);
+    // The first scene is open; the buttons pick another in place.
+    await expect(home.locator('[data-scene-button]')).toHaveCount(11);
+    await expect(home.locator('[data-scene-button="tracker"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(home.locator('.sk__scene.is-active .sk__heading')).toHaveText(
+      'Clicks, scrolls, searches and gaze in a browser',
+    );
+    await expect(home.getByRole('button', { name: 'Replay' })).toBeVisible();
+    await expect(home.getByRole('link', { name: `All 11 scenes on one page` })).toHaveAttribute(
+      'href',
+      '/scenes/',
+    );
+    // The home page's step works there as on /scenes/.
+    await home.locator('.sk__scene.is-active').scrollIntoViewIfNeeded();
+    await expect(home.locator('[data-scene="tracker"]')).toBeVisible();
+    // /scenes/ has all eleven, under the title and the positioning line.
+    await openStill(page);
+    await expect(page.locator('#scenes > h1')).toHaveText('How AI learns about people and places');
+    await expect(page.locator('#scenes > .scenes__line')).toHaveText(
+      'I study where an AI’s knowledge of a person should come from, and how anyone can check it.',
+    );
+    await page.goto('/');
     // From 62rem the Elsewhere links share the row of the three actions, on one line (D79).
     const intro = await page.evaluate(() => {
       const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
@@ -2109,15 +2214,9 @@ test.describe('sketch scenes on the home page (D68)', () => {
       ).toBeLessThan(4);
       expect(intro.links.left).toBeGreaterThan(intro.actions.right);
     } else expect(intro.links.top).toBeGreaterThanOrEqual(intro.actions.bottom);
-    await expect(page.locator('#learners-and-teachers .sk')).toHaveCount(0);
-    // With the scenes one at a time, there is nothing to skip.
-    await expect(page.locator(`${SK} .sk__skip`)).toBeHidden();
-    // The heading of the scenes is in the first screen.
-    const heading = await page.locator('#scenes-heading').evaluate((el) => {
-      window.scrollTo(0, 0);
-      return el.getBoundingClientRect().top;
-    });
-    expect(heading).toBeLessThan(page.viewportSize()!.height);
+    await expect(page.locator('#learners-and-teachers')).toHaveCount(0);
+    // With the scene shown by the script, there is nothing to skip.
+    await expect(home.locator('.sk__skip')).toBeHidden();
   });
 
   test('the scene buttons are tiles of one height, one size per row: one row on a wide screen, two or three narrower, five on a phone', async ({
@@ -2181,7 +2280,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
       [240, 11],
     ] as const) {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto('/');
+      await page.goto('/scenes/');
       const tiles = page.locator(`${SK} [data-scene-button]`);
       await expect(tiles).toHaveCount(11);
       // offsetTop, not the painted box: the open scene's tile is drawn 2 px lower.
@@ -2235,7 +2334,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
       expect(place.belowTiles, `${width}px`).toBe(true);
       expect(place.besideHeading, `${width}px`).toBe(width >= 992);
       // The tiles and the page as a whole fit the window at every width, even below 320 px, the
-      // narrowest the page is made for (the word cloud's phrases wrap when they must).
+      // narrowest the page is made for.
       expect(
         await page.locator(`${SK} .sk__tabs`).evaluate((el) => el.getBoundingClientRect().right),
         `${width}px`,
@@ -2256,7 +2355,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
       [360, 5],
     ] as const) {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto('/');
+      await page.goto('/scenes/');
       const tops = await page
         .locator(`${SK} [data-scene-button]`)
         .evaluateAll((els) => els.map((el) => (el as HTMLElement).offsetTop));
@@ -2265,7 +2364,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
     }
   });
 
-  test('the first scene starts as the page opens where half of its drawing shows, and waits where less does; reduced motion shows it finished', async ({
+  test('the first scene starts as the page opens where a fifth of its drawing shows, and waits where less does; reduced motion shows it finished', async ({
     page,
   }) => {
     await isolate(page);
@@ -2276,30 +2375,37 @@ test.describe('sketch scenes on the home page (D68)', () => {
         const box = el.getBoundingClientRect();
         return Math.max(0, Math.min(window.innerHeight, box.bottom) - box.top) / box.height;
       });
-    // Half of the drawing or more in the first screen: it starts without a scroll (D79).
+    // A fifth of the drawing or more in the first screen: it starts without a scroll (D79 waited
+    // for half; Dec 11, 2026, sooner). On /scenes/ that holds on a 13- or 14-inch laptop too
+    // (D109), and in a short window.
     for (const [width, height] of [
       [1280, 1000],
       [1280, 900],
+      [1440, 790],
+      [1366, 768],
+      [1280, 700],
+      [1280, 600],
+      [1366, 560],
     ] as const) {
       await page.setViewportSize({ width, height });
-      await page.goto('/');
-      expect(await inView(), `${width}x${height}`).toBeGreaterThanOrEqual(0.5);
+      await page.goto('/scenes/');
+      expect(await inView(), `${width}x${height}`).toBeGreaterThanOrEqual(0.2);
       await expect(
         tracker.locator('[data-step][data-on]').first(),
         `${width}x${height}`,
       ).toBeVisible();
       expect(await page.evaluate(() => window.scrollY)).toBe(0);
     }
-    // A strip of it (a 13- or 14-inch laptop), or nothing: it waits as blank paper rather than
-    // draw mostly below the window's edge.
+    // A strip of it under 60 px (a very short window), or nothing: it waits as blank paper
+    // rather than draw almost all below the window's edge.
     for (const [width, height] of [
-      [1440, 790],
-      [1366, 768],
-      [1280, 700],
+      [1440, 510],
+      [1366, 490],
+      [1280, 460],
     ] as const) {
       await page.setViewportSize({ width, height });
-      await page.goto('/');
-      expect(await inView(), `${width}x${height}`).toBeLessThan(0.5);
+      await page.goto('/scenes/');
+      expect(await inView(), `${width}x${height}`).toBeLessThan(0.2);
       await page.waitForTimeout(800);
       await expect(tracker.locator('[data-step][data-on]'), `${width}x${height}`).toHaveCount(0);
       expect(await undrawn(tracker)).toBeGreaterThan(20);
@@ -2307,7 +2413,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
     // Reduced motion: finished from the start, at any size.
     await page.setViewportSize({ width: 1280, height: 1000 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
+    await page.goto('/scenes/');
     await expect(tracker).toHaveAttribute('data-state', 'ready');
     expect(await undrawn(tracker)).toBe(0);
   });
@@ -2316,7 +2422,7 @@ test.describe('sketch scenes on the home page (D68)', () => {
     page,
   }) => {
     await isolate(page);
-    await page.goto('/');
+    await page.goto('/scenes/');
     const sources = await page
       .locator('script[src]')
       .evaluateAll((scripts) => scripts.map((script) => script.getAttribute('src')!));
@@ -2378,7 +2484,7 @@ test.describe('the Hands as Narrators scene, beside the puppet (D89)', () => {
   async function openStill(page: Page) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await isolate(page);
-    await page.goto('/');
+    await page.goto('/scenes/');
     await page.locator(SK).scrollIntoViewIfNeeded();
     await tab(page).click();
     await expect(scene(page)).toHaveAttribute('data-state', 'ready');
@@ -2416,7 +2522,7 @@ test.describe('the Hands as Narrators scene, beside the puppet (D89)', () => {
     await expect(shown(active.locator('.sk__status'))).toHaveCount(0);
     await expect(active.locator('.sk__results')).toBeHidden();
     await expect(active.locator('.sk__after .sk__locked')).toHaveText(
-      'Pick a reason to see what the study found.',
+      'Make your guess to see what the study found.',
     );
     const all = await options(active);
     expect(all.map((option) => option.name)).toEqual([
@@ -2431,9 +2537,13 @@ test.describe('the Hands as Narrators scene, beside the puppet (D89)', () => {
     for (const [index, option] of all.entries()) {
       const radio = active.getByRole('radio', { name: option.name, exact: true });
       if (index === 0) {
-        // With the keyboard: focus the reason and press Space.
+        // With the keyboard: focus the reason and press Space, then Enter to make it the guess
+        // (Dec 11, 2026: picking only selects, so the arrow keys can reach every reason first).
         await radio.focus();
         await page.keyboard.press('Space');
+        await expect(active).toHaveAttribute('data-state', 'ready');
+        await expect(shown(active.locator('.sk__status'))).toHaveCount(0);
+        await page.keyboard.press('Enter');
       } else await radio.check();
       await expect(radio).toBeChecked();
       await expect(active).toHaveAttribute('data-state', 'done');
@@ -2488,7 +2598,7 @@ test.describe('the Hands as Narrators scene, beside the puppet (D89)', () => {
   }) => {
     test.slow();
     await isolate(page);
-    await page.goto('/');
+    await page.goto('/scenes/');
     await page.locator(SK).evaluate((el) => ((el as HTMLElement).dataset.speed = '100'));
     // The page opens on its first scene, the tracker's: let it finish drawing first.
     const tracker = page.locator(`${SK} [data-scene="tracker"]`);
@@ -2558,7 +2668,7 @@ test.describe('the Hands as Narrators scene, beside the puppet (D89)', () => {
   }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
-    await page.goto('/');
+    await page.goto('/scenes/');
     const active = scene(page);
     await expect(active).toBeVisible();
     expect(await undrawn(active)).toBe(0);
@@ -2576,6 +2686,13 @@ test.describe('the Hands as Narrators scene, beside the puppet (D89)', () => {
     await expect(active.locator('[data-scene-videos]')).toHaveText(
       'On video, a whiteboard summary of the paper: Hands as Narrators (4:19)',
     );
+    // After the paper, the platform the study ran on, with its page.
+    const platform = active.locator('[data-scene-platform]');
+    await expect(platform).toHaveText('Platform: Gaze and interaction-log study platform');
+    await expect(platform.getByRole('link')).toHaveAttribute('href', '/builds/gaze-log-platform/');
+    expect(
+      await platform.evaluate((el) => el.previousElementSibling?.classList.contains('sk__paper')),
+    ).toBe(true);
     await context.close();
   });
 });
@@ -2608,7 +2725,7 @@ test.describe('the LociVision scene, a made-up garage shelf (D94)', () => {
   async function openStill(page: Page) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await isolate(page);
-    await page.goto('/');
+    await page.goto('/scenes/');
     await page.locator(SK).scrollIntoViewIfNeeded();
     await tab(page).click();
     await expect(scene(page)).toHaveAttribute('data-state', 'ready');
@@ -2691,7 +2808,7 @@ test.describe('the LociVision scene, a made-up garage shelf (D94)', () => {
   }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
-    await page.goto('/');
+    await page.goto('/scenes/');
     const active = scene(page);
     // Confirm, discard, confirm; the drill battery found behind the orange box.
     expect(await visibleParts(active, 'saved-')).toEqual(['saved-0', 'saved-2']);
@@ -2712,11 +2829,14 @@ test.describe('the LociVision scene, a made-up garage shelf (D94)', () => {
     await context.close();
   });
 });
-test.describe('teacher scenes, on the home page since D76 (D73)', () => {
-  const PATH = '/';
+test.describe('teacher scenes, on /scenes/ since D109 (D73, D76)', () => {
+  const PATH = '/scenes/';
   const TEACHER_PAGE = '/research/teacher-support/';
   const SK = '#scenes .sk';
   const SCENES = ['views', 'pris', 'zoom', 'context'];
+  /** The teacher scenes with a pick; the staff room asks for a sorting since Dec 11, 2026
+   *  (tests/e2e/scenes.spec.ts). */
+  const PICKS = ['views', 'pris', 'zoom'];
   const scene = (page: Page, id: string) => page.locator(`${SK} [data-scene="${id}"]`);
   const tab = (page: Page, id: string) => page.locator(`${SK} [data-scene-button="${id}"]`);
   const shown = (scope: Locator) => scope.locator('.sk__when:visible');
@@ -2759,11 +2879,11 @@ test.describe('teacher scenes, on the home page since D76 (D73)', () => {
     await page.locator(SK).scrollIntoViewIfNeeded();
   }
 
-  test('sit on the home page in a group of their own; the teacher page lists them, and old links still land', async ({
+  test('sit on /scenes/ in a group of their own; the teacher page lists them, and old links still land', async ({
     page,
     browser,
   }) => {
-    // On the home page, after the learner, hand and city scenes (D76).
+    // On /scenes/, after the learner, hand, city and home scenes (D76, D109).
     await openStill(page);
     await expect(
       page.getByRole('group', { name: 'Teachers', exact: true }).getByRole('button'),
@@ -2786,7 +2906,7 @@ test.describe('teacher scenes, on the home page since D76 (D73)', () => {
       await expect(scene(page, id).locator('.sk__source')).toContainText('made up');
     }
     // The teacher support page keeps its section, after the text and before the publications:
-    // a line per scene, each linking to the scene on the home page, with no scenes of its own.
+    // a line per scene, each linking to the scene on /scenes/, with no scenes of its own.
     await page.goto(TEACHER_PAGE);
     await expect(page.locator('main h2')).toHaveText([
       'One scene per paper, and a pilot',
@@ -2800,19 +2920,19 @@ test.describe('teacher scenes, on the home page since D76 (D73)', () => {
       }),
     ).toBe(true);
     await expect(page.locator('#scenes .sk')).toHaveCount(0);
-    await expect(page.locator('#scenes p')).toContainText('on the home page');
+    await expect(page.locator('#scenes p')).toContainText('on the scenes page');
     const lines = page.locator('#scenes li');
     await expect(lines).toHaveCount(4);
     for (const [index, id] of SCENES.entries()) {
       await expect(lines.nth(index)).toHaveAttribute('id', `sk-${id}`);
-      await expect(lines.nth(index).getByRole('link')).toHaveAttribute('href', `/#sk-${id}`);
+      await expect(lines.nth(index).getByRole('link')).toHaveAttribute('href', `/scenes/#sk-${id}`);
     }
     await lines.first().getByRole('link').click();
-    await expect(page).toHaveURL(/\/#sk-views$/);
+    await expect(page).toHaveURL(/\/scenes\/#sk-views$/);
     await expect(tab(page, 'views')).toHaveAttribute('aria-pressed', 'true');
-    // An old link to a scene on the teacher page opens that scene on the home page.
+    // An old link to a scene on the teacher page opens that scene on /scenes/.
     await page.goto(`${TEACHER_PAGE}#sk-zoom`);
-    await expect(page).toHaveURL(/\/#sk-zoom$/);
+    await expect(page).toHaveURL(/\/scenes\/#sk-zoom$/);
     await expect(tab(page, 'zoom')).toHaveAttribute('aria-pressed', 'true');
     await expect(scene(page, 'zoom')).toBeVisible();
     // Without JavaScript it lands on the scene's line, which links to it.
@@ -2821,7 +2941,7 @@ test.describe('teacher scenes, on the home page since D76 (D73)', () => {
     await still.goto(`${TEACHER_PAGE}#sk-zoom`);
     await expect(still).toHaveURL(/\/research\/teacher-support\/#sk-zoom$/);
     await expect(still.locator('#sk-zoom')).toBeInViewport();
-    await expect(still.locator('#sk-zoom a')).toHaveAttribute('href', '/#sk-zoom');
+    await expect(still.locator('#sk-zoom a')).toHaveAttribute('href', '/scenes/#sk-zoom');
     await context.close();
   });
 
@@ -2851,7 +2971,7 @@ test.describe('teacher scenes, on the home page since D76 (D73)', () => {
     await tab(page, 'pris').click();
     await expect(scene(page, 'pris').locator('.sk__paper')).toHaveCount(0);
     // Every teacher scene's text, the closed ones included, names no other award. (The city
-    // scene beside them on the home page shows DTRUE 2026's Best Paper Mention, D72.)
+    // scene beside them on /scenes/ shows DTRUE 2026's Best Paper Mention, D72.)
     for (const id of SCENES) {
       const text = (await scene(page, id).allTextContents()).join(' ');
       expect(
@@ -2859,9 +2979,11 @@ test.describe('teacher scenes, on the home page since D76 (D73)', () => {
         id,
       ).not.toMatch(/best paper|award|nominat/i);
     }
-    // The four pages that show the recognition (D77) have it in his wording, never in the one he
-    // held back. /research/experiments/ cites the paper too, for its design only, without it.
-    for (const path of ['/', TEACHER_PAGE, '/publications/', '/cv/']) {
+    // The pages that show the recognition (D77) have it in his wording, never in the one he held
+    // back: since D109 the research overview's teacher papers, where the home page's were, and
+    // /scenes/ (above, under the tablet scene). /research/experiments/ cites the paper too, for
+    // its design only, without it.
+    for (const path of ['/research/', TEACHER_PAGE, '/publications/', '/cv/']) {
       await page.goto(path);
       const body = await page.locator('body').innerText();
       expect(body, path).toContain('Best Short Paper nomination');
@@ -2873,7 +2995,7 @@ test.describe('teacher scenes, on the home page since D76 (D73)', () => {
     page,
   }) => {
     await openStill(page);
-    for (const id of SCENES) {
+    for (const id of PICKS) {
       await tab(page, id).click();
       const active = scene(page, id);
       await expect(active).toHaveAttribute('data-state', 'ready');
@@ -2888,9 +3010,12 @@ test.describe('teacher scenes, on the home page since D76 (D73)', () => {
       for (const [index, option] of all.entries()) {
         const radio = active.getByRole('radio', { name: option.name, exact: true });
         if (index === 0) {
-          // With the keyboard: focus the option and press Space.
+          // With the keyboard: focus the option and press Space. Where the scene asks for a guess
+          // first (the tablet, Dec 11, 2026), Enter makes the pick the guess; elsewhere it does
+          // nothing.
           await radio.focus();
           await page.keyboard.press('Space');
+          await page.keyboard.press('Enter');
         } else await radio.check();
         await expect(radio).toBeChecked();
         await expect(active).toHaveAttribute('data-state', 'done');
@@ -2909,7 +3034,7 @@ test.describe('teacher scenes, on the home page since D76 (D73)', () => {
 
   test('"Show all" picks the sample and says so; Replay clears the pick', async ({ page }) => {
     await openStill(page);
-    for (const id of SCENES) {
+    for (const id of PICKS) {
       await tab(page, id).click();
       const active = scene(page, id);
       const sample = (await options(active)).find((option) => option.sample)!;
@@ -3032,7 +3157,7 @@ test.describe('teacher scenes, on the home page since D76 (D73)', () => {
     await expect(scene(page, 'tracker')).toHaveAttribute('data-state', 'ready', {
       timeout: 20_000,
     });
-    for (const id of SCENES) {
+    for (const id of PICKS) {
       await tab(page, id).click();
       const active = scene(page, id);
       await page.locator(SK).evaluate((el) => ((el as HTMLElement).dataset.speed = '4'));
@@ -3104,6 +3229,9 @@ test.describe('teacher scenes, on the home page since D76 (D73)', () => {
       expect(heights, id).toHaveLength(1);
       for (const option of await options(active)) {
         await active.getByRole('radio', { name: option.name, exact: true }).check();
+        // A scene that asks for a guess takes it from "Check my guess" (Dec 11, 2026).
+        if (await active.locator('[data-check]').isVisible())
+          await active.getByRole('button', { name: 'Check my guess' }).click();
         await expect(active).toHaveAttribute('data-state', 'done');
         expect(
           Math.round((await active.evaluate((el) => el.getBoundingClientRect().height)) * 10) / 10,
@@ -3118,7 +3246,7 @@ test.describe('teacher scenes, on the home page since D76 (D73)', () => {
   }) => {
     await openStill(page);
     await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
-    for (const id of SCENES) {
+    for (const id of PICKS) {
       await tab(page, id).click();
       const active = scene(page, id);
       for (const option of await options(active)) {
@@ -3145,20 +3273,25 @@ test.describe('teacher scenes, on the home page since D76 (D73)', () => {
     await openStill(page);
     await tab(page, 'context').click();
     const context = scene(page, 'context');
-    await context.getByRole('radio', { name: 'Activity', exact: true }).check();
+    // The staff room's last row to sort (Dec 11, 2026); its pick is the last control before the
+    // "Next scene" button and the reference.
+    const lastRow = context.getByRole('group', { name: 'The river on the way to school' });
+    await lastRow.getByRole('radio', { name: 'Activity', exact: true }).check();
     await context.locator('.sk__paper a').focus();
     await page.keyboard.press('Tab');
     await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Shift+Tab');
-    await expect(context.getByRole('radio', { name: 'Activity', exact: true })).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(lastRow.getByRole('radio', { name: 'Activity', exact: true })).toBeFocused();
     expect(await coveredByDrawing()).toBe(false);
     // The same for the dorm scene, whose marks sit under its drawing.
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
+    await page.goto('/scenes/');
     await page.locator('#scenes .sk [data-scene-button="dorm"]').click();
     const dorm = page.locator('#scenes .sk [data-scene="dorm"]');
     await dorm.locator('.sk__paper a').focus();
-    for (let i = 0; i < 4; i++) {
+    // Back over the "Next scene" button, then the marks.
+    for (let i = 0; i < 5; i++) {
       await page.keyboard.press('Shift+Tab');
       expect(await coveredByDrawing(), `Shift+Tab ${i + 1}`).toBe(false);
     }
@@ -3170,10 +3303,11 @@ test.describe('teacher scenes, on the home page since D76 (D73)', () => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto(PATH);
-    // All eleven scenes of the home page, the four teacher scenes among them (D76).
+    // All eleven scenes of the home page, the four teacher scenes among them (D76). The staff
+    // room's sorting is checked in tests/e2e/scenes.spec.ts.
     await expect(page.locator(`${SK} .sk__scene:visible`)).toHaveCount(11);
     await expect(page.locator(`${SK} [data-scene-button]:visible`)).toHaveCount(0);
-    for (const id of SCENES) {
+    for (const id of PICKS) {
       const active = scene(page, id);
       expect(await undrawn(active), id).toBe(0);
       const sample = (await options(active)).find((option) => option.sample)!;
@@ -3226,7 +3360,7 @@ test.describe('teacher scenes, on the home page since D76 (D73)', () => {
       for (const id of SCENES) {
         await tab(page, id).click();
         const controls = page.locator(
-          `${SK} .sk__bar :is(button, a), ${SK} [data-scene="${id}"] :is(button, input)`,
+          `${SK} .sk__bar :is(button, a):visible, ${SK} [data-scene="${id}"] :is(button, input):visible`,
         );
         for (const control of await controls.all()) {
           const box = (await control.boundingBox())!;
@@ -3246,7 +3380,7 @@ test.describe('teacher scenes, on the home page since D76 (D73)', () => {
 
   test('loads under 50 KB of JavaScript, and no framework runtime', async ({ page }) => {
     await isolate(page);
-    // The home page, now with all ten scenes, and the teacher page, whose only script of its own
+    // /scenes/, with all eleven scenes, and the teacher page, whose only script of its own
     // forwards an old link to a scene (D76).
     for (const path of [PATH, TEACHER_PAGE]) {
       await page.goto(path);
@@ -3272,7 +3406,7 @@ test.describe('teacher scenes, on the home page since D76 (D73)', () => {
       expect(total, path).toBeLessThan(50_000);
       expect(sources.join(' '), path).not.toMatch(/client\.[\w-]+\.js/);
     }
-    // The home page loads its scenes' script from a file.
+    // /scenes/ loads its scenes' script from a file.
     await page.goto(PATH);
     await expect(page.locator('script[src*="SketchScenes"]')).toHaveCount(1);
   });
@@ -3359,18 +3493,18 @@ test.describe('the Experiments page (D74)', () => {
         `https://doi.org/${doi}`,
       );
     await expect(page.locator('li[id="icids-2026-hands-as-narrators"]')).toContainText(
-      'ICIDS 2026, Springer LNCS vol. 17343, pp. 144–163. Full paper.',
+      'International Conference on Interactive Digital Storytelling (ICIDS 2026), Springer LNCS vol. 17343, pp. 144–163. Full paper.',
     );
     // No copy of a paper is hosted yet.
     await expect(page.locator('a[href^="/papers/"]')).toHaveCount(0);
     await page.goto(PATH);
     // Each sketch scene drawn from a paper is linked by name and opens on its own.
     for (const [href, name] of [
-      ['/#sk-dorm', 'Dorm, laptop'],
-      ['/#sk-dining', 'Dining hall, phone'],
-      ['/#sk-puppet', 'Classroom, puppet'],
-      ['/#sk-views', 'Classroom, tablet'],
-      ['/#sk-zoom', 'Zoom class, laptop'],
+      ['/scenes/#sk-dorm', 'Dorm, laptop'],
+      ['/scenes/#sk-dining', 'Dining hall, phone'],
+      ['/scenes/#sk-puppet', 'Classroom, puppet'],
+      ['/scenes/#sk-views', 'Classroom, tablet'],
+      ['/scenes/#sk-zoom', 'Zoom class, laptop'],
     ])
       await expect(table.locator(`a[href="${href}"]`)).toHaveText(name);
     // The Kinect pilot is not in the paper (D75), so the table does not link it.
@@ -3477,13 +3611,13 @@ test.describe('the Experiments page (D74)', () => {
     await isolate(page);
     await page.goto('/research/interest-identification/');
     await expect(page.locator('main')).toContainText(
-      'My dissertation is two evaluations of AI in learning. Study 1 asks what an LLM tutor finds out by asking students about their interests. Study 2 asks how accurately an LLM reads those interests from students’ browsing history and social media posts.',
+      'My dissertation is two evaluations of AI in learning. Study 1 asks what an LLM tutor finds out by asking students about their interests. Study 2, my IEEE ICALT 2026 paper, asks how accurately an LLM reads those interests from the browsing history and social media posts of 32 students.',
     );
     await page.goto('/research/');
     await expect(page.locator('main')).toContainText(
       'My dissertation’s two evaluations of AI in learning:',
     );
-    await page.goto('/');
+    await page.goto('/research/');
     await expect(page.locator('#learners-and-teachers .study h4').first()).toHaveText(
       'The dissertation: two evaluations of AI in learning',
     );
@@ -3493,17 +3627,19 @@ test.describe('the Experiments page (D74)', () => {
   }) => {
     await isolate(page);
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    for (const [path, id] of [
-      ['/#sk-puppet', 'puppet'],
-      ['/#sk-dining', 'dining'],
-      ['/#sk-zoom', 'zoom'],
+    for (const [path, id, at] of [
+      ['/scenes/#sk-puppet', 'puppet', '/scenes/'],
+      ['/scenes/#sk-dining', 'dining', '/scenes/'],
+      // Since D111 every scene is on the home page again, so its links open it there.
+      ['/#sk-zoom', 'zoom', '/'],
+      ['/#sk-home', 'home', '/'],
       // Links from before D76, when the teacher scenes had a page of their own, open them on
-      // the home page.
-      ['/research/teacher-support/#sk-pris', 'pris'],
-      ['/research/teacher-support/#sk-zoom', 'zoom'],
+      // /scenes/.
+      ['/research/teacher-support/#sk-pris', 'pris', '/scenes/'],
+      ['/research/teacher-support/#sk-zoom', 'zoom', '/scenes/'],
     ]) {
       await page.goto(path);
-      await expect(page, path).toHaveURL(new RegExp(`/#sk-${id}$`));
+      await expect(page, path).toHaveURL(new RegExp(`^https?://[^/]+${at}#sk-${id}$`));
       await expect(page.locator(`[data-scene-button="${id}"]`), path).toHaveAttribute(
         'aria-pressed',
         'true',
@@ -3520,7 +3656,7 @@ test.describe('the Experiments page (D74)', () => {
       });
     }
     // Following a link within the page works too.
-    await page.goto('/');
+    await page.goto('/scenes/');
     await page.evaluate(() => (window.location.hash = '#sk-city'));
     await expect(page.locator('[data-scene-button="city"]')).toHaveAttribute(
       'aria-pressed',
@@ -3588,8 +3724,9 @@ test.describe('the publication timeline marks 2024 and 2025 "Full-time dad" (D83
     expect(tree).not.toMatch(/\bimg\b/);
     // The rest of the timeline is as it was: twelve chips, the key, and the span of years.
     await expect(page.locator('.pubtl a.pubtl__chip')).toHaveCount(12);
+    // D112: the key names the circles (tests/e2e/publications.spec.ts tests them).
     await expect(page.locator('.pubtl__key')).toHaveText(
-      /^Filled\s*first author\s*Outlined\s*co-author$/,
+      /^Filled circle: first author\s*Hollow circle: co-author$/,
     );
     await expect(page.locator('.stats__item', { hasText: 'years' })).toHaveText(/2019–2026/);
   });
@@ -3791,7 +3928,9 @@ test.describe('the ongoing class study (D69)', () => {
   }) => {
     await isolate(page);
     await page.goto(PATH);
-    await expect(page.locator('.breadcrumb')).toHaveText('Research · Ongoing');
+    // D111: the trail, then "Ongoing" where the page fits.
+    await expect(page.locator('.crumbs li')).toHaveText(['Home', 'Research', TITLE]);
+    await expect(page.locator('.where__context')).toHaveText('Ongoing ·');
     await expect(page.locator('h1')).toHaveText(TITLE);
     await expect(page.locator('main .lede')).toHaveCount(0);
     await expect(page.locator('main .prose > p').first()).toHaveText(
@@ -3857,11 +3996,15 @@ test.describe('the ongoing class study (D69)', () => {
     await isolate(page);
     await page.goto('/research/');
     await expect(page.locator('main h2')).toHaveText([
+      'Research map',
+      'Keyword index',
       'Personal',
       'Embodied',
       'Civic',
       'Ongoing',
       'Experiments',
+      'Modeling learners and teachers',
+      'How to read this site',
     ]);
     const card = page.locator('section[aria-labelledby="context-ongoing"] .card');
     await expect(card).toHaveCount(1);
@@ -3884,11 +4027,22 @@ test.describe('the ongoing class study (D69)', () => {
       'href',
       PATH,
     );
-    // Recent: the study's start is one of the three news items, with a link to the page.
+    // Recent shows the three newest news items, ordered as getNews orders them: the study's
+    // start (Nov 2026) is there exactly when it is among them. Its news item and its words stay
+    // as they were.
     await expect(page.locator('.news__item')).toHaveCount(3);
-    const started = page.locator('.news__item', { has: page.locator(`a[href="${PATH}"]`) });
-    await expect(started).toHaveCount(1);
-    await expect(started).toContainText('Started a first-person study of one university course');
+    const newest = (
+      parseYaml(readFileSync(new URL('../../src/content/news.yaml', import.meta.url), 'utf8')) as {
+        id: string;
+        date: string;
+      }[]
+    )
+      .sort((a, b) => comparePartialDatesDesc(a.date, b.date) || a.id.localeCompare(b.id))
+      .slice(0, 3)
+      .map((item) => item.id);
+    await expect(page.locator(`.news__item a[href="${PATH}"]`)).toHaveCount(
+      newest.includes('class-study') ? 1 : 0,
+    );
 
     await page.goto('/cv/');
     await expect(
@@ -4008,104 +4162,439 @@ test.describe('who and where in the intro strip (D64)', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       width,
     );
-    // SITE_PLAN §4: the heading of the sketch scenes shows in the first screen (D79).
-    expect((await box('#scenes-heading')).y).toBeLessThan(page.viewportSize()!.height);
+    // The first screen holds the core claim and the evidence, with the key above it (D109).
+    expect((await box('.intro__claim')).y).toBeLessThan(page.viewportSize()!.height);
+    const evidence = await box('.evidence');
+    expect(evidence.y + evidence.height).toBeLessThan(page.viewportSize()!.height);
   });
 
-  test('says what I study once, under the heading of the sketch scenes (D82)', async ({ page }) => {
+  test('says what I study once, as the intro strip’s core claim (D82, D109)', async ({ page }) => {
     await isolate(page);
     await page.goto('/');
     const line =
       'I study where an AI’s knowledge of a person should come from, and how anyone can check it.';
-    // The intro strip has no line of its own; the sentence opens the scenes' section.
-    await expect(page.locator('.intro p')).not.toContainText([line]);
-    await expect(page.locator('.intro__line')).toHaveCount(0);
-    const first = page.locator('#scenes > p').first();
-    await expect(first).toHaveText(line);
-    const heading = (await page.locator('#scenes-heading').boundingBox())!;
-    const box = (await first.boundingBox())!;
-    expect(box.y).toBeGreaterThanOrEqual(heading.y + heading.height);
-    expect(box.y - (heading.y + heading.height)).toBeLessThan(32);
+    // The sentence follows the role line and comes before the buttons, larger than the role.
+    const claim = page.locator('.intro .intro__claim');
+    await expect(claim).toHaveText(line);
+    const [role, said, actions] = await Promise.all(
+      ['.intro__role', '.intro__claim', '.intro__actions'].map(
+        async (selector) => (await page.locator(selector).boundingBox())!,
+      ),
+    );
+    expect(said.y).toBeGreaterThanOrEqual(role!.y + role!.height);
+    expect(actions!.y).toBeGreaterThanOrEqual(said.y + said.height);
+    const sizes = await page.evaluate(() =>
+      ['.intro__role', '.intro__claim'].map((selector) =>
+        parseFloat(getComputedStyle(document.querySelector(selector)!).fontSize),
+      ),
+    );
+    expect(sizes[1]).toBeGreaterThan(sizes[0]!);
     expect(await page.locator('meta[name="description"]').getAttribute('content')).toBe(line);
     await expect(page.getByText(line, { exact: true })).toHaveCount(1);
+    // /scenes/ keeps it under the scenes' title.
+    await page.goto('/scenes/');
+    await expect(page.locator('#scenes > .scenes__line')).toHaveText(line);
   });
 });
 
-test.describe('homepage word cloud', () => {
+test.describe('the research map and the keyword index on the research overview (D111)', () => {
   const words = (
     parseYaml(readFileSync(new URL('../../content/wordcloud.yaml', import.meta.url), 'utf8')) as {
-      words: Array<{ text: string; blurb?: string }>;
+      words: Array<{ text: string; link: string; portal: string; blurb?: string; cell?: string }>;
     }
   ).words;
+  /** The keywords in the index's order: one list per group, each in the file's order. */
+  const ORDERED = ['ask', 'hands', 'life'].flatMap((group) =>
+    words.filter((word) => word.portal === group),
+  );
+  const TOTAL = MAP_NODES.length;
+  const CONTEXT_WORDS = { personal: 'Personal', embodied: 'Embodied', civic: 'Civic' } as const;
+  /** The status line for the items that pass a filter. */
+  const shown = (keep: (node: (typeof MAP_NODES)[number]) => boolean) => {
+    const count = MAP_NODES.filter(keep).length;
+    return count === TOTAL ? `Showing all ${TOTAL} items.` : `Showing ${count} of ${TOTAL} items.`;
+  };
+  /** The width of a cell's name: about 1 px while it is only for screen readers. */
+  const labelWidth = (page: Page, cell: string) =>
+    page
+      .locator(`#map-${cell} .rmap__cell-label`)
+      .evaluate((el) => el.getBoundingClientRect().width);
 
+  test('is a table with its headers on a wide screen, each item saying its type and context', async ({
+    page,
+  }) => {
+    await isolate(page);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/research/');
+    const map = page.locator('#research-map');
+    await expect(map.locator('h2')).toHaveText('Research map');
+    await expect(map.locator('thead')).toBeVisible();
+    await expect(map.locator('th[scope="col"]')).toHaveText(MAP_COLUMNS.map((c) => c.label));
+    await expect(map.locator('th[scope="row"]')).toHaveText(MAP_ROWS.map((r) => r.label));
+    await expect(map.locator('caption')).toHaveText(/^Research map: rows are/);
+    // Every item is a link whose name gives its type, its context and its year in words.
+    const items = await map.locator('[data-node]').evaluateAll((els) =>
+      els.map((el) => ({
+        id: (el as HTMLElement).dataset.node!,
+        context: (el as HTMLElement).dataset.context!,
+        cell: el.closest('td')!.id,
+        name: el.querySelector('a')!.textContent!.replace(/\s+/g, ' ').trim(),
+        shapeHidden: el.querySelector('svg')!.getAttribute('aria-hidden') === 'true',
+      })),
+    );
+    expect(new Set(items.map((item) => item.id)).size).toBe(TOTAL);
+    expect(items).toHaveLength(MAP_NODES.reduce((sum, node) => sum + node.cells.length, 0));
+    for (const item of items) {
+      const node = MAP_NODES.find((entry) => entry.id === item.id)!;
+      expect(
+        node.cells.map((cell) => `map-${cell}`),
+        item.id,
+      ).toContain(item.cell);
+      expect(item.name, item.id).toMatch(
+        new RegExp(
+          `: (?:Paper|Study|Project|Demo), ${CONTEXT_WORDS[node.context]}, ${node.year}(?:, on its own site)?$`,
+        ),
+      );
+      expect(item.context, item.id).toBe(node.context);
+      expect(item.shapeHidden, item.id).toBe(true);
+    }
+    // Every item is at least 28 px high, and an empty cell says so in words.
+    for (const box of await map
+      .locator('.rmap__link')
+      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height)))
+      expect(box).toBeGreaterThanOrEqual(28);
+    await expect(map.locator('#map-ask-privacy')).toContainText('No items');
+    // The work with no cell is listed under the map.
+    await expect(map.locator('.rmap__also h3')).toHaveText('Also in this research');
+    expect(await map.locator('.rmap__also-list a').count()).toBeGreaterThan(3);
+  });
+
+  /**
+   * The map's cells and the index's links as drawn once the page has settled, to the half pixel:
+   * read until two readings a quarter second apart agree, since on a busy machine a late font can
+   * still move the lines under the map after `document.fonts.ready`.
+   */
+  async function mapBoxes(page: Page): Promise<string[]> {
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForFunction(() =>
+      document.getAnimations().every((a) => a.playState !== 'running'),
+    );
+    const read = () =>
+      page
+        .locator('#research-map th, #research-map td, #keyword-index .kw__list a')
+        .evaluateAll((nodes) =>
+          nodes.map((node) => {
+            const r = node.getBoundingClientRect();
+            const half = (n: number) => Math.round(n * 2) / 2;
+            return `${node.id || node.textContent?.trim().slice(0, 24)}: ${half(r.x)} ${half(r.y)} ${half(r.width)}×${half(r.height)}`;
+          }),
+        );
+    let last = await read();
+    for (let i = 0; i < 12; i++) {
+      await page.waitForTimeout(250);
+      const next = await read();
+      if (next.join('\n') === last.join('\n')) return next;
+      last = next;
+    }
+    return last;
+  }
+
+  // D110's lesson, kept when the word cloud went (D111): under reduced motion the site gives
+  // every element a 0.01 ms transition (global.css), so a page that lays itself out with a
+  // script is checked with axe under reduced motion too, and must draw the same as with motion.
   for (const viewport of [
+    { width: 1280, height: 720 },
     { width: 1440, height: 900 },
     { width: 1024, height: 768 },
     { width: 800, height: 900 },
   ]) {
-    test(`packs every word inside the cloud at ${viewport.width} px`, async ({ page }) => {
+    test(`has no axe violations under reduced motion at ${viewport.width} px, laid out as with motion`, async ({
+      page,
+    }) => {
       await isolate(page);
       await page.setViewportSize(viewport);
-      await page.goto('/');
-      await expect(page.locator('[data-wordcloud]')).toHaveClass(/is-cloud/);
-      const { box, rects } = await page.evaluate(() => {
-        const cloud = document.querySelector('[data-cloud]')!.getBoundingClientRect();
-        return {
-          box: { x: cloud.x, y: cloud.y, right: cloud.right, bottom: cloud.bottom },
-          rects: [...document.querySelectorAll('.wc__word a')].map((link) => {
-            const r = link.getBoundingClientRect();
-            return { text: link.textContent ?? '', x: r.x, y: r.y, w: r.width, h: r.height };
-          }),
-        };
-      });
-      expect(rects).toHaveLength(words.length);
-      for (const r of rects) {
-        expect(r.w, r.text).toBeGreaterThan(0);
-        expect(r.x, r.text).toBeGreaterThanOrEqual(box.x - 1);
-        expect(r.y, r.text).toBeGreaterThanOrEqual(box.y - 1);
-        expect(r.x + r.w, r.text).toBeLessThanOrEqual(box.right + 1);
-        expect(r.y + r.h, r.text).toBeLessThanOrEqual(box.bottom + 1);
-      }
-      // d3-cloud packs glyphs, so link boxes may touch where ascenders and descenders sit, but
-      // every word can still be pointed at: the middle of each word hits that word.
-      const hits = await page.evaluate(() =>
-        [...document.querySelectorAll<HTMLAnchorElement>('.wc__word a')].map((link) => {
-          link.scrollIntoView({ block: 'center', behavior: 'instant' });
-          const r = link.getBoundingClientRect();
-          const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
-          return { text: link.textContent ?? '', ok: Boolean(hit && link.contains(hit)) };
-        }),
-      );
-      for (const { text, ok } of hits) expect(ok, text).toBe(true);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto('/research/');
+      const reduced = await mapBoxes(page);
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(
+        results.violations.map(
+          (v) => `${v.id}: ${v.nodes.map((n) => n.failureSummary ?? n.target).join(' / ')}`,
+        ),
+      ).toEqual([]);
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.reload();
+      expect(await mapBoxes(page)).toEqual(reduced);
     });
   }
 
-  test('keeps three lists of 24 px targets on a phone', async ({ page }) => {
+  test('turns into a list of named cells on a phone', async ({ page }) => {
     await isolate(page);
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/');
-    await page.evaluate(() => document.fonts.ready);
-    await expect(page.locator('[data-wordcloud]')).not.toHaveClass(/is-cloud/);
-    await expect(page.locator('.wc__group-title').first()).toBeVisible();
-    for (const link of await page.locator('.wc__word a').all()) {
-      const box = (await link.boundingBox())!;
-      expect(box.height).toBeGreaterThanOrEqual(24);
-      expect(box.x + box.width).toBeLessThanOrEqual(390);
-      // Every phrase fits a 390 px column, so none wraps inside (D91).
-      const tops = await link.evaluate((el) => {
-        const text = document.createRange();
-        text.selectNodeContents(el);
-        return [...text.getClientRects()]
-          .filter((rect) => rect.width > 0)
-          .map((rect) => Math.round(rect.top));
+    await page.goto('/research/');
+    const map = page.locator('#research-map');
+    await expect(map.locator('thead')).toBeHidden();
+    expect(await labelWidth(page, 'records-accuracy')).toBeGreaterThan(100);
+    await expect(map.locator('#map-records-accuracy .rmap__cell-label')).toContainText(
+      'Reading their records',
+    );
+    await expect(map.locator('#map-records-accuracy .rmap__cell-label')).toContainText(
+      'How accurate and well grounded?',
+    );
+    // Empty cells drop out of the list.
+    await expect(map.locator('#map-ask-privacy')).toBeHidden();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      390,
+    );
+  });
+
+  test('filters by context, type and year, and says how many items are shown', async ({ page }) => {
+    await isolate(page);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/research/');
+    const map = page.locator('#research-map');
+    await expect(map).toHaveAttribute('data-enhanced', '');
+    const count = map.locator('[data-count]');
+    await expect(count).toHaveText(`Showing all ${TOTAL} items.`);
+    // The key without scripts gives way to the buttons.
+    await expect(map.locator('[data-static-key]').first()).toBeHidden();
+    const button = (name: string) => map.getByRole('button', { name, exact: true });
+    const check = (name: string) =>
+      button(name).evaluate(
+        (el) => getComputedStyle(el.querySelector('.rmap__check')!, '::before').content,
+      );
+    // Every toggle is a target of 28 px or more, and its state shows as a check mark.
+    for (const box of await map
+      .locator('button')
+      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect()))) {
+      expect(box.height).toBeGreaterThanOrEqual(28);
+      expect(box.width).toBeGreaterThanOrEqual(28);
+    }
+    expect(await check('Civic')).toBe('"✓"');
+
+    await button('Civic').click();
+    await expect(button('Civic')).toHaveAttribute('aria-pressed', 'false');
+    expect(await check('Civic')).toBe('none');
+    await expect(count).toHaveText(shown((node) => node.context !== 'civic'));
+    await expect(map.locator('[data-context="civic"][data-node]').first()).toBeHidden();
+    // A cell whose items are all filtered out says so.
+    await expect(map.locator('#map-places-rely [data-none]')).toBeVisible();
+    await expect(map.locator('#map-places-rely [data-none]')).toHaveText('None with these filters');
+    await expect(map.locator('#map-places-privacy [data-none]')).toBeHidden();
+
+    await button('Demo').click();
+    await expect(count).toHaveText(
+      shown((node) => node.context !== 'civic' && node.type !== 'demo'),
+    );
+    await button('2026').click();
+    await expect(count).toHaveText(
+      shown((node) => node.context !== 'civic' && node.type !== 'demo' && node.year !== 2026),
+    );
+    // By keyboard: Space and Enter press a toggle.
+    await button('2026').focus();
+    await page.keyboard.press('Space');
+    await expect(button('2026')).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Enter');
+    await expect(button('2026')).toHaveAttribute('aria-pressed', 'false');
+
+    await button('Show all').click();
+    await expect(count).toHaveText(`Showing all ${TOTAL} items.`);
+    for (const toggle of await map.locator('button[data-filter]').all())
+      await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await expect(map.locator('#map-places-rely [data-none]')).toBeHidden();
+  });
+
+  test('outlines and names the cell a link points to', async ({ page }) => {
+    await isolate(page);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/research/#map-records-accuracy');
+    const cell = page.locator('#map-records-accuracy');
+    await expect(cell).toHaveCSS('outline-style', 'solid');
+    await expect(cell).toHaveCSS('outline-width', '3px');
+    await expect(cell.locator('.rmap__cell-label')).toContainText('Reading their records');
+    expect(await labelWidth(page, 'records-accuracy')).toBeGreaterThan(50);
+    // Other cells keep their names for screen readers only.
+    await expect(page.locator('#map-ask-rely')).toHaveCSS('outline-style', 'none');
+    expect(await labelWidth(page, 'ask-rely')).toBeLessThanOrEqual(1);
+  });
+
+  for (const scheme of ['light', 'dark'] as const)
+    test(`has no axe violations with a cell targeted and a filter set (${scheme})`, async ({
+      page,
+    }) => {
+      await isolate(page);
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+      await page.goto('/research/#map-places-privacy');
+      await page.locator('#research-map').getByRole('button', { name: 'Embodied' }).click();
+      await page.locator('.kw__pill[data-text="eye tracking"]').focus();
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      expect(results.violations.map((v) => `${v.id}: ${v.nodes.length} node(s)`)).toEqual([]);
+    });
+
+  test('lists every keyword as a pill of 28 px or more, under the map, also with reduced motion', async ({
+    browser,
+  }) => {
+    for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+      const context = await browser.newContext({
+        reducedMotion,
+        viewport: { width: 1280, height: 900 },
       });
-      expect(new Set(tops).size, (await link.textContent()) ?? '').toBe(1);
+      const page = await context.newPage();
+      await isolate(page);
+      await page.goto('/research/');
+      const index = page.locator('#keyword-index');
+      await expect(index.locator('h2')).toHaveText('Keyword index');
+      await expect(index.locator('h2')).toHaveId('topics-heading');
+      await expect(index.locator('.kw__group-title')).toHaveText([
+        'Research',
+        'Building and sensing',
+        'Teaching and life',
+      ]);
+      // The index follows the map.
+      expect(
+        await page.evaluate(
+          () =>
+            document
+              .querySelector('#research-map')!
+              .compareDocumentPosition(document.querySelector('#keyword-index')!) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        ),
+      ).toBeTruthy();
+      const boxes = await index.locator('.kw__pill').evaluateAll((els) =>
+        els.map((el) => {
+          const r = el.getBoundingClientRect();
+          return {
+            text: (el as HTMLElement).dataset.text!,
+            x: r.x,
+            y: r.y,
+            w: r.width,
+            h: r.height,
+          };
+        }),
+      );
+      expect(boxes.map((box) => box.text)).toEqual(ORDERED.map((word) => word.text));
+      for (const box of boxes) {
+        expect(box.h, `${reducedMotion}: ${box.text}`).toBeGreaterThanOrEqual(28);
+        expect(box.w, `${reducedMotion}: ${box.text}`).toBeGreaterThanOrEqual(28);
+      }
+      // No two pills overlap.
+      for (const [i, a] of boxes.entries())
+        for (const b of boxes.slice(i + 1))
+          expect(
+            a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y,
+            `${a.text} / ${b.text}`,
+          ).toBe(true);
+      await context.close();
     }
   });
 
+  test('links a keyword to its map cell or its page, and describes it to screen readers', async ({
+    page,
+  }) => {
+    await isolate(page);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/research/');
+    for (const word of words) {
+      const pill = page.locator(`.kw__pill[data-text="${word.text}"]`);
+      await expect(pill, word.text).toHaveAttribute(
+        'href',
+        word.cell ? `#map-${word.cell}` : word.link,
+      );
+      if (word.blurb)
+        await expect(pill, word.text).toHaveAccessibleDescription(
+          word.cell
+            ? `${word.blurb} On the map: ${cellLabel(word.cell as MapCell, ', ')}`
+            : word.blurb,
+        );
+    }
+    // Following a keyword with a cell lands on that cell, outlined and named.
+    await page.locator('.kw__pill[data-text="browsing history"]').click();
+    await expect(page).toHaveURL(/#map-records-accuracy$/);
+    await expect(page.locator('#map-records-accuracy')).toHaveCSS('outline-style', 'solid');
+  });
+
+  test('shows a keyword’s sentence and outlines its cell on focus and on pointing', async ({
+    page,
+  }) => {
+    await isolate(page);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/research/');
+    const index = page.locator('#keyword-index');
+    await expect(index).toHaveAttribute('data-enhanced', '');
+    const detail = index.locator('[data-detail]');
+    await expect(detail).toHaveText('Point at or focus a keyword to read about it.');
+    const word = words.find((w) => w.text === 'browsing history')!;
+    // By keyboard: Tab from the pill before it.
+    const pills = index.locator('.kw__pill');
+    const at = ORDERED.indexOf(word);
+    await pills.nth(at - 1).focus();
+    await page.keyboard.press('Tab');
+    const pill = pills.nth(at);
+    await expect(pill).toBeFocused();
+    expect(await pill.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
+    await expect(detail).toContainText(word.blurb!);
+    await expect(page.locator('#map-records-accuracy')).toHaveAttribute('data-hl', '');
+    await pill.blur();
+    await expect(detail).toHaveText('Point at or focus a keyword to read about it.');
+    await expect(page.locator('#map-records-accuracy')).not.toHaveAttribute('data-hl');
+    // By pointing.
+    await index.locator('.kw__pill[data-text="eye tracking"]').hover();
+    await expect(page.locator('#map-body-accuracy')).toHaveAttribute('data-hl', '');
+    await expect(page.locator('#map-body-accuracy')).toHaveCSS('outline-style', 'solid');
+    await expect(detail).toContainText('eye tracking');
+    await page.mouse.move(1, 1);
+    await expect(page.locator('#map-body-accuracy')).not.toHaveAttribute('data-hl');
+  });
+
+  test('lists every keyword with its sentence and its page, for any visitor', async ({ page }) => {
+    await isolate(page);
+    await page.goto('/research/');
+    const all = page.locator('#keyword-index details.kw__all');
+    await all.locator('summary').click();
+    const rows = await all.locator('.kw__all-list li').evaluateAll((els) =>
+      els.map((el) => ({
+        text: el.querySelector('a')!.textContent!,
+        href: el.querySelector('a')!.getAttribute('href')!,
+        line: el.textContent!.replace(/\s+/g, ' ').trim(),
+      })),
+    );
+    expect(rows.map((row) => row.text)).toEqual(ORDERED.map((word) => word.text));
+    for (const row of rows) {
+      const word = words.find((w) => w.text === row.text)!;
+      expect(row.href, row.text).toBe(word.link);
+      expect(row.line, row.text).toBe(word.blurb ? `${word.text}: ${word.blurb}` : word.text);
+    }
+  });
+
+  test('is all there without JavaScript: the key, the map and the index', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await isolate(page);
+    await page.goto('/research/');
+    const map = page.locator('#research-map');
+    for (const key of await map.locator('[data-static-key]').all()) await expect(key).toBeVisible();
+    await expect(map.locator('[data-static-key]').first()).toContainText('Personal');
+    await expect(map.locator('[data-static-key]').nth(1)).toContainText('Circle: Paper or study');
+    for (const button of await map.locator('button').all()) await expect(button).toBeHidden();
+    await expect(map.locator('[data-count]')).toBeHidden();
+    for (const item of await map.locator('[data-node]').all()) await expect(item).toBeVisible();
+    await expect(page.locator('#keyword-index .kw__group-title')).toHaveText([
+      'Research',
+      'Building and sensing',
+      'Teaching and life',
+    ]);
+    await expect(page.locator('#keyword-index .kw__pill')).toHaveCount(words.length);
+    await expect(page.locator('#keyword-index [data-detail]')).toBeHidden();
+    await context.close();
+  });
+
   // Text at twice its size (WCAG 1.4.4) and the text-spacing overrides (WCAG 1.4.12) on the
-  // narrowest phone the page is made for: a phrase wider than the column wraps inside it (D91),
-  // and the page never scrolls sideways.
+  // narrowest phone the page is made for: the map is a list, a keyword longer than the column
+  // wraps inside its pill, and the page never scrolls sideways.
   const TEXT_SETTINGS = [
     ['default text', ''],
     ['text at 200%', 'html { font-size: 200% !important; }'],
@@ -4127,7 +4616,7 @@ test.describe('homepage word cloud', () => {
         });
         const page = await context.newPage();
         await isolate(page);
-        await page.goto('/');
+        await page.goto('/research/');
         // A style element, not addStyleTag, which waits for a load event that needs scripts.
         await page.evaluate((rules) => {
           const style = document.createElement('style');
@@ -4135,17 +4624,26 @@ test.describe('homepage word cloud', () => {
           document.head.append(style);
         }, css);
         await page.evaluate(() => document.fonts.ready);
-        await expect(page.locator('[data-wordcloud]')).not.toHaveClass(/is-cloud/);
-        const links = await page.locator('.wc__word a').evaluateAll((els) =>
-          els.map((link) => {
-            const box = link.getBoundingClientRect();
-            return { text: link.textContent ?? '', left: box.left, right: box.right };
-          }),
-        );
-        expect(links).toHaveLength(words.length);
-        for (const link of links) {
-          expect(link.left, `${setting}: ${link.text}`).toBeGreaterThanOrEqual(0);
-          expect(link.right, `${setting}: ${link.text}`).toBeLessThanOrEqual(320);
+        await expect(page.locator('#research-map thead'), setting).toBeHidden();
+        const boxes = await page
+          .locator('#keyword-index .kw__pill, #research-map .rmap__link, #research-map button')
+          .evaluateAll((els) =>
+            els
+              .map((el) => {
+                const box = el.getBoundingClientRect();
+                return {
+                  text: el.textContent ?? '',
+                  left: box.left,
+                  right: box.right,
+                  w: box.width,
+                };
+              })
+              .filter((box) => box.w > 0),
+          );
+        expect(boxes.length).toBeGreaterThan(words.length);
+        for (const box of boxes) {
+          expect(box.left, `${setting}: ${box.text}`).toBeGreaterThanOrEqual(0);
+          expect(box.right, `${setting}: ${box.text}`).toBeLessThanOrEqual(320);
         }
         // The studies' facts keep room to read: with enlarged text each label goes over its text.
         const facts = await page
@@ -4183,33 +4681,6 @@ test.describe('homepage word cloud', () => {
       }
     });
   }
-
-  test('shows the blurb on focus and gives it to screen readers', async ({ page }) => {
-    await isolate(page);
-    await page.goto('/');
-    const word = words.find((w) => w.text === 'grounded vs. inferred')!;
-    const link = page.getByRole('link', { name: word.text, exact: true });
-    await expect(link).toHaveAccessibleDescription(word.blurb!);
-    await link.focus();
-    await expect(page.locator('[data-detail]')).toContainText(word.blurb!);
-    await link.blur();
-    await expect(page.locator('[data-detail]')).toContainText('Point at or focus a word');
-  });
-
-  test('is three headed lists of links without JavaScript', async ({ browser }) => {
-    const context = await browser.newContext({ javaScriptEnabled: false });
-    const page = await context.newPage();
-    await page.goto('/');
-    await expect(page.locator('.wc__group-title')).toHaveText([
-      'Research',
-      'Building and sensing',
-      'Teaching and life',
-    ]);
-    await expect(page.locator('.wc__word a')).toHaveCount(words.length);
-    for (const title of await page.locator('.wc__group-title').all())
-      await expect(title).toBeVisible();
-    await context.close();
-  });
 });
 
 test.describe('the Teaching page (D88)', () => {

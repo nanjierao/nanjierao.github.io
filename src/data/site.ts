@@ -36,13 +36,22 @@ export const POSITIONING =
 
 /**
  * Research umbrella line: the default from facts.md §5 (Jimmy's Sept 2026 research statement),
- * in first person. TODO(jimmy): confirm or replace (D27, D45).
+ * in first person and spoken to the reader (content rule 7, Dec 15, 2026). TODO(jimmy): confirm
+ * or replace (D27, D45).
  */
 export const UMBRELLA =
-  'An AI system that adapts to a person must first know something about them, by asking or by reading records the person already produced. My research asks which to rely on, how accurate and well grounded the result is, and what it costs in privacy.';
+  'Before an AI system can adapt to you, it has to know something about you. It can ask, or it can read records you already produced. My research asks which to rely on, how accurate and well grounded the result is, and what it costs in privacy.';
 
+/**
+ * "What I'm building next" (facts.md §3): Jimmy's own sentence of Dec 15, 2026, word for word, for
+ * /about only.
+ */
+export const BUILDING_NEXT =
+  'Right now I’m building local-first tools for auditing how people and AI assistants work together over time, spatial AI interfaces (LociVision), and human-in-the-loop qualitative research workflows.';
+
+/** The description of a page that gives none: the degree as facts.md §2 has it (Dec 15, 2026). */
 export const DEFAULT_DESCRIPTION =
-  'Nanjie (Jimmy) Rao, human-computer interaction researcher at the University of Florida: where an AI tutor’s knowledge of a student should come from, and how well grounded it is.';
+  'Nanjie (Jimmy) Rao, Ph.D. (University of Florida, 2026), human-computer interaction researcher: where an AI tutor’s knowledge of a student should come from, and how well grounded it is.';
 
 export interface ElsewhereLink {
   id: 'scholar' | 'github' | 'youtube' | 'zhihu';
@@ -90,16 +99,22 @@ export interface NavItem {
   also?: readonly string[];
 }
 
-/** The tabs. D90: "Blog & notes" holds the blog and the daily notes, whose archive is /notes/. */
+/**
+ * The tabs (D111, brief 01): six, with the CV as a button beside them (CV_LINK). "Writing" holds
+ * the blog and the daily notes, whose archive is /notes/ (D90 named the tab "Blog & notes").
+ * /scenes/ and /try/ belong to Research and Builds.
+ */
 export const NAV: readonly NavItem[] = [
-  { href: '/research/', label: 'Research' },
+  { href: '/research/', label: 'Research', also: ['/scenes/'] },
+  { href: '/builds/', label: 'Builds', also: ['/try/'] },
   { href: '/publications/', label: 'Publications' },
-  { href: '/builds/', label: 'Builds' },
   { href: '/teaching/', label: 'Teaching' },
-  { href: '/cv/', label: 'CV' },
-  { href: '/blog/', label: 'Blog & notes', also: ['/notes/'] },
+  { href: '/blog/', label: 'Writing', also: ['/notes/'] },
   { href: '/about/', label: 'About' },
 ];
+
+/** The header's CV button (D111). */
+export const CV_LINK: NavItem = { href: '/cv/', label: 'CV' };
 
 /** Switches for content that waits on Jimmy's approval. */
 export const FLAGS = {

@@ -2,7 +2,7 @@
 title: Humanoid telepresence robot — ANA Avatar XPRIZE
 when: Sept 2021
 order: 11
-summary: On-site leader of four-person Team Limitless, whose 300+ lb humanoid telepresence robot was a semifinalist in the ANA Avatar XPRIZE.
+summary: Team Limitless, which I led on site, was an ANA Avatar XPRIZE semifinalist with a 300+ lb humanoid telepresence robot. The night before testing, its power converter failed; we re-scoped the system overnight.
 datasheet:
   - { label: Role, value: 'On-site leader of four-person Team Limitless' }
   - { label: Robot, value: '300+ lb humanoid telepresence robot (NVIDIA Jetson) with motion-capture teleoperation' }
@@ -13,5 +13,8 @@ areas: [sensing, spatial, hardware]
 video: { id: u9nYUBc-_s0, title: ANA Avatar XPRIZE, start: 74, channel: XPRIZE }
 hardestBug: 'The power converter failed the night before testing. I disconnected the drive train, ran on a borrowed lower-rated unit, and kept the scored manipulation task.'
 themes: [embodied-learning]
+# D111: the passport's role is the datasheet's Role row (facts.md §7).
+# TODO(jimmy): passport (D111): question for xprize-avatar-robot and status.
+# facts.md has nothing to quote for them, so the passport leaves them out.
 facts: ['7', '10']
 ---

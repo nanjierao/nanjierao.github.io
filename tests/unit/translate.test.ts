@@ -53,8 +53,8 @@ describe('the Translate menu (D95)', () => {
     expect(
       kept('I’m Nanjie (Jimmy) Rao (饶楠杰); my papers use Nanjie Rao. My Ph.D. is in HCI.'),
     ).toEqual(['Nanjie (Jimmy) Rao', 'Nanjie Rao.']);
-    expect(kept('Cohen’s κ = .51, and p < .001; α = 0.8')).toEqual([
-      'κ = .51,',
+    expect(kept('Cohen’s κ = .64, and p < .001; α = 0.8')).toEqual([
+      'κ = .64,',
       'p < .001;',
       'α = 0.8',
     ]);

@@ -1,0 +1,221 @@
+---
+// The publications page's filters (D112, redesign brief 07): Theme, My role, Type and Year, each
+// a row of toggle buttons with "All" first, one value pressed at a time. A pressed button says so
+// three ways besides its color: aria-pressed, a check mark in its box, and bold words. A line
+// says how many papers show ("Showing 4 of 12 publications.", read out politely), with a button
+// that clears every filter. The choice is kept in the address (?theme=…&role=…&type=…&year=…),
+// so a filtered list can be shared. The panel needs scripts (src/scripts/publications-filter.ts):
+// without them, or while they fail, it is not there and the whole list shows.
+import {
+  PUB_FACET_LABELS,
+  PUB_FILTER_ROLES,
+  PUB_FILTER_THEMES,
+  PUB_FILTER_TYPES,
+} from '../data/publications-page.ts';
+import type { Publication } from '../lib/content.ts';
+import { PUB_FACETS, facetsOf, type PubFacet } from '../lib/publications.ts';
+
+interface Props {
+  /** The publications the filters apply to, as the page lists them. */
+  publications: Publication[];
+}
+
+const { publications } = Astro.props;
+const facets = publications.map(facetsOf);
+/** Only values that some listed paper has: a button never leads to an empty list on its own. */
+const used = (facet: PubFacet, id: string) =>
+  facets.some((values) => values[facet].split(' ').includes(id));
+const years = [...new Set(publications.map((pub) => pub.year!))].sort((a, b) => a - b);
+const VALUES: Record<PubFacet, ReadonlyArray<{ id: string; label: string }>> = {
+  theme: PUB_FILTER_THEMES.filter((theme) => used('theme', theme.id)),
+  role: PUB_FILTER_ROLES.filter((role) => used('role', role.id)),
+  type: PUB_FILTER_TYPES.filter((type) => used('type', type.id)),
+  year: years.map((year) => ({ id: String(year), label: String(year) })),
+};
+const total = publications.length;
+---
+
+<div class="pubf" role="group" aria-labelledby="pubf-title" data-pubs-filter data-pubs-js>
+  <p class="pubf__title" id="pubf-title">
+    Filter the list
+  </p>
+  {PUB_FACETS.map((facet) => (
+    <div class="pubf__facet" role="group" aria-labelledby={`pubf-${facet}`}>
+      <span class="pubf__name" id={`pubf-${facet}`}>
+        {PUB_FACET_LABELS[facet]}
+      </span>
+      <span class="pubf__buttons">
+        {[{ id: '', label: 'All' }, ...VALUES[facet]].map((value) => (
+          <button
+            type="button"
+            class="pubf__btn"
+            aria-pressed={value.id === '' ? 'true' : 'false'}
+            data-facet={facet}
+            data-value={value.id}
+          >
+            <span class="pubf__check" aria-hidden="true" />
+            {value.label}
+          </button>
+        ))}
+      </span>
+    </div>
+  ))}
+  <p class="pubf__status">
+    <span class="pubf__count" role="status" data-pubs-count>
+      Showing all {total} publications.
+    </span>{' '}
+    <button type="button" class="pubf__clear" data-pubs-clear>
+      Clear filters
+    </button>
+  </p>
+</div>
+
+<script is:inline>
+  // If the page's script has not started after a few seconds (blocked, or it failed to load),
+  // take away the controls that would do nothing: the filters and "Copy citation".
+  setTimeout(function () {
+    const root = document.documentElement;
+    if (!root.hasAttribute('data-pubs-ready')) root.setAttribute('data-pubs-failed', '');
+  }, 4000);
+</script>
+
+<script>
+  import '../scripts/publications-filter.ts';
+</script>
+
+<style>
+  /* Only where scripts run and the page's script started; set before first paint (the .js class),
+     so nothing moves when the script starts. */
+  :root:not(.js) [data-pubs-js],
+  :root[data-pubs-failed] [data-pubs-js] {
+    display: none !important;
+  }
+
+  .pubf {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-5);
+    padding: var(--space-3);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+  }
+
+  @media (min-width: 40rem) {
+    .pubf {
+      padding: var(--space-4);
+    }
+  }
+
+  .pubf__title {
+    margin: 0;
+    font-size: var(--text-sm);
+    font-weight: 650;
+    letter-spacing: 0.02em;
+  }
+
+  /* A facet: its name, then its buttons, on one row from 40rem; the name above them below it. */
+  .pubf__facet {
+    display: grid;
+    gap: var(--space-1) var(--space-3);
+    align-items: start;
+  }
+
+  @media (min-width: 40rem) {
+    .pubf__facet {
+      grid-template-columns: 5.5rem minmax(0, 1fr);
+    }
+
+    .pubf__name {
+      padding-top: 0.4rem;
+    }
+  }
+
+  .pubf__name {
+    font-size: var(--text-sm);
+    font-weight: 650;
+    color: var(--color-text-muted);
+  }
+
+  .pubf__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  /* A toggle: a box that holds a check mark while it is pressed, and bold words, so the state
+     reads without color. At least 32 px tall. */
+  .pubf__btn,
+  .pubf__clear {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 2rem;
+    min-width: 2rem;
+    max-width: 100%;
+    padding: 0.15rem 0.6rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--text-sm);
+    line-height: 1.25;
+    text-align: left;
+    /* A word longer than the panel (large text on a narrow phone) breaks rather than spill. */
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  .pubf__btn:hover,
+  .pubf__clear:hover {
+    border-color: var(--color-text);
+    background: var(--color-surface);
+  }
+
+  .pubf__btn[aria-pressed='true'] {
+    border: 2px solid var(--color-text);
+    padding: calc(0.15rem - 1px) calc(0.6rem - 1px);
+    background: var(--color-surface);
+    font-weight: 650;
+  }
+
+  .pubf__check {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 1em;
+    height: 1em;
+    border: 1.5px solid currentColor;
+    border-radius: 2px;
+    font-size: 0.9em;
+    line-height: 1;
+  }
+
+  .pubf__btn[aria-pressed='true'] .pubf__check::before {
+    content: '✓';
+    content: '✓' / '';
+    font-weight: 700;
+  }
+
+  .pubf__status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-sm);
+  }
+
+  .pubf__count {
+    font-weight: 600;
+  }
+
+  /* Forced colors: a pressed button keeps its thick border and check mark in the system's ink. */
+  @media (forced-colors: active) {
+    .pubf__btn[aria-pressed='true'] {
+      border-color: Highlight;
+    }
+  }
+</style>

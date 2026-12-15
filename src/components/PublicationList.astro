@@ -1,35 +1,86 @@
 ---
 import { approvedTldr, type Publication } from '../lib/content.ts';
 import { authorParts, isSelf } from '../lib/format.ts';
+import type { PageLink } from '../lib/page.ts';
+import { bibtex, citationText, doiOf, facetsOf } from '../lib/publications.ts';
 import { isoDuration, watchUrl } from '../lib/youtube.ts';
 
 interface Props {
   publications: Publication[];
   /** Hide TL;DR lines (e.g. on the compact CV list). */
   compact?: boolean;
+  /**
+   * The publications page (D112): each entry carries what the filters read, and a row of
+   * actions (DOI · Video · Project · Code · Copy citation) with its BibTeX under it.
+   */
+  full?: boolean;
+  /** With `full`: each paper's page on this site and its public code, by publication id. */
+  related?: Readonly<Record<string, { project?: PageLink; code?: PageLink }>>;
 }
 
-const { publications, compact = false } = Astro.props;
+const { publications, compact = false, full = false, related = {} } = Astro.props;
+
+interface ActionLink {
+  kind: 'paper' | 'video' | 'project' | 'code';
+  href: string;
+  label: string;
+  /** A video's length, m:ss. */
+  length?: string;
+  /** Words screen readers hear after the label, such as the project's name. */
+  more?: string;
+}
+
+/** The links of an entry on the publications page, in the order they show, each only where the
+ *  entry has it. */
+function linksOf(pub: Publication): ActionLink[] {
+  const doi = doiOf(pub);
+  const { project, code } = related[pub.id] ?? {};
+  const links: ActionLink[] = [];
+  // A doi.org link is the DOI; another address would be the paper's own page.
+  if (pub.url) links.push({ kind: 'paper', href: pub.url, label: doi ? 'DOI' : 'Paper' });
+  if (pub.video)
+    links.push({
+      kind: 'video',
+      href: watchUrl(pub.video.id),
+      label: 'Video',
+      length: pub.video.length,
+    });
+  if (project) links.push({ kind: 'project', ...project, label: 'Project', more: project.label });
+  if (code) links.push({ kind: 'code', ...code, label: 'Code', more: code.label });
+  return links;
+}
 ---
 
-<ol class="pub-list">
+<ol class:list={['pub-list', { 'pub-list--full': full }]} data-pub-list={full ? '' : undefined}>
   {publications.map((pub) => {
     const tldr = compact ? null : approvedTldr(pub);
+    const facets = full ? facetsOf(pub) : undefined;
+    const links = full ? linksOf(pub) : [];
     return (
-      <li class="pub" id={pub.id}>
-        <span class="pub__authors" translate="no">
-          {authorParts(pub.authors).map(({ before, name }) => (
-            <>
-              {before}
-              {isSelf(name) ? <strong>{name}</strong> : name}
-            </>
-          ))}
-        </span>{' '}
-        {pub.year && <span class="pub__year">({pub.year}).</span>}{' '}
-        <cite class="pub__title">{pub.title}.</cite>{' '}
-        <span class="pub__venue" translate="no">
-          {pub.venue}
-          {pub.details && `, ${pub.details}`}.
+      <li
+        class="pub"
+        id={pub.id}
+        data-pub={facets ? '' : undefined}
+        data-pub-theme={facets?.theme}
+        data-pub-role={facets?.role}
+        data-pub-type={facets?.type}
+        data-pub-year={facets?.year}
+      >
+        <span class="pub__cite" data-cite={full ? '' : undefined}>
+          <span class="pub__authors" translate="no">
+            {authorParts(pub.authors).map(({ before, name }) => (
+              <>
+                {before}
+                {isSelf(name) ? <strong>{name}</strong> : name}
+              </>
+            ))}
+          </span>{' '}
+          {pub.year && <span class="pub__year">({pub.year}).</span>}{' '}
+          <cite class="pub__title">{pub.title}.</cite>{' '}
+          <span class="pub__venue" translate="no">
+            {pub.venue}
+            {pub.details && `, ${pub.details}`}.
+          </span>
         </span>
         {pub.notes.length > 0 && <span class="pub__notes"> {pub.notes.join('. ')}.</span>}
         {pub.award && (
@@ -42,7 +93,7 @@ const { publications, compact = false } = Astro.props;
             list. A dot sets the two links apart for the eye; screen readers hear the links and
             the length, without the dot. "Paper ·" and "Video (4:19)" each stay on one line, and
             the line may break between them. */}
-        {(pub.url || pub.video) && (
+        {!full && (pub.url || pub.video) && (
           <>
             {' '}
             <span class="pub__links">
@@ -71,7 +122,59 @@ const { publications, compact = false } = Astro.props;
             </span>
           </>
         )}
+        {/* D28: the approved one-line takeaway, only where facts.md §6 has one without "DRAFT". */}
         {tldr && <p class="pub__tldr">TL;DR: {tldr}</p>}
+        {/* D112: the actions, each only where the entry has it. A dot ends each link, so none
+            starts a line, and screen readers hear the links without the dots. "Copy citation"
+            needs scripts, so it, and the dot before it, show only with them. */}
+        {full && (
+          <p class="pub__actions">
+            {links.map((link, index) => (
+              <span class="pub__act">
+                {link.length ? (
+                  <span class="pub__video">
+                    <a href={link.href}>{link.label}</a>{' '}
+                    <span class="pub__length">
+                      (<time datetime={isoDuration(link.length)}>{link.length}</time>)
+                    </span>
+                  </span>
+                ) : (
+                  <a href={link.href}>
+                    {link.label}
+                    {link.more && <span class="visually-hidden">: {link.more}</span>}
+                  </a>
+                )}{' '}
+                <span
+                  class="pub__sep"
+                  aria-hidden="true"
+                  data-pubs-js={index === links.length - 1 ? '' : undefined}
+                >
+                  ·
+                </span>
+              </span>
+            ))}
+            <span class="pub__act pub__copy" data-pubs-js>
+              <button type="button" class="pub__copy-btn" data-copy={citationText(pub)}>
+                Copy citation
+                <span class="visually-hidden">
+                  : {pub.venueShort ?? pub.venue} {pub.year}
+                </span>
+              </button>{' '}
+              <span class="pub__copied" role="status" data-copied />
+            </span>
+          </p>
+        )}
+        {full && (
+          <details class="pub__bib">
+            <summary>
+              BibTeX
+              <span class="visually-hidden">
+                : {pub.venueShort ?? pub.venue} {pub.year}
+              </span>
+            </summary>
+            <pre translate="no"><code>{bibtex(pub)}</code></pre>
+          </details>
+        )}
       </li>
     );
   })}
@@ -89,6 +192,10 @@ const { publications, compact = false } = Astro.props;
     padding-left: var(--space-4);
     border-left: 3px solid var(--color-rule);
     scroll-margin-top: var(--space-4);
+  }
+
+  .pub[hidden] {
+    display: none;
   }
 
   /* The citation a link pointed at: a thicker, colored bar and a tinted background. */
@@ -137,5 +244,111 @@ const { publications, compact = false } = Astro.props;
 
   .pub__length {
     font-variant-numeric: tabular-nums;
+  }
+
+  /* The publications page (D112): a row of actions under the citation, then its BibTeX. Each
+     action is at least 24 px tall, and a dot ends every one but the last. */
+  .pub-list--full .pub {
+    margin-bottom: var(--space-5);
+  }
+
+  .pub__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-2);
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-sm);
+  }
+
+  .pub__act {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 1.75rem;
+    white-space: nowrap;
+  }
+
+  .pub__act a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+  }
+
+  .pub__copy-btn,
+  .pub__bib summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+    padding: 0 var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--text-sm);
+    line-height: 1.25;
+    cursor: pointer;
+  }
+
+  .pub__copy-btn:hover,
+  .pub__bib summary:hover {
+    border-color: var(--color-text);
+    background: var(--color-surface);
+  }
+
+  /* The copy's status line: there and empty from the start, so screen readers hear it change. */
+  .pub__copied {
+    color: var(--color-text-muted);
+    white-space: normal;
+  }
+
+  /* "Copy citation" needs scripts: without them, or when the page's script did not start, it is
+     not there, nor the dot before it. */
+  :root:not(.js) [data-pubs-js],
+  :root[data-pubs-failed] [data-pubs-js] {
+    display: none !important;
+  }
+
+  .pub__bib {
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-sm);
+  }
+
+  .pub__bib summary {
+    gap: 0.4em;
+    width: fit-content;
+    list-style: none;
+  }
+
+  .pub__bib summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* A triangle that turns when the BibTeX is open, as text, so it shows in forced colors;
+     screen readers hear "expanded" or "collapsed" instead. */
+  .pub__bib summary::before {
+    content: '▸';
+    content: '▸' / '';
+    font-size: 0.85em;
+  }
+
+  .pub__bib[open] summary::before {
+    content: '▾';
+    content: '▾' / '';
+  }
+
+  /* The record wraps rather than scrolling sideways; a copied line is still one line. */
+  .pub__bib pre {
+    margin: var(--space-2) 0 0;
+    padding: var(--space-3);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 </style>

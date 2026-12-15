@@ -1,6 +1,6 @@
-<!-- Verbatim from Jimmy's final dissertation (Oct 2026). His own published research materials: reuse and adapt for the /life portal's extraction pipeline; keep attribution ('adapted from Rao, 2026, Appendix C/A'). -->
+<!-- Verbatim from Jimmy's final dissertation (Oct 2026). His own published research materials: reuse and adapt for the /life portal's extraction pipeline; credit on the site: 'adapted from Rao et al., IEEE ICALT 2026' (Jimmy, Dec 15, 2026). -->
 
-# Appendix C — Study 2 LLM interest-extraction prompt and synthetic examples
+# Study 2 LLM interest-extraction prompt and synthetic examples
 
 ```text
 C.1 The Extraction Prompt

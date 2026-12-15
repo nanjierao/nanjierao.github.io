@@ -32,7 +32,7 @@ describe('phone numbers', () => {
 
   it('ignores numbers that are not phone numbers', () => {
     const text =
-      'NSF CAREER #1942937; pp. 160–169; 395-404; 2026-11-20; N = 24; 1,130 units; r = .34; COP 3530; 0.11 points; 2018–21';
+      'NSF CAREER #1942937; pp. 160–169; 395-404; 2026-11-20; N = 24; 1,130 units; r = .42; COP 3530; 0.27 points; 2018–21';
     expect(findPhones(text)).toEqual([]);
   });
 });
@@ -95,7 +95,7 @@ describe('facts.md §15 terms', () => {
 
   it('does not flag ordinary research language', () => {
     const text =
-      'F1 score; the opt-in consent; Dr. Lucky Dad channel; interest development Phase; 29% said nothing beyond the name; Optical engineering';
+      'F1 score; the opt-in consent; Dr. Lucky Dad channel; interest development Phase; the tag said nothing beyond the name; Optical engineering';
     expect(findSection15Terms(text)).toEqual([]);
   });
 
