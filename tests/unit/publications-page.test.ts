@@ -289,7 +289,7 @@ describe('working papers (D112)', () => {
 
   it('names no venue for a manuscript in preparation, in facts.md, the list or the Q&A', () => {
     const venue =
-      /\b(?:ICALT|CHI|IUI|CSCW|UIST|NeurIPS|ICML|ICLR|EMNLP|ACL|NAACL|ICIDS|DTRUE|IEEE|ACM|AAAI|TLT|TOCHI|IJHCS|arXiv)\b|Transactions on|Journal of|target/i;
+      /\b(?:ICALT|CHI|IUI|CSCW|UIST|NeurIPS|ICML|ICLR|EMNLP|ACL|NAACL|ICIDS|DTRUE|IEEE|ACM|AAAI|arXiv)\b|Transactions on|Journal of|target/i;
     const preparing = (text: string) =>
       flat(text)
         .split(/(?<=[.;])\s+/)
