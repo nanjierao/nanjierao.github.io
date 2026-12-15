@@ -599,6 +599,12 @@ describe('the Hands as Narrators scene (D89)', () => {
     const labels = sketch.SCENES.map((item) => item.label);
     expect(new Set(labels).size).toBe(labels.length);
     expect(scene.paper).toBe('icids-2026-hands-as-narrators');
+    // After the paper, the platform its study ran on, which has a page of its own.
+    expect(scene.platform).toBe('gaze-log-platform');
+    expect(existsSync(join(ROOT, 'src', 'content', 'builds', 'gaze-log-platform.md'))).toBe(true);
+    expect(sketch.CONTROLS.platform).toBe('Platform:');
+    for (const other of sketch.SCENES)
+      if (other.id !== 'reuptake') expect(other.platform, other.id).toBeUndefined();
     expect(scene.source).toMatch(/\(ICIDS 2026\)\.$/);
     // The note says the drawing is made up, and keeps the paper's two cautions.
     expect(scene.note).toMatch(/^The drawing is an illustration, not a picture of the study: /);

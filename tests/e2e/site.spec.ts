@@ -2671,6 +2671,13 @@ test.describe('the Hands as Narrators scene, beside the puppet (D89)', () => {
     await expect(active.locator('[data-scene-videos]')).toHaveText(
       'On video, a whiteboard summary of the paper: Hands as Narrators (4:19)',
     );
+    // After the paper, the platform the study ran on, with its page.
+    const platform = active.locator('[data-scene-platform]');
+    await expect(platform).toHaveText('Platform: Gaze and interaction-log study platform');
+    await expect(platform.getByRole('link')).toHaveAttribute('href', '/builds/gaze-log-platform/');
+    expect(
+      await platform.evaluate((el) => el.previousElementSibling?.classList.contains('sk__paper')),
+    ).toBe(true);
     await context.close();
   });
 });
