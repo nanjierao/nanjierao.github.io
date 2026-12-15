@@ -30,7 +30,7 @@ interface Props {
 }
 
 const { build } = Astro.props;
-const { title, summary, video, images, links, live, code } = build.data;
+const { title, summary, video, images, links, live, code, story } = build.data;
 const { Content, headings } = await render(build);
 const themes = (await getThemes()).filter((theme) => build.data.themes.includes(theme.id));
 // The research contexts of the build's topics, for "Where this fits" (D111).
@@ -82,6 +82,16 @@ const { prev, next } = neighbours(
   next={next}
 >
   <WhereFits slot="where" kind="build" id={build.id} context={contextPhrase} />
+  {/* Content rule 7 (Dec 15, 2026): the story first, in plain words, then the demo. */}
+  {story && (
+    <div class="build-story">
+      {story.map((part) => (
+        <p>
+          <strong>{part.label}.</strong> {part.text}
+        </p>
+      ))}
+    </div>
+  )}
   {/*
     D93, D101: the build's demo, run elsewhere, as the page's one primary button, with what it
     does. (D92's demo served from this site is retired.)
@@ -206,6 +216,20 @@ const { prev, next } = neighbours(
 <style>
   .build-figure {
     margin: 0 0 var(--space-5);
+  }
+
+  /* The opening paragraphs: the reading measure, a little room before the demo's button. */
+  .build-story {
+    max-width: var(--measure);
+    margin: 0 0 var(--space-5);
+  }
+
+  .build-story p {
+    margin: 0 0 var(--space-3);
+  }
+
+  .build-story p:last-child {
+    margin-bottom: 0;
   }
 
   /* The button and its note side by side where they fit, the note under the button where not.

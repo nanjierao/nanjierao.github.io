@@ -6,7 +6,7 @@ order: 2
 updated: '2026-12-11'
 # Shown at the top of /builds with its demo (Dec 15, 2026).
 featured: true
-summary: You know it is somewhere at home. LociVision remembers where. Pins on a floor plan keep dated photo layers, Claude proposes what each photo shows, and nothing is saved until you confirm.
+summary: You know it’s somewhere at home. LociVision remembers where. Pins on a floor plan keep dated photo layers, Claude proposes what each photo shows, and nothing is saved until you confirm.
 datasheet:
   - { label: Built with, value: 'Claude Code' }
   - { label: Stack, value: 'FastAPI and React. In the public demo, the FastAPI and SQLite backend runs in your browser via Pyodide; only a photo you choose to send goes through a Cloudflare Worker to Claude, and its reading comes back in one piece, not streamed' }
@@ -30,7 +30,7 @@ areas: [ai, sensing, web]
 # 这个也需要更多的引导"). The steps name only what the demo shows on screen.
 live:
   href: https://locivision-demo.raon-3fc.workers.dev/demos/locivision/
-  note: 'Opens the public demo: a made-up household and floor plan, preloaded with sample photos and records that Claude made in advance, ready to browse. The first visit downloads about 17 MB (Python running in your browser). That takes about 10 to 25 seconds on home broadband, and later visits about 9 seconds. Send a photo of your own and Claude reads it through a Cloudflare Worker: up to 10 per hour per IP address. In English and Chinese.'
+  note: 'Opens the public demo: a made-up household and floor plan, preloaded with sample photos and records that Claude made in advance, ready to browse. The first visit downloads about 17 MB (Python running in your browser). On home broadband that takes about 10 to 25 seconds. Later visits take about 9 seconds. Send a photo of your own and Claude reads it through a Cloudflare Worker: up to 10 per hour per IP address. In English and Chinese.'
   start:
     - 'Wait for the first load: about 17 MB. On home broadband it takes about 10 to 25 seconds.'
     - 'On the Ground floor, open the pin “Garage metal shelf”, the one with a photo layer, and switch to “Z-Stack”: its photo and its notes by date, newest first.'
@@ -45,6 +45,15 @@ code:
 # D111: the question is the problem Jimmy named for LociVision's scene (Dec 1, 2026; facts.md
 # §5.8): "knowing you have something at home and not finding it". Status: the datasheet's.
 question: How do you find something you know you have at home?
+# The page's opening (Dec 15, 2026, content rule 7): the demo, the datasheet's Stack and Privacy
+# lines and the first steps, retold in plain words; no fact of its own.
+story:
+  - label: What it feels like
+    text: You open the floor plan of a made-up household, pick a pin, and leaf through its photo and note layers by date, newest first. Claude has already made a few proposals for you to review.
+  - label: Under the hood
+    text: The whole app, its Python backend included, runs inside your browser. When you send a photo of your own, a Cloudflare Worker passes it to Claude.
+  - label: What stays in your browser
+    text: Everything you browse and change. A photo leaves only when you choose to send it. The Worker keeps no photos and no readings, and Anthropic deletes a sent photo within 30 days by default.
 # TODO(jimmy): passport (D111): my role.
 # facts.md has nothing to quote for it, so the passport leaves it out.
 facts: ['7']
@@ -55,12 +64,6 @@ facts: ['7']
 # from Jimmy's Build Fact Sheet of Dec 4, 2026, and the public AWS repository as read that day. The
 # spatial reading's sections moved to /builds/fengshui-hci/ (D104). No user study has started.
 ---
-
-**What it feels like.** You open the floor plan of a made-up household, pick a pin, and leaf through its photo and note layers by date, newest first. Claude has already made a few proposals for you to review: keep the rows you want, press Save, and the counts and the search change with it.
-
-**Under the hood.** The app's Python backend runs inside your browser, through Pyodide. When you send a photo of your own, a Cloudflare Worker passes it to Claude, which proposes each thing it sees as a draft, placed on a 4 × 4 grid over the photo.
-
-**What stays in your browser.** Everything you browse and change. A photo leaves only when you choose to send it, and the Worker keeps no photos and no readings.
 
 ## How it works
 

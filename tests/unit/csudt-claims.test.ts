@@ -136,6 +136,8 @@ const PAGES: Record<string, string> = {
     build.data.summary,
     ...strings(build.data.datasheet),
     ...strings(build.data.tags),
+    // The page's opening (content rule 7), shown before its demo.
+    ...strings(build.data.story),
     build.body,
   ].join(' '),
   '/research/civic-digital-twins/': `${theme.data.summary} ${theme.body.replace(/^import .*$/gm, '')}`,
