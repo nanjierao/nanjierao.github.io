@@ -4,7 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ChineseName from '../components/ChineseName.astro';
 import ElsewhereLinks from '../components/ElsewhereLinks.astro';
 import TalkList from '../components/TalkList.astro';
-import { HEADSHOT_ALT, PERSON, UMBRELLA } from '../data/site.ts';
+import { BUILDING_NEXT as NEXT, HEADSHOT_ALT, PERSON, UMBRELLA } from '../data/site.ts';
 import { STATUS } from '../data/cv.ts';
 import { MENTORING_REVIEWING } from '../data/experiments.ts';
 import { personJsonLd } from '../lib/seo.ts';
@@ -31,18 +31,26 @@ import headshot from '../assets/images/nanjie-rao-headshot.jpg';
     <div class="prose">
       <p>
         I’m {PERSON.displayName} (<ChineseName />
-        ); my papers use {PERSON.scholarlyName}. I earned my Ph.D. in Human-Centered Computing at
-        the University of Florida, in the {STATUS.department}. I did my doctoral research in the{' '}
-        <a href={STATUS.labUrl}>Embodied Learning & Experience (ELX) Lab</a>, advised by{' '}
-        <a href={STATUS.advisorUrl}>Dr. Sharon Lynn Chu</a>. I defended my dissertation in October
-        2026 and graduated in December 2026, at commencement on December 11.
+        ); my papers use {PERSON.scholarlyName}. I build AI systems that learn about people, and
+        then I check what they claim to know. In December 2026 I finished my Ph.D. in Human-Centered
+        Computing at the University of Florida: I defended my dissertation in October and graduated
+        at commencement on December 11. My doctoral home was the{' '}
+        <a href={STATUS.labUrl}>Embodied Learning & Experience (ELX) Lab</a>, in the{' '}
+        {STATUS.department}, where <a href={STATUS.advisorUrl}>Dr. Sharon Lynn Chu</a> advised me.
       </p>
       <p>{UMBRELLA}</p>
+      {/* Jimmy's own line (facts.md §3, Dec 15, 2026): on this page only. */}
+      <p>
+        <strong>What I’m building next.</strong> {NEXT}
+      </p>
       <p>
         Before human-centered computing, I did doctoral coursework in electrical engineering at the
         University of Houston and Texas A&M University, after my undergraduate studies at Huazhong
-        University of Science and Technology (HUST) in China. I build hardware as well as software;
-        see <a href="/builds/">Builds</a>.
+        University of Science and Technology (HUST) in China. I still build hardware as well as
+        software. At the ANA Avatar XPRIZE, the power converter of our humanoid telepresence robot
+        failed the night before testing; I disconnected the drive train, ran on a borrowed
+        lower-rated unit and kept the scored manipulation task. More in{' '}
+        <a href="/builds/">Builds</a>.
       </p>
       <p>Pronouns: he/him.</p>
     </div>

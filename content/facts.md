@@ -54,6 +54,11 @@ D109 (Jimmy, Dec 9, 2026) it is the intro strip's core claim, on the home page's
 /scenes/ keeps it under the scenes' heading ("How AI learns about people and places", kept); from
 D82 to D109 it sat under that heading on the home page. The bios below are still drafts.
 
+What I'm building next (Jimmy, Dec 15, 2026), his own line, word for word, for /about only:
+"Right now I'm building local-first tools for auditing how people and AI assistants work together
+over time, spatial AI interfaces (LociVision), and human-in-the-loop qualitative research
+workflows."
+
 1. "I study what AI systems can know about a person — by asking, or by reading the records
    people already produce — how well grounded those inferences are, and what they cost in privacy."
 2. "Where should an AI's knowledge of you come from, and how would anyone check it?"
