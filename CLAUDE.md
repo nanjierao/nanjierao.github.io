@@ -217,15 +217,19 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   each with one hands-on step (the home's has two) and, when it comes from a paper, that paper's
   reference with, where facts.md §6 has one, its DOI link; `/#sk-<id>` opens a scene on the home
   page. /research/teacher-support/ lists the teacher scenes and links each to /scenes/. The
-  research overview holds the research map (D111: a 4 × 4 table of where knowledge of a person or
+  research overview opens with a visible lede, the umbrella line as a question (D114), and holds
+  the research map (D111: a 4 × 4 table of where knowledge of a person or
   place comes from by what the research asks, `src/data/research-map.ts`, `#research-map`), the
   keyword index under it (it replaced the word cloud; every keyword at least 28 px high), the
   learner and teacher studies (D66, under their original title "Modeling learners and teachers")
   and "How to read this site", the explainer of the solid and dotted marks (`#how-to-read`). Old
   links to the home page's sections go on to their new pages (a small script at the end of the
   home page). /try/ is the "Try it" hub: every demo with its time (measured, D113), data and what
-  leaves the browser, the first load of the two demos on the Worker, a "New here?" line, and one
-  line that leads to /ask (not a card, D111). The footer carries the annotation legend (D30), the
+  leaves the browser, the first load of the two demos on the Worker, a "New here?" line that points
+  to CS-UDT's three steps, its four cards in two rows of two from 44rem, and one line that leads
+  to /ask (not a card, D111). /about opens with the core claim (D82), then the degree, the lab and
+  advisor, the umbrella line and "What I'm building next", Jimmy's Dec 15 line from facts.md §3,
+  word for word and on /about only (D114). The footer carries the annotation legend (D30), the
   public email address (D70), a link to the Daily notes and, beside it, one to the "Try it" hub;
   at 320 px its links take two rows. In Recent, the cards after the three news items start with
   Daily notes, which links to /notes/ and shows the newest note: a note in pairs by its opening pair, in
@@ -249,7 +253,11 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   foot the previous and next pages and "Back to the research map". Every build page carries a
   Project Passport (`ProjectPassport.astro`, `src/lib/passport.ts`): the question it was built
   for, my role, its years and status, then a fixed row Paper · Demo · Code · Video · Notes, a
-  link where there is one and muted, saying so, where there is none; every word in facts.md.
+  link where there is one and muted, saying so, where there is none; every word in facts.md. A
+  build may carry a `story` (D114): two to four short paragraphs with run-in labels (what it feels
+  like, under the hood, what stays in your browser), under the subtitle and before "Try it", that
+  retell the page's datasheet and steps without a new fact (LociVision and CS-UDT; their unit
+  tests check its numbers against facts.md).
 - Publications (D112): the head of /publications/ holds a 2019–2026 timeline (a filled circle
   for a first-author paper, a hollow one for a co-authored paper, the key in words; D83's marks
   unchanged) and filters, Theme · My role · Type · Year (`PublicationFilters.astro`,
