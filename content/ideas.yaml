@@ -48,27 +48,5 @@ ideas:
       - "'How do you know?' buttons that show the source behind each claim, with age-appropriate privacy defaults."
     ethics_en: "Research only under IRB review with parental permission and child assent. This website collects nothing from children."
     links: [/research/interest-identification/, /teaching/]
-  - id: personal-digital-twin
-    status: idea
-    title_en: "A digital twin of my own decisions"
-    title_zh: "给自己的决策做一个数字孪生"
-    why_en: >-
-      Record more of my own days — voice notes, calendar, app and account access logs, LLM chats —
-      and use an LLM to replay my choices: what I planned, what I did, and what I remember doing.
-      It's Quantified Self meets my grounding audit: separate what the records show from what I
-      infer about myself.
-    why_zh: >-
-      尽量把自己的日常记录下来——语音笔记、日程、应用和账号访问记录、与大模型的对话——再用大模型复盘
-      自己的选择：计划了什么、实际做了什么、记得自己做了什么。这是"量化自我"加上我的"有据/推测"核查：
-      把记录能证明的，和我对自己的推测分开。
-    first_steps_en:
-      - "A self-experiment with my own data only, kept on-device or in private encrypted storage."
-      - "Weekly review prompts that compare plans, actions, and recollections."
-      - "Measure whether the reviews change later choices."
-    ethics_en: >-
-      Record only myself, or with everyone's consent — Florida generally requires the consent of
-      everyone in a private conversation before it is recorded. Never record bystanders; make
-      deletion easy.
-    links: [/research/grounding/]
 contact_line_en: "Want to think about one of these together? Email me."
 contact_line_zh: "对其中某个想法感兴趣？欢迎来信一起聊。"
