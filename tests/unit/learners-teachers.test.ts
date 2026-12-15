@@ -1165,9 +1165,10 @@ describe('the papers the scenes come from, and the teacher scenes (D73)', () => 
       ).items.map((item) => [item.id, item.a]),
     );
     expect(answers['teacher-support']).toContain(
-      'IEEE ICALT 2021 (a Best Short Paper nomination), HCI International 2022 and IEEE ICALT 2023.',
+      'IEEE ICALT 2021, a Best Short Paper nomination, compared ways to show them.',
     );
-    expect(answers.honors).toContain('a Best Short Paper nomination at IEEE ICALT 2021,');
+    expect(answers['teacher-support']).not.toMatch(/(?:2022|2023)[^.]*nominat/);
+    expect(answers.honors).toContain('A Best Short Paper nomination at IEEE ICALT 2021.');
   });
 
   it('keeps the teacher scenes to what facts.md §5.5 says the papers did and found', () => {
