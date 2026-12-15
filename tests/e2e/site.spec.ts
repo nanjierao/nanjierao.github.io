@@ -232,7 +232,7 @@ test.describe('time-aware wording (D26)', () => {
     );
     await expect(item.getByRole('link', { name: 'About me' })).toHaveAttribute('href', '/about/');
     await page.goto('/about/');
-    await expect(page.locator('.about .prose p').first()).toContainText(
+    await expect(page.locator('.about .prose p').nth(1)).toContainText(
       'In December 2026 I finished my Ph.D. in Human-Centered Computing at the University of Florida: I defended my dissertation in October and graduated at commencement on December 11.',
     );
     await page.goto('/cv/');
