@@ -200,8 +200,8 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   card, `src/data/home.ts`), then "How AI learns about people and places" (D68): all eleven sketch
   scenes switching in place under their group tabs (Learners · Hands · City · Home · Teachers),
   its heading in the lower half of a 1280 × 800 first screen and showing at the foot of a phone's,
-  with a link to /scenes/; then "Featured builds" (PairAudit, LociVision with the spatial reading,
-  CS-UDT; their links come from the /try/ hub's data), then Research (the contexts, Ongoing and
+  with a link to /scenes/; then "Featured builds" (LociVision with the spatial reading and CS-UDT,
+  D114; their links come from the /try/ hub's data), then Research (the contexts, Ongoing and
   Experiments in one grid, D74, and the Research overview link), then Recent. No island: the
   scenes stay the plain script of D68. Since D113 a line over the tiles says what happens; "Skip
   drawing" ends a drawing without answering; the first drawing starts once a fifth of it, or 60
@@ -259,7 +259,7 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   (`src/lib/publications.ts`); a TL;DR only from a facts.md §6 line without DRAFT. "Working
   papers" at the foot holds only what facts.md calls a working paper, outside the filters, and is
   hidden while there is none (none since D114).
-- /builds/ (D112): the featured build, the cards, then "At a glance": a 2012–2026 timeline
+- /builds/ (D112): the featured build (LociVision since D114), the cards, then "At a glance": a 2012–2026 timeline
   (`BuildTimeline.astro`, `src/data/build-timeline.ts`) in six lanes by area, three eras, and an
   "Undated" column for every build whose year facts.md §7 leaves as `TODO`, never a guessed
   year; a "Timeline | Table" toggle (`?view=table`) whose Table is the build matrix. Without
