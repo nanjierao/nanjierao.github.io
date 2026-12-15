@@ -3,13 +3,15 @@
 # his Chinese beside his English, paragraph by paragraph, and his sketch after paragraph 5. His
 # Gradcut screenshot (cropped to the page, as he chose) follows paragraph 1, and his clip from the
 # ceremony's recording, cut at 11 s before the next graduate walks on, with its sound (D115),
-# follows paragraph 8. Pair, Zh, En, Picture and Clip come from the post page
-# (src/pages/blog/[slug].astro). The formatter leaves this folder alone.
+# follows paragraph 8. His section "自己动手 / How to do it yourself" follows paragraph 10, its
+# code shown once across both columns. Pair, Zh, En, Wide, Picture and Clip come from the post
+# page (src/pages/blog/[slug].astro). The formatter leaves this folder alone.
 title: 拿回我自己的 12 秒
 title_en: Getting my own 12 seconds back
 summary_en: 'Gradcut wanted $24.95 to remove the watermark from my 12 seconds on stage. The UF recording was free, and an agent on my own iMac got the clip out.'
 date: 2026-12-15
 bilingual: true
+note: '2026-12-15'
 tags: [graduation, AI agents, video]
 ---
 
@@ -169,6 +171,242 @@ Looking back, it was the same question both times. The AI in search gave me text
 <En>
 
 Information gaps really are where the money is made. In the AI era, a lot of things that look at first glance like something you can't do, you can just search a little and give it a try, and with AI's help you may well get it done.
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+## 自己动手
+
+下面是我那天真打出去的话，和最后跑通的命令。你要是也想从回放里拿自己那几秒，照着来就行。
+
+</Zh>
+<En>
+
+## How to do it yourself
+
+Below are the exact words I typed that day, and the command that finally worked. If you want your own few seconds out of the replay, you can follow along.
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+### 我问 AI Mode 的原话
+
+1. 为何我自己的毕业视频还要付费才能拿到？
+2. 找到了，我可以下载下来吗？（后面贴了 Mediasite 播放链接）
+3. 我不能直接vibe coding tamper monkey一个script来下载吗
+4. 看起来好像还是使用 yt-dlp 命令行工具更简单
+5. 1:05:29 到1:05:41
+6. 把终端里的报错原样贴回去（Unsupported URL: [https://www.ufl.edu/](https://www.ufl.edu/)）
+7. 再贴一遍完整的 Mediasite 链接
+8. 把第二次的报错原样贴回去（ffmpeg exited with code 183）
+
+</Zh>
+<En>
+
+### What I asked AI Mode, word for word
+
+1. 为何我自己的毕业视频还要付费才能拿到？ (Why do I have to pay to get my own graduation video?)
+2. 找到了，我可以下载下来吗？ (Found it, can I download it?), followed by the Mediasite play link
+3. 我不能直接vibe coding tamper monkey一个script来下载吗 (Can't I just vibe-code a Tampermonkey script to download it?)
+4. 看起来好像还是使用 yt-dlp 命令行工具更简单 (Looks like the yt-dlp command line is simpler after all)
+5. 1:05:29 到1:05:41 (1:05:29 to 1:05:41)
+6. The terminal error, pasted back as is (Unsupported URL: [https://www.ufl.edu/](https://www.ufl.edu/))
+7. The full Mediasite link, pasted again
+8. The second error, pasted back as is (ffmpeg exited with code 183)
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+### 我给 Antigravity 的
+
+我没写什么提示词，就是把终端里的那一整段输出原样贴给了本地的 Antigravity，从 Unsupported URL 那行开始，到 code 183 结束。它看完自己改了命令、跑完、把片段存好。下面是那段输出里最要紧的几行（中间的播放凭证我删掉了）。后面我又打了三句。
+
+1. 可以顺便帮我把整个典礼下载到我的google drive吗
+2. 只有我的剪辑版也传到google drive。跑完之后，把完整版和剪辑版都传到google photos as well
+3. 登录了（它打开 Google Photos 要我登录，我登好之后回的这句）
+
+</Zh>
+<En>
+
+### What I gave Antigravity
+
+I didn't write a prompt. I pasted the whole terminal output, as is, into Antigravity on my own computer, from the Unsupported URL line down to code 183. It read it, fixed the command, ran it, and saved the clip. The key lines of that output are below (I removed the playback ticket in the middle). Then I typed three more lines:
+
+1. 可以顺便帮我把整个典礼下载到我的google drive吗 (While you're at it, can you download the whole ceremony to my Google Drive?)
+2. 只有我的剪辑版也传到google drive。跑完之后，把完整版和剪辑版都传到google photos as well (Put my clip on Google Drive too. When that's done, put both the full version and the clip in Google Photos as well.)
+3. 登录了 (Signed in), after it opened Google Photos and asked me to sign in
+
+</En>
+</Pair>
+
+<Wide>
+
+```text
+ERROR: Unsupported URL: https://www.ufl.edu/
+raonanjie@raonanjies-iMac ~ % URL="https://mediasite.video.ufl.edu/Mediasite/Play/"
+ID="<视频 ID / video ID>"
+yt-dlp --download-sections "*01:05:26-01:05:44" --force-keyframes-at-cuts -o "UF_Graduation_Nanjie_Rao.mp4" "${URL}${ID}"
+[Mediasite] ... Downloading m3u8 information
+[download] Destination: UF_Graduation_Nanjie_Rao.mp4.mkv
+URL .../Fragments(video=0,format=isoff) is not in allowed_segment_extensions, consider updating hls.c ...
+Error opening input files: Invalid data found when processing input
+ERROR: ffmpeg exited with code 183
+```
+
+</Wide>
+
+<Pair>
+<Zh>
+
+### 第一步，找到自己的时间点
+
+UF 的毕业典礼回放都放在 Mediasite 上，免费看。打开你那一场，拖进度条，找屏幕下方名字条换成你名字的那一段，记下开始和结束的时间。前后各多留两三秒，之后好剪。我的是 1:05:29 到 1:05:41，下载时用的是 1:05:26 到 1:05:44。
+
+</Zh>
+<En>
+
+### Step 1: find your timestamps
+
+UF's commencement replays are on Mediasite, free to watch. Open your ceremony, drag the progress bar, and find the stretch where the name card at the bottom of the screen shows your name. Note the start and end times. Leave two or three extra seconds on each side so you can trim later. Mine was 1:05:29 to 1:05:41, and I downloaded 1:05:26 to 1:05:44.
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+### 第二步，装工具（Mac）
+
+</Zh>
+<En>
+
+### Step 2: install the tools (Mac)
+
+</En>
+</Pair>
+
+<Wide>
+
+```bash
+brew install yt-dlp ffmpeg
+```
+
+</Wide>
+
+<Pair>
+<Zh>
+
+### 第三步，跑这条命令
+
+这是 Antigravity 最后给我、也真跑通了的那条。把时间换成你的，把链接换成你那一场的 Mediasite 播放链接。
+
+</Zh>
+<En>
+
+### Step 3: run this command
+
+This is the one Antigravity gave me in the end, and it actually worked. Swap in your own times and your ceremony's Mediasite play link.
+
+</En>
+</Pair>
+
+<Wide>
+
+```bash
+yt-dlp \
+  --download-sections "*01:05:26-01:05:44" \
+  --force-keyframes-at-cuts \
+  --downloader-args "ffmpeg_i:-allowed_segment_extensions ALL -extension_picky 0" \
+  --merge-output-format mp4 \
+  -o "UF_Graduation_Nanjie_Rao.%(ext)s" \
+  "https://mediasite.video.ufl.edu/Mediasite/Play/c6910b9248064880a614be5d6e73c43c1d"
+```
+
+</Wide>
+
+<Pair>
+<Zh>
+
+想要整场典礼，就把 `--download-sections` 那一行删掉。我的那场是 3.28 GB。
+
+</Zh>
+<En>
+
+For the whole ceremony, delete the `--download-sections` line. Mine came to 3.28 GB.
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+### 前两次为什么没成
+
+第一次，AI Mode 给的命令里，链接被缩成了 [https://ufl.edu](https://ufl.edu)，yt-dlp 就去下载了 UF 首页，报 Unsupported URL。它说是聊天系统把长链接自动缩短了，可下一条回复里还是 [https://ufl.edu](https://ufl.edu)。第三次它把链接拆成两个变量拼起来，绕过去了。
+
+第二次，yt-dlp 认出了 Mediasite，可新版 ffmpeg 会检查视频切片地址的扩展名，Mediasite 的切片地址结尾是 `Fragments(...,format=isoff)`，没有标准扩展名，ffmpeg 就拒绝打开，退出码 183。Antigravity 加的 `--downloader-args` 那一串，就是让 ffmpeg 放行这类切片。`--merge-output-format mp4` 是让文件直接存成 .mp4，不然会变成 .mp4.mkv。
+
+</Zh>
+<En>
+
+### Why the first two tries failed
+
+First, in AI Mode's commands the link had been shortened to [https://ufl.edu](https://ufl.edu), so yt-dlp downloaded the UF homepage and reported Unsupported URL. It said the chat system had shortened the long link, but the next reply still had [https://ufl.edu](https://ufl.edu). On the third try it split the link into two variables and joined them, which got around it.
+
+Second, yt-dlp recognized Mediasite, but newer ffmpeg checks the file extensions of the video segment addresses. Mediasite's segment addresses end in `Fragments(...,format=isoff)`, with no standard extension, so ffmpeg refused to open them and exited with code 183. The `--downloader-args` string Antigravity added tells ffmpeg to accept those segments. `--merge-output-format mp4` saves the file straight as .mp4 instead of .mp4.mkv.
+
+</En>
+</Pair>
+
+<Pair>
+<Zh>
+
+### 第四步，剪掉别人（可选）
+
+我下的 18 秒，开头是前一位同学下台，结尾能看到下一位的名字条。我留了 4.2 秒到 16.6 秒这一段。
+
+</Zh>
+<En>
+
+### Step 4: trim out other people (optional)
+
+My 18 seconds opened with the graduate before me walking off, and ended with the next graduate's name card. I kept 4.2 s to 16.6 s:
+
+</En>
+</Pair>
+
+<Wide>
+
+```bash
+ffmpeg -ss 4.2 -i UF_Graduation_Nanjie_Rao.mp4 -t 12.4 \
+  -c:v libx264 -crf 18 -c:a aac -movflags +faststart \
+  UF_Graduation_Clip_Trimmed.mp4
+```
+
+</Wide>
+
+<Pair>
+<Zh>
+
+### 第五步，放进 Google Photos
+
+Antigravity 在它的浏览器里没传成，Drive 导入报 401，自动上传也被拦了。它给我的办法是在自己平时用的浏览器里操作，打开 photos.google.com，点右上角的「+」，选「导入照片」，再选「Google Drive」，勾上刚传好的两个视频，点上传。这几步是它写给我的，我还没在这篇里确认每一步的按钮名字。
+
+</Zh>
+<En>
+
+### Step 5: get it into Google Photos
+
+Antigravity couldn't do this in its own browser: importing from Drive gave a 401, and the automatic upload was blocked. What it told me was to do it in my everyday browser: open photos.google.com, click "+" at the top right, choose "Import photos", then "Google Drive", tick the two videos already uploaded there, and click upload. These steps are what it wrote for me; I haven't checked each button name for this post.
 
 </En>
 </Pair>
