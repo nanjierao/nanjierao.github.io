@@ -59,7 +59,7 @@
   url: 'https://doi.org/10.1109/ICALT68022.2026.00023'
   firstAuthor: true
   tldr:
-    text: 'Browsing history finds the right interests more often than social posts do (about 70% confirmed), but posts say more about each one.'
+    text: 'Students confirmed about 70% of the interests an AI read from their browsing history, a higher share than from their social posts, but the posts said more about each interest.'
     draft: false
   themes: [interest-identification, grounding]
 

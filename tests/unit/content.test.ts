@@ -76,12 +76,14 @@ describe('identity in the intro strip (facts.md §1, §2; D64)', () => {
   it('builds the role line only from facts.md §2', () => {
     const lines = section(2);
     const status = lines.replace(/\s+/g, ' ');
-    expect(status).toContain(`- ${STATUS.role} (Dept.`);
+    expect(status).toContain(`- ${STATUS.role} (Jimmy, Dec 15, 2026) (Dept.`);
     expect(status).toContain(`(${STATUS.labShort.replace(' Lab', '')}) Lab`);
     expect(lines.match(/advised by (.+)$/m)?.[1]).toBe(STATUS.advisor);
     expect(STATUS.lab).toContain(STATUS.advisor);
     // /cv prints the defense and the commencement under the lab, dated as §2 dates them.
-    const dates = lines.match(/^- Defended (\w+ \d{4}); commencement completed \w+, (.+?) \(/m);
+    const dates = status.match(
+      /- Defended (\w+ \d{4}) \(Jimmy, Nov 16, 2026; D65\); commencement completed \w+, (.+?) \(/,
+    );
     expect(dates?.slice(1)).toEqual(['October 2026', 'December 11, 2026']);
     expect(STATUS.defense).toBe(`Dissertation defended ${dates![1]}; commencement ${dates![2]}.`);
   });

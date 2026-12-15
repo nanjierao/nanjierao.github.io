@@ -29,10 +29,11 @@ checked by Jimmy against the final dissertation before they appear on the site.
 
 ## 2. Current status (keep exactly this until Jimmy updates it)
 
-- Ph.D., Human-Centered Computing, University of Florida, December 2026 (Dept. of Computer &
-  Information Science & Engineering, Herbert Wertheim College of Engineering)
+- Ph.D., Human-Centered Computing, University of Florida, December 2026 (Jimmy, Dec 15, 2026)
+  (Dept. of Computer & Information Science & Engineering, Herbert Wertheim College of Engineering)
 - Embodied Learning & Experience (ELX) Lab, advised by Dr. Sharon Lynn Chu
-- Defended October 2026; commencement completed Friday, **December 11, 2026** (Jimmy, Dec 15, 2026)
+- Defended October 2026 (Jimmy, Nov 16, 2026; D65); commencement completed Friday,
+  **December 11, 2026** (Jimmy, Dec 15, 2026)
 - Wording: the bracketed status after "Ph.D." (Jimmy, Nov 16, 2026; D65) ended when the degree
   was conferred (Jimmy, Dec 15, 2026); the line is now the degree itself. The display name stays
   "Nanjie (Jimmy) Rao" (§1), without "Dr."; "Ph.D." may follow the name in a bio sentence.
@@ -1062,9 +1063,12 @@ Refereed conference papers
 2. *Rao, N., Huang, Z., Kulkarni, A., Ragan, E., & Chu, S. L. (2026). Identifying Student
    Interests for Interest-Based Learning: A Comparison of Interest Extraction from Browsing
    History and Social Media Posts. IEEE ICALT 2026. Full paper. In 2026 IEEE International
-   Conference on Advanced Learning Technologies (ICALT), IEEE, pp. 59–63: proceedings name,
-   publisher and pages as Jimmy gave the citation (Jimmy, Dec 15, 2026), which settles the pages
-   that listings had disagreed on. DOI 10.1109/ICALT68022.2026.00023 (one listing).
+   Conference on Advanced Learning Technologies (ICALT), IEEE, pp. 59–63.
+   DOI 10.1109/ICALT68022.2026.00023 (one listing). Proceedings name, publisher and pages as
+   Jimmy's citation of Dec 15, 2026 gives them ("In 2026 IEEE International Conference on
+   Advanced Learning Technologies (ICALT), pp. 59–63. IEEE."), which settles the pages that
+   listings had disagreed on. The site prints them in the order of its other entries (venue,
+   publisher, pages).
 3. Kulkarni, A., Powell, L., Murphy, S., Rao, N., & Chu, S. L. (2023). Everyday-Inspired Movies:
    Towards the Design of Movie Recommender Systems Based on Everyday Life through Personal Social
    Media. IFIP INTERACT 2023, Springer, pp. 160–169. DOI 10.1007/978-3-031-42286-7_9 (Jimmy,
@@ -1104,11 +1108,13 @@ Extended abstracts, posters, workshop papers
 
 TL;DR lines for first-author papers (D28). A line marked DRAFT stays hidden until Jimmy removes
 the mark. On Dec 15, 2026 Jimmy asked for crisp one-line takeaways for the published 2026
-papers, so [1], [2] and [10] carry no mark and are live, each with one number at most:
+papers, so [1], [2] and [10] carry no mark and are live, each with one number at most.
+`TODO(jimmy)`: read the three; [1] follows his own words, [2] and [10] were worded from this
+file, and any of them goes back to DRAFT on his word.
 - [1] Writers who acted out story ideas with their hands spent, on average, about a quarter of
   their writing time revisiting those recordings.
-- [2] Browsing history finds the right interests more often than social posts do (about 70%
-  confirmed), but posts say more about each one.
+- [2] Students confirmed about 70% of the interests an AI read from their browsing history, a
+  higher share than from their social posts, but the posts said more about each interest.
 - [4] `TODO(jimmy)`: one sentence.
 - [5] `TODO(jimmy)`: one sentence.
 - [6] DRAFT: A low-cost puppet storytelling system: 3D-printed puppets tracked by a YOLO detector
@@ -1659,7 +1665,7 @@ outside review.
 - First-author presentations: IEEE ICALT (2021, 2023, 2026), ICIDS (2019), HCI International
   (2021, 2022), IEEE VR (2020).
 - DTRUE 2026 oral presentation, UF Jacksonville campus, Nov 20, 2026 (the conference ran
-  Nov 19–20); presented, so every page gives it in the past tense (talks list, Recent, Q&A).
+  Nov 19–20); presented.
 - ICIDS 2026 presentation: `TODO(jimmy)` date and location. This file gave it no date, so the
   site lists no ICIDS 2026 talk and calls it neither upcoming nor given until Jimmy adds them.
 

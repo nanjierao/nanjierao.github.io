@@ -201,7 +201,7 @@ describe('every answer /ask shows', () => {
   it('gives the conferred degree of facts.md §2, and the one public email address', () => {
     const who = SHOWN.find((item) => item.id === 'who')!;
     expect(FACTS.replace(/\s+/g, ' ')).toContain(
-      '- Ph.D., Human-Centered Computing, University of Florida, December 2026 (Dept.',
+      '- Ph.D., Human-Centered Computing, University of Florida, December 2026 (Jimmy, Dec 15, 2026) (Dept.',
     );
     expect(who.a).toMatch(
       /^Nanjie \(Jimmy\) Rao, Ph\.D\., is a human-computer interaction researcher who earned his doctorate in Human-Centered Computing at the University of Florida \(December 2026\)\./,
