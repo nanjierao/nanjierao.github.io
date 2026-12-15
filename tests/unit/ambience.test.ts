@@ -190,7 +190,7 @@ describe('the findings of the backgrounds (D80)', () => {
         work: I26,
         threads: ['grounded vs. inferred'],
         big: '44.7%',
-        text: /^In the records study \(IEEE ICALT 2026\) I checked every unit of information the LLM stated about a student\. Of 1,130 units in its explanations, 505 \(44\.7%\) were inferred: the student’s own material did not show them\.$/,
+        text: /^In the records study \(IEEE ICALT 2026\) I checked every unit of information the LLM stated about a student\. Nearly half of the units in its explanations \(44\.7%\) were inferred: the student’s own material did not show them\.$/,
         note: CAVEAT,
         facts: [
           /5\.2 Grounding: .{0,300}Study 2 extractor \(IEEE ICALT 2026\): the 384 explanations contained 1,130 units . 625 grounded and 505 \(44\.7%\) inferred/,

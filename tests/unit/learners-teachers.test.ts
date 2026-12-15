@@ -114,11 +114,7 @@ describe('copy of the home page section and its sketch scenes', () => {
     const coding = page.STEPS[2]!.items[2]!.detail;
     const pinned: Array<[inFacts: RegExp, copy: string, inCopy: RegExp]> = [
       [/transcripts of 35 college students/, dissertation!.who, /35 in the asking study/],
-      [
-        /77 initial participants, 32 retained after data-quality screening/,
-        dissertation!.who,
-        /77 initial participants in the records study, 32 after data-quality screening/,
-      ],
+      [/32 retained after data-quality screening/, dissertation!.who, /32 in the records study/],
       [
         /Browsing history had higher precision: 69\.8% confirmed vs\. 56\.3% for posts/,
         icalt!.found,
@@ -148,7 +144,7 @@ describe('copy of the home page section and its sketch scenes', () => {
       [
         /1,130 units . 625 grounded and 505 \(44\.7%\) inferred/,
         page.GROUNDING_NOTE[0]!,
-        /Of 1,130 units in its explanations, 505 \(44\.7%\) were inferred/,
+        /Nearly half of the units in its explanations \(44\.7%\) were inferred/,
       ],
       [
         /Study 1 \(asking\).*Coding: two coders double-coded 25 of the transcripts/,
@@ -1169,9 +1165,10 @@ describe('the papers the scenes come from, and the teacher scenes (D73)', () => 
       ).items.map((item) => [item.id, item.a]),
     );
     expect(answers['teacher-support']).toContain(
-      'IEEE ICALT 2021 (a Best Short Paper nomination), HCI International 2022 and IEEE ICALT 2023.',
+      'His IEEE ICALT 2021 paper, a Best Short Paper nomination, compared ways to show them.',
     );
-    expect(answers.honors).toContain('a Best Short Paper nomination at IEEE ICALT 2021,');
+    expect(answers['teacher-support']).not.toMatch(/(?:2022|2023)[^.]*nominat/);
+    expect(answers.honors).toContain('A Best Short Paper nomination at IEEE ICALT 2021.');
   });
 
   it('keeps the teacher scenes to what facts.md §5.5 says the papers did and found', () => {

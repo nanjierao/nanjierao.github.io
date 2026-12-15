@@ -57,7 +57,7 @@ export const TRY_CARDS: readonly TryCard[] = [
   {
     id: 'locivision',
     title: 'LociVision',
-    what: 'A home memory for where things are: pins on a floor plan with dated photo layers, and Claude’s proposals for what each photo shows, saved only when you confirm.',
+    what: 'Can’t find something you know you own? A home memory for where things are: pins on a floor plan with dated photo layers, and Claude’s proposals for what each photo shows, saved only when you confirm.',
     time: 'About 3 minutes after the first load',
     load: WORKER_LOAD,
     data: 'A made-up household and floor plan, with sample photos and records made in advance',

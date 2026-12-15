@@ -2,7 +2,7 @@
 title: LLM interest-extraction pipeline
 when: ICALT 2026 study
 order: 5
-summary: The pipeline behind Study 2 of my dissertation, which extracted students’ interests, with explanations, from their browsing history and social-media posts.
+summary: The pipeline behind my IEEE ICALT 2026 study. An AI read students’ browsing history and social posts and proposed their interests, with explanations; each student confirmed or rejected them.
 datasheet:
   - { label: Front end, value: Qualtrics }
   - { label: Back end, value: 'JavaScript backend calling the OpenAI API' }

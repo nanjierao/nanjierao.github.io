@@ -2,7 +2,7 @@
 title: AR smart-glasses apps
 when: IEEE VR 2020
 order: 9
-summary: Two Android apps for the Vuzix Blade that compared showing information when an object was detected with showing it on spoken request.
+summary: When should smart glasses show you something, when they spot an object or when you ask? Two Android apps for the Vuzix Blade, compared in a study with 25 people.
 datasheet:
   - { label: Platform, value: 'Two Android apps for Vuzix Blade' }
   - { label: Triggers, value: 'Display on object detection (real-time color detection) vs. on spoken request' }

@@ -232,8 +232,8 @@ test.describe('time-aware wording (D26)', () => {
     );
     await expect(item.getByRole('link', { name: 'About me' })).toHaveAttribute('href', '/about/');
     await page.goto('/about/');
-    await expect(page.locator('.about .prose p').first()).toContainText(
-      'I defended my dissertation in October 2026 and graduated in December 2026, at commencement on December 11.',
+    await expect(page.locator('.about .prose p').nth(1)).toContainText(
+      'I defended my dissertation in October and graduated at commencement on December 11.',
     );
     await page.goto('/cv/');
     await expect(page.locator('.cv-header')).toContainText(
@@ -3611,7 +3611,7 @@ test.describe('the Experiments page (D74)', () => {
     await isolate(page);
     await page.goto('/research/interest-identification/');
     await expect(page.locator('main')).toContainText(
-      'My dissertation is two evaluations of AI in learning. Study 1 asks what an LLM tutor finds out by asking students about their interests. Study 2 asks how accurately an LLM reads those interests from students’ browsing history and social media posts.',
+      'My dissertation is two evaluations of AI in learning. Study 1 asks what an LLM tutor finds out by asking students about their interests. Study 2, my IEEE ICALT 2026 paper, asks how accurately an LLM reads those interests from the browsing history and social media posts of 32 students.',
     );
     await page.goto('/research/');
     await expect(page.locator('main')).toContainText(

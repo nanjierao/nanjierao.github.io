@@ -11,7 +11,6 @@ import KeywordIndex from '../../components/KeywordIndex.astro';
 import ResearchMap from '../../components/ResearchMap.astro';
 import Figure from '../../components/figures/Figure.astro';
 import Flow from '../../components/figures/Flow.astro';
-import { UMBRELLA } from '../../data/site.ts';
 import { CONTEXT_LABELS, ONGOING_LABEL } from '../../content/schemas.ts';
 import { getOngoingThemes, getThemesByContext } from '../../lib/content.ts';
 import * as EXPERIMENTS from '../../data/experiments.ts';
@@ -26,7 +25,14 @@ const ongoing = await getOngoingThemes();
   marks
 >
   <h1>Research</h1>
-  <p class="visually-hidden">{UMBRELLA}</p>
+  {/* The opening (content rule 7, Dec 15, 2026): the umbrella line of facts.md §5 as a
+      question, with records an AI in this work did read; the figure below draws the same
+      question, so the umbrella line is not repeated for screen readers. */}
+  <p class="lede">
+    Before an AI can adapt to you, it has to learn about you. Should it ask, or read what you
+    already left behind: browser tabs, social posts, a report from a flooded street? I study which
+    to rely on, how to check what the AI then says, and what it costs in privacy.
+  </p>
 
   <div class="research-question">
     <Figure title="The question behind the work">
@@ -53,9 +59,9 @@ const ongoing = await getOngoingThemes();
     </Figure>
   </div>
   <p class="prose">
-    The work falls under three contexts: personal (what systems learn about a student or user),
-    embodied (learning through hands, puppets, avatars and devices), and civic (crowd-sourced urban
-    digital twins).
+    The work plays out in three contexts: personal (what a system learns about one student or user),
+    embodied (learning through hands, puppets, avatars and AR glasses) and civic (a city’s flood map
+    built from sensors, residents and social posts).
   </p>
 
   {/* The research map and the keyword index (D111). */}
@@ -163,8 +169,8 @@ const ongoing = await getOngoingThemes();
       <h3>In my research</h3>
       <p>
         In Study 2 of my dissertation (IEEE ICALT 2026), an LLM explained each student interest it
-        found. Its 384 explanations held 1,130 units of information, and 505 of them (44.7%) were
-        inferred: the student’s own material did not show them.
+        found. Its explanations held 1,130 units of information, and nearly half of them (44.7%)
+        were inferred: the student’s own material did not show them.
       </p>
       <p>
         <strong>Inferred does not mean false.</strong> An inferred claim may still be true. The

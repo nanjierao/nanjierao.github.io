@@ -32,13 +32,13 @@ export function evidence(papers: PaperCount): Evidence[] {
     {
       id: 'studies',
       claim: 'Dissertation studies with 35 and 32 students',
-      card: 'Study 1: transcripts of 35 college students tutored by an LLM that asked about their interests. Study 2 (IEEE ICALT 2026): an LLM read the interests of 32 students from their browsing history and social media posts.',
+      card: 'Study 1 reads the transcripts of 35 college students whose AI tutor asked about their interests. Study 2, published at IEEE ICALT 2026, let an AI read 32 students’ browsing history and social posts, and each student checked what it found.',
       source: { label: 'Interest identification', href: '/research/interest-identification/' },
     },
     {
       id: 'award',
       claim: 'Best Paper Mention, DTRUE 2026',
-      card: 'For the CS-UDT flood digital twin paper, with Jatin Verma and Ava Prator, on Nov 20, 2026.',
+      card: 'For our paper on a design framework for crowd-sourced urban digital twins, with CS-UDT, its flood prototype. Written with Jatin Verma and Ava Prator; presented Nov 20, 2026.',
       source: { label: 'Honors on my CV', href: '/cv/#cv-honors' },
     },
   ];
@@ -59,13 +59,13 @@ export const FEATURED: readonly Featured[] = [
   {
     id: 'locivision',
     title: 'LociVision and the spatial reading',
-    text: 'A home memory for where things are, and a reading of one room photo beside classical Chinese texts on the home and HCI research. Claude reads a photo only when you send one.',
+    text: 'You know it’s somewhere at home. LociVision remembers where. Its spatial reading sets a room photo beside classical Chinese texts on the home (feng shui) and beside HCI research. Claude sees a photo only when you send one.',
     parts: ['locivision', 'fengshui-hci'],
   },
   {
     id: 'cs-udt',
     title: 'CS-UDT flood digital twin',
-    text: 'A crowd-sourced digital twin for hurricane flooding: a sensor anomaly, a resident’s report and a social post in the same map cell confirm a flood event.',
+    text: 'A flood map that waits for three signals in the same map cell: a sensor anomaly, a resident’s report and a social post. Watch a simulated hurricane replay, then file a report of your own.',
     parts: ['cs-udt'],
   },
 ];

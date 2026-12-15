@@ -20,7 +20,7 @@ import {
   isListedWorkingPaper,
 } from '../../src/lib/visibility.ts';
 import { isSelf } from '../../src/lib/format.ts';
-import { FLAGS, PERSON, POSITIONING } from '../../src/data/site.ts';
+import { BUILDING_NEXT, FLAGS, PERSON, POSITIONING } from '../../src/data/site.ts';
 import { SKILLS, STATUS } from '../../src/data/cv.ts';
 import { CLASS_STUDY_FORBIDDEN, VENUE_YEAR } from './class-study-patterns.ts';
 
@@ -108,6 +108,31 @@ describe('identity in the intro strip (facts.md §1, §2; D64)', () => {
     expect(section(3)).toContain(
       '2. "Where should an AI\'s knowledge of you come from, and how would anyone check it?"',
     );
+  });
+
+  it('takes "What I\'m building next" word for word from facts.md §3, for /about only', () => {
+    // Jimmy's own line (Dec 15, 2026), set apart from the draft bios.
+    const text = section(3).replace(/\s+/g, ' ');
+    const line = text.match(/What I'm building next \(Jimmy, Dec 15, 2026\)[^"]*"([^"]+)"/);
+    expect(line?.[1]).toBe(BUILDING_NEXT.replace(/’/g, "'"));
+    expect(text.indexOf('The bios below are still drafts.')).toBeGreaterThan(
+      text.indexOf(line![1]!),
+    );
+    // Only /about imports it.
+    const importers: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = join(dir, entry.name);
+        if (entry.isDirectory()) walk(path);
+        else if (/\.(astro|ts|tsx|mdx?)$/.test(entry.name)) {
+          const source = readFileSync(path, 'utf8');
+          if (/\bBUILDING_NEXT\b/.test(source) || source.includes('local-first tools'))
+            importers.push(path.slice(ROOT.length + 1));
+        }
+      }
+    };
+    walk(join(ROOT, 'src'));
+    expect(importers.sort()).toEqual(['src/data/site.ts', 'src/pages/about.astro']);
   });
 });
 
