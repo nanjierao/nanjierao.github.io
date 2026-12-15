@@ -3611,7 +3611,7 @@ test.describe('the Experiments page (D74)', () => {
     await isolate(page);
     await page.goto('/research/interest-identification/');
     await expect(page.locator('main')).toContainText(
-      'My dissertation is two evaluations of AI in learning. Study 1 asks what an LLM tutor finds out by asking students about their interests. Study 2 asks how accurately an LLM reads those interests from students’ browsing history and social media posts.',
+      'My dissertation is two evaluations of AI in learning. Study 1 asks what an LLM tutor finds out by asking students about their interests. Study 2, my IEEE ICALT 2026 paper, asks how accurately an LLM reads those interests from the browsing history and social media posts of 32 students.',
     );
     await page.goto('/research/');
     await expect(page.locator('main')).toContainText(

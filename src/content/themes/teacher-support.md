@@ -2,7 +2,7 @@
 title: Teacher support technologies
 context: personal
 order: 5
-summary: Teacher-facing work on bringing students’ personally relevant information into instruction.
+summary: What should a teacher see about each student, and how can it reach them in the middle of a lesson? Three teacher-facing papers.
 facts: ['5.5', '6']
 publications:
   [icalt-2023-context-for-contextualizing, hcii-2022-information-retrieval, icalt-2021-visual-efficiency]
@@ -13,8 +13,10 @@ scenes: teachers
 # Jimmy approves working papers (D28). TODO(jimmy): decide.
 ---
 
-Three teacher-facing papers on bringing students’ personally relevant information into
-instruction:
+A teacher can bring a student’s own experiences into a lesson only if those experiences reach the
+teacher, in a form they can take in while teaching. Three teacher-facing papers work on that: how
+to show the information, how to find it while the teacher speaks, and what teachers say about
+context.
 
 - **Visualizing students’ information for teachers.** *Enhancing the Visual Efficiency for
   Communicating Students’ Personal Relevant Information* (IEEE ICALT 2021), a Best Short Paper

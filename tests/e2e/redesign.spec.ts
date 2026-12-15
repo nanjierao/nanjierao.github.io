@@ -326,7 +326,7 @@ test.describe('the key to the marks and the source cards (D109, brief 05)', () =
     await expect(page).toHaveURL(/\/research\/#how-to-read$/);
     const section = page.locator('#how-to-read');
     await expect(section.locator('h2')).toHaveText('How to read this site');
-    await expect(section).toContainText('505 of them (44.7%) were inferred');
+    await expect(section).toContainText('nearly half of them (44.7%) were inferred');
     await expect(section).toContainText('1,130 units of information');
     await expect(section).toContainText('Inferred does not mean false.');
     await expect(section).toContainText('A made-up example');
