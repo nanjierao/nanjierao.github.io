@@ -92,6 +92,11 @@ export function detailParts(details: string | undefined): DetailParts {
       if (book[3]) parts.volume = book[3];
       continue;
     }
+    // A publisher named alone, as Jimmy's citation of IEEE ICALT 2026 ends: "pp. 59–63. IEEE."
+    if (part === 'IEEE') {
+      parts.publisher = part;
+      continue;
+    }
     parts.unread.push(part);
   }
   return parts;

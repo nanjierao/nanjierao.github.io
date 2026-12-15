@@ -206,6 +206,9 @@ const lastId = scenes.at(-1)!.id;
     const drawing = DRAWINGS[scene.id];
     const paper = scene.paper ? papers.get(scene.paper) : undefined;
     const build = scene.build ? builds.get(scene.build) : undefined;
+    const platform = scene.platform ? builds.get(scene.platform) : undefined;
+    if (scene.platform && !platform)
+      throw new Error(`${scene.id}: platform names ${scene.platform}, which has no build page`);
     const videos = SCENE_VIDEOS[scene.id];
     /** The confirm-or-reject marks on the panel's entries: a judge task's, or a find task's review. */
     const review = task.kind === 'judge' ? task : task.kind === 'find' ? task.review : undefined;
@@ -744,6 +747,13 @@ const lastId = scenes.at(-1)!.id;
                 <a href={paper.url}>{linkText(paper.url)}</a>
               </>
             )}
+          </p>
+        )}
+        {/* The platform the paper's study ran on, with its own page, after the paper. */}
+        {platform && (
+          <p class="sk__platform small" data-scene-platform>
+            <span class="sk__paper-label">{CONTROLS.platform}</span>{' '}
+            <a href={`/builds/${platform.id}/`}>{platform.data.title}</a>
           </p>
         )}
       </div>
@@ -2151,8 +2161,10 @@ const lastId = scenes.at(-1)!.id;
     white-space: nowrap;
   }
 
-  /* The paper the scene comes from, as the publication list cites it, with its link. */
-  .sk__paper {
+  /* The paper the scene comes from, as the publication list cites it, with its link, and the
+     platform its study ran on. */
+  .sk__paper,
+  .sk__platform {
     max-width: var(--measure);
     margin: var(--space-2) 0 0;
   }

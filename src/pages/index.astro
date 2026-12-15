@@ -83,12 +83,6 @@ const buildCount = (await getBuilds()).length;
     />
     <p class="intro__role">
       {STATUS.role}
-      <TimeAware
-        start={STATUS.degreeMonth.start}
-        end={STATUS.degreeMonth.end}
-        upcoming={` (${STATUS.degreeNote})`}
-        past=""
-      />
       {' · '}
       <a href={STATUS.labUrl}>{STATUS.labShort}</a>, advised by{' '}
       <a href={STATUS.advisorUrl}>{STATUS.advisor}</a>
@@ -417,6 +411,11 @@ const buildCount = (await getBuilds()).length;
     margin: var(--space-3) 0 var(--space-3);
     font-size: var(--text-sm);
     color: var(--color-text-muted);
+  }
+
+  /* Since the line carries the degree's month it wraps on wide screens too; a name wraps whole. */
+  .intro__role a {
+    white-space: nowrap;
   }
 
   /* The core claim (D82, D109): the one sentence of what I study, the largest text after the name. */

@@ -41,8 +41,9 @@ export const POSITIONING =
 export const UMBRELLA =
   'An AI system that adapts to a person must first know something about them, by asking or by reading records the person already produced. My research asks which to rely on, how accurate and well grounded the result is, and what it costs in privacy.';
 
+/** The description of a page that gives none: the degree as facts.md §2 has it (Dec 15, 2026). */
 export const DEFAULT_DESCRIPTION =
-  'Nanjie (Jimmy) Rao, human-computer interaction researcher at the University of Florida: where an AI tutor’s knowledge of a student should come from, and how well grounded it is.';
+  'Nanjie (Jimmy) Rao, Ph.D. (University of Florida, 2026), human-computer interaction researcher: where an AI tutor’s knowledge of a student should come from, and how well grounded it is.';
 
 export interface ElsewhereLink {
   id: 'scholar' | 'github' | 'youtube' | 'zhihu';

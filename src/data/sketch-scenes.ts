@@ -264,6 +264,8 @@ export interface Scene {
   paper?: string;
   /** A build with a demo to try, where the scene has no paper (an id in src/content/builds). */
   build?: string;
+  /** The build the paper's study ran on (an id in src/content/builds), linked after the paper. */
+  platform?: string;
 }
 
 export const SUMMARY_LABELS = {
@@ -286,6 +288,8 @@ export const CONTROLS = {
   paper: 'Paper:',
   /** Before a scene's build, where it has a demo instead of a paper (D94). */
   build: 'Try it:',
+  /** Before the build a paper's study ran on, after the paper. */
+  platform: 'Platform:',
   replay: 'Replay',
   /** Ends the drawing and keeps the step for the visitor (Dec 11, 2026); "Show all" also fills
    *  in sample answers and opens the results. */
@@ -733,6 +737,8 @@ export const SCENES: Scene[] = [
       'Hands as Narrators: a two-part online study with 24 university students, funded by the NSF project To Enact, To Tell, To Write (ICIDS 2026).',
     note: 'The drawing is an illustration, not a picture of the study: the hands and their story are made up for it. The researchers inferred the reasons from what writers did, not from what they said, and the study did not measure story quality.',
     paper: 'icids-2026-hands-as-narrators',
+    // The web platform the study ran on, with its own page (facts.md §7).
+    platform: 'gaze-log-platform',
   },
   {
     id: 'city',

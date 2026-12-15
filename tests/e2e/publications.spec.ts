@@ -71,7 +71,7 @@ const CO_AUTHORED = [
 const ICIDS_2026_CITATION =
   'Rao, N., Lanzino, A., Chenore, R., Adhikari, I., Brown, S. A., Quek, F., & Chu, S. L. (2026). ' +
   'Hands as Narrators: Characterizing Idea Reuptake from Hand Enactment in Story Writing. ' +
-  'ICIDS 2026, Springer LNCS vol. 17343, pp. 144–163. ' +
+  'International Conference on Interactive Digital Storytelling (ICIDS 2026), Springer LNCS vol. 17343, pp. 144–163. ' +
   'https://doi.org/10.1007/978-3-032-46125-4_11';
 
 test.describe('the timeline (D112)', () => {
@@ -380,10 +380,29 @@ test.describe('each entry (D112)', () => {
       const response = await page.request.get(href);
       expect(response.status(), href).toBe(200);
     }
-    // D28: no TL;DR line shows while facts.md §6 marks them DRAFT.
-    await expect(page.locator('.pub__tldr')).toHaveCount(0);
+    // D28: a TL;DR line shows only where facts.md §6 has it without DRAFT: the three published
+    // 2026 papers since Dec 15, 2026.
+    await expect(page.locator('.pub__tldr')).toHaveCount(3);
+    for (const id of [
+      'icids-2026-hands-as-narrators',
+      'icalt-2026-interest-extraction',
+      'dtrue-2026-csudt-framework',
+    ])
+      await expect(page.locator(`li[id="${id}"] .pub__tldr`), id).toHaveCount(1);
+    await expect(page.locator('li[id="icids-2026-hands-as-narrators"] .pub__tldr')).toHaveText(
+      'TL;DR: Writers who acted out story ideas with their hands spent, on average, about a quarter of their writing time revisiting those recordings.',
+    );
     await expect(page.locator('main')).not.toContainText('DRAFT');
-    await expect(page.locator('main')).not.toContainText('TL;DR');
+    // IEEE ICALT 2026 as Jimmy cited it (Dec 15, 2026), here and on /cv.
+    const icalt =
+      '2026 IEEE International Conference on Advanced Learning Technologies (ICALT), IEEE, pp. 59–63.';
+    await expect(page.locator('li[id="icalt-2026-interest-extraction"] .pub__venue')).toHaveText(
+      icalt,
+    );
+    await page.goto('/cv/');
+    await expect(page.locator('li[id="icalt-2026-interest-extraction"] .pub__venue')).toHaveText(
+      icalt,
+    );
     expect(external).toEqual([]);
   });
 
@@ -456,7 +475,9 @@ test.describe('each entry (D112)', () => {
     expect(record).toMatch(
       /^ {2}author\s+= \{Rao, N\. and Lanzino, A\. and .* and Chu, S\. L\.\},$/m,
     );
-    expect(record).toMatch(/^ {2}booktitle\s+= \{ICIDS 2026\},$/m);
+    expect(record).toMatch(
+      /^ {2}booktitle\s+= \{International Conference on Interactive Digital Storytelling \(ICIDS 2026\)\},$/m,
+    );
     expect(record).toMatch(/^ {2}pages\s+= \{144--163\}/m);
     expect(record).toMatch(/^ {2}doi\s+= \{10\.1007\/978-3-032-46125-4_11\}/m);
     expect(record.trim().endsWith('}')).toBe(true);

@@ -24,9 +24,9 @@ items:
   - id: who
     q: "Who is Jimmy Rao, in one paragraph?"
     a: >-
-      Nanjie (Jimmy) Rao is a human-computer interaction researcher. His Ph.D. is in
-      Human-Centered Computing at the University of Florida (defense passed and dissertation
-      accepted; degree will be granted December 2026). He studies what AI systems can learn about
+      Nanjie (Jimmy) Rao, Ph.D., is a human-computer interaction researcher who earned his
+      doctorate in Human-Centered Computing at the University of Florida (December 2026). He
+      studies what AI systems can learn about
       people — by asking them, or by reading records they already produce — and how to check what
       those systems claim. He also builds hardware and sensing systems, from classroom puppet
       storytelling to a telepresence robot that reached the ANA Avatar XPRIZE semifinals.
@@ -49,9 +49,9 @@ items:
     a: >-
       A bachelor's degree from Huazhong University of Science and Technology (2016), doctoral
       coursework in electrical engineering at the University of
-      Houston and Texas A&M (2016–2018), and a Ph.D. in Human-Centered Computing at the University
-      of Florida (2018–2026), advised by Dr. Sharon Lynn Chu in the Embodied Learning & Experience
-      Lab.
+      Houston and Texas A&M (2016–2018), and a Ph.D. in Human-Centered Computing from the
+      University of Florida (2018–2026, conferred December 2026), advised by Dr. Sharon Lynn Chu in
+      the Embodied Learning & Experience Lab.
     sources: [/cv/, /about/]
     audience: [faculty, industry]
     keywords: >-
