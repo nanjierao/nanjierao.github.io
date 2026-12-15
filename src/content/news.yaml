@@ -4,7 +4,7 @@
 # facts.md §2 (Jimmy, Dec 15, 2026): the degree conferred, commencement on Dec 11, 2026.
 - id: commencement
   date: '2026-12-11'
-  text: 'Crossed the Ph.D. finish line: commencement at the University of Florida on Dec 11, 2026, with a Ph.D. in Human-Centered Computing.'
+  text: 'Crossed the Ph.D. finish line: commencement at the University of Florida, with a Ph.D. in Human-Centered Computing.'
   link: { href: /about/, label: About me }
   facts: ['2']
 

@@ -218,7 +218,7 @@ test.describe('time-aware wording (D26)', () => {
     });
     await expect(item).toHaveCount(1);
     await expect(item.locator('.news__text')).toHaveText(
-      'Crossed the Ph.D. finish line: commencement at the University of Florida on Dec 11, 2026, with a Ph.D. in Human-Centered Computing. About me',
+      'Crossed the Ph.D. finish line: commencement at the University of Florida, with a Ph.D. in Human-Centered Computing. About me',
     );
     await expect(item.getByRole('link', { name: 'About me' })).toHaveAttribute('href', '/about/');
     await page.goto('/about/');

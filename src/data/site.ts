@@ -43,7 +43,7 @@ export const UMBRELLA =
 
 /** The description of a page that gives none: the degree as facts.md §2 has it (Dec 15, 2026). */
 export const DEFAULT_DESCRIPTION =
-  'Nanjie (Jimmy) Rao, Ph.D., human-computer interaction researcher (University of Florida, 2026): where an AI tutor’s knowledge of a student should come from, and how well grounded it is.';
+  'Nanjie (Jimmy) Rao, Ph.D. (University of Florida, 2026), human-computer interaction researcher: where an AI tutor’s knowledge of a student should come from, and how well grounded it is.';
 
 export interface ElsewhereLink {
   id: 'scholar' | 'github' | 'youtube' | 'zhihu';
