@@ -338,10 +338,11 @@ test.describe('the LociVision build page (D92)', () => {
     page.on('request', (request) => requested.push(new URL(request.url()).href));
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    // Found by its date, wherever newer items put it.
+    // Found by its date and its name, wherever newer items put it (ICIDS 2026 shares its date).
     const first = page
       .locator('.news__item')
-      .filter({ has: page.locator('time[datetime="2026-11-30"]') });
+      .filter({ has: page.locator('time[datetime="2026-11-30"]') })
+      .filter({ hasText: 'Put LociVision online' });
     await expect(first).toHaveCount(1);
     await expect(first.locator('time')).toHaveAttribute('datetime', '2026-11-30');
     await expect(first.locator('.news__text')).toHaveText(
@@ -481,18 +482,19 @@ test.describe("the spatial reading's build page (D104)", () => {
     page,
   }) => {
     await tablesOnAPhone(page, '/builds/fengshui-hci/', 2, async (frames, colorScheme) => {
-      // Under a header that spans rows, every "What" cell starts at the same place, in the same
-      // weight: the rows that continue a group do not take the first column's style.
+      // The tests table (Jimmy's counts of Dec 17, 2026): every "What" header starts at the same
+      // place, in the same weight, and the total sits in its own footer row.
       const what = await frames
         .nth(1)
-        .locator('tbody td:not(:last-child)')
+        .locator('tbody th')
         .evaluateAll((cells) =>
-          cells.map((td) => [
-            Math.round(td.getBoundingClientRect().left),
-            getComputedStyle(td).fontWeight,
+          cells.map((th) => [
+            Math.round(th.getBoundingClientRect().left),
+            getComputedStyle(th).fontWeight,
           ]),
         );
-      expect(what).toHaveLength(7);
+      expect(what).toHaveLength(4);
+      await expect(frames.nth(1).locator('tfoot')).toHaveText(/^Total\s*1,177$/);
       expect(new Set(what.map(([left, weight]) => `${left} ${weight}`)).size, colorScheme).toBe(1);
     });
   });

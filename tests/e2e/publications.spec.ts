@@ -476,7 +476,7 @@ test.describe('each entry (D112)', () => {
       /^ {2}author\s+= \{Rao, N\. and Lanzino, A\. and .* and Chu, S\. L\.\},$/m,
     );
     expect(record).toMatch(
-      /^ {2}booktitle\s+= \{International Conference on Interactive Digital Storytelling \(ICIDS 2026\)\},$/m,
+      /^ {2}booktitle\s+= \{19th International Conference on Interactive Digital Storytelling \(ICIDS 2026\)\},$/m,
     );
     expect(record).toMatch(/^ {2}pages\s+= \{144--163\}/m);
     expect(record).toMatch(/^ {2}doi\s+= \{10\.1007\/978-3-032-46125-4_11\}/m);
