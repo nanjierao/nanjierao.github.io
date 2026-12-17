@@ -4,8 +4,14 @@
 export const SITE_URL = 'https://nanjierao.github.io';
 
 export const PERSON = {
-  /** facts.md §1: display name, used on first mention. */
+  /** facts.md §1: display name, used on first mention in running text and in the site header. */
   displayName: 'Nanjie (Jimmy) Rao',
+  /**
+   * facts.md §1 (Jimmy, Dec 17, 2026; D117): the primary display heading, with the post-nominal
+   * credential: the home page's name, /cv's name line, /about's opening, page titles and Open
+   * Graph. Never "Dr." before the name.
+   */
+  credentialName: 'Nanjie (Jimmy) Rao, Ph.D.',
   /** facts.md §1: scholarly name, matches Google Scholar and the papers. */
   scholarlyName: 'Nanjie Rao',
   givenName: 'Nanjie',
@@ -44,17 +50,17 @@ export const UMBRELLA =
 
 /**
  * "What I'm building next" (facts.md §3): Jimmy's own sentence of Dec 15, 2026, word for word, for
- * /about only.
+ * /about only; "Right now" became "Now" on Dec 17, 2026 (Jimmy), so it does not repeat the label.
  */
 export const BUILDING_NEXT =
-  'Right now I’m building local-first tools for auditing how people and AI assistants work together over time, spatial AI interfaces (LociVision), and human-in-the-loop qualitative research workflows.';
+  'Now I’m building local-first tools for auditing how people and AI assistants work together over time, spatial AI interfaces (LociVision), and human-in-the-loop qualitative research workflows.';
 
 /** The description of a page that gives none: the degree as facts.md §2 has it (Dec 15, 2026). */
 export const DEFAULT_DESCRIPTION =
   'Nanjie (Jimmy) Rao, Ph.D. (University of Florida, 2026), human-computer interaction researcher: where an AI tutor’s knowledge of a student should come from, and how well grounded it is.';
 
 export interface ElsewhereLink {
-  id: 'scholar' | 'github' | 'youtube' | 'zhihu';
+  id: 'scholar' | 'linkedin' | 'github' | 'youtube' | 'zhihu';
   label: string;
   href: string;
   /** Extra words for screen readers and tooltips (English only: a title attribute can't carry lang). */
@@ -63,13 +69,22 @@ export interface ElsewhereLink {
   nativeName?: { text: string; lang: string };
 }
 
-/** facts.md §13 (D50): Google Scholar, GitHub (JimmyRaoUF), YouTube, Zhihu. */
+/**
+ * facts.md §13 (D50): Google Scholar, LinkedIn (beside Scholar and GitHub since Jimmy's word of
+ * Dec 17, 2026; D117), GitHub (JimmyRaoUF), YouTube, Zhihu.
+ */
 export const ELSEWHERE: readonly ElsewhereLink[] = [
   {
     id: 'scholar',
     label: 'Google Scholar',
     href: 'https://scholar.google.com/citations?user=EBetHqQAAAAJ',
     description: 'Publications and citations on Google Scholar',
+  },
+  {
+    id: 'linkedin',
+    label: 'LinkedIn',
+    href: 'https://www.linkedin.com/in/njraophd',
+    description: 'Professional profile on LinkedIn',
   },
   {
     id: 'github',

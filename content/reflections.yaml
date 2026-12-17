@@ -5,7 +5,7 @@
 # photo: optional image of his own (rendered with the particle effect). Rules in DECISIONS D31:
 # landscapes, objects, or Jimmy himself; no family, no children, no other people's faces without
 # consent; location metadata stripped.
-# Gemini's first picks: multimeter, midnight-tabs, from-circuits-to-people, braised-pork, kayak.
+# Gemini's first picks: multimeter, from-circuits-to-people, braised-pork, kayak.
 reflections:
   - id: progress-not-perfection
     title: "Progress, not perfection"
@@ -94,18 +94,6 @@ reflections:
     source: "Gemini Argon draft (R1), from home repairs Jimmy has described"
     tags: [building, life]
     photo: TODO   # an object photo (multimeter, workbench)
-    status: draft
-  - id: midnight-tabs
-    title: "The tabs we leave open"
-    text: >-
-      If you ask someone point-blank, "What are your interests?", most of us freeze and offer a safe
-      label. What we care about rarely announces itself on command. It shows up in the tabs we leave
-      open at midnight and in the tangents we take when explaining something we love.
-    # TODO(jimmy): keep or reword before it goes up (Study 1 stays a teaser until its
-    # tutoring-dialogue paper is out; Jimmy, Dec 15, 2026).
-    source: "Gemini Argon draft (R2)"
-    tags: [research]
-    photo: TODO
     status: draft
   - id: braised-pork
     title: "Some things can't be rushed"

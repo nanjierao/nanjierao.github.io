@@ -38,7 +38,7 @@ const cvPdf = hasCvPdf();
   <header class="cv-header">
     <h1>Curriculum vitae</h1>
     <p class="lede" translate="no">
-      {PERSON.displayName} <ChineseName />
+      {PERSON.credentialName} <ChineseName />
     </p>
     <p>
       {STATUS.role}
@@ -55,6 +55,12 @@ const cvPdf = hasCvPdf();
         Email: <a href={`mailto:${PERSON.email}`}>{PERSON.email}</a>
       </p>
     )}
+    {/* facts.md §2 (Jimmy, Dec 17, 2026; D117): the roles and his own line, word for word. */}
+    <p class="cv-status">
+      {STATUS.openTo}
+      <br />
+      {STATUS.workAuthorization}
+    </p>
     {cvPdf && (
       <p>
         <a class="button button--primary" href={CV_PDF_HREF}>

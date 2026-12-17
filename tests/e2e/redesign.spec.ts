@@ -192,6 +192,7 @@ test.describe('the "Try it" hub (D109, brief 09)', () => {
       'Feng Shui × HCI: Spatial Reading',
       'CS-UDT flood digital twin',
       'Eleven sketch scenes',
+      'Ask about my work',
     ]);
     // Dec 11, 2026: the two demos on the Worker say what their first load costs.
     const facts = ['Time', 'Data', 'Leaves your browser'];
@@ -200,7 +201,11 @@ test.describe('the "Try it" hub (D109, brief 09)', () => {
       await expect(card.locator('dt')).toHaveText([0, 1].includes(index) ? withLoad : facts);
       await expect(card.locator('dd').last()).toHaveText(/^Nothing/);
       await expect(card.getByRole('link', { name: /^Try it \(/ })).toHaveCount(1);
-      await expect(card.getByRole('link', { name: /^How it was built \(/ })).toHaveCount(1);
+      await expect(
+        card.getByRole('link', {
+          name: index === 4 ? /^All the answers \(/ : /^How it was built \(/,
+        }),
+      ).toHaveCount(1);
     }
     await expect(cards.nth(0).locator('dd').nth(1)).toHaveText(
       'About 17 MB the first time (Python running in your browser): about 10 to 25 seconds on home broadband, about 9 seconds on later visits',
@@ -222,10 +227,11 @@ test.describe('the "Try it" hub (D109, brief 09)', () => {
     await expect(page.locator('.try-later')).toHaveText(
       /^Still being built, so not here yet: Hands/,
     );
-    await expect(page.locator('.try-ask').getByRole('link', { name: 'Ask' })).toHaveAttribute(
-      'href',
-      '/ask/',
-    );
+    // Ask is the fifth card (Jimmy, Dec 17, 2026), no longer a line under the cards.
+    await expect(page.locator('.try-ask')).toHaveCount(0);
+    await expect(
+      cards.nth(4).getByRole('link', { name: 'Try it (Ask about my work)' }),
+    ).toHaveAttribute('href', '/ask/');
     // Every link on this site answers; the Worker's demos are on their own site.
     const hrefs = await page
       .locator('.try-card a')
@@ -249,11 +255,12 @@ test.describe('the "Try it" hub (D109, brief 09)', () => {
     const tops = await page
       .locator('.try-card .button--primary')
       .evaluateAll((buttons) => buttons.map((b) => Math.round(b.getBoundingClientRect().top)));
-    // Two rows of two (Dec 15, 2026), not three cards and one left over.
-    expect(tops).toHaveLength(4);
+    // Rows of two (Dec 15, 2026): the four demos fill two rows, and Ask starts a third (Dec 17).
+    expect(tops).toHaveLength(5);
     expect(new Set(tops.slice(0, 2)).size, `first row: ${tops.slice(0, 2)}`).toBe(1);
-    expect(new Set(tops.slice(2)).size, `second row: ${tops.slice(2)}`).toBe(1);
-    expect(tops[2]!, `second row: ${tops.slice(2)}`).toBeGreaterThan(tops[0]!);
+    expect(new Set(tops.slice(2, 4)).size, `second row: ${tops.slice(2, 4)}`).toBe(1);
+    expect(tops[2]!, `second row: ${tops.slice(2, 4)}`).toBeGreaterThan(tops[0]!);
+    expect(tops[4]!, `third row: ${tops[4]}`).toBeGreaterThan(tops[2]!);
     // The line on where a demo runs sits above its button, not under it.
     for (const card of await page.locator('.try-card:has(.try-card__where)').all())
       expect(

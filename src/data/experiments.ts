@@ -59,7 +59,7 @@ export const FIRST_AUTHOR: ExperimentRow[] = [
     comparison:
       'Browsing history vs. social media posts, with a self-reported list as the baseline',
     analysis:
-      'Paired t-tests with Wilcoxon signed-rank checks; precision 69.8% vs. 56.3%, paired t(31) = 8.59',
+      "Paired t-tests with Wilcoxon signed-rank checks; precision 70.0% (SD = 18.7) vs. 56.0% (SD = 18.4), as the paper's Table I prints it",
   },
   {
     // TODO(jimmy): the dissertation's UF Digital Collections link once it is released.

@@ -5,11 +5,6 @@
     "reason": "Public address of the UF Jacksonville campus (the DTRUE 2026 venue) in the simulated demo; not a personal address. The demo files are not edited (S1 step 6)."
   },
   {
-    "file": "content/qa-library.yaml",
-    "fingerprint": "214e7446ccf3a2ee",
-    "reason": "Draft note telling the session not to include such details; the answer is still needs-jimmy."
-  },
-  {
     "file": "src/content/builds/lucky-purple-adventure.md",
     "fingerprint": "81ac9eb1c3715988",
     "reason": "D96: the summary of the Lucky's Purple Adventure page, from Jimmy's own words of Dec 3, 2026; family content he sent for the site."
@@ -93,5 +88,85 @@
     "file": "dist/_astro/commencement-on-stage.CGGl2D1Q.mp4",
     "fingerprint": "e6c26690396377eb",
     "reason": "Jimmy's clip of his own moment on stage at the commencement, for his post of Dec 15, 2026 (D115), reviewed by the session on Dec 15: H.264 video and AAC audio, cut from his 12.4 s file at 11 s so the next graduate never appears, re-encoded at 1280 x 720 with its container metadata removed (ffmpeg -map_metadata -1, bitexact), leaving only the encoder's settings; its frames show Jimmy and the two faculty members hooding him, whom Jimmy cleared for the site that day (D31, D115); its sound is the ceremony's, kept at his choice. The build’s copy (its name carries the content hash)."
+  },
+  {
+    "file": "src/data/cv.ts",
+    "fingerprint": "bf7d26aabf9a28f0",
+    "reason": "D117: Jimmy's own status line of Dec 17, 2026, word for word; facts.md §2 and §15 allow it on the home page, /cv and /ask, and nothing more."
+  },
+  {
+    "file": "src/data/cv.ts",
+    "fingerprint": "d8847da3b3e15b1a",
+    "reason": "D117: Jimmy's own status line of Dec 17, 2026, word for word; facts.md §2 and §15 allow it on the home page, /cv and /ask, and nothing more."
+  },
+  {
+    "file": "dist/index.html",
+    "fingerprint": "bf7d26aabf9a28f0",
+    "reason": "D117: Jimmy's own status line of Dec 17, 2026, word for word; facts.md §2 and §15 allow it on the home page, /cv and /ask, and nothing more."
+  },
+  {
+    "file": "dist/index.html",
+    "fingerprint": "d8847da3b3e15b1a",
+    "reason": "D117: Jimmy's own status line of Dec 17, 2026, word for word; facts.md §2 and §15 allow it on the home page, /cv and /ask, and nothing more."
+  },
+  {
+    "file": "dist/cv/index.html",
+    "fingerprint": "bf7d26aabf9a28f0",
+    "reason": "D117: Jimmy's own status line of Dec 17, 2026, word for word; facts.md §2 and §15 allow it on the home page, /cv and /ask, and nothing more."
+  },
+  {
+    "file": "dist/cv/index.html",
+    "fingerprint": "d8847da3b3e15b1a",
+    "reason": "D117: Jimmy's own status line of Dec 17, 2026, word for word; facts.md §2 and §15 allow it on the home page, /cv and /ask, and nothing more."
+  },
+  {
+    "file": "dist/ask/index.html",
+    "fingerprint": "bf7d26aabf9a28f0",
+    "reason": "D117: Jimmy's own status line of Dec 17, 2026, word for word; facts.md §2 and §15 allow it on the home page, /cv and /ask, and nothing more."
+  },
+  {
+    "file": "dist/ask/index.html",
+    "fingerprint": "d8847da3b3e15b1a",
+    "reason": "D117: Jimmy's own status line of Dec 17, 2026, word for word; facts.md §2 and §15 allow it on the home page, /cv and /ask, and nothing more."
+  },
+  {
+    "file": "content/qa-library.yaml",
+    "fingerprint": "bf7d26aabf9a28f0",
+    "reason": "D117: Jimmy's own status line of Dec 17, 2026, word for word; facts.md §2 and §15 allow it on the home page, /cv and /ask, and nothing more."
+  },
+  {
+    "file": "content/qa-library.yaml",
+    "fingerprint": "d8847da3b3e15b1a",
+    "reason": "D117: Jimmy's own status line of Dec 17, 2026, word for word; facts.md §2 and §15 allow it on the home page, /cv and /ask, and nothing more."
+  },
+  {
+    "file": "dist/ask/index.html",
+    "fingerprint": "59ff608f6ddf499f",
+    "reason": "D117: a search word of /ask's answer `availability` (Jimmy, Dec 17, 2026), never shown, so that a recruiter's search finds his status line."
+  },
+  {
+    "file": "dist/ask/index.html",
+    "fingerprint": "e759968ca9278b8d",
+    "reason": "D117: a search word of /ask's answer `availability` (Jimmy, Dec 17, 2026), never shown, so that a recruiter's search finds his status line."
+  },
+  {
+    "file": "dist/ask/index.html",
+    "fingerprint": "97705e58965f7c0e",
+    "reason": "D117: a search word of /ask's answer `availability` (Jimmy, Dec 17, 2026), never shown, so that a recruiter's search finds his status line."
+  },
+  {
+    "file": "content/qa-library.yaml",
+    "fingerprint": "59ff608f6ddf499f",
+    "reason": "D117: a search word of /ask's answer `availability` (Jimmy, Dec 17, 2026), never shown, so that a recruiter's search finds his status line."
+  },
+  {
+    "file": "content/qa-library.yaml",
+    "fingerprint": "e759968ca9278b8d",
+    "reason": "D117: a search word of /ask's answer `availability` (Jimmy, Dec 17, 2026), never shown, so that a recruiter's search finds his status line."
+  },
+  {
+    "file": "content/qa-library.yaml",
+    "fingerprint": "97705e58965f7c0e",
+    "reason": "D117: a search word of /ask's answer `availability` (Jimmy, Dec 17, 2026), never shown, so that a recruiter's search finds his status line."
   }
 ]

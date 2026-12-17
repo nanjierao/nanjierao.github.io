@@ -219,11 +219,23 @@ test.describe('time-aware wording (D26)', () => {
     await isolate(page);
     const role =
       'Ph.D., Human-Centered Computing, University of Florida, December 2026 · ELX Lab, advised by Dr. Sharon Lynn Chu';
-    for (const now of ['2026-12-31T23:00:00-05:00', '2027-01-01T00:30:00-05:00']) {
-      await page.clock.setFixedTime(new Date(now));
+    // The status under the degree (facts.md §2, D117): the roles and the work-authorization line.
+    const status =
+      'Open to research, applied science, and AI engineering roles · U.S. work authorized · No visa sponsorship required · Open to relocation';
+    for (const time of ['2026-12-31T23:00:00-05:00', '2027-01-01T00:30:00-05:00']) {
+      await page.clock.setFixedTime(new Date(time));
       await page.goto('/');
-      await expect(page.locator('.intro__role')).toHaveText(role);
+      await expect(page.locator('.intro__role')).toHaveText(`${role} ${status}`);
+      await expect(page.locator('.intro__status')).toHaveText(status);
     }
+    // The name with its credential (D117), and never "Dr." before it.
+    await expect(page.locator('#intro-name')).toHaveText(/^Nanjie \(Jimmy\) Rao, Ph\.D\. 饶楠杰/);
+    await expect(page).toHaveTitle('Nanjie (Jimmy) Rao, Ph.D.');
+    await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute(
+      'content',
+      'Nanjie (Jimmy) Rao, Ph.D.',
+    );
+    await expect(page.locator('main')).not.toContainText(/\bDr\.? Nanjie|\bDr\.? Rao\b/);
     // Recent opens with the commencement, a dated item in plain past tense.
     const item = page.locator('.news__item', {
       has: page.locator('time[datetime="2026-12-11"]'),
@@ -1176,7 +1188,7 @@ test('the CS-UDT pages say what the live demo did and what the replay shows (D86
     'Three-channel convergence rule: a sensor anomaly, a citizen report and a social post in the same ~2.8 km grid cell, within ±4 h of one of them, whatever their content',
   );
   expect(rows.Engagement).toBe(
-    'When only two channels are present, nearby residents get a one-tap verification quest; in the demo, the quests are set in advance',
+    'When only two channels line up, nearby residents get a one-tap verification quest; in the demo, the quests are set in advance',
   );
   expect(rows.Replay).toBe(
     `Simulated 30-hour replay modeled on Hurricane Irma (Sep 10–12, 2017): with simulated phone barometers in 14 neighborhoods, the first three-channel confirmation came 10.8 hours in, and by hour 19 there were four confirmed cells and three open quests; official stations alone, as in a zero-install deployment, gave one. ${meaning}`,
@@ -1495,11 +1507,11 @@ test.describe('sketch scenes on /scenes/ (D68, D109)', () => {
     await expect(dorm.locator('[data-tally]')).toBeVisible();
     // The visitor's count, beside the study's share (Dec 11, 2026).
     await expect(dorm.locator('[data-tally]')).toHaveText(
-      'You confirmed 2 of 4 (50%). Students in the study confirmed 69.8% of theirs.',
+      'You confirmed 2 of 4 (50%). Students in the study confirmed about 70% of theirs.',
     );
     await expect(dorm.locator('.sk__results')).toBeVisible();
     await expect(dorm.locator('.sk__result')).toContainText(
-      '69.8% of the interests extracted from browsing history were confirmed',
+      '70.0% of the interests extracted from their browsing history were confirmed',
     );
     await expect(dorm.locator('.sk__locked')).toBeHidden();
 
@@ -1518,11 +1530,11 @@ test.describe('sketch scenes on /scenes/ (D68, D109)', () => {
     for (const row of await dining.locator('.sk__marks').all())
       await row.getByRole('radio', { name: 'Confirm' }).check();
     await expect(dining.locator('[data-tally]')).toHaveText(
-      'You confirmed 4 of 4 (100%). Students in the study confirmed 56.3% of theirs.',
+      'You confirmed 4 of 4 (100%). Students in the study confirmed about 56% of theirs.',
     );
     const results = dining.locator('.sk__after > .sk__results');
     await expect(results).toBeVisible();
-    await expect(results).toContainText('56.3% of the interests extracted from posts');
+    await expect(results).toContainText('56.0% of the interests extracted from their posts');
     await expect(results).toContainText('2.14 grounded units of information per confirmed');
     await expect(results).toContainText('compared with 1.58 for browsing history');
     // Both learner scenes done: what the two sources add together.
@@ -1604,7 +1616,7 @@ test.describe('sketch scenes on /scenes/ (D68, D109)', () => {
     await page.keyboard.press('Space');
     await expect(sensor).not.toBeChecked();
     await expect(status).toHaveText(
-      /^Verification quest\. Two channels agree\. Nearby residents get a one-tap verification quest/,
+      /^Verification quest\. Two channels line up\. Nearby residents get a one-tap verification quest/,
     );
     await expect(city.locator('svg[data-svg]')).toHaveAttribute('data-off', 'sensor');
     await expect(city.locator('[data-part="cell"]').first()).toBeHidden();
@@ -1621,7 +1633,7 @@ test.describe('sketch scenes on /scenes/ (D68, D109)', () => {
     await expect(results).toBeVisible();
     await expect(results).toContainText('10.8 hours into a 30-hour');
     await expect(results).toContainText(
-      'three channels first coincided in one cell (with simulated phone barometers)',
+      'three channels first lined up in one cell (with simulated phone barometers)',
     );
     await expect(results).toContainText(
       'By hour 19, simulated phone barometers in 14 neighborhoods gave four confirmed cells and three open quests; official stations alone, as in a zero-install deployment, gave one.',
@@ -1702,7 +1714,7 @@ test.describe('sketch scenes on /scenes/ (D68, D109)', () => {
     await expect(dorm.locator('.sk__sample-note')).toBeVisible();
     await expect(dorm.locator('[data-tally]')).toBeHidden();
     await expect(dorm.locator('.sk__results')).toBeVisible();
-    await expect(dorm.locator('.sk__results')).toContainText('69.8%');
+    await expect(dorm.locator('.sk__results')).toContainText('70.0%');
     await page.getByRole('button', { name: 'Replay' }).click();
     await expect(dorm).toHaveAttribute('data-state', 'ready');
     await expect(dorm.locator('input:checked')).toHaveCount(0);
@@ -2014,8 +2026,8 @@ test.describe('sketch scenes on /scenes/ (D68, D109)', () => {
       // The results are plain content.
       await expect(active.locator('.sk__after > .sk__results')).toBeVisible();
     }
-    await expect(scene(page, 'dorm').locator('.sk__results')).toContainText('69.8%');
-    await expect(scene(page, 'dining').locator('.sk__results')).toContainText('56.3%');
+    await expect(scene(page, 'dorm').locator('.sk__results')).toContainText('70.0%');
+    await expect(scene(page, 'dining').locator('.sk__results')).toContainText('56.0%');
     await expect(scene(page, 'dining').locator('.sk__result--both')).toBeVisible();
     await expect(scene(page, 'dining').locator('.sk__result--both')).toContainText('38.2%');
     await expect(scene(page, 'city').locator('.sk__results')).toContainText('10.8 hours');
@@ -2067,7 +2079,7 @@ test.describe('sketch scenes on /scenes/ (D68, D109)', () => {
     await expect(page.locator(`${SK} [data-scene-button]:visible`)).toHaveCount(0);
     await expect(page.locator(`${SK} .sk__ctl`)).toBeHidden();
     await expect(scene(page, 'dining').locator('.sk__after > .sk__results')).toBeVisible();
-    await expect(scene(page, 'dining').locator('.sk__results')).toContainText('56.3%');
+    await expect(scene(page, 'dining').locator('.sk__results')).toContainText('56.0%');
   });
 
   test('has no accessibility violations in any scene, light or dark, mid-step or finished', async ({
@@ -3521,7 +3533,7 @@ test.describe('the Experiments page (D74)', () => {
         `https://doi.org/${doi}`,
       );
     await expect(page.locator('li[id="icids-2026-hands-as-narrators"]')).toContainText(
-      'International Conference on Interactive Digital Storytelling (ICIDS 2026), Springer LNCS vol. 17343, pp. 144–163. Full paper.',
+      '19th International Conference on Interactive Digital Storytelling (ICIDS 2026), Springer LNCS vol. 17343, pp. 144–163. Full paper.',
     );
     // No copy of a paper is hosted yet.
     await expect(page.locator('a[href^="/papers/"]')).toHaveCount(0);
@@ -4154,13 +4166,14 @@ test.describe('who and where in the intro strip (D64)', () => {
       await expect(page.locator('main span[lang="zh-CN"]', { hasText: '饶楠杰' })).toHaveCount(1);
     }
     await page.goto('/');
-    await expect(page.locator('h1')).toHaveText('Nanjie (Jimmy) Rao 饶楠杰');
+    // The display heading carries the credential (D117).
+    await expect(page.locator('h1')).toHaveText('Nanjie (Jimmy) Rao, Ph.D. 饶楠杰');
     // The spacing around the name is checked as text: the link checks don't look at <span>.
     await page.goto('/cv/');
-    await expect(page.locator('.cv-header .lede')).toHaveText('Nanjie (Jimmy) Rao 饶楠杰');
+    await expect(page.locator('.cv-header .lede')).toHaveText('Nanjie (Jimmy) Rao, Ph.D. 饶楠杰');
     await page.goto('/about/');
     const sentence = page.locator('.about .prose p').first();
-    await expect(sentence).toContainText('Nanjie (Jimmy) Rao (饶楠杰); my papers');
+    await expect(sentence).toContainText('Nanjie (Jimmy) Rao, Ph.D. (饶楠杰); my papers');
     // In running text the name keeps the size of the text around it.
     const sizes = await sentence.evaluate((p) => [
       getComputedStyle(p).fontSize,
@@ -4822,14 +4835,14 @@ test.describe('the Teaching page (D88)', () => {
     expect(html).not.toContain('&mdash;');
     expect(html).not.toContain('&#8212;');
     expect(html.toLowerCase()).not.toContain('&#x2014;');
-    await expect(page).toHaveTitle('Teaching · Nanjie (Jimmy) Rao');
+    await expect(page).toHaveTitle('Teaching · Nanjie (Jimmy) Rao, Ph.D.');
     const description = await page.locator('meta[name="description"]').getAttribute('content');
     expect(description).toBe(
       'Teaching by Nanjie (Jimmy) Rao: teaching assistant for eight courses in CISE at the University of Florida, Fall 2021 to Fall 2026, plus mentoring, earlier teaching and tutoring.',
     );
     // Other pages keep their titles.
     await page.goto('/cv/');
-    await expect(page).toHaveTitle('CV — Nanjie (Jimmy) Rao');
+    await expect(page).toHaveTitle('CV — Nanjie (Jimmy) Rao, Ph.D.');
   });
 
   test('keeps the table a table on a desktop and turns each row into lines on a phone', async ({

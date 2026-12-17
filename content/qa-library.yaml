@@ -98,8 +98,8 @@ items:
     q: "Which is better for finding interests: browsing history or social media?"
     a: >-
       It depends on the goal. His IEEE ICALT 2026 study had 32 students check the interests an
-      AI read from their records. Browsing history named the right interest more often (69.8%
-      confirmed, against 56.3% for posts), while posts said more about each one. Together the
+      AI read from their records. Browsing history named the right interest more often (about 70%
+      confirmed, against 56% for posts), while posts said more about each one. Together the
       two sources added interests missing from the self-report form: 38.2% of each student's
       validated interests, on average. In the dissertation's words, browsing history suits
       finding the right interest, posts suit learning about it.
@@ -152,8 +152,8 @@ items:
     q: "What is the crowd-sourced urban digital twin work?"
     a: >-
       When a hurricane floods a city, which reports should it believe? The CS-UDT prototype
-      for Jacksonville flooding confirms an event only when a sensor anomaly, a resident's
-      report, and a social post co-occur in the same map cell. The paper, coauthored with
+      for Jacksonville confirms an event only when a sensor anomaly, a resident's
+      report, and a social post line up in the same map cell. The paper, coauthored with
       Jatin Verma and Ava Prator, sets out Sense–Engage–Govern, a design framework for
       gamified, LLM-assisted crowd-sourced urban digital twins, with the prototype beside it,
       and received a Best Paper Mention at DTRUE 2026. A simulated Hurricane Irma
@@ -416,17 +416,11 @@ items:
     audience: [general, industry]
     status: needs-jimmy   # Jimmy approves the wording once S1 is live
   # ── Questions Jimmy must decide how to answer ────────────────────────
-  - id: job-market
-    q: "Is he looking for a position?"
-    a: "TODO(jimmy): pick the status line in facts.md §2 (three options there); this answer will match it. No location limits or work-authorization details."
-    sources: [/about/]
-    audience: [faculty, industry]
-    status: needs-jimmy
   - id: contact
     q: "How can I contact him?"
     a: >-
-      By email at raon@ufl.edu. The About page also links his profiles on Google Scholar, GitHub,
-      YouTube and Zhihu.
+      By email at raon@ufl.edu. The About page also links his profiles on Google Scholar,
+      LinkedIn, GitHub, YouTube and Zhihu.
     sources: [/about/]
     audience: [general]
     keywords: email address mail reach touch write contact
@@ -434,12 +428,26 @@ items:
   - id: elsewhere
     q: "Where else can I find him online?"
     a: >-
-      Google Scholar for publications, GitHub (JimmyRaoUF) for code, his YouTube channel "Dr. Lucky
-      Dad - Research and Engineer the Dad Life" for short videos that test parenting advice against
-      real home life, and Zhihu for his writing in Chinese.
+      Google Scholar for publications, LinkedIn for his professional profile, GitHub (JimmyRaoUF)
+      for code, his YouTube channel "Dr. Lucky Dad - Research and Engineer the Dad Life" for short
+      videos that test parenting advice against real home life, and Zhihu for his writing in
+      Chinese.
     sources: [/about/]
     audience: [general]
-    keywords: online profiles social links scholar github youtube zhihu
+    keywords: online profiles social links scholar linkedin github youtube zhihu
+    status: ready
+  # Jimmy, Dec 17, 2026 (facts.md §2 and §15, D117): his status line, word for word, so that a
+  # recruiter's search on /ask finds it.
+  - id: availability
+    q: "Is he open to new roles, and does he need visa sponsorship?"
+    a: >-
+      Yes, he is open to research, applied science, and AI engineering roles, having finished his
+      Ph.D. in Human-Centered Computing at the University of Florida in December 2026. In his
+      words: U.S. work authorized · No visa sponsorship required · Open to relocation. The
+      quickest way to reach him is email: raon@ufl.edu.
+    sources: [/cv/, /about/]
+    audience: [industry, faculty, general]
+    keywords: hiring hire job jobs market search looking role roles position positions career recruit recruiter recruiting availability available open relocation relocate visa visas sponsorship sponsor sponsored work authorization authorized permit employment eligible industry applied scientist engineer
     status: ready
   - id: cv
     q: "Where is his CV?"

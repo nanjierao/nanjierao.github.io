@@ -3,6 +3,8 @@
 # `url`: a DOI link where facts.md §6 has the DOI, and facts.md §6 says where each one comes
 # from: Jimmy, a paper's own PDF, or web search. TODO(jimmy): check the ones found by web search
 # (D73, D78). [12] waits on his choice between two IEEE records; [10] has no link yet.
+# Venues (Jimmy, Dec 17, 2026): every entry shows its venue's full name, as facts.md §6
+# "Venue names" gives it and says where it comes from; `venueShort` keeps the filters short.
 # TL;DRs (D28) stay hidden while `draft: true`; Jimmy approves each by setting it to false. He
 # asked for one-line takeaways for the published 2026 papers on Dec 15, 2026: [1], [2] and [10]
 # are live, word for word as facts.md §6 gives them.
@@ -27,9 +29,9 @@
     ]
   year: 2026
   title: 'Hands as Narrators: Characterizing Idea Reuptake from Hand Enactment in Story Writing'
-  # The conference's full name as Jimmy's citation gives it (Dec 15, 2026); volume, pages and
-  # DOI as the author's copy Jimmy sent on Nov 28, 2026 prints them (facts.md §6 [1]).
-  venue: 'International Conference on Interactive Digital Storytelling (ICIDS 2026)'
+  # The conference's full name as Jimmy gives it (Dec 15 and 17, 2026); volume, pages and DOI
+  # as the author's copy Jimmy sent on Nov 28, 2026 prints them (facts.md §6 [1]).
+  venue: '19th International Conference on Interactive Digital Storytelling (ICIDS 2026)'
   venueShort: 'ICIDS'
   details: 'Springer LNCS vol. 17343, pp. 144–163'
   notes: ['Full paper']
@@ -69,7 +71,7 @@
   authors: ['Kulkarni, A.', 'Powell, L.', 'Murphy, S.', 'Rao, N.', 'Chu, S. L.']
   year: 2023
   title: 'Everyday-Inspired Movies: Towards the Design of Movie Recommender Systems Based on Everyday Life through Personal Social Media'
-  venue: 'IFIP INTERACT 2023'
+  venue: '19th IFIP Conference on Human-Computer Interaction (INTERACT 2023)'
   venueShort: 'INTERACT'
   details: 'Springer, pp. 160–169'
   # The DOI Jimmy gave on Nov 25, 2026 (facts.md §6 [3]).
@@ -82,7 +84,7 @@
   authors: ['Rao, N.', 'Li, Q.', 'Murphy, S.', 'Chu, S. L.']
   year: 2023
   title: 'The Context for Contextualizing: Design Implications for Adaptive Teacher Support Systems for More Relevant Instruction'
-  venue: 'IEEE ICALT 2023'
+  venue: '23rd IEEE International Conference on Advanced Learning Technologies (ICALT 2023)'
   venueShort: 'ICALT'
   details: 'pp. 71–73'
   url: 'https://doi.org/10.1109/ICALT58122.2023.00027'
@@ -96,7 +98,7 @@
   authors: ['Rao, N.', 'Chu, S. L.']
   year: 2021
   title: 'Enhancing the Visual Efficiency for Communicating Students’ Personal Relevant Information'
-  venue: 'IEEE ICALT 2021'
+  venue: '21st IEEE International Conference on Advanced Learning Technologies (ICALT 2021)'
   venueShort: 'ICALT'
   details: 'pp. 14–16'
   # Jimmy's wording, Nov 28, 2026 (facts.md §6 [5], §10; D77).
@@ -112,7 +114,7 @@
   authors: ['Rao, N.', 'Chu, S. L.', 'Chenore, R.']
   year: 2021
   title: 'Flexible Low-Cost Digital Puppet System'
-  venue: 'HCI International (HCII 2021)'
+  venue: '23rd International Conference on Human-Computer Interaction (HCI International 2021)'
   venueShort: 'HCII'
   details: 'Springer LNCS'
   url: 'https://doi.org/10.1007/978-3-030-77599-5_46'
@@ -128,7 +130,7 @@
   authors: ['Li, Q.', 'Chu, S. L.', 'Rao, N.', 'Nourani, M.']
   year: 2020
   title: 'Understanding the Effects of Explanation Types and User Motivations on Recommender System Use'
-  venue: 'AAAI HCOMP 2020'
+  venue: 'Eighth AAAI Conference on Human Computation and Crowdsourcing (HCOMP 2020)'
   venueShort: 'HCOMP'
   # Pages as the proceedings print them; the DOI was found by web search on Nov 28, 2026 and
   # waits on Jimmy's check (facts.md §6 [7]). The paper is reported free to read at AAAI, which
@@ -143,7 +145,7 @@
   authors: ['Zarei, N.', 'Chu, S. L.', 'Quek, F.', 'Rao, N. J.', 'Brown, S. A.']
   year: 2020
   title: 'Investigating the Effects of Self-Avatars and Story-Relevant Avatars on Children’s Creative Storytelling'
-  venue: 'ACM CHI 2020'
+  venue: 'ACM CHI Conference on Human Factors in Computing Systems (CHI 2020)'
   venueShort: 'CHI'
   # The DOI the paper prints on its first page (facts.md §6 [8]).
   url: 'https://doi.org/10.1145/3313831.3376331'
@@ -156,7 +158,7 @@
   authors: ['Rao, N.', 'Chu, S. L.', 'Faris, R. W.', 'Ospina, D.']
   year: 2019
   title: 'The Effects of Interactive Emotional Priming on Storytelling: An Exploratory Study'
-  venue: 'ICIDS 2019'
+  venue: '12th International Conference on Interactive Digital Storytelling (ICIDS 2019)'
   venueShort: 'ICIDS'
   # The volume and the DOI were found by web search on Nov 28, 2026 and wait on Jimmy's check
   # (facts.md §6 [9]).
@@ -173,7 +175,7 @@
   authors: ['Rao, N.', 'Verma, J.', 'Prator, A.']
   year: 2026
   title: 'A Design Framework for Gamified, LLM-Assisted Crowd-Sourced Urban Digital Twins'
-  venue: 'DTRUE 2026, UF Jacksonville Campus'
+  venue: 'Digital Twins for Resilient Urban Environments (DTRUE 2026), UF Jacksonville Campus'
   venueShort: 'DTRUE'
   notes:
     [
@@ -200,7 +202,7 @@
   authors: ['Rao, N.', 'Chu, S. L.', 'Jing, Z.', 'Kuang, H.', 'Tang, Y.', 'Dong, Z.']
   year: 2022
   title: 'Exploring Information Retrieval for Personalized Teaching Support'
-  venue: 'HCI International 2022, Late Breaking Posters'
+  venue: '24th International Conference on Human-Computer Interaction (HCI International 2022), Late Breaking Posters'
   venueShort: 'HCII'
   details: 'Springer, pp. 191–197'
   url: 'https://doi.org/10.1007/978-3-031-19682-9_25'
@@ -215,7 +217,7 @@
     ['Rao, N.', 'Zhang, L.', 'Chu, S. L.', 'Jurczyk, K.', 'Candelora, C.', 'Su, S.', 'Kozlin, C.']
   year: 2020
   title: 'Investigating the Necessity of Meaningful Context Anchoring in Augmented Reality Smart Glasses Interaction for Everyday Learning'
-  venue: 'IEEE VR 2020'
+  venue: 'IEEE Conference on Virtual Reality and 3D User Interfaces (IEEE VR 2020)'
   venueShort: 'IEEE VR'
   notes: ['Workshop paper and poster']
   firstAuthor: true

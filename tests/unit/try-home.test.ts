@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
-import { TRY_ASK, TRY_CARDS, TRY_LATER, TRY_LEDE, TRY_START } from '../../src/data/try.ts';
+import { TRY_CARDS, TRY_LATER, TRY_LEDE, TRY_START } from '../../src/data/try.ts';
 import { FEATURED, evidence } from '../../src/data/home.ts';
 import { SCENE_GROUPS } from '../../src/data/sketch-scenes.ts';
 import { inFacts as inFactsMd, numbersIn } from './facts-numbers.ts';
@@ -72,6 +72,7 @@ describe('the "Try it" hub (D109, brief 09)', () => {
       'fengshui-hci',
       'cs-udt',
       'scenes',
+      'ask',
     ]);
     for (const card of TRY_CARDS) {
       expect(card.time, card.id).toMatch(/^About \d+ minutes?\b/);
@@ -87,6 +88,7 @@ describe('the "Try it" hub (D109, brief 09)', () => {
       'fengshui-hci': 'About 3 minutes to read the sample, longer to read every card',
       'cs-udt': 'About 3 minutes, with a report filed',
       scenes: 'About 1 minute each',
+      ask: 'About 1 minute for two or three questions',
     });
     expect(read('src', 'data', 'try.ts')).toContain('measured that day in an audit of the demos');
     for (const line of [
@@ -96,6 +98,7 @@ describe('the "Try it" hub (D109, brief 09)', () => {
       '- The spatial reading: about 3 minutes to read the sample',
       '- CS-UDT: about 3 minutes with a report filed',
       '- The sketch scenes: about 1 minute each',
+      '- Ask (Dec 17, 2026): about 1 minute for two or three questions',
     ])
       expect(FACTS, line).toContain(line);
   });
@@ -209,17 +212,23 @@ describe('the "Try it" hub (D109, brief 09)', () => {
     expect(TRY_LATER).toMatch(/^Still being built/);
     for (const name of ['Hands', 'Life & You']) expect(TRY_LATER).toContain(name);
     expect(TRY_LATER).not.toContain('Ask');
-    for (const card of TRY_CARDS) expect(['ask', 'hands', 'life']).not.toContain(card.id);
+    for (const card of TRY_CARDS) expect(['hands', 'life']).not.toContain(card.id);
     for (const page of ['hands', 'life'])
       expect(read('src', 'pages', `${page}.astro`), page).toContain('ComingSoon');
   });
 
-  it('leads to Ask in one line, not a card (D111, D113)', () => {
+  it('shows Ask as the fifth card, after the demos (Jimmy, Dec 17, 2026; D113)', () => {
     expect(read('src', 'pages', 'ask.astro')).not.toContain('ComingSoon');
-    expect(TRY_ASK.filter((part) => part.href).map((part) => part.href)).toEqual(['/ask/']);
-    const text = TRY_ASK.map((part) => part.text).join('');
-    expect(text).toContain('nothing you type is sent or saved');
-    expect(text).not.toMatch(/reviewed/i);
+    const ask = TRY_CARDS.at(-1)!;
+    expect(ask.id).toBe('ask');
+    expect(ask.tryIt).toEqual({ href: '/ask/' });
+    expect(ask.builtLabel).toBe('All the answers');
+    expect(ask.leaves).toContain('is not sent or saved');
+    expect(ask.data).toContain('no AI model answers');
+    // Jimmy has not yet read the answers: no card calls them reviewed.
+    for (const card of TRY_CARDS) expect(`${card.what} ${card.data}`).not.toMatch(/reviewed/i);
+    // The page it is built from says the same.
+    expect(read('src', 'data', 'ask.ts')).toContain('It is not sent anywhere or saved.');
   });
 });
 
