@@ -4166,13 +4166,14 @@ test.describe('who and where in the intro strip (D64)', () => {
       await expect(page.locator('main span[lang="zh-CN"]', { hasText: '饶楠杰' })).toHaveCount(1);
     }
     await page.goto('/');
-    await expect(page.locator('h1')).toHaveText('Nanjie (Jimmy) Rao 饶楠杰');
+    // The display heading carries the credential (D117).
+    await expect(page.locator('h1')).toHaveText('Nanjie (Jimmy) Rao, Ph.D. 饶楠杰');
     // The spacing around the name is checked as text: the link checks don't look at <span>.
     await page.goto('/cv/');
-    await expect(page.locator('.cv-header .lede')).toHaveText('Nanjie (Jimmy) Rao 饶楠杰');
+    await expect(page.locator('.cv-header .lede')).toHaveText('Nanjie (Jimmy) Rao, Ph.D. 饶楠杰');
     await page.goto('/about/');
     const sentence = page.locator('.about .prose p').first();
-    await expect(sentence).toContainText('Nanjie (Jimmy) Rao (饶楠杰); my papers');
+    await expect(sentence).toContainText('Nanjie (Jimmy) Rao, Ph.D. (饶楠杰); my papers');
     // In running text the name keeps the size of the text around it.
     const sizes = await sentence.evaluate((p) => [
       getComputedStyle(p).fontSize,
