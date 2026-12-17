@@ -98,8 +98,8 @@ items:
     q: "Which is better for finding interests: browsing history or social media?"
     a: >-
       It depends on the goal. His IEEE ICALT 2026 study had 32 students check the interests an
-      AI read from their records. Browsing history named the right interest more often (69.8%
-      confirmed, against 56.3% for posts), while posts said more about each one. Together the
+      AI read from their records. Browsing history named the right interest more often (about 70%
+      confirmed, against 56% for posts), while posts said more about each one. Together the
       two sources added interests missing from the self-report form: 38.2% of each student's
       validated interests, on average. In the dissertation's words, browsing history suits
       finding the right interest, posts suit learning about it.
@@ -152,8 +152,8 @@ items:
     q: "What is the crowd-sourced urban digital twin work?"
     a: >-
       When a hurricane floods a city, which reports should it believe? The CS-UDT prototype
-      for Jacksonville flooding confirms an event only when a sensor anomaly, a resident's
-      report, and a social post co-occur in the same map cell. The paper, coauthored with
+      for Jacksonville confirms an event only when a sensor anomaly, a resident's
+      report, and a social post line up in the same map cell. The paper, coauthored with
       Jatin Verma and Ava Prator, sets out Sense–Engage–Govern, a design framework for
       gamified, LLM-assisted crowd-sourced urban digital twins, with the prototype beside it,
       and received a Best Paper Mention at DTRUE 2026. A simulated Hurricane Irma

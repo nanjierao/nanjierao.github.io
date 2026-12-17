@@ -116,9 +116,9 @@ describe('copy of the home page section and its sketch scenes', () => {
       [/transcripts of 35 college students/, dissertation!.who, /35 in the asking study/],
       [/32 retained after data-quality screening/, dissertation!.who, /32 in the records study/],
       [
-        /Browsing history had higher precision: 69\.8% confirmed vs\. 56\.3% for posts/,
+        /Browsing history had higher precision: 70\.0% \(SD = 18\.7\) confirmed vs\. 56\.0% \(SD = 18\.4\) for posts, the mean per student/,
         icalt!.found,
-        /69\.8% of the interests found in browsing history and 56\.3% of those found in posts/,
+        /70\.0% of the interests found in browsing history and 56\.0% of those found in posts, on average/,
       ],
       [
         /Posts' explanations carried more grounded information per confirmed interest \(2\.14 vs\. 1\.58/,
@@ -285,14 +285,14 @@ describe('sketch scenes (D68)', () => {
     const both = `${sketch.CARRIED.both.big} ${sketch.CARRIED.both.text}`;
     const pinned: Array<[inFacts: RegExp, copy: string, inCopy: RegExp]> = [
       [
-        /Browsing history had higher precision: 69\.8% confirmed vs\. 56\.3% for posts/,
+        /Browsing history had higher precision: 70\.0% \(SD = 18\.7\) confirmed vs\. 56\.0% \(SD = 18\.4\) for posts, the mean per student/,
         results('dorm'),
-        /^69\.8% of the interests extracted from browsing history were confirmed/,
+        /^70\.0% of the interests extracted from their browsing history were confirmed by the students in the study, on average/,
       ],
       [
-        /69\.8% confirmed vs\. 56\.3% for posts/,
+        /70\.0% \(SD = 18\.7\) confirmed vs\. 56\.0% \(SD = 18\.4\) for posts/,
         results('dining'),
-        /^56\.3% of the interests extracted from posts were confirmed, a smaller share than from browsing history/,
+        /^56\.0% of the interests extracted from their posts were confirmed, on average, a smaller share than from browsing history/,
       ],
       [
         /Posts' explanations carried more grounded information per confirmed interest \(2\.14 vs\. 1\.58 grounded units/,
@@ -309,7 +309,7 @@ describe('sketch scenes (D68)', () => {
       [
         /with simulated phone barometers in 14 neighborhoods: first three-channel confirmation 10\.8 hours into a 30-hour replay/,
         results('city'),
-        /^10\.8 hours into a 30-hour simulated replay modeled on Hurricane Irma, three channels first coincided in one cell \(with simulated phone barometers\)\./,
+        /^10\.8 hours into a 30-hour simulated replay modeled on Hurricane Irma, three channels first lined up in one cell \(with simulated phone barometers\)\./,
       ],
       [
         /simulated phone barometers in 14 neighborhoods gave four confirmed cells and three open quests by hour 19; official stations alone, as in a zero-install deployment, gave one\./,
@@ -500,12 +500,15 @@ describe('sketch scenes (D68)', () => {
       if (task.kind !== 'judge') throw new Error(`${id} is a judge scene`);
       return task.tally;
     };
-    expect(FACTS_LINE).toMatch(/69\.8% confirmed vs\. 56\.3% for posts/);
+    expect(FACTS_LINE).toMatch(
+      /70\.0% \(SD = 18\.7\) confirmed vs\. 56\.0% \(SD = 18\.4\) for posts/,
+    );
+    expect(FACTS_LINE).toContain('Story copy says "about 70% vs. 56%".');
     expect(tally('dorm')).toBe(
-      'You confirmed {n} of {total} ({pct}). Students in the study confirmed 69.8% of theirs.',
+      'You confirmed {n} of {total} ({pct}). Students in the study confirmed about 70% of theirs.',
     );
     expect(tally('dining')).toBe(
-      'You confirmed {n} of {total} ({pct}). Students in the study confirmed 56.3% of theirs.',
+      'You confirmed {n} of {total} ({pct}). Students in the study confirmed about 56% of theirs.',
     );
     for (const id of ['dorm', 'dining'] as const)
       expect(tally(id), id).not.toMatch(/right|wrong|correct|better|worse|match/i);

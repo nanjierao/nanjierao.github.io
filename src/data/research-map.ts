@@ -119,7 +119,7 @@ export const MAP_NODES: readonly MapNode[] = [
     themes: ['interest-identification', 'grounding'],
     cells: ['records-rely', 'records-accuracy', 'records-privacy'],
     reason:
-      'Rely: browsing history against social media posts as sources of a student’s interests. Accuracy: students confirmed 69.8% of the interests from browsing history and 56.3% of those from posts. Nearly half of the explanations’ units (44.7%) were inferred: not shown in the student’s material, which does not make them false. Privacy: a protocol of self-curation, sensitive-content filtering and non-retention.',
+      'Rely: browsing history against social media posts as sources of a student’s interests. Accuracy: students confirmed about 70% of the interests from browsing history and 56% of those from posts. Nearly half of the explanations’ units (44.7%) were inferred: not shown in the student’s material, which does not make them false. Privacy: a protocol of self-curation, sensitive-content filtering and non-retention.',
     facts: '§5.1, §5.2, §6 [2]',
   },
   {
@@ -279,7 +279,7 @@ export const MAP_NODES: readonly MapNode[] = [
     themes: ['civic-digital-twins'],
     cells: ['places-rely', 'places-privacy'],
     reason:
-      'Rely: an event is confirmed only when a sensor anomaly, a citizen report and a social post agree in the same map cell. Privacy: the framework’s privacy boundary, grounded in contextual integrity.',
+      'Rely: an event is confirmed only when a sensor anomaly, a citizen report and a social post line up in the same map cell. Privacy: the framework’s privacy boundary, grounded in contextual integrity.',
     facts: '§5.3, §6 [10]',
   },
   {
@@ -293,7 +293,7 @@ export const MAP_NODES: readonly MapNode[] = [
     themes: ['civic-digital-twins'],
     cells: ['places-rely', 'places-privacy'],
     reason:
-      'Rely: the three-channel convergence rule, with a one-tap quest to nearby residents when only two channels are present. Privacy: the talk’s version stores no exact coordinates and keeps device ids only as hashes.',
+      'Rely: the three-channel convergence rule, with a one-tap quest to nearby residents when only two channels line up. Privacy: the talk’s version stores no exact coordinates and keeps device ids only as hashes.',
     facts: '§5.3, §7',
   },
   {

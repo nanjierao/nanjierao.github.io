@@ -108,7 +108,7 @@ Computed in the browser from the visitor's confirmations:
 - **Phase**: distribution of phase guesses for confirmed interests (labeled "rough guess").
 - **What asking missed**: confirmed interests not mentioned in Step 1.
 
-Shown beside Jimmy's study results with links: precision 69.8% (browsing history) vs. 56.3%
+Shown beside Jimmy's study results with links: precision 70.0% (browsing history) vs. 56.0%
 (posts), N = 32; posts carried more grounded units per confirmed interest; together the sources
 added 38.2% of validated interests missing from self-report; 44.7% of the units in the study's
 explanations were inferred. Caveat line: "One person and one run aren't a study. This shows the

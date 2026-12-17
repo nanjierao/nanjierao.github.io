@@ -8,6 +8,9 @@
 // times were measured that day in an audit of the demos (the words each one shows, read at 230
 // words a minute, plus its actions and loading; facts.md §7, "The Try it hub's times"), the two
 // demos on the Worker say what their first load costs, and the hub opens with where to start.
+//
+// Dec 17, 2026 (Jimmy): Ask (/ask/, D113) joins the hub as its fifth card, after the four demos;
+// it was one line under the cards before (D111).
 
 export interface TryCard {
   id: string;
@@ -24,6 +27,8 @@ export interface TryCard {
   tryIt: { build: string } | { href: string };
   /** Where it is explained: a build page, or a section of this site. */
   built: string;
+  /** The second link's words, where the page it leads to is not a build page. */
+  builtLabel?: string;
 }
 
 export const TRY_TITLE = 'Try it';
@@ -69,7 +74,7 @@ export const TRY_CARDS: readonly TryCard[] = [
   {
     id: 'fengshui-hci',
     title: 'Feng Shui × HCI: Spatial Reading',
-    what: 'Claude looks at a room photo and writes cards about parts of it. Each card puts classical Chinese texts on the home (feng shui), quoted word for word, beside environmental-psychology and HCI studies, and none tells fortunes.',
+    what: 'Claude looks at a room photo and writes cards about parts of it. Each card leads with a one-sentence takeaway in plain words; under “Basis & sources” it quotes classical Chinese texts on the home (feng shui) word for word, beside environmental-psychology and HCI studies, and none tells fortunes.',
     time: 'About 3 minutes to read the sample, longer to read every card',
     load: WORKER_LOAD,
     data: 'A sample room photo with a reading made in advance',
@@ -98,17 +103,18 @@ export const TRY_CARDS: readonly TryCard[] = [
     tryIt: { href: '/scenes/' },
     built: '/scenes/#how-made',
   },
-];
-
-/**
- * Ask (/ask/, D113) in one line under the cards, not as a card: Jimmy kept /ask out of the hub's
- * cards (D111), and it answers questions about the work rather than showing a piece of it.
- */
-export const TRY_ASK: ReadonlyArray<{ text: string; href?: string }> = [
-  { text: 'Questions about my work? ' },
-  { text: 'Ask', href: '/ask/' },
   {
-    text: ' finds the closest of its answers, written in advance, inside your browser; nothing you type is sent or saved.',
+    // Jimmy, Dec 17, 2026: a card of its own. Measured that day: picking or typing a question takes
+    // about 10 seconds, and its answer, 11 to 110 words, 3 to 29 seconds at 230 words a minute.
+    id: 'ask',
+    title: 'Ask about my work',
+    what: 'Got a question about my research, builds or teaching? Type it or pick one, and get a short answer written in advance from this site’s own pages, with links to the pages its facts come from.',
+    time: 'About 1 minute for two or three questions',
+    data: 'Answers written in advance from this site’s pages; no AI model answers',
+    leaves: 'Nothing: your question is matched in your browser and is not sent or saved',
+    tryIt: { href: '/ask/' },
+    built: '/ask/#ask-all-title',
+    builtLabel: 'All the answers',
   },
 ];
 

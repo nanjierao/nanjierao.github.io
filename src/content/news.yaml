@@ -8,6 +8,19 @@
   link: { href: /about/, label: About me }
   facts: ['2']
 
+# facts.md §6 [1], §11 (Jimmy, Dec 17, 2026): the conference ran Nov 30–Dec 4, 2026, in Bangkok.
+- id: icids-2026
+  date: '2026-11-30'
+  event:
+    start: '2026-11-30'
+    end: '2026-12-04'
+    timeZone: Asia/Bangkok
+    upcoming: 'Upcoming at ICIDS 2026 in Bangkok, Thailand: Hands as Narrators, a full paper on how writers return to recorded hand enactments while writing a story.'
+    ongoing: 'At ICIDS 2026 in Bangkok, Thailand, this week: Hands as Narrators, a full paper on how writers return to recorded hand enactments while writing a story.'
+    past: 'Presented Hands as Narrators at ICIDS 2026 in Bangkok, Thailand: a full paper on how writers return to recorded hand enactments while writing a story.'
+  link: { href: /research/embodied-learning/, label: Embodied and creative learning }
+  facts: ['5.4', '6', '11']
+
 - id: locivision
   date: '2026-11-30'
   text: 'Put LociVision online, a home memory for where things are. Browse a made-up household with sample photos and readings Claude made in advance, or send a photo of your own for Claude to read.'
@@ -45,14 +58,8 @@
   link: { href: /research/interest-identification/, label: Interest identification }
   facts: ['2', '4']
 
-- id: icids-2026
-  date: '2026'
-  text: 'Full paper at ICIDS 2026: Hands as Narrators, on how writers return to recorded hand enactments while writing a story.'
-  link: { href: /research/embodied-learning/, label: Embodied and creative learning }
-  facts: ['5.4', '6']
-
 - id: icalt-2026
   date: '2026'
-  text: 'Full paper at IEEE ICALT 2026 comparing interest extraction from browsing history and social-media posts: students confirmed 69.8% of the interests found in their browsing history and 56.3% of those found in their posts.'
+  text: 'Full paper at IEEE ICALT 2026 comparing interest extraction from browsing history and social-media posts: students confirmed about 70% of the interests found in their browsing history and 56% of those found in their posts.'
   link: { href: /research/interest-identification/, label: Interest identification }
   facts: ['5.1', '6']

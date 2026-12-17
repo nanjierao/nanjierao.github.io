@@ -262,7 +262,7 @@ export const FINDINGS: Finding[] = [
   {
     work: 'dtrue-2026-csudt-framework',
     threads: ['crowd-sourced sensing', 'social media posts'],
-    short: 'When three channels coincided',
+    short: 'When three channels lined up',
     ...leadResult('city', 0),
     // The text says the replay is modeled on Hurricane Irma; the note does not say it again. The
     // card is shown alone, so it carries the abstract's sentence on what a confirmation means: the

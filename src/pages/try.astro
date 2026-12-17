@@ -4,9 +4,9 @@
 // leaves the browser, then links the demo and the page that explains how it was built. Portals
 // still being built are named in one line at the end, never shown as empty cards. Dec 11, 2026:
 // a line on where to start for a visitor with no context, and the first load of the two demos on
-// the Worker, before the button that opens them; a line that leads to Ask (/ask/, D113).
+// the Worker, before the button that opens them. Dec 17, 2026: Ask (/ask/, D113) as the fifth card.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { TRY_ASK, TRY_LATER, TRY_LEDE, TRY_START, TRY_TITLE } from '../data/try.ts';
+import { TRY_LATER, TRY_LEDE, TRY_START, TRY_TITLE } from '../data/try.ts';
 import { getTryCards } from '../lib/try.ts';
 
 const cards = await getTryCards();
@@ -14,7 +14,7 @@ const cards = await getTryCards();
 
 <BaseLayout
   title={TRY_TITLE}
-  description="Demos by Nanjie (Jimmy) Rao that run in your browser: LociVision, a spatial reading of a room, a flood digital twin and eleven sketch scenes, each with its time, data and what leaves your browser."
+  description="Demos by Nanjie (Jimmy) Rao that run in your browser: LociVision, a spatial reading of a room, a flood digital twin, eleven sketch scenes and Ask, each with its time, data and what leaves your browser."
 >
   <h1>{TRY_TITLE}</h1>
   <p class="lede">{TRY_LEDE}</p>
@@ -60,7 +60,8 @@ const cards = await getTryCards();
               Try it<span class="visually-hidden"> ({card.title})</span>
             </a>{' '}
             <a href={card.built}>
-              How it was built<span class="visually-hidden"> ({card.title})</span>
+              {card.builtLabel ?? 'How it was built'}
+              <span class="visually-hidden"> ({card.title})</span>
             </a>
           </p>
         </article>
@@ -68,9 +69,6 @@ const cards = await getTryCards();
     ))}
   </ul>
 
-  <p class="try-ask">
-    {TRY_ASK.map((part) => (part.href ? <a href={part.href}>{part.text}</a> : part.text))}
-  </p>
   <p class="try-later small muted">{TRY_LATER}</p>
 </BaseLayout>
 
@@ -79,7 +77,7 @@ const cards = await getTryCards();
     margin-top: var(--space-5);
   }
 
-  /* Four cards in two rows of two, rather than three and one left over, wherever two fit. */
+  /* Cards in rows of two wherever two fit: the four demos fill two rows, and Ask starts a third. */
   @media (min-width: 44rem) {
     .try-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -147,14 +145,8 @@ const cards = await getTryCards();
     margin-top: var(--space-3);
   }
 
-  /* Ask (D113) in one line under the cards, held to the reading measure like the line after it. */
-  .try-ask {
-    max-width: var(--measure);
-    margin-top: var(--space-5);
-  }
-
   .try-later {
     max-width: var(--measure);
-    margin-top: var(--space-4);
+    margin-top: var(--space-5);
   }
 </style>

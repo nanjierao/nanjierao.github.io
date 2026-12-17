@@ -3,6 +3,12 @@
 Newest first. Status: **proposed** (drafted for Jimmy, in effect unless he objects) ·
 **needs Jimmy** (blocked on his choice) · **accepted** · **superseded**.
 
+## 2026-12-17 — Jimmy's answers to the open items of the Dec 15 waves
+
+| ID | Decision | Why | Status |
+|---|---|---|---|
+| D116 | **Jimmy's answers of Dec 17, 2026 to the items the Dec 11 and Dec 15 waves left open.** **Talks and ICIDS 2026:** the paper's conference, the 19th International Conference on Interactive Digital Storytelling (ICIDS 2026), ran Nov 30–Dec 4, 2026, at Ramkhamhaeng University, Bangkok, Thailand; it is over, so the talk, the Recent item and the publication lists speak of it in the past tense, and the paper stays under 2026 (LNCS vol. 17343, pp. 144–163). **ICALT 2026's precision:** the printed Table I's figures, 70.0% (SD = 18.7) and 56.0% (SD = 18.4), everywhere: in facts.md, figures, cards and tables; story copy says "about 70% vs. 56%". **Publications:** the site's citation order stays; every entry shows its venue's full name, as the 2026 papers do (facts.md §6 lists each name and its source). **Daily note of Nov 24, 2026:** its venue and deadline month become general words, on Jimmy's word. **Drafts:** two unshipped drafts, one in `content/hand-stories.yaml` and one in `content/reflections.yaml`, are removed on Jimmy's word. **/try/:** Ask becomes the fifth card, after the four demos, with its time measured that day. **CS-UDT:** approved as shipped; the rule's word is "line up" in the copy, the figures and the scene's labels, while a sentence quoted from the abstract keeps the abstract's words. **/about:** "Right now" becomes "Now", after the label "What I'm building next". **Home page:** under the degree line, the status "Now building spatial AI interfaces and local-first, human-in-the-loop research tools", a short form of his /about line, chosen by the session at his request. **The spatial reading:** Jimmy's update of the demo (each card leads with a takeaway and folds its sources under "Basis & sources"; the demo keeps its own browser storage) is described on its build page, on /try/ and on /privacy. | Jimmy's answers, in his message of Dec 17, 2026; facts.md §2, §3, §5.1, §5.3, §6, §7 and §11 record each. | accepted |
+
 ## 2026-12-15 (later) — The commencement post, with its screenshot and clip
 
 | ID | Decision | Why | Status |

@@ -39,8 +39,13 @@ checked by Jimmy against the final dissertation before they appear on the site.
   "Nanjie (Jimmy) Rao" (§1), without "Dr."; "Ph.D." may follow the name in a bio sentence.
 - Don't mention job-search news until this section says so.
 
-Status line for the intro strip — DRAFT options; none ships until Jimmy picks one and moves it
-above this note:
+Status line for the intro strip (Dec 17, 2026): Jimmy asked the session to pick a clean
+post-graduation line that reflects the conferred degree and what he is building now. The intro
+strip shows the degree line above, word for word, with the lab and advisor, and under it "Now
+building spatial AI interfaces and local-first, human-in-the-loop research tools", a short form of
+his own line in §3 (which stays on /about only). His to change.
+
+Earlier DRAFT options, not used (none ships unless Jimmy picks one):
 1. "Open to postdoctoral and research roles in HCI and AI for learning, in academia and industry."
 2. "Open to research, teaching, and learning-technology roles in academia and industry."
 3. (outside review) "Open to Postdoctoral, Research Scientist, and Faculty opportunities."
@@ -57,9 +62,10 @@ too, after the name.
 
 What I'm building next (Jimmy, Dec 15, 2026), his own line, word for word, for /about only (not a
 draft; `tests/unit/content.test.ts` pins it):
-"Right now I'm building local-first tools for auditing how people and AI assistants work together
-over time, spatial AI interfaces (LociVision), and human-in-the-loop qualitative research
-workflows."
+"Now I'm building local-first tools for auditing how people and AI assistants work together over
+time, spatial AI interfaces (LociVision), and human-in-the-loop qualitative research workflows."
+Its first words were "Right now" until Jimmy shortened them on Dec 17, 2026, so that they do not
+repeat the label.
 
 The bios below are still drafts.
 
@@ -154,9 +160,11 @@ research statement wherever they differ.
   **32** retained after data-quality screening. An LLM extracted interests, with explanations,
   from each student's samples of browsing history and social-media posts; students confirmed or
   rejected each.
-  - Browsing history had higher precision: **69.8%** confirmed vs. **56.3%** for posts
-    (round to 70% / 56% only where space is tight), and overlapped more with self-report
-    (Jaccard .44 vs. .24).
+  - Browsing history had higher precision: **70.0%** (SD = 18.7) confirmed vs. **56.0%**
+    (SD = 18.4) for posts, the mean per student as Table I of the ICALT paper prints it (Jimmy,
+    Dec 17, 2026: the site uses these figures everywhere; the dissertation's slightly different
+    ones are retired). Story copy says "about 70% vs. 56%". Browsing history also overlapped more
+    with self-report (Jaccard .44 vs. .24).
   - Posts' explanations carried more grounded information per confirmed interest
     (**2.14 vs. 1.58** grounded units, p = .023) and placed a smaller share of interests in the
     early, situational phases.
@@ -190,6 +198,11 @@ research statement wherever they differ.
   coauthor after confirming with the organizers. Don't call this work sole-authored anywhere.
 - Recognition: Best Paper Mention, DTRUE 2026, Nov 20, 2026. "Best Paper Mention" is Jimmy's
   wording (Nov 25, 2026); the certificate reads "Certificate, Mention Paper".
+- The rule's word (Jimmy, Dec 17, 2026): the channels "line up" in a map cell, in the copy, the
+  figures and the scene's labels ("two line up": a quest; "three line up": confirmed). A sentence
+  quoted from the abstract keeps the abstract's own words. The prototype as shipped stands as he
+  approved it on Dec 17, 2026, the replay's Sep 11, 11:15 moment and the Southbank quest
+  included.
 - *Sense–Engage–Govern*: design framework for gamified, LLM-assisted crowd-sourced urban digital
   twins — three tiers, six dimensions, each a spectrum with a named tension (contribution mode,
   twin coupling, incentive substrate, verification locus, temporal regime, access threshold),
@@ -261,7 +274,7 @@ research statement wherever they differ.
   31); the zero-install client, the convergence rule and the fixed one-tap quests "built"; the
   keystroke-level estimates "tested (model)" and the replay "tested (simulation)" (p. 31).
   `TODO(jimmy)`: with the twin update planned, may the city scene (on /scenes/ since D109) keep "It builds: A
-  cell of the city's digital twin, confirmed when three channels agree" and its panel's title
+  cell of the city's digital twin, confirmed when three channels line up" and its panel's title
   "One cell of the city's digital twin", and /demos/csudt/ "The twin's map view"? Or should they
   say that the map shows the confirmed events? (/demos/csudt/ dropped "The twin's map view" on
   Dec 11, 2026, when its three steps replaced the two link notes.)
@@ -504,7 +517,7 @@ says so.
   labels of the log.
 - Scenes 1 and 2, browsing history and social-media posts (§5.1, Study 2): self-curation,
   sensitive-content filtering, non-retention; an LLM extracts interests with explanations;
-  students confirm or reject each; 69.8% and 56.3% confirmed; 2.14 vs. 1.58 grounded units per
+  students confirm or reject each; 70.0% and 56.0% confirmed; 2.14 vs. 1.58 grounded units per
   confirmed interest; 38.2% added by the two sources together; 32 participants after screening.
   The sample student and the eight interests are made up. The scenes give the privacy protocol
   in §5.1's three terms and say only that sensitive content is left out of what the LLM
@@ -539,10 +552,10 @@ says so.
   the video or its thumbnail.
 - Scene 4, flooded street (§5.3; labeled simulated; names the coauthors since the author list
   was verified on Nov 25, 2026): sensor anomaly, citizen report and social post in the same map
-  cell; when two agree, a one-tap verification quest; when three agree, confirmed; an LLM
+  cell; when two line up, a one-tap verification quest; when three line up, confirmed; an LLM
   parses the post into a hazard event, and the scene's note gives §5.3's two sentences on the
   live demo at DTRUE 2026 and the copy on this site (D87); 10.8 hours into a 30-hour replay,
-  three channels first coincided in one cell, with simulated phone barometers; by hour 19, four
+  three channels first lined up in one cell, with simulated phone barometers; by hour 19, four
   confirmed cells and three open quests, and one with official stations alone; the abstract's
   sentence on mechanism behavior, not detection performance (§5.3). Until Nov 29, 2026 the scene
   called the sensor "official", had an LLM parse the post, said the three channels first
@@ -597,8 +610,8 @@ says so.
   the Hands as Narrators scene shows the five reasons' counts together (§5.4), the guess marked
   in words; the staff room asks the visitor to sort its three made-up examples
   into the paper's three kinds of context and counts how many match the kind each was written
-  for; the dorm and dining-hall tallies put the visitor's share beside the study's (69.8% and
-  56.3%, §5.1); the garage says what saving or discarding the "work gloves", which its own
+  for; the dorm and dining-hall tallies put the visitor's share beside the study's (about 70% and
+  56%, §5.1); the garage says what saving or discarding the "work gloves", which its own
   result calls an old rag, means for the record. A line over the tiles says that a scene draws
   itself in under half a minute and then it is the visitor's turn, and that nothing picked leaves
   the browser. Observed (demo audit, Dec 11, 2026, Chromium): at normal speed the eleven drawings
@@ -761,7 +774,7 @@ First-author studies:
 
 | Study | Design | Participants | Comparison | Analysis | Source |
 |---|---|---|---|---|---|
-| Rao, Huang, Kulkarni, Ragan, Chu. Identifying Student Interests for Interest-Based Learning: A Comparison of Interest Extraction from Browsing History and Social Media Posts. IEEE ICALT 2026 (dissertation Study 2) | Within-subjects; each participant gave both samples, in random order | 32 college students, retained of 77 after data-quality screening | Browsing history vs. social media posts, with a self-reported list as the baseline | Paired t-tests with Wilcoxon signed-rank checks; precision 69.8% vs. 56.3%, paired t(31) = 8.59 | Dissertation, Study 2 method and results. Note: the dissertation says "in random order"; the ICALT paper says the order was counterbalanced. Use the dissertation's wording |
+| Rao, Huang, Kulkarni, Ragan, Chu. Identifying Student Interests for Interest-Based Learning: A Comparison of Interest Extraction from Browsing History and Social Media Posts. IEEE ICALT 2026 (dissertation Study 2) | Within-subjects; each participant gave both samples, in random order | 32 college students, retained of 77 after data-quality screening | Browsing history vs. social media posts, with a self-reported list as the baseline | Paired t-tests with Wilcoxon signed-rank checks; precision 70.0% (SD = 18.7) vs. 56.0% (SD = 18.4), as the paper's Table I prints it; paired t(31) = 8.59 (the dissertation's test) | Dissertation, Study 2 method and results. Note: the dissertation says "in random order"; the ICALT paper says the order was counterbalanced. Use the dissertation's wording |
 | Dissertation Study 1 (2026), secondary analysis | My analysis of a colleague's within-subjects experiment: each student met an interest-based and a generic tutor; tutor order alternated across enrollment; each student's two topics were randomly assigned to the tutors | 35 undergraduate computer-science majors | How much students told the tutor about their interests vs. four session outcomes | ANCOVA adjusted for the same student's generic-session score and condition order, with Benjamini–Hochberg adjustment; reported as an association | Dissertation, Study 1 method |
 | Rao, Chu, Jing, Kuang, Tang, Dong. Exploring Information Retrieval for Personalized Teaching Support. HCII 2022 (Late Breaking Posters) | Within-subjects; condition order and topics counterbalanced | 8 participants teaching simulated online classes | PRIS vs. normal notecards (usual practice) | Paired t-tests | Paper, study section |
 | Rao, Chu. Enhancing the Visual Efficiency for Communicating Students' Personal Relevant Information. IEEE ICALT 2021 (short paper) | Within-subjects; topics, visualizations and virtual students randomized across conditions | 70 university students | Plain text (baseline) vs. graphical mind map vs. story illustration | One-way ANOVAs with Tukey HSD on response time, response accuracy and mental effort | Paper, sections III to VI |
@@ -858,10 +871,8 @@ talk (D86). None is hosted yet; each waits on his word:
   Figs. 1 and 8, the people in its figures, and the figures from other papers; for both, his OK
   for the coauthors' addresses; for [10], the final author list and the proceedings question;
   for the slides, the points below.
-- `TODO(jimmy)` [2]: the paper's own Table I (p. 3) prints precision 70.0% vs. 56.0%, while the
-  site shows the dissertation's 69.8% vs. 56.3% (§5.1) next to the paper's citation (the records
-  scenes, the research overview's study card (the home page's until D109), the news item, the word cloud and the Experiments page,
-  among others): which should the site show beside the paper? And his DTRUE abstract cites [2]
+- [2]: the paper's own Table I (p. 3) prints precision 70.0% vs. 56.0% (SD 18.7 and 18.4). Jimmy
+  chose these on Dec 17, 2026 for facts.md and every page (§5.1). His DTRUE abstract cites [2]
   as pp. 59–63 (its reference [15], p. 3), the pages his citation of Dec 15, 2026 gives too.
 - `TODO(jimmy)` [6]: the Springer volume as web search reported it (Nov 29, 2026, from dblp):
   LNCS 12770, *Virtual, Augmented and Mixed Reality* (VAMR 2021, within HCII 2021), pp. 676–694.
@@ -902,17 +913,53 @@ stroller on a walk, a picture book under a lamp, building blocks) that show obje
 adult's hands only. That label is the only text they carry; §15's exception for family members
 covers exactly this and nothing more.
 
+Venue names (Jimmy, Dec 17, 2026): every entry on the publication lists shows its venue's full
+name, as the 2026 papers do, in the site's own citation order (authors, year, title, venue,
+publisher and pages). The names, and where each comes from:
+- [1] 19th International Conference on Interactive Digital Storytelling (ICIDS 2026): Jimmy.
+- [2] 2026 IEEE International Conference on Advanced Learning Technologies (ICALT): Jimmy's
+  citation of Dec 15, 2026.
+- [3] 19th IFIP Conference on Human-Computer Interaction (INTERACT 2023): the HAL record on the
+  first page of the copy Jimmy sent on Nov 28, 2026 ("19th IFIP Conference on Human-Computer
+  Interaction (INTERACT), Aug 2023, York, United Kingdom").
+- [4] 23rd IEEE International Conference on Advanced Learning Technologies (ICALT 2023): the
+  conference's own site, as web search reported it on Dec 17, 2026. `TODO(jimmy)` check.
+- [5] 21st IEEE International Conference on Advanced Learning Technologies (ICALT 2021): Jimmy's
+  words of Nov 28, 2026 (§10).
+- [6] 23rd International Conference on Human-Computer Interaction (HCI International 2021): the
+  Springer volume's subtitle ("Held as Part of the 23rd HCI International Conference, HCII
+  2021"), as web search reported it on Dec 17, 2026. `TODO(jimmy)` check.
+- [7] Eighth AAAI Conference on Human Computation and Crowdsourcing (HCOMP 2020): the copy's own
+  running head.
+- [8] CHI Conference on Human Factors in Computing Systems (CHI 2020): ACM's name for the
+  conference (the copy prints "CHI 2020, April 25–30, 2020, Honolulu, HI, USA"). `TODO(jimmy)`
+  check.
+- [9] 12th International Conference on Interactive Digital Storytelling (ICIDS 2019): the
+  Springer volume's subtitle, as web search reported it on Dec 17, 2026. `TODO(jimmy)` check.
+- [10] Digital Twins for Resilient Urban Environments (DTRUE 2026), UF Jacksonville Campus: the
+  name in §10.
+- [11] 24th International Conference on Human-Computer Interaction (HCI International 2022),
+  Late Breaking Posters: Jimmy's own citation of [11] in the copy of [4] he sent (its reference
+  [16]).
+- [12] IEEE Conference on Virtual Reality and 3D User Interfaces (IEEE VR 2020): IEEE's name for
+  the conference, as web search reported it on Dec 17, 2026 (its workshops' proceedings are
+  "IEEE Conference on Virtual Reality and 3D User Interfaces Abstracts and Workshops").
+  `TODO(jimmy)` check.
+
 Refereed conference papers
 1. *Rao, N., Lanzino, A., Chenore, R., Adhikari, I., Brown, S. A., Quek, F., & Chu, S. L. (2026).
    Hands as Narrators: Characterizing Idea Reuptake from Hand Enactment in Story Writing. In
-   International Conference on Interactive Digital Storytelling (ICIDS 2026), Part II, Springer
-   LNCS vol. 17343, pp. 144–163. Full paper. First online Nov 24, 2026 (the volume is dated
+   19th International Conference on Interactive Digital Storytelling (ICIDS 2026), Part II,
+   Springer LNCS vol. 17343, pp. 144–163. Full paper. First online Nov 24, 2026 (the volume is dated
    2027). DOI 10.1007/978-3-032-46125-4_11. Volume, pages, date and DOI as the first page of the
    author's copy Jimmy sent on Nov 28, 2026 prints them; the conference's full name as Jimmy's
    citation of Dec 15, 2026 gives it ("In International Conference on Interactive Digital
-   Storytelling (ICIDS 2026), pp. 144–163. Springer."). The site lists
-   the paper under 2026, the year of the conference and of its first appearance online; the
-   volume's own year is 2027. `TODO(jimmy)`: say which year the lists should show.
+   Storytelling (ICIDS 2026), pp. 144–163. Springer."), with the ordinal Jimmy gave on Dec 17,
+   2026 ("19th International Conference on Interactive Digital Storytelling (ICIDS 2026)"). The
+   conference took place on **Nov 30–Dec 4, 2026** at Ramkhamhaeng University, Bangkok, Thailand
+   (Jimmy, Dec 17, 2026; past). The site lists the paper under **2026**, the year of the
+   conference and of its first appearance online (Jimmy, Dec 17, 2026); the volume's own year is
+   2027.
 2. *Rao, N., Huang, Z., Kulkarni, A., Ragan, E., & Chu, S. L. (2026). Identifying Student
    Interests for Interest-Based Learning: A Comparison of Interest Extraction from Browsing
    History and Social Media Posts. IEEE ICALT 2026. Full paper. In 2026 IEEE International
@@ -924,40 +971,47 @@ Refereed conference papers
    publisher, pages).
 3. Kulkarni, A., Powell, L., Murphy, S., Rao, N., & Chu, S. L. (2023). Everyday-Inspired Movies:
    Towards the Design of Movie Recommender Systems Based on Everyday Life through Personal Social
-   Media. IFIP INTERACT 2023, Springer, pp. 160–169. DOI 10.1007/978-3-031-42286-7_9 (Jimmy,
+   Media. 19th IFIP Conference on Human-Computer Interaction (INTERACT 2023), Springer,
+   pp. 160–169. DOI 10.1007/978-3-031-42286-7_9 (Jimmy,
    Nov 25, 2026).
 4. *Rao, N., Li, Q., Murphy, S., & Chu, S. L. (2023). The Context for Contextualizing: Design
-   Implications for Adaptive Teacher Support Systems for More Relevant Instruction. IEEE ICALT
-   2023, pp. 71–73. DOI 10.1109/ICALT58122.2023.00027.
+   Implications for Adaptive Teacher Support Systems for More Relevant Instruction. 23rd IEEE
+   International Conference on Advanced Learning Technologies (ICALT 2023), pp. 71–73. DOI 10.1109/ICALT58122.2023.00027.
 5. *Rao, N., & Chu, S. L. (2021). Enhancing the Visual Efficiency for Communicating Students'
-   Personal Relevant Information. IEEE ICALT 2021, pp. 14–16. Best Short Paper nomination
+   Personal Relevant Information. 21st IEEE International Conference on Advanced Learning
+   Technologies (ICALT 2021), pp. 14–16. Best Short Paper nomination
    (Jimmy, Nov 28, 2026; §10). DOI 10.1109/ICALT52272.2021.00011.
-6. *Rao, N., Chu, S. L., & Chenore, R. (2021). Flexible Low-Cost Digital Puppet System. HCI
-   International (HCII 2021), Springer LNCS. DOI 10.1007/978-3-030-77599-5_46.
+6. *Rao, N., Chu, S. L., & Chenore, R. (2021). Flexible Low-Cost Digital Puppet System.
+   23rd International Conference on Human-Computer Interaction (HCI International 2021), Springer
+   LNCS. DOI 10.1007/978-3-030-77599-5_46.
 7. Li, Q., Chu, S. L., Rao, N., & Nourani, M. (2020). Understanding the Effects of Explanation
-   Types and User Motivations on Recommender System Use. AAAI HCOMP 2020 (Proceedings of the
-   Eighth AAAI Conference on Human Computation and Crowdsourcing), pp. 83–91, as the proceedings
+   Types and User Motivations on Recommender System Use. Eighth AAAI Conference on Human
+   Computation and Crowdsourcing (HCOMP 2020), pp. 83–91 (in its Proceedings), as the proceedings
    copy Jimmy sent on Nov 28, 2026 prints them. Volume 8, issue 1, DOI 10.1609/hcomp.v8i1.7466
    (web search, Nov 28, 2026; `TODO(jimmy)` check).
 8. Zarei, N., Chu, S. L., Quek, F., Rao, N. J., & Brown, S. A. (2020). Investigating the Effects
-   of Self-Avatars and Story-Relevant Avatars on Children's Creative Storytelling. ACM CHI 2020.
+   of Self-Avatars and Story-Relevant Avatars on Children's Creative Storytelling. CHI Conference
+   on Human Factors in Computing Systems (CHI 2020), ACM.
    DOI 10.1145/3313831.3376331 (as the paper prints it, in the copy Jimmy sent on Nov 28, 2026).
 9. *Rao, N., Chu, S. L., Faris, R. W., & Ospina, D. (2019). The Effects of Interactive Emotional
-   Priming on Storytelling: An Exploratory Study. ICIDS 2019, Springer LNCS vol. 11869,
+   Priming on Storytelling: An Exploratory Study. 12th International Conference on Interactive
+   Digital Storytelling (ICIDS 2019), Springer LNCS vol. 11869,
    pp. 395–404. DOI 10.1007/978-3-030-33894-7_42 (volume and DOI: web search, Nov 28, 2026;
    `TODO(jimmy)` check).
 
 Extended abstracts, posters, workshop papers
 10. *Rao, N., Verma, J., & Prator, A. (2026). A Design Framework for Gamified, LLM-Assisted
-    Crowd-Sourced Urban Digital Twins. DTRUE 2026, UF Jacksonville Campus. Extended abstract;
+    Crowd-Sourced Urban Digital Twins. Digital Twins for Resilient Urban Environments (DTRUE
+    2026), UF Jacksonville Campus. Extended abstract;
     oral presentation, Nov 20, 2026; proceedings: EPiC Series in Computing. Best Paper Mention.
     Authors, order and title as the DTRUE 2026 certificate gives them (Jimmy, Nov 25, 2026).
 11. *Rao, N., Chu, S. L., Jing, Z., Kuang, H., Tang, Y., & Dong, Z. (2022). Exploring Information
-    Retrieval for Personalized Teaching Support. HCI International 2022, Late Breaking Posters,
-    Springer, pp. 191–197. DOI 10.1007/978-3-031-19682-9_25.
+    Retrieval for Personalized Teaching Support. 24th International Conference on Human-Computer
+    Interaction (HCI International 2022), Late Breaking Posters, Springer, pp. 191–197. DOI 10.1007/978-3-031-19682-9_25.
 12. *Rao, N., Zhang, L., Chu, S. L., Jurczyk, K., Candelora, C., Su, S., & Kozlin, C. (2020).
     Investigating the Necessity of Meaningful Context Anchoring in Augmented Reality Smart Glasses
-    Interaction for Everyday Learning. IEEE VR 2020, workshop paper and poster.
+    Interaction for Everyday Learning. IEEE Conference on Virtual Reality and 3D User Interfaces
+    (IEEE VR 2020), workshop paper and poster.
 
 TL;DR lines for first-author papers (D28). A line marked DRAFT stays hidden until Jimmy removes
 the mark. On Dec 15, 2026 Jimmy asked for crisp one-line takeaways for the published 2026
@@ -1337,6 +1391,12 @@ the words the site uses:
     After "Not now", in a new tab or after the browser is restarted, the demo asks again. So
     the "single notice" of Jimmy's words of Dec 4 (单次知情提示) holds within one tab; the site
     says "once you agree, it does not ask again in that tab".
+- Jimmy's update of the public demo, deployed on Dec 17, 2026 (his words that day): each card of a
+  reading now leads with a one-sentence takeaway in plain language, and folds the classical
+  quotations and the HCI citations under "Basis & sources" (依据与出处); and /demos/fengshui/ keeps
+  its data in browser storage of its own, apart from LociVision's, so opening its second sample
+  photo no longer adds an unconfirmed photo layer to LociVision's pins. The demo's served script
+  carries both labels (checked by this site's session on Dec 17, 2026).
 
 Lucky's Purple Adventure (D96). Source: Jimmy's request of Dec 3, 2026, relayed from another of
 his sessions, and his answer the same day.
@@ -1382,6 +1442,9 @@ minutes" each card said (Jimmy's estimate of Dec 9, 2026), which was too short (
 - CS-UDT: about 3 minutes with a report filed (the explainer, the dashboard's replay and the
   citizen client: 158 s).
 - The sketch scenes: about 1 minute each (39 to 87 s a scene), as before.
+- Ask (Dec 17, 2026): about 1 minute for two or three questions (Jimmy put Ask on the hub as a
+  card that day; picking or typing a question takes about 10 s, and the 32 answers marked ready,
+  11 to 110 words each, take 3 to 29 s to read at 230 words a minute).
 
 Development clips (D85), listed on /builds/puppet-system/ as links with their lengths, oldest
 first, in the order they were uploaded: the first three between Nov 2018 and Nov 2019, the last
@@ -1506,8 +1569,10 @@ outside review.
   (2021, 2022), IEEE VR (2020).
 - DTRUE 2026 oral presentation, UF Jacksonville campus, Nov 20, 2026 (the conference ran
   Nov 19–20); presented.
-- ICIDS 2026 presentation: `TODO(jimmy)` date and location. This file gave it no date, so the
-  site lists no ICIDS 2026 talk and calls it neither upcoming nor given until Jimmy adds them.
+- ICIDS 2026 presentation, Hands as Narrators (§6 [1]): the 19th International Conference on
+  Interactive Digital Storytelling, Ramkhamhaeng University, Bangkok, Thailand, Nov 30–Dec 4,
+  2026; presented (Jimmy, Dec 17, 2026: the conference is over, so the site uses the past tense
+  everywhere).
 
 ## 12. Skills (for CV page and the assistant's knowledge pack)
 

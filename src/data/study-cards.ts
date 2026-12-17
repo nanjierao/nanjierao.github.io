@@ -141,8 +141,8 @@ const STUDY_2: StudyCard = {
     ],
   },
   caveats: [SCALE_CAVEAT, INFERRED_CAVEAT],
-  // TODO(jimmy): the paper's own Table I prints precision 70.0% vs. 56.0%, the dissertation
-  // 69.8% vs. 56.3% (facts.md §6, `TODO(jimmy)` [2]); the card shows the dissertation's.
+  // Precision as Table I of the ICALT paper prints it, 70.0% vs. 56.0% (Jimmy, Dec 17, 2026;
+  // facts.md §5.1).
   paper: 'icalt-2026-interest-extraction',
   related: {
     href: '/builds/interest-extraction-pipeline/',

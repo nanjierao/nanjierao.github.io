@@ -93,10 +93,11 @@ import { PERSON } from '../data/site.ts';
         <strong>LociVision and the spatial reading</strong>, the two demos on my Cloudflare Worker
         (locivision-demo.raon-3fc.workers.dev), run on that host, not on this site. Opening either
         one downloads its files from there, about 17 MB the first time, so Cloudflare sees those
-        requests. What you do in them stays in your browser, unless you choose to send a photo:
-        after a notice, the photo goes through the Worker to Claude’s API. The Worker keeps no
-        photos and no readings, only a hashed count per IP address for its hourly limit, which
-        expires after an hour. Each build page, <a href="/builds/locivision/">LociVision</a> and{' '}
+        requests. What you do in them stays in your browser, each demo in storage of its own, unless
+        you choose to send a photo: after a notice, the photo goes through the Worker to Claude’s
+        API. The Worker keeps no photos and no readings, only a hashed count per IP address for its
+        hourly limit, which expires after an hour. Each build page,{' '}
+        <a href="/builds/locivision/">LociVision</a> and{' '}
         <a href="/builds/fengshui-hci/">the spatial reading</a>, says more.
       </li>
       <li>

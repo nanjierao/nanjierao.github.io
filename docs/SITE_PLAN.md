@@ -105,8 +105,9 @@ the first screen. The page is about 3,900 px high on a wide screen.
 - **Intro strip** (ten seconds; compact since D111, about 300 px high at 1280 px): name with 饶楠杰 beside it as live text (D64; optional
   pronunciation button, D36), the headshot, one role line from facts.md §2 (role, lab and advisor,
   degree date; D64), then the core claim, the positioning line of facts.md §3 (D82, D109): "I study
-  where an AI’s knowledge of a person should come from, and how anyone can check it." Status line
-  (facts.md §2) only once Jimmy approves one. Four actions: CV (PDF), Publications, Try it (/try/)
+  where an AI’s knowledge of a person should come from, and how anyone can check it." Under the
+  role line, the status of facts.md §2 (D116): "Now building spatial AI interfaces and
+  local-first, human-in-the-loop research tools". Four actions: CV (PDF), Publications, Try it (/try/)
   and Email. Small "Elsewhere" links: Google Scholar, GitHub (JimmyRaoUF), YouTube, Zhihu, and
   whichever of ORCID and LinkedIn facts.md §13 lists; on a wide screen these links share the row
   of the actions (D79). Then the key to the marks and three pieces of evidence, each a solid-line
@@ -196,7 +197,7 @@ the first screen. The page is about 3,900 px high on a wide screen.
   and roll move the head; each mouth "open-and-close" advances a caption line; an open palm held
   for 1 s goes to the next story. Original character, built in three.js from simple geometry or a
   CC0 model.
-- Stories: `content/hand-stories.yaml` (three short scripts tied to XPRIZE, the dissertation, CS-UDT), each
+- Stories: `content/hand-stories.yaml` (short scripts tied to XPRIZE and CS-UDT), each
   with an "about this story" link.
 - Entry (D23): the page opens playing story 1 in **scripted mode**: recorded landmark JSON
   (`public/hands/recordings/*.json`) drives Pip, captions on. Jimmy records these with
@@ -216,7 +217,8 @@ the first screen. The page is about 3,900 px high on a wide screen.
   first, and shows one to three closest answers; if nothing is close, the site's pages whose titles
   match, else "not covered on this site" and the email address. Nothing typed leaves the browser
   or is stored. The answers were drafted from facts.md; Jimmy's read of them is pending (D113
-  amends D109's "reviewed before launch"). /try/ leads to it in one line, not a card (D111).
+  amends D109's "reviewed before launch"). /try/ shows it as its fifth card, after the four demos
+  (D116; one line under the cards from D111 to D116).
 - **Live (S8, optional)**: when `PUBLIC_API_URL` is set, an "Ask anything" tab sends free text to
   the Worker: Claude with the library and the site's knowledge pack, citations to site pages, third
   person, "not in Jimmy's public materials" when unknown, declines for facts.md §15 topics. A

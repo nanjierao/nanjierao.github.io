@@ -20,13 +20,13 @@ words:
   - { text: 'interest-based learning', weight: 5, portal: ask, link: /research/interest-identification/, blurb: 'Teaching through what each learner already cares about: my dissertation’s starting point.' }
   - { text: 'LLM tutors', weight: 4, portal: ask, link: /research/interest-identification/, blurb: 'What an AI tutor must know about a student, and where it comes from.' }
   - { text: 'asking vs. reading records', weight: 4, portal: ask, link: /research/interest-identification/, blurb: 'Two evaluations of AI in learning: an LLM tutor asking, an LLM reading records.' }
-  - { text: 'browsing history', weight: 3, portal: ask, cell: records-accuracy, link: /research/interest-identification/, blurb: 'Higher precision than posts in my ICALT 2026 study: 69.8% of its interests confirmed.' }
+  - { text: 'browsing history', weight: 3, portal: ask, cell: records-accuracy, link: /research/interest-identification/, blurb: 'Higher precision than posts in my ICALT 2026 study: about 70% of its interests confirmed.' }
   - { text: 'social media posts', weight: 3, portal: ask, cell: records-accuracy, link: /research/interest-identification/, blurb: 'Carried more grounded detail per confirmed interest than browsing history.' }
   - { text: 'Accuracy · Depth · Richness · Phase', weight: 3, portal: ask, link: /research/interest-identification/, blurb: 'The four constructs my dissertation uses to judge interest identification.' }
   - { text: 'grounded vs. inferred', weight: 4, portal: ask, link: /research/grounding/, blurb: 'Checking each claim a model makes about a person against their own material.' }
   - { text: 'privacy by design', weight: 3, portal: ask, cell: records-privacy, link: /research/interest-identification/, blurb: 'Self-curation, sensitive-content filtering and non-retention, built into my study protocol.' }
   - { text: 'urban digital twins', weight: 3, portal: ask, link: /research/civic-digital-twins/, blurb: 'A design framework and a flood prototype; Best Paper Mention at DTRUE 2026.' }
-  - { text: 'crowd-sourced sensing', weight: 2, portal: ask, cell: places-rely, link: /demos/csudt/, blurb: 'Sensors, residents and posts must agree before a flood event is confirmed.' }
+  - { text: 'crowd-sourced sensing', weight: 2, portal: ask, cell: places-rely, link: /demos/csudt/, blurb: 'Sensors, residents and posts must line up before a flood event is confirmed.' }
   - { text: 'teacher support tools', weight: 2, portal: ask, link: /research/teacher-support/, blurb: 'Three teacher-facing papers: IEEE ICALT 2021, HCII 2022, IEEE ICALT 2023.' }
   - { text: 'recommender explanations', weight: 1, portal: ask, link: /publications/, blurb: 'How explanation types and user motivations shape recommender use (AAAI HCOMP 2020).' }
   - { text: 'HCI', weight: 5, portal: ask, link: /research/, blurb: 'Ph.D., Human-Centered Computing, University of Florida, December 2026.' }

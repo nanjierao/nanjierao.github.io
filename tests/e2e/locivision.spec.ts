@@ -380,7 +380,7 @@ test.describe("the spatial reading's build page (D104)", () => {
     // Dec 11, 2026 (Jimmy: "应该tldr说人话先，再加上那些专业注脚"): the subtitle is the plain TL;DR,
     // and the specialist words open the text.
     await expect(page.locator('.lede')).toHaveText(
-      'Claude looks at a room photo and writes cards about parts of it. Each puts classical Chinese texts on the home (feng shui) beside present-day research; none tells fortunes. Open a sample reading or send your own photo.',
+      'Claude looks at a room photo and writes cards about parts of it. Each leads with a plain takeaway, then cites feng shui classics and current research; none tells fortunes. Open a sample reading or send your own photo.',
     );
     await expect(page.locator('main .prose > p').first()).toContainText(
       'In more detail: the spatial reading is a controlled reading of one photo of a room, which cites only a checked knowledge base.',
