@@ -145,7 +145,7 @@
   authors: ['Zarei, N.', 'Chu, S. L.', 'Quek, F.', 'Rao, N. J.', 'Brown, S. A.']
   year: 2020
   title: 'Investigating the Effects of Self-Avatars and Story-Relevant Avatars on Children’s Creative Storytelling'
-  venue: 'CHI Conference on Human Factors in Computing Systems (CHI 2020)'
+  venue: 'ACM CHI Conference on Human Factors in Computing Systems (CHI 2020)'
   venueShort: 'CHI'
   # The DOI the paper prints on its first page (facts.md §6 [8]).
   url: 'https://doi.org/10.1145/3313831.3376331'
