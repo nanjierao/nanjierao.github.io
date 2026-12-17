@@ -516,7 +516,7 @@ test.describe('sketch scenes: results that follow the visitor (Dec 11, 2026)', (
         .getByRole('radio', { name: mark })
         .check();
     await expect(dorm.locator('[data-tally]')).toHaveText(
-      'You confirmed 1 of 4 (25%). Students in the study confirmed 69.8% of theirs.',
+      'You confirmed 1 of 4 (25%). Students in the study confirmed about 70% of theirs.',
     );
 
     await open(page, 'home');
@@ -821,7 +821,7 @@ test.describe('sketch scenes: moving between them (Dec 11, 2026)', () => {
     }
     await expect(dorm.locator('.sk__sample-note')).toBeHidden();
     await expect(dorm.locator('[data-tally]')).toHaveText(
-      'You confirmed 3 of 4 (75%). Students in the study confirmed 69.8% of theirs.',
+      'You confirmed 3 of 4 (75%). Students in the study confirmed about 70% of theirs.',
     );
     await expect(tab(page, 'dorm')).toHaveAttribute('data-done', '');
     // A pick: the Kinect scene's sample sentence.

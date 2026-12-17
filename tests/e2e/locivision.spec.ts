@@ -338,10 +338,11 @@ test.describe('the LociVision build page (D92)', () => {
     page.on('request', (request) => requested.push(new URL(request.url()).href));
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    // Found by its date, wherever newer items put it.
+    // Found by its date and its name, wherever newer items put it (ICIDS 2026 shares its date).
     const first = page
       .locator('.news__item')
-      .filter({ has: page.locator('time[datetime="2026-11-30"]') });
+      .filter({ has: page.locator('time[datetime="2026-11-30"]') })
+      .filter({ hasText: 'Put LociVision online' });
     await expect(first).toHaveCount(1);
     await expect(first.locator('time')).toHaveAttribute('datetime', '2026-11-30');
     await expect(first.locator('.news__text')).toHaveText(
@@ -380,7 +381,7 @@ test.describe("the spatial reading's build page (D104)", () => {
     // Dec 11, 2026 (Jimmy: "应该tldr说人话先，再加上那些专业注脚"): the subtitle is the plain TL;DR,
     // and the specialist words open the text.
     await expect(page.locator('.lede')).toHaveText(
-      'Claude looks at a room photo and writes cards about parts of it. Each puts classical Chinese texts on the home (feng shui) beside present-day research; none tells fortunes. Open a sample reading or send your own photo.',
+      'Claude looks at a room photo and writes cards about parts of it. Each leads with a plain takeaway, then cites feng shui classics and current research; none tells fortunes. Open a sample reading or send your own photo.',
     );
     await expect(page.locator('main .prose > p').first()).toContainText(
       'In more detail: the spatial reading is a controlled reading of one photo of a room, which cites only a checked knowledge base.',
@@ -452,26 +453,18 @@ test.describe("the spatial reading's build page (D104)", () => {
       /^With the situating sentences\s*0\.96\s*0\.75$/,
       /^Without them\s*0\.71\s*0\.56$/,
     ]);
-    // The app's CI and the demo's own tests, counted apart and never added up (Jimmy, Dec 4).
-    const tests = page.getByRole('table', {
-      name: "LociVision's automated tests, by where they run",
-    });
-    await expect(tests.locator('tbody td:last-child')).toHaveText([
+    // The counts Jimmy gave on Dec 17, 2026, with his total.
+    const tests = page.getByRole('table', { name: "LociVision's automated tests, Dec 17, 2026" });
+    await expect(tests.locator('tbody td')).toHaveText([
       '411 tests',
-      '171 tests',
-      '555 checks',
-      '18 tests',
-      '188 tests',
-      '8 page checks, 2 photo flows',
-      '2 runs',
+      '192 tests',
+      '555 assertions',
+      '19 tests',
     ]);
-    await expect(tests.locator('tbody th')).toHaveText([
-      'The app, in GitHub Actions',
-      'The public demo, on my machine',
-      'The deployed demo',
-    ]);
+    await expect(tests.locator('tfoot')).toHaveText(/^Total\s*1,177$/);
+    // The total spans the app's CI, the public demo's branch and the Worker (Jimmy, Dec 17).
     await expect(body).toContainText(
-      'The counts are from Dec 4, 2026, before the demo was split in two.',
+      '1,177 automated tests across LociVision and its Worker, which span the app’s CI checks, the public demo’s branch and the Cloudflare Worker’s own tests.',
     );
     // What the code shows, not what was hoped: no hybrid search, no tool outside the Fact Sheet,
     // no hash or version id.
@@ -492,18 +485,19 @@ test.describe("the spatial reading's build page (D104)", () => {
     page,
   }) => {
     await tablesOnAPhone(page, '/builds/fengshui-hci/', 2, async (frames, colorScheme) => {
-      // Under a header that spans rows, every "What" cell starts at the same place, in the same
-      // weight: the rows that continue a group do not take the first column's style.
+      // The tests table (Jimmy's counts of Dec 17, 2026): every "What" header starts at the same
+      // place, in the same weight, and the total sits in its own footer row.
       const what = await frames
         .nth(1)
-        .locator('tbody td:not(:last-child)')
+        .locator('tbody th')
         .evaluateAll((cells) =>
-          cells.map((td) => [
-            Math.round(td.getBoundingClientRect().left),
-            getComputedStyle(td).fontWeight,
+          cells.map((th) => [
+            Math.round(th.getBoundingClientRect().left),
+            getComputedStyle(th).fontWeight,
           ]),
         );
-      expect(what).toHaveLength(7);
+      expect(what).toHaveLength(4);
+      await expect(frames.nth(1).locator('tfoot')).toHaveText(/^Total\s*1,177$/);
       expect(new Set(what.map(([left, weight]) => `${left} ${weight}`)).size, colorScheme).toBe(1);
     });
   });

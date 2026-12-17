@@ -121,7 +121,7 @@ export const LEARNER_STUDIES: Study[] = [
       'An LLM extracted interests, with explanations, from samples of each student’s browsing history and social-media posts.',
     who: 'The dissertation’s records study. Students confirmed or rejected each extracted interest.',
     found:
-      'Students confirmed 69.8% of the interests found in browsing history and 56.3% of those found in posts. Posts’ explanations carried more grounded information per confirmed interest (2.14 units compared with 1.58).',
+      'Students confirmed 70.0% of the interests found in browsing history and 56.0% of those found in posts, on average. Posts’ explanations carried more grounded information per confirmed interest (2.14 units compared with 1.58).',
     links: [
       { href: '/research/interest-identification/', label: 'Study and figures' },
       {

@@ -36,7 +36,7 @@ export const ASK_CHIPS: ReadonlyArray<{ audience: Audience; label: string; ids: 
   {
     audience: 'industry',
     label: 'For industry',
-    ids: ['llm-skills', 'digital-twin', 'hardware', 'stack', 'xprize', 'cv'],
+    ids: ['availability', 'llm-skills', 'digital-twin', 'hardware', 'stack', 'cv'],
   },
   {
     audience: 'students',

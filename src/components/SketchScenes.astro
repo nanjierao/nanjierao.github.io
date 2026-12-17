@@ -1308,7 +1308,7 @@ const lastId = scenes.at(-1)!.id;
   }
 
   /* Without the script the three switches could not be used; the status line under them
-     already says that all three channels agree. */
+     already says that all three channels line up. */
   :root:not(.js) .sk__switch,
   .sk[data-failed] .sk__switch {
     display: none;
@@ -1367,7 +1367,7 @@ const lastId = scenes.at(-1)!.id;
     visibility: visible;
   }
 
-  /* The map cell: filled and ticked when three channels agree, hatched when two do, empty
+  /* The map cell: filled and ticked when three channels line up, hatched when two do, empty
      otherwise. The tick and the hatch are ink, so the state does not rest on a pale fill. */
   .sk__svg [data-part='cell-hatch'] {
     visibility: hidden;
@@ -1740,6 +1740,9 @@ const lastId = scenes.at(-1)!.id;
     margin: 0;
     opacity: 0;
     cursor: pointer;
+    /* Scrolled into view by the keyboard, an option keeps its whole focus ring in the window, as a
+       button does, rather than stop flush with the window's edge. */
+    scroll-margin-block: 0.5rem;
   }
 
   .sk__mark input:disabled,

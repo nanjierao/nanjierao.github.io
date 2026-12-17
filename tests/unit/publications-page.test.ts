@@ -171,7 +171,7 @@ describe('BibTeX and the copied citation come from the entry alone (D112)', () =
     });
     const icids = LISTED.find((pub) => pub.id === 'icids-2026-hands-as-narrators')!;
     expect(icids.venue).toBe(
-      'International Conference on Interactive Digital Storytelling (ICIDS 2026)',
+      '19th International Conference on Interactive Digital Storytelling (ICIDS 2026)',
     );
     expect(Object.fromEntries(bibtexFields(icids))).toMatchObject({
       publisher: 'Springer',
@@ -271,7 +271,10 @@ describe('the filters’ words and values (D112)', () => {
   it('puts in §5.6 exactly the two papers facts.md §5.6 names, by their venues', () => {
     const named = section('\n### 5.6 ', '\n### 5.7 ');
     const theme = PUB_FILTER_THEMES.find((item) => item.facts === '5.6')!;
-    const byVenue = LISTED.filter((pub) => named.includes(pub.venue)).map((pub) => pub.id);
+    // §5.6 names them short ("AAAI HCOMP 2020"); the list gives the full names (Dec 17, 2026).
+    const byVenue = LISTED.filter((pub) => named.includes(`${pub.venueShort} ${pub.year}`)).map(
+      (pub) => pub.id,
+    );
     expect([...(theme as { publications: readonly string[] }).publications].sort()).toEqual(
       byVenue.sort(),
     );

@@ -7,9 +7,9 @@
 // describes the prototype's LLM step says so in the same two sentences, word for word; no page
 // gives counts "at the storm's peak" or an official-only sensor in the rule, and the replay's
 // numbers come with their conditions and with the abstract's sentence on what a confirmation
-// means, each number found in facts.md §5.3. Where the lines D86 rewrote say how the channels
-// meet, they use the abstract's words ("present", "coincided"), not "agree": its rule confirms
-// whatever their content. The files Jimmy sent stay out of the repository (facts.md §6, D78), and
+// means, each number found in facts.md §5.3. Where the site says how the channels meet, it says
+// they "line up" (Jimmy's word, Dec 17, 2026), never "agree": the rule confirms whatever their
+// content. A sentence quoted from the abstract keeps the abstract's words. The files Jimmy sent stay out of the repository (facts.md §6, D78), and
 // so do the address of the talk's version of the demo and the other details of how it is run.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
@@ -227,17 +227,24 @@ describe('the CS-UDT prototype as the DTRUE 2026 extended abstract states it (D8
 
   it('gives each card from the replay, shown alone, the abstract’s sentence on what it means', () => {
     expect(cards.map((f) => f.short)).toEqual([
-      'When three channels coincided',
+      'When three channels lined up',
       'By hour 19 of the replay',
     ]);
     for (const f of cards) expect(`${f.text} ${f.note ?? ''}`, f.short).toContain(ABSTRACT.meaning);
   });
 
-  it('says how the channels meet in the abstract’s words where D86 rewrote it, not "agree"', () => {
-    // The abstract's rule confirms "whatever their content"; its quest comes "When only two are
-    // present"; its replay's confirmations "mark where reports and posts coincided". The site's
-    // other "agree" wording (the scene's steps and verdicts, the Flow figure) waits on Jimmy.
+  it('says the channels "line up", never "agree" (Jimmy, Dec 17, 2026)', () => {
+    // The abstract's rule confirms "whatever their content", so the site never says the channels
+    // agree; Jimmy chose "line up" on Dec 17, 2026 for the copy, the figures and the scene's
+    // labels. Its replay sentence ("mark where reports and posts coincided") is quoted as it is.
     const rewritten: Record<string, string> = {
+      'the city scene’s steps': city.steps.map((s) => s.line).join(' '),
+      'the city scene’s verdicts':
+        city.task.kind === 'toggle' ? city.task.verdicts.map((v) => v.text).join(' ') : '',
+      'the city scene’s summary': city.summary.builds,
+      'the Flow figure': read('src', 'content', 'themes', 'civic-digital-twins.mdx'),
+      'the hand story': read('content', 'hand-stories.yaml'),
+      'the keyword blurb': read('content', 'wordcloud.yaml'),
       'the Verification line': datasheet.Verification!,
       'the Engagement line': datasheet.Engagement!,
       'the Replay line': datasheet.Replay!,
@@ -248,9 +255,12 @@ describe('the CS-UDT prototype as the DTRUE 2026 extended abstract states it (D8
     };
     for (const [where, text] of Object.entries(rewritten))
       expect(text, where).not.toMatch(/\bagree/i);
-    expect(city.results[0]!.text).toContain('three channels first coincided in one cell');
+    expect(city.results[0]!.text).toContain('three channels first lined up in one cell');
+    expect(city.steps.map((s) => s.line)).toContain(
+      'When all three channels line up in one cell, the event is confirmed.',
+    );
     expect(answers['digital-twin']).toContain(
-      "a sensor anomaly, a resident's report, and a social post co-occur in the same map cell",
+      "a sensor anomaly, a resident's report, and a social post line up in the same map cell",
     );
     expect(CIVIC).toContain(
       "when only two are present, nearby residents get a one-tap verification quest (the demo's quests are fixed: set in advance)",
@@ -293,7 +303,7 @@ describe('the CS-UDT prototype as the DTRUE 2026 extended abstract states it (D8
     );
     // "Fixed" in the abstract's sense, set in advance (not "repaired").
     expect(datasheet.Engagement).toBe(
-      'When only two channels are present, nearby residents get a one-tap verification quest; in the demo, the quests are set in advance',
+      'When only two channels line up, nearby residents get a one-tap verification quest; in the demo, the quests are set in advance',
     );
     expect(CIVIC).toContain(`("${ABSTRACT.fixed}")`);
     expect(datasheet.Replay).toBe(
@@ -413,10 +423,13 @@ describe('the files Jimmy sent on Nov 29, 2026 (facts.md §6, D86)', () => {
     expect(papers).toContain(
       'Jimmy sent the last three on Nov 29, 2026, [2], [6] and [10], with the slides of his DTRUE 2026 talk (D86). None is hosted yet',
     );
-    for (const what of ['[2]', '[6]', '[10]', 'slides'])
+    for (const what of ['[6]', '[10]', 'slides'])
       expect(papers).toContain(`\`TODO(jimmy)\` ${what}:`);
-    // The paper's own precision beside the dissertation's, for Jimmy to choose.
-    expect(papers).toContain('Table I (p. 3) prints precision 70.0% vs. 56.0%');
+    // The paper's own precision, which Jimmy chose for every page on Dec 17, 2026.
+    expect(papers).toContain(
+      'Table I (p. 3) prints precision 70.0% vs. 56.0% (SD 18.7 and 18.4). Jimmy',
+    );
+    expect(papers).toContain('chose these on Dec 17, 2026 for facts.md and every page (§5.1)');
     expect(papers).toContain('cites [2] as pp. 59–63');
     expect(papers).toContain(
       'LNCS 12770, Virtual, Augmented and Mixed Reality (VAMR 2021, within HCII 2021), pp. 676–694',

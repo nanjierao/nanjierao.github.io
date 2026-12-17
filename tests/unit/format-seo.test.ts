@@ -53,18 +53,25 @@ describe('SEO', () => {
     expect(canonicalUrl('/rss.xml')).toBe('https://nanjierao.github.io/rss.xml');
   });
 
-  it('describes the Person with sameAs Scholar, GitHub, YouTube and Zhihu (D50)', () => {
+  it('describes the Person with sameAs Scholar, LinkedIn, GitHub, YouTube and Zhihu (D50, D117)', () => {
     const person = personJsonLd();
     expect(person['@type']).toBe('Person');
     expect(person.name).toBe('Nanjie Rao');
     expect(person.alternateName).toEqual(['Nanjie (Jimmy) Rao', 'Jimmy Rao', '饶楠杰']);
     expect(person.sameAs).toEqual([
       'https://scholar.google.com/citations?user=EBetHqQAAAAJ',
+      'https://www.linkedin.com/in/njraophd',
       'https://github.com/JimmyRaoUF',
       'https://www.youtube.com/@drluckydadredl',
       'https://www.zhihu.com/people/daozhu',
     ]);
-    expect(ELSEWHERE.map((link) => link.id)).toEqual(['scholar', 'github', 'youtube', 'zhihu']);
+    expect(ELSEWHERE.map((link) => link.id)).toEqual([
+      'scholar',
+      'linkedin',
+      'github',
+      'youtube',
+      'zhihu',
+    ]);
     // D70: the one public email address.
     expect(person.email).toBe('mailto:raon@ufl.edu');
     // facts.md §2 (Jimmy, Dec 15, 2026): the Ph.D. is conferred; the name itself carries no "Dr.".

@@ -128,12 +128,20 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
    from `content/facts.md`. Lines marked **VERIFY** stay off the site until Jimmy confirms them.
    If something is missing, write `TODO(jimmy): …` in the source and list it in your summary.
 2. Never publish anything in the facts.md §15 categories: not on a page, in metadata, alt text,
-   the knowledge pack, commit messages, or any file in this public repository.
-3. Status: use facts.md §2 exactly. Don't mention job-search news unless §2 says so. Don't discuss
-   location, availability, or immigration matters.
-4. Names: "Nanjie (Jimmy) Rao" on first mention; "Nanjie Rao" for scholarly identity (it matches
-   Google Scholar and the papers). The Chinese name 饶楠杰 follows the display name on the homepage,
-   /about and /cv as live text marked `lang="zh-CN"`, never as an image (D64).
+   the knowledge pack, commit messages, or any file in this public repository. §15 itself names
+   the few exceptions Jimmy made, word for word (his work-authorization line, D117).
+3. Status: use facts.md §2 exactly. Since D117 (Dec 17, 2026) §2 says Jimmy is open to research,
+   applied science, and AI engineering roles, and gives his work-authorization line word for word:
+   "U.S. work authorized · No visa sponsorship required · Open to relocation". They appear on the
+   home page's status line, at the top of /cv and in /ask's answer `availability`. Nothing more
+   about a job search (applications, interviews, offers, employers), location, availability or
+   immigration.
+4. Names: the primary display heading is "Nanjie (Jimmy) Rao, Ph.D." (D117): the home page's name,
+   /cv's name line, /about's opening line, page titles, Open Graph and the RSS feed; never "Dr."
+   before the name. Running text may say "Nanjie (Jimmy) Rao", and the site header keeps that
+   short name. "Nanjie Rao" is the scholarly identity and byline (it matches Google Scholar and
+   the papers). The Chinese name 饶楠杰 follows the display name on the homepage, /about and /cv
+   as live text marked `lang="zh-CN"`, never as an image (D64).
 5. Demos use synthetic data only and say so on screen.
 6. Private sources stay private. Don't copy CVs, application materials, raw data, participant
    quotations, or unpublished drafts into the repository. Paraphrase facts already in facts.md.
@@ -151,7 +159,7 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
      doesn't mean false").
    - Let the builder show: concrete details from facts.md (the robot's power converter failing the
      night before testing, webcam hands as story puppets, a flood map that waits until a sensor, a
-     resident and a social post agree).
+     resident and a social post line up).
    - First person on content pages, short paragraphs, plain words; dry wit is welcome. Still banned:
      "passionate", "cutting-edge", "leverage", "innovative" and other hype.
 8. Outside reviews (other AI assistants, friends) are suggestions, not sources. A fact from one
@@ -164,8 +172,9 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
     has time to port them; each then keeps his words, adds `title_en` and a 2–3 sentence
     `summary_en` that only summarizes the post, sets `lang="zh-CN"` on the body, and links the
     Zhihu original, with `/post-zhihu` (`.claude/skills/post-zhihu/`).
-11. Elsewhere links (facts.md §13): Google Scholar, GitHub (JimmyRaoUF), YouTube, Zhihu. Show them
-    in the intro strip's link row, on /about, and in the footer.
+11. Elsewhere links (facts.md §13): Google Scholar, LinkedIn (beside Scholar and GitHub, D117),
+    GitHub (JimmyRaoUF), YouTube, Zhihu. Show them in the intro strip's link row, on /about, on
+    /cv and in the footer.
 12. The ongoing class study (facts.md §5.9, D69): its page describes the design only. Never name
     its instructor, teaching assistant or students, its course number or course title, or say
     who or how many take part: not in a page, a test, a file name, a commit message or a pull
@@ -194,8 +203,9 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
 
 - Follow `docs/DESIGN.md`. Until it exists, use the neutral baseline in SITE_PLAN §8.
 - Homepage (D111, amending D109's order): the compact intro strip first, about 300 px high at
-  1280 px (name with 饶楠杰, headshot, role line from facts.md §2, then the core claim, the
-  positioning line of facts.md §3 (D82); CV / Publications / Try it / Email and the Elsewhere
+  1280 px (name with 饶楠杰, headshot, role line from facts.md §2 with its status line under it,
+  D117, then the core claim, the positioning line of facts.md §3 (D82); CV / Publications / Try
+  it / Email and the Elsewhere
   links; the key to the marks and three evidence pills, each a solid-line claim with its source
   card, `src/data/home.ts`), then "How AI learns about people and places" (D68): all eleven sketch
   scenes switching in place under their group tabs (Learners · Hands · City · Home · Teachers),
@@ -226,8 +236,8 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   links to the home page's sections go on to their new pages (a small script at the end of the
   home page). /try/ is the "Try it" hub: every demo with its time (measured, D113), data and what
   leaves the browser, the first load of the two demos on the Worker, a "New here?" line that points
-  to CS-UDT's three steps, its four cards in two rows of two from 44rem, and one line that leads
-  to /ask (not a card, D111). /about opens with the core claim (D82), then the degree, the lab and
+  to CS-UDT's three steps, and five cards in rows of two from 44rem: the four demos, then Ask
+  (/ask, a card since D116). /about opens with the core claim (D82), then the degree, the lab and
   advisor, the umbrella line and "What I'm building next", Jimmy's Dec 15 line from facts.md §3,
   word for word and on /about only (D114). The footer carries the annotation legend (D30), the
   public email address (D70), a link to the Daily notes and, beside it, one to the "Try it" hub;

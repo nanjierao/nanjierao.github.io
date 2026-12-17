@@ -267,7 +267,7 @@ describe('study cards: every number and sentence from facts.md', () => {
         /77 initial participants, 32 retained after data-quality screening\. An LLM extracted interests, with explanations, from each sample, and students confirmed or rejected each one\.$/,
       ],
       [
-        /Browsing history had higher precision: 69\.8% confirmed vs\. 56\.3% for posts .{0,80}overlapped more with self-report \(Jaccard \.44 vs\. \.24\)/,
+        /Browsing history had higher precision: 70\.0% \(SD = 18\.7\) confirmed vs\. 56\.0% \(SD = 18\.4\) for posts.{0,300}overlapped more with self-report \(Jaccard \.44 vs\. \.24\)/,
         study2.measured,
         /^Precision \(the share of extracted interests students confirmed\), overlap with each student’s self-reported list \(Jaccard\)/,
       ],
@@ -376,7 +376,7 @@ describe('study cards: every number and sentence from facts.md', () => {
       ],
       // AR smart glasses
       [
-        /IEEE VR 2020, workshop paper and poster/,
+        /\(IEEE VR 2020\), workshop paper and poster/,
         ar.where,
         /^IEEE VR 2020, workshop paper and poster$/,
       ],

@@ -117,7 +117,11 @@ export function termsOf(text: string): string[] {
     .filter((term): term is string => term !== null);
 }
 
-/** Questions about what facts.md §15 keeps off the site: always "not covered", with the email. */
+/**
+ * Questions about what facts.md §15 keeps off the site: always "not covered", with the email.
+ * Since D117 (Jimmy, Dec 17, 2026) the questions that his status line answers find the answer
+ * `availability`, in his own words; the rest of §15 stays off the site.
+ */
 const NOT_HERE = new RegExp(
   [
     String.raw`\b(?:phone|cell|mobile|telephone)\s*(?:number|no\b|#)`,
@@ -125,11 +129,11 @@ const NOT_HERE = new RegExp(
     // address" is answered, so only a place's address is declined.
     String.raw`\b(?:his|jimmy'?s|nanjie'?s|home|house|street|mailing|postal|physical)\s+address`,
     String.raw`\bgpa\b|\b(?:his|jimmy'?s|nanjie'?s)\s+grades\b`,
-    String.raw`\bvisas?\b|\bimmigra|\bgreen\s*card|\bwork\s*(?:authori[sz]ation|permit)|\bcitizenship\b`,
+    String.raw`\bimmigra|\bgreen\s*card|\bcitizenship\b`,
     String.raw`\bsalary|\bcompensation|\bwages?\b`,
     String.raw`\bhealth\b|\billness`,
-    String.raw`\bjob\s*(?:search|hunt|market|offers?|interviews?)`,
-    String.raw`\bwhere\s+(?:does|do|did)\s+(?:he|jimmy|nanjie)\s+live|\blives?\s+in\b|\bavailability\b`,
+    String.raw`\bjob\s*(?:offers?|interviews?)`,
+    String.raw`\bwhere\s+(?:does|do|did)\s+(?:he|jimmy|nanjie)\s+live|\blives?\s+in\b`,
     // Where he comes from or is based: location stays off the site (content rule 3).
     String.raw`\bwhere\s+(?:is|was|does|did)\s+(?:he|jimmy|nanjie)\s+(?:from|based|located|come\s+from|grow\s+up)\b|\bhometown\b|\bnationality\b`,
   ].join('|'),

@@ -146,10 +146,12 @@ describe('the search on /ask', () => {
       'what is his phone number',
       'home address',
       'where does he live',
-      'is he looking for a job',
       'job interviews',
+      'job offers',
       'salary',
-      'visa status',
+      'is he a green card holder',
+      'immigration',
+      'citizenship',
       'what was his GPA',
       'health',
       'what is his address',
@@ -162,6 +164,22 @@ describe('the search on /ask', () => {
     expect(top(index.search('what is his email address'))).toBe('contact');
     expect(top(index.search('citizen reports of flooding'))).toBe('digital-twin');
     expect(top(index.search('did he grade exams as a TA'))).toBe('teaching');
+    // Since D117 (Jimmy, Dec 17, 2026): his status and his work-authorization line, found by the
+    // words a recruiter types.
+    for (const query of [
+      'is he looking for a job',
+      'hiring',
+      'availability',
+      'is he available',
+      'relocation',
+      'visa',
+      'visa status',
+      'does he need visa sponsorship',
+      'work authorization',
+      'job market',
+      'is he open to applied scientist roles',
+    ])
+      expect(top(index.search(query)), query).toBe('availability');
   });
 
   it('waits for a word before it answers', () => {

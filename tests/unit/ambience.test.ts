@@ -137,12 +137,12 @@ describe('the findings of the backgrounds (D80)', () => {
       'Interests confirmed, by source': {
         work: I26,
         threads: ['asking vs. reading records', 'social media posts'],
-        big: '69.8%',
-        text: /^Students confirmed 69\.8% of the interests found in browsing history and 56\.3% of those found in posts\.$/,
+        big: '70.0%',
+        text: /^Students confirmed 70\.0% of the interests found in browsing history and 56\.0% of those found in posts, on average\.$/,
         note: RECORDS,
         facts: [
           study2(
-            'Browsing history had higher precision: 69\\.8% confirmed vs\\. 56\\.3% for posts',
+            'Browsing history had higher precision: 70\\.0% \\(SD = 18\\.7\\) confirmed vs\\. 56\\.0%',
           ),
           RECORDS_FACTS,
         ],
@@ -218,13 +218,14 @@ describe('the findings of the backgrounds (D80)', () => {
       // first confirmation came with simulated phone barometers, and the counts by hour 19 come
       // with what official stations alone gave. Each card is shown alone, so each carries the
       // abstract's sentence on what the confirmations mean: the first confirmed cell is not a
-      // flood. The channels "coincided", the abstract's word; its rule takes no account of content.
-      'When three channels coincided': {
+      // flood. The channels "line up" (Jimmy's word, Dec 17, 2026); the rule takes no account of
+      // content. The note quotes the abstract, so it keeps the abstract's "coincided".
+      'When three channels lined up': {
         work: CITY,
         threads: ['crowd-sourced sensing', 'social media posts'],
         big: '10.8 hours',
         lead: true,
-        text: /^10\.8 hours into a 30-hour simulated replay modeled on Hurricane Irma, three channels first coincided in one cell \(with simulated phone barometers\)\.$/,
+        text: /^10\.8 hours into a 30-hour simulated replay modeled on Hurricane Irma, three channels first lined up in one cell \(with simulated phone barometers\)\.$/,
         // The text names the hurricane; the note does not say again what the replay is modeled
         // on, nor how the live demo and the copy on this site parse posts (D87), which the rule's
         // confirmations do not depend on.
