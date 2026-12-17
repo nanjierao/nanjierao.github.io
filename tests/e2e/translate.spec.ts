@@ -188,7 +188,8 @@ test.describe('the Translate menu (D95)', () => {
 
     // The words Google must leave alone are marked before the widget loads.
     const kept = page.locator('main span.notranslate[translate="no"]');
-    await expect(kept.filter({ hasText: /^Nanjie \(Jimmy\) Rao$/ }).first()).toBeVisible();
+    // The name with its credential (D117) is kept whole.
+    await expect(kept.filter({ hasText: /^Nanjie \(Jimmy\) Rao, Ph\.D\.$/ }).first()).toBeVisible();
     await expect(kept.filter({ hasText: /^Nanjie Rao\.$/ }).first()).toBeVisible();
     // Google's own bar is hidden, and the page is not pushed down for it.
     await expect(page.locator('body > .skiptranslate')).toBeHidden();

@@ -40,6 +40,8 @@ export const proxyUrl = (code: string, page: string): string =>
  * (header, intro strip, /about, /cv, footer), as are author lists, venues and code.
  */
 export const KEEP_TERMS: readonly string[] = [
+  // The display heading with its credential (D117), kept whole.
+  'Nanjie (Jimmy) Rao, Ph.D.',
   'Nanjie (Jimmy) Rao',
   'Nanjie Rao',
   'Jimmy',
