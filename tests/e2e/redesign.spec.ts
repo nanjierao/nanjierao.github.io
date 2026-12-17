@@ -255,11 +255,12 @@ test.describe('the "Try it" hub (D109, brief 09)', () => {
     const tops = await page
       .locator('.try-card .button--primary')
       .evaluateAll((buttons) => buttons.map((b) => Math.round(b.getBoundingClientRect().top)));
-    // Two rows of two (Dec 15, 2026), not three cards and one left over.
-    expect(tops).toHaveLength(4);
+    // Rows of two (Dec 15, 2026): the four demos fill two rows, and Ask starts a third (Dec 17).
+    expect(tops).toHaveLength(5);
     expect(new Set(tops.slice(0, 2)).size, `first row: ${tops.slice(0, 2)}`).toBe(1);
-    expect(new Set(tops.slice(2)).size, `second row: ${tops.slice(2)}`).toBe(1);
-    expect(tops[2]!, `second row: ${tops.slice(2)}`).toBeGreaterThan(tops[0]!);
+    expect(new Set(tops.slice(2, 4)).size, `second row: ${tops.slice(2, 4)}`).toBe(1);
+    expect(tops[2]!, `second row: ${tops.slice(2, 4)}`).toBeGreaterThan(tops[0]!);
+    expect(tops[4]!, `third row: ${tops[4]}`).toBeGreaterThan(tops[2]!);
     // The line on where a demo runs sits above its button, not under it.
     for (const card of await page.locator('.try-card:has(.try-card__where)').all())
       expect(
