@@ -108,7 +108,7 @@ The limit is 10 Claude calls per hour per IP address, shared by both routes and 
 
 ## Tests
 
-The app's tests run in GitHub Actions on every pull request and every push to main, after a lint check (ruff). The workflow holds no secret, so a stand-in answers for Claude. The counts are from Dec 17, 2026, after the update that gave this demo browser storage of its own: 1,177 automated tests across LociVision and its Worker.
+The app's tests run in GitHub Actions on every pull request and every push to main, after a lint check (ruff). The workflow holds no secret, so a stand-in answers for Claude. The counts are from Dec 17, 2026, after the update that gave this demo browser storage of its own: 1,177 automated tests across LociVision and its Worker, which span the app's CI checks, the public demo's branch and the Cloudflare Worker's own tests. The frontend's are one suite of 39 files, the app's and the demo's together.
 
 <div class="table-wrap">
 <table>

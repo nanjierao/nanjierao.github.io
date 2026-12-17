@@ -24,21 +24,5 @@
     ongoing: Oral presentation at DTRUE 2026
     past: Presented at DTRUE 2026
   link: /research/civic-digital-twins/
-
-# ICIDS 2026 (facts.md §6 [1], §11): the 19th International Conference on Interactive Digital
-# Storytelling, Nov 30–Dec 4, 2026, in Bangkok (Jimmy, Dec 17, 2026). Over, so the past wording
-# shows; the other two are what D26 asks every dated talk to carry.
-- id: icids-2026
-  event: ICIDS 2026
-  year: 2026
-  kind: paper-presentation
-  title: 'Hands as Narrators'
-  location: Ramkhamhaeng University, Bangkok, Thailand
-  startDate: '2026-11-30'
-  endDate: '2026-12-04'
-  timeZone: Asia/Bangkok
-  wording:
-    upcoming: Upcoming paper presentation at the 19th International Conference on Interactive Digital Storytelling (ICIDS 2026)
-    ongoing: Paper presentation at the 19th International Conference on Interactive Digital Storytelling (ICIDS 2026)
-    past: Presented Hands as Narrators at the 19th International Conference on Interactive Digital Storytelling (ICIDS 2026)
-  link: /research/embodied-learning/
+# ICIDS 2026 (facts.md §11): co-author Ila Adhikari gave the talk in Bangkok, so it is not one of
+# Jimmy's talks and is not listed here (Jimmy, Dec 17, 2026); Recent tells it.

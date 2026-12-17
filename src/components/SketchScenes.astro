@@ -1740,6 +1740,9 @@ const lastId = scenes.at(-1)!.id;
     margin: 0;
     opacity: 0;
     cursor: pointer;
+    /* Scrolled into view by the keyboard, an option keeps its whole focus ring in the window, as a
+       button does, rather than stop flush with the window's edge. */
+    scroll-margin-block: 0.5rem;
   }
 
   .sk__mark input:disabled,

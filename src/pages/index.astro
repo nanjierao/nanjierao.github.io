@@ -580,9 +580,12 @@ const buildCount = (await getBuilds()).length;
       width: 7.5rem;
     }
 
+    /* The degree and the status (D117) each fit one line in the small size, so the strip stays
+       about 310 px tall and the first drawing starts in the first screen (measured Dec 17, 2026). */
     .intro__role {
       max-width: none;
       margin: var(--space-2) 0;
+      font-size: var(--text-sm);
     }
 
     .intro__claim {
