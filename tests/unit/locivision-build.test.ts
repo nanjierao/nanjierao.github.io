@@ -95,14 +95,22 @@ describe('LociVision and its spatial reading, on two build pages (D102, D104)', 
     expect(LOCIVISION.body).toContain('<a href="/builds/fengshui-hci/#tests">');
   });
 
-  it('count the app’s CI and the demo’s own tests apart, never as one total', () => {
-    for (const count of ['411 tests', '171 tests', '555 checks', '18 tests', '188 tests'])
-      expect(FENGSHUI.text).toContain(count);
-    // Any sum of them (1,137 in CI; 1,154 or 1,172 with the demo's) would be a number facts.md
-    // does not hold, and the test above would fail; these are the ones that went round.
-    for (const { text } of Object.values(BOTH)) expect(text).not.toMatch(/1,1\d\d/);
-    expect(FENGSHUI.text).toContain('the two sets are counted apart');
-    expect(FENGSHUI.text).toContain('The counts are from Dec 4, 2026, before the demo was split');
+  it('give the test counts Jimmy gave on Dec 17, 2026, with his total', () => {
+    const counts = { '411 tests': 411, '192 tests': 192, '555 assertions': 555, '19 tests': 19 };
+    for (const count of Object.keys(counts)) expect(FENGSHUI.text).toContain(count);
+    // His total is the sum of the four, and the only total either page gives.
+    expect(Object.values(counts).reduce((sum, n) => sum + n, 0)).toBe(1177);
+    expect(FENGSHUI.text).toContain('1,177 automated tests across LociVision and its Worker');
+    expect(LOCIVISION.body).toContain('1,177 automated tests across the app and its Worker');
+    for (const { text } of Object.values(BOTH))
+      for (const total of text.match(/1,1\d\d/g) ?? []) expect(total).toBe('1,177');
+    // The Dec 4 counts are gone from the pages, and facts.md holds the new ones.
+    for (const old of ['171 tests', '188 tests', '18 tests', '555 checks'])
+      expect(FENGSHUI.text).not.toContain(old);
+    const facts = readFileSync(join(ROOT, 'content', 'facts.md'), 'utf8').replace(/\*\*/g, '');
+    expect(facts.replace(/\s+/g, ' ')).toContain(
+      'The automated tests across LociVision and its Worker now number 1,177 (his word, the same day): 411 backend tests (pytest), 12 of them FastMCP tests; 192 frontend tests (Vitest); 555 API contract assertions; and 19 Cloudflare Worker tests.',
+    );
   });
 
   it('say what the code shows, and nothing private', () => {

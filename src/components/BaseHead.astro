@@ -31,7 +31,8 @@ const {
   noEmDash = false,
 } = Astro.props;
 const join = noEmDash ? ' · ' : ' — ';
-const fullTitle = title ? `${title}${join}${PERSON.displayName}` : PERSON.displayName;
+// The display heading with its credential (facts.md §1, D117).
+const fullTitle = title ? `${title}${join}${PERSON.credentialName}` : PERSON.credentialName;
 const canonical = canonicalUrl(Astro.url.pathname);
 ---
 
@@ -49,7 +50,7 @@ const canonical = canonicalUrl(Astro.url.pathname);
 <link
   rel="alternate"
   type="application/rss+xml"
-  title={`Blog${join}${PERSON.displayName}`}
+  title={`Blog${join}${PERSON.credentialName}`}
   href="/rss.xml"
 />
 
@@ -57,7 +58,7 @@ const canonical = canonicalUrl(Astro.url.pathname);
 <meta property="og:title" content={fullTitle} />
 <meta property="og:description" content={description} />
 {hasCanonical && <meta property="og:url" content={canonical} />}
-<meta property="og:site_name" content={PERSON.displayName} />
+<meta property="og:site_name" content={PERSON.credentialName} />
 <meta property="og:locale" content="en_US" />
 <meta name="twitter:card" content="summary" />
 

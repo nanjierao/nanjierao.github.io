@@ -93,11 +93,10 @@ describe('the Q&A library (content/qa-library.yaml)', () => {
     for (const item of SHOWN) expect(item.status, item.id).toBe('ready');
     const hidden = ALL.filter((item) => item.status !== 'ready').map((item) => item.id);
     for (const id of hidden) expect(SHOWN.map((item) => item.id)).not.toContain(id);
-    // The answers still waiting on Jimmy, among them the class study (content rule 12) and the
-    // status line (facts.md §2), stay off the page.
-    expect(hidden).toEqual(
-      expect.arrayContaining(['reusable', 'class-study', 'how-built', 'job-market']),
-    );
+    // The answers still waiting on Jimmy, among them the class study (content rule 12), stay off
+    // the page. The status line's answer is `availability` since D117 (Dec 17, 2026).
+    expect(hidden).toEqual(expect.arrayContaining(['reusable', 'class-study', 'how-built']));
+    expect(SHOWN.map((item) => item.id)).toContain('availability');
   });
 });
 

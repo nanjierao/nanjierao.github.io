@@ -6,7 +6,7 @@ import { getPosts } from '../lib/content.ts';
 export async function GET(context: APIContext) {
   const posts = await getPosts();
   return rss({
-    title: `Blog — ${PERSON.displayName}`,
+    title: `Blog — ${PERSON.credentialName}`,
     description:
       'Posts in Chinese and English, each the full version of a daily note, with an English title and summary.',
     site: context.site ?? SITE_URL,

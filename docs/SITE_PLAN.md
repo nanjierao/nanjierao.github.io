@@ -106,8 +106,8 @@ the first screen. The page is about 3,900 px high on a wide screen.
   pronunciation button, D36), the headshot, one role line from facts.md §2 (role, lab and advisor,
   degree date; D64), then the core claim, the positioning line of facts.md §3 (D82, D109): "I study
   where an AI’s knowledge of a person should come from, and how anyone can check it." Under the
-  role line, the status of facts.md §2 (D116): "Now building spatial AI interfaces and
-  local-first, human-in-the-loop research tools". Four actions: CV (PDF), Publications, Try it (/try/)
+  role line, the status of facts.md §2 (D117): "Open to research, applied science, and AI
+  engineering roles · U.S. work authorized · No visa sponsorship required · Open to relocation". Four actions: CV (PDF), Publications, Try it (/try/)
   and Email. Small "Elsewhere" links: Google Scholar, GitHub (JimmyRaoUF), YouTube, Zhihu, and
   whichever of ORCID and LinkedIn facts.md §13 lists; on a wide screen these links share the row
   of the actions (D79). Then the key to the marks and three pieces of evidence, each a solid-line
