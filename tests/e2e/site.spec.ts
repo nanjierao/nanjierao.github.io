@@ -219,15 +219,23 @@ test.describe('time-aware wording (D26)', () => {
     await isolate(page);
     const role =
       'Ph.D., Human-Centered Computing, University of Florida, December 2026 · ELX Lab, advised by Dr. Sharon Lynn Chu';
-    // What I am building now, on its own line under the degree (facts.md §2, Dec 17, 2026).
-    const now =
-      'Now building spatial AI interfaces and local-first, human-in-the-loop research tools';
+    // The status under the degree (facts.md §2, D117): the roles and the work-authorization line.
+    const status =
+      'Open to research, applied science, and AI engineering roles · U.S. work authorized · No visa sponsorship required · Open to relocation';
     for (const time of ['2026-12-31T23:00:00-05:00', '2027-01-01T00:30:00-05:00']) {
       await page.clock.setFixedTime(new Date(time));
       await page.goto('/');
-      await expect(page.locator('.intro__role')).toHaveText(`${role} ${now}`);
-      await expect(page.locator('.intro__now')).toHaveText(now);
+      await expect(page.locator('.intro__role')).toHaveText(`${role} ${status}`);
+      await expect(page.locator('.intro__status')).toHaveText(status);
     }
+    // The name with its credential (D117), and never "Dr." before it.
+    await expect(page.locator('#intro-name')).toHaveText(/^Nanjie \(Jimmy\) Rao, Ph\.D\. 饶楠杰/);
+    await expect(page).toHaveTitle('Nanjie (Jimmy) Rao, Ph.D.');
+    await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute(
+      'content',
+      'Nanjie (Jimmy) Rao, Ph.D.',
+    );
+    await expect(page.locator('main')).not.toContainText(/\bDr\.? Nanjie|\bDr\.? Rao\b/);
     // Recent opens with the commencement, a dated item in plain past tense.
     const item = page.locator('.news__item', {
       has: page.locator('time[datetime="2026-12-11"]'),
@@ -4826,14 +4834,14 @@ test.describe('the Teaching page (D88)', () => {
     expect(html).not.toContain('&mdash;');
     expect(html).not.toContain('&#8212;');
     expect(html.toLowerCase()).not.toContain('&#x2014;');
-    await expect(page).toHaveTitle('Teaching · Nanjie (Jimmy) Rao');
+    await expect(page).toHaveTitle('Teaching · Nanjie (Jimmy) Rao, Ph.D.');
     const description = await page.locator('meta[name="description"]').getAttribute('content');
     expect(description).toBe(
       'Teaching by Nanjie (Jimmy) Rao: teaching assistant for eight courses in CISE at the University of Florida, Fall 2021 to Fall 2026, plus mentoring, earlier teaching and tutoring.',
     );
     // Other pages keep their titles.
     await page.goto('/cv/');
-    await expect(page).toHaveTitle('CV — Nanjie (Jimmy) Rao');
+    await expect(page).toHaveTitle('CV — Nanjie (Jimmy) Rao, Ph.D.');
   });
 
   test('keeps the table a table on a desktop and turns each row into lines on a phone', async ({

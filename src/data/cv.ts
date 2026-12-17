@@ -47,11 +47,10 @@ export const EDUCATION: EducationItem[] = [
 export const STATUS = {
   /** The role line of the home page's intro strip and /cv: the degree itself. */
   role: 'Ph.D., Human-Centered Computing, University of Florida, December 2026',
-  /**
-   * The intro strip's status under the role line (facts.md §2, Dec 17, 2026): a short form of
-   * Jimmy's "What I'm building next" (§3), whose own words stay on /about only.
-   */
-  now: 'Now building spatial AI interfaces and local-first, human-in-the-loop research tools',
+  /** facts.md §2 (Jimmy, Dec 17, 2026; D117): the roles he is open to. */
+  openTo: 'Open to research, applied science, and AI engineering roles',
+  /** facts.md §2 and §15 (D117): Jimmy's own line, word for word, and no more. */
+  workAuthorization: 'U.S. work authorized · No visa sponsorship required · Open to relocation',
   department:
     'Department of Computer & Information Science & Engineering, Herbert Wertheim College of Engineering',
   lab: 'Embodied Learning & Experience (ELX) Lab, advised by Dr. Sharon Lynn Chu',

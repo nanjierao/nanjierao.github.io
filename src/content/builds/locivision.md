@@ -98,7 +98,7 @@ A separate public repository, linked above, ports the photo reading to Amazon Be
 <tr><th scope="row">What it keeps and measures</th><td>Only hashed counts for the hourly limit; no photos and no readings</td><td>CloudWatch Logs (JSON records) and Metrics: latency, tokens, estimated cost, guardrail interventions, errors</td></tr>
 <tr><th scope="row">Search</th><td>Ask searches the household in your browser, by search and rules, not by a model</td><td>Qdrant top-K cosine search over sentence-transformers embeddings, with category filters</td></tr>
 <tr><th scope="row">Data</th><td>A made-up household and floor plan; four of its ten sample pictures are real photos, with their metadata removed, and the other six are made from three of them</td><td>Synthetic fixtures only</td></tr>
-<tr><th scope="row">Spec and tests</th><td>The app's tests in GitHub Actions and the demo's on my machine, counted apart, in a table on <a href="/builds/fengshui-hci/#tests">the spatial reading's page</a></td><td>A Kiro spec (requirements in EARS form, a design, tasks); 12 tests, 10 offline and 2 that need live AWS</td></tr>
+<tr><th scope="row">Spec and tests</th><td>1,177 automated tests across the app and its Worker (Dec 17, 2026), in a table on <a href="/builds/fengshui-hci/#tests">the spatial reading's page</a></td><td>A Kiro spec (requirements in EARS form, a design, tasks); 12 tests, 10 offline and 2 that need live AWS</td></tr>
 </tbody>
 </table>
 </div>

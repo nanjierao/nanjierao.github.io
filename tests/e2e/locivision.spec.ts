@@ -452,27 +452,16 @@ test.describe("the spatial reading's build page (D104)", () => {
       /^With the situating sentences\s*0\.96\s*0\.75$/,
       /^Without them\s*0\.71\s*0\.56$/,
     ]);
-    // The app's CI and the demo's own tests, counted apart and never added up (Jimmy, Dec 4).
-    const tests = page.getByRole('table', {
-      name: "LociVision's automated tests, by where they run",
-    });
-    await expect(tests.locator('tbody td:last-child')).toHaveText([
+    // The counts Jimmy gave on Dec 17, 2026, with his total.
+    const tests = page.getByRole('table', { name: "LociVision's automated tests, Dec 17, 2026" });
+    await expect(tests.locator('tbody td')).toHaveText([
       '411 tests',
-      '171 tests',
-      '555 checks',
-      '18 tests',
-      '188 tests',
-      '8 page checks, 2 photo flows',
-      '2 runs',
+      '192 tests',
+      '555 assertions',
+      '19 tests',
     ]);
-    await expect(tests.locator('tbody th')).toHaveText([
-      'The app, in GitHub Actions',
-      'The public demo, on my machine',
-      'The deployed demo',
-    ]);
-    await expect(body).toContainText(
-      'The counts are from Dec 4, 2026, before the demo was split in two.',
-    );
+    await expect(tests.locator('tfoot')).toHaveText(/^Total\s*1,177$/);
+    await expect(body).toContainText('1,177 automated tests across LociVision and its Worker.');
     // What the code shows, not what was hoped: no hybrid search, no tool outside the Fact Sheet,
     // no hash or version id.
     await expect(page.locator('main')).not.toContainText(/hybrid|voyage|5fecd4b6098e|98ef7e1a/i);

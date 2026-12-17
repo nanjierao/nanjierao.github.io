@@ -36,8 +36,9 @@ partOf: locivision
 # facts.md has nothing to quote for them, so the passport leaves them out.
 facts: ['7']
 # The body (D102, D104): Jimmy's Build Fact Sheet of Dec 4, 2026, with his updates that night
-# (facts.md §7). The app's CI and the demo's patches are counted apart, never added up. No user
-# study has started; the one result here is an offline test of the retrieval.
+# (facts.md §7). The tests' counts are Jimmy's of Dec 17, 2026, with the total he gave (they
+# replace his Dec 4 request to count the app's CI and the demo's patches apart). No user study
+# has started; the one result here is an offline test of the retrieval.
 ---
 
 In more detail: the spatial reading is a controlled reading of one photo of a room, which cites only a checked knowledge base. It sets the photo beside nine principles drawn from classical Chinese texts on the home (feng shui), and beside environmental-psychology and HCI research. It reports the tradition's claims as the tradition's, and it makes no predictions about luck, wealth, health or fate. It is part of [LociVision](/builds/locivision/), my home memory for where things are: the two demos run on the same code and the same Cloudflare Worker, and share its hourly limit.
@@ -107,25 +108,23 @@ The limit is 10 Claude calls per hour per IP address, shared by both routes and 
 
 ## Tests
 
-The app's tests run in GitHub Actions on every pull request and every push to main, after a lint check (ruff). The workflow holds no secret, so a stand-in answers for Claude. The public demo's changes are tested on my machine, and the two sets are counted apart. The counts are from Dec 4, 2026, before the demo was split in two.
+The app's tests run in GitHub Actions on every pull request and every push to main, after a lint check (ruff). The workflow holds no secret, so a stand-in answers for Claude. The counts are from Dec 17, 2026, after the update that gave this demo browser storage of its own: 1,177 automated tests across LociVision and its Worker.
 
 <div class="table-wrap">
 <table>
-<caption>LociVision's automated tests, by where they run</caption>
-<thead><tr><th scope="col">Where</th><th scope="col">What</th><th scope="col">Count</th></tr></thead>
+<caption>LociVision's automated tests, Dec 17, 2026</caption>
+<thead><tr><th scope="col">What</th><th scope="col">Count</th></tr></thead>
 <tbody>
-<tr><th scope="rowgroup" rowspan="3">The app, in GitHub Actions</th><td>Backend (pytest), including 12 MCP tests through an in-memory MCP client session, which must pass, not skip</td><td>411 tests</td></tr>
-<tr><td>Frontend (Vitest, 34 files), after a production build</td><td>171 tests</td></tr>
-<tr><td>API contract: the docs, the TypeScript types and live responses from the backend in its offline mode, on a freshly seeded database</td><td>555 checks</td></tr>
-<tr><th scope="rowgroup" rowspan="3">The public demo, on my machine</th><td>Cloudflare Worker (node:test)</td><td>18 tests</td></tr>
-<tr><td>Demo frontend (Vitest, 38 files)</td><td>188 tests</td></tr>
-<tr><td>Headless browser: desktop and phone, English and Chinese, saved samples and live mode</td><td>8 page checks, 2 photo flows</td></tr>
-<tr><th scope="row">The deployed demo</th><td>Playwright, on a phone in English and on a desktop in Chinese</td><td>2 runs</td></tr>
+<tr><th scope="row">Backend (pytest), including 12 MCP tests (FastMCP) through an in-memory MCP client session, which must pass, not skip</th><td>411 tests</td></tr>
+<tr><th scope="row">Frontend (Vitest)</th><td>192 tests</td></tr>
+<tr><th scope="row">API contract: the docs, the TypeScript types and live responses from the backend in its offline mode, on a freshly seeded database</th><td>555 assertions</td></tr>
+<tr><th scope="row">Cloudflare Worker</th><td>19 tests</td></tr>
 </tbody>
+<tfoot><tr><th scope="row">Total</th><td>1,177</td></tr></tfoot>
 </table>
 </div>
 
-Without a key, GitHub Actions leaves out 6 live backend tests. On my machine, the live test of the spatial reading, which checks that a real reading cites only the knowledge base, passed, and so did the two runs against the deployed Worker; the phone run streamed two real readings.
+Without a key, GitHub Actions leaves out 6 live backend tests. On Dec 4, 2026, before the demo was split in two, the live test of the spatial reading, which checks that a real reading cites only the knowledge base, passed on my machine, and so did two Playwright runs against the deployed Worker; the phone run streamed two real readings.
 
 The demo's build also checks privacy. It scans the assembled site for 742 strings from the app's private data (the list is never published), for copies of 11 real household photos, for EXIF data and for changed third-party runtime files; the last scan, of 33 files, found nothing. The bundler leaves the three source texts out, and refuses a bundle with any 16-character run of their text that is not in the knowledge base. A deploy is refused while any saved sample reading is not real model output, or not complete in both languages.
 

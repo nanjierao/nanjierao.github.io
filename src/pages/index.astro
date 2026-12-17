@@ -70,7 +70,7 @@ const buildCount = (await getBuilds()).length;
 <BaseLayout description={POSITIONING} jsonLd={personJsonLd()} ogType="profile">
   <section class="intro" aria-labelledby="intro-name">
     <h1 id="intro-name" translate="no">
-      {PERSON.displayName} <ChineseName />
+      {PERSON.credentialName} <ChineseName />
     </h1>
     <Image
       class="intro__photo"
@@ -85,7 +85,10 @@ const buildCount = (await getBuilds()).length;
       {STATUS.role}
       {' · '}
       <a href={STATUS.labUrl}>{STATUS.labShort}</a>, advised by{' '}
-      <a href={STATUS.advisorUrl}>{STATUS.advisor}</a> <span class="intro__now">{STATUS.now}</span>
+      <a href={STATUS.advisorUrl}>{STATUS.advisor}</a>{' '}
+      <span class="intro__status">
+        {STATUS.openTo} · {STATUS.workAuthorization}
+      </span>
     </p>
     {/* The core claim (facts.md §3, D82), on the first screen since D109. */}
     <p class="intro__claim">{POSITIONING}</p>
@@ -418,8 +421,8 @@ const buildCount = (await getBuilds()).length;
     white-space: nowrap;
   }
 
-  /* What I am building now (facts.md §2, Dec 17, 2026): its own line under the degree. */
-  .intro__now {
+  /* The status (facts.md §2, D117): the roles and Jimmy's own line, under the degree. */
+  .intro__status {
     display: block;
     margin-top: var(--space-1);
   }

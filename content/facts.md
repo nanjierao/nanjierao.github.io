@@ -12,7 +12,12 @@ checked by Jimmy against the final dissertation before they appear on the site.
 
 ## 1. Identity
 
-- Display name: **Nanjie (Jimmy) Rao**
+- Display name: **Nanjie (Jimmy) Rao**. Since Jimmy's word of Dec 17, 2026 (D117), the primary
+  display heading takes the post-nominal credential: **Nanjie (Jimmy) Rao, Ph.D.**, on the home
+  page's name, /cv's name line, /about's opening line, and every page's `<title>`, Open Graph
+  title and site name, and the RSS feed's title. Never "Dr." before the name. Running text may
+  still say "Nanjie (Jimmy) Rao"; the site header keeps the short name, so it fits one row at
+  320 px.
 - Scholarly name (matches Google Scholar and papers): **Nanjie Rao** (one 2020 CHI paper lists "N. J. Rao")
 - Chinese name: 饶楠杰 (beside the English name on the homepage, /about and /cv: D64, proposed
   Nov 16, 2026; also for the future /zh pages). Pinyin and an English respelling for "how to say
@@ -35,15 +40,21 @@ checked by Jimmy against the final dissertation before they appear on the site.
 - Defended October 2026 (Jimmy, Nov 16, 2026; D65); commencement completed Friday,
   **December 11, 2026** (Jimmy, Dec 15, 2026)
 - Wording: the bracketed status after "Ph.D." (Jimmy, Nov 16, 2026; D65) ended when the degree
-  was conferred (Jimmy, Dec 15, 2026); the line is now the degree itself. The display name stays
-  "Nanjie (Jimmy) Rao" (§1), without "Dr."; "Ph.D." may follow the name in a bio sentence.
-- Don't mention job-search news until this section says so.
+  was conferred (Jimmy, Dec 15, 2026); the line is now the degree itself. Since Dec 17, 2026 the
+  display heading is "Nanjie (Jimmy) Rao, Ph.D." (§1, D117), never with "Dr.".
+- Job-market status (Jimmy, Dec 17, 2026; D117), to match his December 2026 resumes: open to
+  research, applied science, and AI engineering roles. His work-authorization line, word for
+  word: "U.S. work authorized · No visa sponsorship required · Open to relocation". The home
+  page's status line, the top of /cv and /ask's answer `availability` show these, and nothing
+  else about a job search: no applications, interviews, offers, employers, places or dates, and
+  nothing more about immigration (§15).
 
-Status line for the intro strip (Dec 17, 2026): Jimmy asked the session to pick a clean
-post-graduation line that reflects the conferred degree and what he is building now. The intro
-strip shows the degree line above, word for word, with the lab and advisor, and under it "Now
-building spatial AI interfaces and local-first, human-in-the-loop research tools", a short form of
-his own line in §3 (which stays on /about only). His to change.
+Status line for the intro strip (Jimmy, Dec 17, 2026; D117): under the degree line, word for
+word, with the lab and advisor, the job-market status above: "Open to research, applied science,
+and AI engineering roles · U.S. work authorized · No visa sponsorship required · Open to
+relocation". (Earlier that day the session had picked "Now building spatial AI interfaces and
+local-first, human-in-the-loop research tools" at his request; his second message the same day
+replaced it. His line in §3 stays on /about only.)
 
 Earlier DRAFT options, not used (none ships unless Jimmy picks one):
 1. "Open to postdoctoral and research roles in HCI and AI for learning, in academia and industry."
@@ -1394,9 +1405,15 @@ the words the site uses:
 - Jimmy's update of the public demo, deployed on Dec 17, 2026 (his words that day): each card of a
   reading now leads with a one-sentence takeaway in plain language, and folds the classical
   quotations and the HCI citations under "Basis & sources" (依据与出处); and /demos/fengshui/ keeps
-  its data in browser storage of its own, apart from LociVision's, so opening its second sample
-  photo no longer adds an unconfirmed photo layer to LociVision's pins. The demo's served script
-  carries both labels (checked by this site's session on Dec 17, 2026).
+  its data in browser storage of its own (`/data_fengshui`), apart from LociVision's, so opening
+  its second sample photo never adds an unconfirmed photo layer to LociVision's pins. The demo's
+  served script carries both labels (checked by this site's session on Dec 17, 2026). The
+  automated tests across LociVision and its Worker now number **1,177** (his word, the same day):
+  **411** backend tests (pytest), **12** of them FastMCP tests; **192** frontend tests (Vitest);
+  **555** API contract assertions; and **19** Cloudflare Worker tests. He gave the total himself,
+  so it replaces his Dec 4 request to count the app's CI and the demo's patches apart; the
+  spatial reading's page shows these four counts and the total. The public companion repository
+  stays https://github.com/JimmyRaoUF/locivision-aws-bedrock (D100).
 
 Lucky's Purple Adventure (D96). Source: Jimmy's request of Dec 3, 2026, relayed from another of
 his sessions, and his answer the same day.
@@ -1443,7 +1460,7 @@ minutes" each card said (Jimmy's estimate of Dec 9, 2026), which was too short (
   citizen client: 158 s).
 - The sketch scenes: about 1 minute each (39 to 87 s a scene), as before.
 - Ask (Dec 17, 2026): about 1 minute for two or three questions (Jimmy put Ask on the hub as a
-  card that day; picking or typing a question takes about 10 s, and the 32 answers marked ready,
+  card that day; picking or typing a question takes about 10 s, and the 32 answers then marked ready,
   11 to 110 words each, take 3 to 29 s to read at 230 words a minute).
 
 Development clips (D85), listed on /builds/puppet-system/ as links with their lengths, oldest
@@ -1613,7 +1630,9 @@ outside review.
   (channel ID UCsaBHMWGQFx1Mltl3nFQc3g; English short videos that test common parenting advice
   against real home life)
 - Zhihu: https://www.zhihu.com/people/daozhu (his Chinese writing; blog posts link back here)
-- LinkedIn: `TODO(jimmy)` · ORCID: 0000-0002-6038-8807, as the HCII 2021 authors' copy Jimmy sent
+- LinkedIn: https://www.linkedin.com/in/njraophd (Jimmy, Dec 17, 2026; D117), beside Google
+  Scholar and GitHub wherever the site lists these links.
+- ORCID: 0000-0002-6038-8807, as the HCII 2021 authors' copy Jimmy sent
   on Nov 29, 2026 prints it after his name (p. 1; its check digit is valid). `TODO(jimmy)`:
   confirm it is yours before the site links it.
 - Old site: https://www.cise.ufl.edu/~nr0/ (since Oct 30, 2026 a 301 redirect to this site; see
@@ -1627,7 +1646,9 @@ outside review.
 
 - Personal contact details beyond the one public email: phone number, home or street address
 - Grades (GPA)
-- Immigration or work-authorization matters
+- Immigration or work-authorization matters, except Jimmy's one line of Dec 17, 2026 (§2, D117),
+  word for word: "U.S. work authorized · No visa sponsorship required · Open to relocation". No
+  visa type, history, dates or documents, and nothing else.
 - Jimmy's own health; compensation.
 - Family members: no longer in this list (Jimmy, Dec 3, 2026; D96, which amends D83). Family
   content reaches the site when Jimmy sends it for the site, real names included: he plans to
@@ -1638,8 +1659,10 @@ outside review.
   wording as warnings to review, no longer as errors; a line it still flags (a family member's
   health can read as §15 health) is reviewed and allowlisted. The publication timeline's 2024
   and 2025 marks, "Full-time dad", stay as D83 made them (§6).
-- Job-search activity (applications, interviews, offers) and references' contact details
-- Location or availability constraints
+- Job-search activity (applications, interviews, offers) and references' contact details. The
+  status in §2 (open to research, applied science, and AI engineering roles) is not activity and
+  goes up (D117).
+- Location or availability constraints, beyond "Open to relocation" in the line above (D117)
 - Study participant data, raw datasets, transcripts, participant quotations, reviewer comments,
   unpublished numbers not in this file
 - Exact citation counts (link to Scholar instead)
