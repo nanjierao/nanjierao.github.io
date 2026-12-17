@@ -785,7 +785,7 @@ First-author studies:
 
 | Study | Design | Participants | Comparison | Analysis | Source |
 |---|---|---|---|---|---|
-| Rao, Huang, Kulkarni, Ragan, Chu. Identifying Student Interests for Interest-Based Learning: A Comparison of Interest Extraction from Browsing History and Social Media Posts. IEEE ICALT 2026 (dissertation Study 2) | Within-subjects; each participant gave both samples, in random order | 32 college students, retained of 77 after data-quality screening | Browsing history vs. social media posts, with a self-reported list as the baseline | Paired t-tests with Wilcoxon signed-rank checks; precision 70.0% (SD = 18.7) vs. 56.0% (SD = 18.4), as the paper's Table I prints it; paired t(31) = 8.59 (the dissertation's test) | Dissertation, Study 2 method and results. Note: the dissertation says "in random order"; the ICALT paper says the order was counterbalanced. Use the dissertation's wording |
+| Rao, Huang, Kulkarni, Ragan, Chu. Identifying Student Interests for Interest-Based Learning: A Comparison of Interest Extraction from Browsing History and Social Media Posts. IEEE ICALT 2026 (dissertation Study 2) | Within-subjects; each participant gave both samples, in random order | 32 college students, retained of 77 after data-quality screening | Browsing history vs. social media posts, with a self-reported list as the baseline | Paired t-tests with Wilcoxon signed-rank checks; precision 70.0% (SD = 18.7) vs. 56.0% (SD = 18.4), as the paper's Table I prints it | Dissertation, Study 2 method and results. Note: the dissertation says "in random order"; the ICALT paper says the order was counterbalanced. Use the dissertation's wording |
 | Dissertation Study 1 (2026), secondary analysis | My analysis of a colleague's within-subjects experiment: each student met an interest-based and a generic tutor; tutor order alternated across enrollment; each student's two topics were randomly assigned to the tutors | 35 undergraduate computer-science majors | How much students told the tutor about their interests vs. four session outcomes | ANCOVA adjusted for the same student's generic-session score and condition order, with Benjamini–Hochberg adjustment; reported as an association | Dissertation, Study 1 method |
 | Rao, Chu, Jing, Kuang, Tang, Dong. Exploring Information Retrieval for Personalized Teaching Support. HCII 2022 (Late Breaking Posters) | Within-subjects; condition order and topics counterbalanced | 8 participants teaching simulated online classes | PRIS vs. normal notecards (usual practice) | Paired t-tests | Paper, study section |
 | Rao, Chu. Enhancing the Visual Efficiency for Communicating Students' Personal Relevant Information. IEEE ICALT 2021 (short paper) | Within-subjects; topics, visualizations and virtual students randomized across conditions | 70 university students | Plain text (baseline) vs. graphical mind map vs. story illustration | One-way ANOVAs with Tukey HSD on response time, response accuracy and mental effort | Paper, sections III to VI |
@@ -926,7 +926,8 @@ covers exactly this and nothing more.
 
 Venue names (Jimmy, Dec 17, 2026): every entry on the publication lists shows its venue's full
 name, as the 2026 papers do, in the site's own citation order (authors, year, title, venue,
-publisher and pages). The names, and where each comes from:
+publisher and pages). The names, and where each comes from; Jimmy checked every one of them,
+ordinals included, on Dec 17, 2026:
 - [1] 19th International Conference on Interactive Digital Storytelling (ICIDS 2026): Jimmy.
 - [2] 2026 IEEE International Conference on Advanced Learning Technologies (ICALT): Jimmy's
   citation of Dec 15, 2026.
@@ -934,19 +935,18 @@ publisher and pages). The names, and where each comes from:
   first page of the copy Jimmy sent on Nov 28, 2026 ("19th IFIP Conference on Human-Computer
   Interaction (INTERACT), Aug 2023, York, United Kingdom").
 - [4] 23rd IEEE International Conference on Advanced Learning Technologies (ICALT 2023): the
-  conference's own site, as web search reported it on Dec 17, 2026. `TODO(jimmy)` check.
+  conference's own site, as web search reported it on Dec 17, 2026.
 - [5] 21st IEEE International Conference on Advanced Learning Technologies (ICALT 2021): Jimmy's
   words of Nov 28, 2026 (§10).
 - [6] 23rd International Conference on Human-Computer Interaction (HCI International 2021): the
   Springer volume's subtitle ("Held as Part of the 23rd HCI International Conference, HCII
-  2021"), as web search reported it on Dec 17, 2026. `TODO(jimmy)` check.
+  2021"), as web search reported it on Dec 17, 2026.
 - [7] Eighth AAAI Conference on Human Computation and Crowdsourcing (HCOMP 2020): the copy's own
   running head.
 - [8] ACM CHI Conference on Human Factors in Computing Systems (CHI 2020): ACM's name for the
-  conference (the copy prints "CHI 2020, April 25–30, 2020, Honolulu, HI, USA"). `TODO(jimmy)`
-  check.
+  conference (the copy prints "CHI 2020, April 25–30, 2020, Honolulu, HI, USA").
 - [9] 12th International Conference on Interactive Digital Storytelling (ICIDS 2019): the
-  Springer volume's subtitle, as web search reported it on Dec 17, 2026. `TODO(jimmy)` check.
+  Springer volume's subtitle, as web search reported it on Dec 17, 2026.
 - [10] Digital Twins for Resilient Urban Environments (DTRUE 2026), UF Jacksonville Campus: the
   name in §10.
 - [11] 24th International Conference on Human-Computer Interaction (HCI International 2022),
@@ -955,7 +955,6 @@ publisher and pages). The names, and where each comes from:
 - [12] IEEE Conference on Virtual Reality and 3D User Interfaces (IEEE VR 2020): IEEE's name for
   the conference, as web search reported it on Dec 17, 2026 (its workshops' proceedings are
   "IEEE Conference on Virtual Reality and 3D User Interfaces Abstracts and Workshops").
-  `TODO(jimmy)` check.
 
 Refereed conference papers
 1. *Rao, N., Lanzino, A., Chenore, R., Adhikari, I., Brown, S. A., Quek, F., & Chu, S. L. (2026).
@@ -1412,7 +1411,10 @@ the words the site uses:
   **411** backend tests (pytest), **12** of them FastMCP tests; **192** frontend tests (Vitest);
   **555** API contract assertions; and **19** Cloudflare Worker tests. He gave the total himself,
   so it replaces his Dec 4 request to count the app's CI and the demo's patches apart; the
-  spatial reading's page shows these four counts and the total. The public companion repository
+  spatial reading's page shows these four counts and the total. The 192 frontend tests are one
+  Vitest suite of 39 files, the core app's tests and the demo surface's together, run on the
+  public demo's branch; so the total spans the app's CI checks, the public demo's branch and the
+  Worker's tests, not only the app's main branch (Jimmy, Dec 17, 2026). The public companion repository
   stays https://github.com/JimmyRaoUF/locivision-aws-bedrock (D100).
 
 Lucky's Purple Adventure (D96). Source: Jimmy's request of Dec 3, 2026, relayed from another of
@@ -1586,10 +1588,12 @@ outside review.
   (2021, 2022), IEEE VR (2020).
 - DTRUE 2026 oral presentation, UF Jacksonville campus, Nov 20, 2026 (the conference ran
   Nov 19–20); presented.
-- ICIDS 2026 presentation, Hands as Narrators (§6 [1]): the 19th International Conference on
-  Interactive Digital Storytelling, Ramkhamhaeng University, Bangkok, Thailand, Nov 30–Dec 4,
-  2026; presented (Jimmy, Dec 17, 2026: the conference is over, so the site uses the past tense
-  everywhere).
+- ICIDS 2026, Hands as Narrators (§6 [1]): the 19th International Conference on Interactive
+  Digital Storytelling, Ramkhamhaeng University, Bangkok, Thailand, Nov 30–Dec 4, 2026; over, so
+  the site uses the past tense. The talk in Bangkok was given on site by co-author **Ila
+  Adhikari** (§6 [1]'s "Adhikari, I."); Jimmy led the paper and prepared the presentation
+  (Jimmy, Dec 17, 2026). It is not one of Jimmy's own talks: the talk lists on /about and /cv
+  leave it out, and Recent names her as the presenter. Never say Jimmy gave this talk.
 
 ## 12. Skills (for CV page and the assistant's knowledge pack)
 

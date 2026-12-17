@@ -462,7 +462,10 @@ test.describe("the spatial reading's build page (D104)", () => {
       '19 tests',
     ]);
     await expect(tests.locator('tfoot')).toHaveText(/^Total\s*1,177$/);
-    await expect(body).toContainText('1,177 automated tests across LociVision and its Worker.');
+    // The total spans the app's CI, the public demo's branch and the Worker (Jimmy, Dec 17).
+    await expect(body).toContainText(
+      "1,177 automated tests across LociVision and its Worker, which span the app's CI checks, the public demo's branch and the Cloudflare Worker's own tests.",
+    );
     // What the code shows, not what was hoped: no hybrid search, no tool outside the Fact Sheet,
     // no hash or version id.
     await expect(page.locator('main')).not.toContainText(/hybrid|voyage|5fecd4b6098e|98ef7e1a/i);

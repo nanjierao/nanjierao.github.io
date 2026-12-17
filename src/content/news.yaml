@@ -8,16 +8,17 @@
   link: { href: /about/, label: About me }
   facts: ['2']
 
-# facts.md §6 [1], §11 (Jimmy, Dec 17, 2026): the conference ran Nov 30–Dec 4, 2026, in Bangkok.
+# facts.md §6 [1], §11 (Jimmy, Dec 17, 2026): the conference ran Nov 30–Dec 4, 2026, in Bangkok,
+# and co-author Ila Adhikari gave the talk there.
 - id: icids-2026
   date: '2026-11-30'
   event:
     start: '2026-11-30'
     end: '2026-12-04'
     timeZone: Asia/Bangkok
-    upcoming: 'Upcoming at ICIDS 2026 in Bangkok, Thailand: Hands as Narrators, a full paper on how writers return to recorded hand enactments while writing a story.'
-    ongoing: 'At ICIDS 2026 in Bangkok, Thailand, this week: Hands as Narrators, a full paper on how writers return to recorded hand enactments while writing a story.'
-    past: 'Presented Hands as Narrators at ICIDS 2026 in Bangkok, Thailand: a full paper on how writers return to recorded hand enactments while writing a story.'
+    upcoming: 'Coming up at ICIDS 2026 in Bangkok, Thailand: Hands as Narrators, our full paper on how writers return to recorded hand enactments while writing a story, presented by co-author Ila Adhikari.'
+    ongoing: 'At ICIDS 2026 in Bangkok, Thailand, this week: co-author Ila Adhikari presents Hands as Narrators, our full paper on how writers return to recorded hand enactments while writing a story.'
+    past: 'Hands as Narrators, our full paper on how writers return to recorded hand enactments while writing a story, was presented at ICIDS 2026 in Bangkok, Thailand, by co-author Ila Adhikari.'
   link: { href: /research/embodied-learning/, label: Embodied and creative learning }
   facts: ['5.4', '6', '11']
 
