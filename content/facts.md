@@ -942,7 +942,7 @@ publisher and pages). The names, and where each comes from:
   2021"), as web search reported it on Dec 17, 2026. `TODO(jimmy)` check.
 - [7] Eighth AAAI Conference on Human Computation and Crowdsourcing (HCOMP 2020): the copy's own
   running head.
-- [8] CHI Conference on Human Factors in Computing Systems (CHI 2020): ACM's name for the
+- [8] ACM CHI Conference on Human Factors in Computing Systems (CHI 2020): ACM's name for the
   conference (the copy prints "CHI 2020, April 25–30, 2020, Honolulu, HI, USA"). `TODO(jimmy)`
   check.
 - [9] 12th International Conference on Interactive Digital Storytelling (ICIDS 2019): the
@@ -1001,8 +1001,8 @@ Refereed conference papers
    copy Jimmy sent on Nov 28, 2026 prints them. Volume 8, issue 1, DOI 10.1609/hcomp.v8i1.7466
    (web search, Nov 28, 2026; `TODO(jimmy)` check).
 8. Zarei, N., Chu, S. L., Quek, F., Rao, N. J., & Brown, S. A. (2020). Investigating the Effects
-   of Self-Avatars and Story-Relevant Avatars on Children's Creative Storytelling. CHI Conference
-   on Human Factors in Computing Systems (CHI 2020), ACM.
+   of Self-Avatars and Story-Relevant Avatars on Children's Creative Storytelling. ACM CHI
+   Conference on Human Factors in Computing Systems (CHI 2020).
    DOI 10.1145/3313831.3376331 (as the paper prints it, in the copy Jimmy sent on Nov 28, 2026).
 9. *Rao, N., Chu, S. L., Faris, R. W., & Ospina, D. (2019). The Effects of Interactive Emotional
    Priming on Storytelling: An Exploratory Study. 12th International Conference on Interactive
