@@ -151,7 +151,7 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
      doesn't mean false").
    - Let the builder show: concrete details from facts.md (the robot's power converter failing the
      night before testing, webcam hands as story puppets, a flood map that waits until a sensor, a
-     resident and a social post agree).
+     resident and a social post line up).
    - First person on content pages, short paragraphs, plain words; dry wit is welcome. Still banned:
      "passionate", "cutting-edge", "leverage", "innovative" and other hype.
 8. Outside reviews (other AI assistants, friends) are suggestions, not sources. A fact from one
@@ -194,8 +194,9 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
 
 - Follow `docs/DESIGN.md`. Until it exists, use the neutral baseline in SITE_PLAN §8.
 - Homepage (D111, amending D109's order): the compact intro strip first, about 300 px high at
-  1280 px (name with 饶楠杰, headshot, role line from facts.md §2, then the core claim, the
-  positioning line of facts.md §3 (D82); CV / Publications / Try it / Email and the Elsewhere
+  1280 px (name with 饶楠杰, headshot, role line from facts.md §2 with its status line under it,
+  D116, then the core claim, the positioning line of facts.md §3 (D82); CV / Publications / Try
+  it / Email and the Elsewhere
   links; the key to the marks and three evidence pills, each a solid-line claim with its source
   card, `src/data/home.ts`), then "How AI learns about people and places" (D68): all eleven sketch
   scenes switching in place under their group tabs (Learners · Hands · City · Home · Teachers),
@@ -226,8 +227,8 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   links to the home page's sections go on to their new pages (a small script at the end of the
   home page). /try/ is the "Try it" hub: every demo with its time (measured, D113), data and what
   leaves the browser, the first load of the two demos on the Worker, a "New here?" line that points
-  to CS-UDT's three steps, its four cards in two rows of two from 44rem, and one line that leads
-  to /ask (not a card, D111). /about opens with the core claim (D82), then the degree, the lab and
+  to CS-UDT's three steps, and five cards in rows of two from 44rem: the four demos, then Ask
+  (/ask, a card since D116). /about opens with the core claim (D82), then the degree, the lab and
   advisor, the umbrella line and "What I'm building next", Jimmy's Dec 15 line from facts.md §3,
   word for word and on /about only (D114). The footer carries the annotation legend (D30), the
   public email address (D70), a link to the Daily notes and, beside it, one to the "Try it" hub;

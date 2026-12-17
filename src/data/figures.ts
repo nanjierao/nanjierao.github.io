@@ -49,9 +49,10 @@ export const STUDY2_SOURCES = {
       label: 'Interests students confirmed (precision)',
       max: 100,
       values: [
-        { value: 69.8, display: '69.8%' },
-        { value: 56.3, display: '56.3%' },
+        { value: 70.0, display: '70.0%' },
+        { value: 56.0, display: '56.0%' },
       ],
+      note: 'Mean per student, as the paper’s Table I prints it (SD = 18.7 and 18.4).',
     },
     {
       label: 'Overlap with what students reported themselves (Jaccard)',

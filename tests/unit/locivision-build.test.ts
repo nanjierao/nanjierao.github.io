@@ -239,7 +239,7 @@ describe('the two pages say what the demos do (Jimmy, Dec 11, 2026: "改掉对�
     expect(sentences).toHaveLength(3);
     for (const sentence of sentences) expect(sentence.split(' ').length).toBeLessThanOrEqual(20);
     expect(summary).toBe(
-      'Claude looks at a room photo and writes cards about parts of it. Each puts classical Chinese texts on the home (feng shui) beside present-day research; none tells fortunes. Open a sample reading or send your own photo.',
+      'Claude looks at a room photo and writes cards about parts of it. Each leads with a plain takeaway, then cites feng shui classics and current research; none tells fortunes. Open a sample reading or send your own photo.',
     );
     expect(summary).not.toMatch(/HCI|environmental|Wikisource|knowledge base|controlled|BM25/);
     // The specialist words open the text.

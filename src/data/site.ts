@@ -44,10 +44,10 @@ export const UMBRELLA =
 
 /**
  * "What I'm building next" (facts.md §3): Jimmy's own sentence of Dec 15, 2026, word for word, for
- * /about only.
+ * /about only; "Right now" became "Now" on Dec 17, 2026 (Jimmy), so it does not repeat the label.
  */
 export const BUILDING_NEXT =
-  'Right now I’m building local-first tools for auditing how people and AI assistants work together over time, spatial AI interfaces (LociVision), and human-in-the-loop qualitative research workflows.';
+  'Now I’m building local-first tools for auditing how people and AI assistants work together over time, spatial AI interfaces (LociVision), and human-in-the-loop qualitative research workflows.';
 
 /** The description of a page that gives none: the degree as facts.md §2 has it (Dec 15, 2026). */
 export const DEFAULT_DESCRIPTION =

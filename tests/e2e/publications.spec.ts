@@ -71,7 +71,7 @@ const CO_AUTHORED = [
 const ICIDS_2026_CITATION =
   'Rao, N., Lanzino, A., Chenore, R., Adhikari, I., Brown, S. A., Quek, F., & Chu, S. L. (2026). ' +
   'Hands as Narrators: Characterizing Idea Reuptake from Hand Enactment in Story Writing. ' +
-  'International Conference on Interactive Digital Storytelling (ICIDS 2026), Springer LNCS vol. 17343, pp. 144–163. ' +
+  '19th International Conference on Interactive Digital Storytelling (ICIDS 2026), Springer LNCS vol. 17343, pp. 144–163. ' +
   'https://doi.org/10.1007/978-3-032-46125-4_11';
 
 test.describe('the timeline (D112)', () => {

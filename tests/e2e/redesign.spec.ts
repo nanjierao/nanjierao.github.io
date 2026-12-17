@@ -192,6 +192,7 @@ test.describe('the "Try it" hub (D109, brief 09)', () => {
       'Feng Shui × HCI: Spatial Reading',
       'CS-UDT flood digital twin',
       'Eleven sketch scenes',
+      'Ask about my work',
     ]);
     // Dec 11, 2026: the two demos on the Worker say what their first load costs.
     const facts = ['Time', 'Data', 'Leaves your browser'];
@@ -200,7 +201,11 @@ test.describe('the "Try it" hub (D109, brief 09)', () => {
       await expect(card.locator('dt')).toHaveText([0, 1].includes(index) ? withLoad : facts);
       await expect(card.locator('dd').last()).toHaveText(/^Nothing/);
       await expect(card.getByRole('link', { name: /^Try it \(/ })).toHaveCount(1);
-      await expect(card.getByRole('link', { name: /^How it was built \(/ })).toHaveCount(1);
+      await expect(
+        card.getByRole('link', {
+          name: index === 4 ? /^All the answers \(/ : /^How it was built \(/,
+        }),
+      ).toHaveCount(1);
     }
     await expect(cards.nth(0).locator('dd').nth(1)).toHaveText(
       'About 17 MB the first time (Python running in your browser): about 10 to 25 seconds on home broadband, about 9 seconds on later visits',
@@ -222,10 +227,11 @@ test.describe('the "Try it" hub (D109, brief 09)', () => {
     await expect(page.locator('.try-later')).toHaveText(
       /^Still being built, so not here yet: Hands/,
     );
-    await expect(page.locator('.try-ask').getByRole('link', { name: 'Ask' })).toHaveAttribute(
-      'href',
-      '/ask/',
-    );
+    // Ask is the fifth card (Jimmy, Dec 17, 2026), no longer a line under the cards.
+    await expect(page.locator('.try-ask')).toHaveCount(0);
+    await expect(
+      cards.nth(4).getByRole('link', { name: 'Try it (Ask about my work)' }),
+    ).toHaveAttribute('href', '/ask/');
     // Every link on this site answers; the Worker's demos are on their own site.
     const hrefs = await page
       .locator('.try-card a')

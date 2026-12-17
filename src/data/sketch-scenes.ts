@@ -448,13 +448,13 @@ export const SCENES: Scene[] = [
       // The study's share from browsing history, beside the visitor's own (Dec 11, 2026): the
       // visitor's marks are their own judgment, not a test with a right answer.
       tally:
-        'You confirmed {n} of {total} ({pct}). Students in the study confirmed 69.8% of theirs.',
+        'You confirmed {n} of {total} ({pct}). Students in the study confirmed about 70% of theirs.',
       sampleNote: 'The sample student’s answers are shown where you gave none.',
     },
     results: [
       {
-        big: '69.8%',
-        text: 'of the interests extracted from browsing history were confirmed by the students in the study.',
+        big: '70.0%',
+        text: 'of the interests extracted from their browsing history were confirmed by the students in the study, on average.',
       },
     ],
     locked: 'Mark all four to see what the students in the study did.',
@@ -514,13 +514,13 @@ export const SCENES: Scene[] = [
       yes: 'Confirm',
       no: 'Reject',
       tally:
-        'You confirmed {n} of {total} ({pct}). Students in the study confirmed 56.3% of theirs.',
+        'You confirmed {n} of {total} ({pct}). Students in the study confirmed about 56% of theirs.',
       sampleNote: 'The sample student’s answers are shown where you gave none.',
     },
     results: [
       {
-        big: '56.3%',
-        text: 'of the interests extracted from posts were confirmed, a smaller share than from browsing history.',
+        big: '56.0%',
+        text: 'of the interests extracted from their posts were confirmed, on average, a smaller share than from browsing history.',
       },
       {
         big: '2.14',
@@ -764,11 +764,11 @@ export const SCENES: Scene[] = [
         reveal: [1],
       },
       {
-        line: 'Two channels agree, so nearby residents get a one-tap verification quest. A citizen report from the same cell makes three.',
+        line: 'Two channels line up, so nearby residents get a one-tap verification quest. A citizen report from the same cell makes three.',
         flyFrom: 'phone',
         reveal: [2],
       },
-      { line: 'When all three channels agree in one cell, the event is confirmed.' },
+      { line: 'When all three channels line up in one cell, the event is confirmed.' },
     ],
     panel: {
       title: 'One cell of the city’s digital twin',
@@ -798,11 +798,11 @@ export const SCENES: Scene[] = [
       verdicts: [
         {
           label: 'Confirmed',
-          text: 'All three channels agree in this cell, so the event is confirmed.',
+          text: 'All three channels line up in this cell, so the event is confirmed.',
         },
         {
           label: 'Verification quest',
-          text: 'Two channels agree. Nearby residents get a one-tap verification quest, and the event is not confirmed yet.',
+          text: 'Two channels line up. Nearby residents get a one-tap verification quest, and the event is not confirmed yet.',
         },
         {
           label: 'Not confirmed',
@@ -815,12 +815,13 @@ export const SCENES: Scene[] = [
     // The replay's numbers with the conditions the DTRUE 2026 abstract gives them (facts.md §5.3,
     // D86): the first confirmation and the four cells come with simulated phone barometers, and
     // the abstract's last sentence on the replay says what the confirmations mean. The channels
-    // "coincided" (the abstract's word): its rule confirms whatever their content, and the
-    // replay's first confirmed cell is not a flood (facts.md §5.3).
+    // "line up" (Jimmy's word for the rule, Dec 17, 2026): the rule confirms whatever their
+    // content, and the replay's first confirmed cell is not a flood (facts.md §5.3). The last
+    // result quotes the abstract, so it keeps the abstract's "coincided".
     results: [
       {
         big: '10.8 hours',
-        text: 'into a 30-hour simulated replay modeled on Hurricane Irma, three channels first coincided in one cell (with simulated phone barometers).',
+        text: 'into a 30-hour simulated replay modeled on Hurricane Irma, three channels first lined up in one cell (with simulated phone barometers).',
       },
       {
         text: 'By hour 19, simulated phone barometers in 14 neighborhoods gave four confirmed cells and three open quests; official stations alone, as in a zero-install deployment, gave one.',
@@ -834,7 +835,7 @@ export const SCENES: Scene[] = [
     // May "It builds" and the panel's title "One cell of the city’s digital twin" stay?
     summary: {
       data: 'Sensors, citizen reports and social posts',
-      builds: 'A cell of the city’s digital twin, confirmed when three channels agree',
+      builds: 'A cell of the city’s digital twin, confirmed when three channels line up',
       checkedBy: 'Nearby residents, through a one-tap verification quest',
     },
     source:
