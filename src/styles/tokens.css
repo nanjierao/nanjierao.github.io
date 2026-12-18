@@ -64,6 +64,8 @@
     'Source Han Serif SC', SimSun, var(--font-cjk);
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
+  /* The intro strip's status line on a wide screen (D118): one line beside the photo. */
+  --text-xs: 0.8125rem;
   --text-sm: 0.875rem;
   --text-base: 1.0625rem;
   --text-lg: 1.25rem;

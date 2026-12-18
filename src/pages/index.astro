@@ -588,6 +588,12 @@ const buildCount = (await getBuilds()).length;
       font-size: var(--text-sm);
     }
 
+    /* The status with its four roles (D118) keeps one line beside the photo, so the strip stays
+       about 310 px tall (measured Dec 18, 2026). */
+    .intro__status {
+      font-size: var(--text-xs);
+    }
+
     .intro__claim {
       max-width: none;
       margin-bottom: var(--space-4);

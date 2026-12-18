@@ -219,9 +219,9 @@ test.describe('time-aware wording (D26)', () => {
     await isolate(page);
     const role =
       'Ph.D., Human-Centered Computing, University of Florida, December 2026 · ELX Lab, advised by Dr. Sharon Lynn Chu';
-    // The status under the degree (facts.md §2, D117): the roles and the work-authorization line.
+    // The status under the degree (facts.md §2, D117, D118): the roles and the work-authorization line.
     const status =
-      'Open to research, applied science, and AI engineering roles · U.S. work authorized · No visa sponsorship required · Open to relocation';
+      'Open to research, applied science, data science, and AI engineering roles · U.S. work authorized · No visa sponsorship required · Open to relocation';
     for (const time of ['2026-12-31T23:00:00-05:00', '2027-01-01T00:30:00-05:00']) {
       await page.clock.setFixedTime(new Date(time));
       await page.goto('/');

@@ -106,11 +106,13 @@ the first screen. The page is about 3,900 px high on a wide screen.
   pronunciation button, D36), the headshot, one role line from facts.md §2 (role, lab and advisor,
   degree date; D64), then the core claim, the positioning line of facts.md §3 (D82, D109): "I study
   where an AI’s knowledge of a person should come from, and how anyone can check it." Under the
-  role line, the status of facts.md §2 (D117): "Open to research, applied science, and AI
-  engineering roles · U.S. work authorized · No visa sponsorship required · Open to relocation". Four actions: CV (PDF), Publications, Try it (/try/)
-  and Email. Small "Elsewhere" links: Google Scholar, GitHub (JimmyRaoUF), YouTube, Zhihu, and
-  whichever of ORCID and LinkedIn facts.md §13 lists; on a wide screen these links share the row
-  of the actions (D79). Then the key to the marks and three pieces of evidence, each a solid-line
+  role line, the status of facts.md §2 (D117, D118): "Open to research, applied science, data
+  science, and AI engineering roles · U.S. work authorized · No visa sponsorship required · Open
+  to relocation". Four actions: CV (PDF), Publications, Try it (/try/) and Email. Small
+  "Elsewhere" links: Google Scholar, LinkedIn, GitHub (JimmyRaoUF), ORCID, dblp, YouTube and
+  Zhihu (facts.md §13; D117, D118); on a wide screen these links share the row of the actions
+  (D79). /cv (D118) opens, after Education, with "Selected builds": the four 2026 builds, each
+  with its page. Then the key to the marks and three pieces of evidence, each a solid-line
   claim that opens a card with its source (`src/data/home.ts`): the count of peer-reviewed papers
   (from the publication list), the two dissertation studies with 35 and 32 students, and the Best
   Paper Mention at DTRUE 2026. In a 390 × 844 viewport the claim and the evidence fit in the first

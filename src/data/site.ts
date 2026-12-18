@@ -60,7 +60,7 @@ export const DEFAULT_DESCRIPTION =
   'Nanjie (Jimmy) Rao, Ph.D. (University of Florida, 2026), human-computer interaction researcher: where an AI tutor’s knowledge of a student should come from, and how well grounded it is.';
 
 export interface ElsewhereLink {
-  id: 'scholar' | 'linkedin' | 'github' | 'youtube' | 'zhihu';
+  id: 'scholar' | 'linkedin' | 'github' | 'orcid' | 'dblp' | 'youtube' | 'zhihu';
   label: string;
   href: string;
   /** Extra words for screen readers and tooltips (English only: a title attribute can't carry lang). */
@@ -71,7 +71,8 @@ export interface ElsewhereLink {
 
 /**
  * facts.md §13 (D50): Google Scholar, LinkedIn (beside Scholar and GitHub since Jimmy's word of
- * Dec 17, 2026; D117), GitHub (JimmyRaoUF), YouTube, Zhihu.
+ * Dec 17, 2026; D117), GitHub (JimmyRaoUF), ORCID and dblp (checked by Jimmy on Dec 18, 2026;
+ * D118), YouTube, Zhihu.
  */
 export const ELSEWHERE: readonly ElsewhereLink[] = [
   {
@@ -91,6 +92,18 @@ export const ELSEWHERE: readonly ElsewhereLink[] = [
     label: 'GitHub',
     href: 'https://github.com/JimmyRaoUF',
     description: 'Code on GitHub (JimmyRaoUF)',
+  },
+  {
+    id: 'orcid',
+    label: 'ORCID',
+    href: 'https://orcid.org/0000-0002-6038-8807',
+    description: 'ORCID iD 0000-0002-6038-8807',
+  },
+  {
+    id: 'dblp',
+    label: 'dblp',
+    href: 'https://dblp.org/pid/252/6401.html',
+    description: 'Publications in the dblp computer science bibliography',
   },
   {
     id: 'youtube',

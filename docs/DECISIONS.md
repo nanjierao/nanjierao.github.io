@@ -3,6 +3,12 @@
 Newest first. Status: **proposed** (drafted for Jimmy, in effect unless he objects) ·
 **needs Jimmy** (blocked on his choice) · **accepted** · **superseded**.
 
+## 2026-12-18 — The site and the December resumes, item by item
+
+| ID | Decision | Why | Status |
+|---|---|---|---|
+| D118 | **The site matches Jimmy's December 2026 resumes in five places.** **Roles:** facts.md §2's status line reads "Open to research, applied science, data science, and AI engineering roles", then his work-authorization line as before, on the home page, /cv and /ask's answer `availability`, whose question now names the roles and which a search for data science, data scientist, learning analytics or quantitative researcher finds. **Skills:** facts.md §12 and /cv gain two areas, "Applied AI systems" and "Web, cloud and testing", each item from a 2026 build in §7 or from this site's own repository, and /ask's answer on tools names them. **Degree:** HUST's degree is "B.Eng., Optical and Electrical Information Engineering", as his resumes write it, in facts.md (§4, §7, §8), on /cv, /about and /ask; the source of "Summa Cum Laude" still waits on VERIFY. **Builds:** /cv gains "Selected builds" (the Dec 8 video pipeline, LociVision, the spatial reading and CS-UDT, each with its page), and the Dec 8 video pipeline gets a build page of its own from its §7 row and its "Hardest bug & fix", with its blog post and video; its timeline entry gives way to the page. **Links:** Google Scholar, ORCID and dblp are his, checked on Dec 18, 2026; ORCID and dblp join the Elsewhere links (home page, /cv, /about, footer) and the JSON-LD `sameAs`. No page states this site's own test counts, so none changed. | Jimmy's message of Dec 18, 2026, with his December 2026 resumes as the reference. | accepted |
+
 ## 2026-12-17 (later) — The name with its credential, LinkedIn, and the status of the December resumes
 
 | ID | Decision | Why | Status |
