@@ -324,7 +324,10 @@ test.describe('the LociVision build page (D92)', () => {
       all.map((link) => link.getAttribute('href')).filter((href) => href !== '/builds/'),
     );
     const firstSeen = [...new Set(hrefs)];
-    expect(firstSeen.slice(0, 3)).toEqual([
+    // The Dec 8 video pipeline leads the list, as facts.md §7 does (D118); the three after it
+    // keep D104's order.
+    expect(firstSeen.slice(0, 4)).toEqual([
+      '/builds/local-ai-video-pipeline/',
       '/builds/cs-udt/',
       '/builds/locivision/',
       '/builds/fengshui-hci/',
