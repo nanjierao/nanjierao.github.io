@@ -436,20 +436,20 @@ describe('the files Jimmy sent on Nov 29, 2026 (facts.md §6, D86)', () => {
     );
   });
 
-  it('records the grant and the ORCID iD the HCII 2021 copy prints, the iD still to confirm', () => {
+  it('records the grant and the ORCID iD the HCII 2021 copy prints, which Jimmy confirmed (D118)', () => {
     expect(section('### 5.4 ')).toContain(
       '"National Science Foundation Grant #1736225 To Enact, To Tell, To Write: A Bridge to Expressive Writing through Digital Enactment"',
     );
     const links = section('## 13. ');
-    const orcid = /ORCID: (\d{4}-\d{4}-\d{4}-\d{3}[\dX])/.exec(links)![1]!;
-    expect(links).toContain('`TODO(jimmy)`: confirm it is yours before the site links it.');
+    const orcid = /ORCID: https:\/\/orcid\.org\/(\d{4}-\d{4}-\d{4}-\d{3}[\dX])/.exec(links)![1]!;
+    expect(links.replace(/\s+/g, ' ')).toContain('Checked by Jimmy as his, Dec 18, 2026 (D118)');
     // ISO 7064 11,2: the check digit ORCID uses.
     const digits = orcid.replace(/-/g, '');
     let total = 0;
     for (const digit of digits.slice(0, -1)) total = (total + Number(digit)) * 2;
     const check = (12 - (total % 11)) % 11;
     expect(digits.at(-1)).toBe(check === 10 ? 'X' : String(check));
-    // Not linked from the site until Jimmy confirms it.
+    // Linked once, from the Elsewhere links (D118), and from nowhere else.
     const files = (dir: string): string[] =>
       readdirSync(join(ROOT, dir)).flatMap((name) =>
         statSync(join(ROOT, dir, name)).isDirectory()
@@ -458,7 +458,9 @@ describe('the files Jimmy sent on Nov 29, 2026 (facts.md §6, D86)', () => {
             ? [join(dir, name)]
             : [],
       );
-    for (const file of files('src')) expect(read(file), file).not.toMatch(/orcid\.org/i);
+    const linking = files('src').filter((file) => /orcid\.org/i.test(read(file)));
+    expect(linking).toEqual([join('src', 'data', 'site.ts')]);
+    expect(read('src', 'data', 'site.ts')).toContain(`href: 'https://orcid.org/${orcid}'`);
   });
 });
 

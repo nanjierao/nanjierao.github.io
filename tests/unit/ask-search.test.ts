@@ -178,6 +178,11 @@ describe('the search on /ask', () => {
       'work authorization',
       'job market',
       'is he open to applied scientist roles',
+      // Jimmy, Dec 18, 2026 (D118): data science joins the roles.
+      'data science',
+      'data scientist',
+      'learning analytics',
+      'quantitative researcher',
     ])
       expect(top(index.search(query)), query).toBe('availability');
   });

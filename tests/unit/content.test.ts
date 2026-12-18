@@ -506,10 +506,35 @@ describe('builds (facts.md §7, D29)', () => {
     }
   });
 
-  it('has a "Hardest bug & fix" only where facts.md §7 gives one (XPRIZE)', () => {
-    expect(builds.filter((b) => b.data.hardestBug).map((b) => b.id)).toEqual([
-      'xprize-avatar-robot',
-    ]);
+  it('has a "Hardest bug & fix" only where facts.md §7 gives one (XPRIZE, the Dec 8 pipeline)', () => {
+    expect(
+      builds
+        .filter((b) => b.data.hardestBug)
+        .map((b) => b.id)
+        .sort(),
+    ).toEqual(['local-ai-video-pipeline', 'xprize-avatar-robot']);
+    // The pipeline's, in the words of its §7 entry (D118).
+    const facts = readFileSync(join(ROOT, 'content', 'facts.md'), 'utf8').replace(/\s+/g, ' ');
+    const bug = builds.find((b) => b.id === 'local-ai-video-pipeline')!.data.hardestBug!;
+    for (const words of [
+      'IODisplayWrangler',
+      'HIDIdleTime',
+      'in nanoseconds',
+      '8 GB+',
+      'past 11 GB',
+      'gave back 6 GB',
+      '7 CLI acronyms',
+    ])
+      expect(bug, words).toContain(words);
+    for (const words of [
+      '`IODisplayWrangler`',
+      '`HIDIdleTime`, in nanoseconds',
+      'An 8 GB+',
+      'past 11 GB',
+      'gave back 6 GB',
+      'slurred 7 CLI acronyms',
+    ])
+      expect(facts, words).toContain(words);
   });
 
   it('features one build on /builds: LociVision, with its demo', () => {

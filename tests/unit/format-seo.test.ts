@@ -53,7 +53,7 @@ describe('SEO', () => {
     expect(canonicalUrl('/rss.xml')).toBe('https://nanjierao.github.io/rss.xml');
   });
 
-  it('describes the Person with sameAs Scholar, LinkedIn, GitHub, YouTube and Zhihu (D50, D117)', () => {
+  it('describes the Person with sameAs Scholar, LinkedIn, GitHub, ORCID, dblp, YouTube and Zhihu (D50, D117, D118)', () => {
     const person = personJsonLd();
     expect(person['@type']).toBe('Person');
     expect(person.name).toBe('Nanjie Rao');
@@ -62,6 +62,8 @@ describe('SEO', () => {
       'https://scholar.google.com/citations?user=EBetHqQAAAAJ',
       'https://www.linkedin.com/in/njraophd',
       'https://github.com/JimmyRaoUF',
+      'https://orcid.org/0000-0002-6038-8807',
+      'https://dblp.org/pid/252/6401.html',
       'https://www.youtube.com/@drluckydadredl',
       'https://www.zhihu.com/people/daozhu',
     ]);
@@ -69,6 +71,8 @@ describe('SEO', () => {
       'scholar',
       'linkedin',
       'github',
+      'orcid',
+      'dblp',
       'youtube',
       'zhihu',
     ]);
