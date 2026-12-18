@@ -145,14 +145,22 @@ describe('the timeline holds every build of facts.md §7, once', () => {
       expect(row.when).toBe(extra.when);
       expect(byId(extra.id).title).toBe(extra.title);
     }
-    // The video pipeline links the Dec 8, 2026 post, which §7 names and the blog has.
+    // The video pipeline has a build page since Dec 18, 2026 (D118): its entry gives way to the
+    // page, which links the Dec 8, 2026 post that §7 names and the blog has.
     const video = byId('local-ai-video-pipeline');
     expect(factsRow('local-ai-video-pipeline').row).toContain('/blog/2026-12-08-imac-blackout/');
     expect(POSTS).toContain('2026-12-08-imac-blackout');
-    expect(video.href).toBe('/blog/2026-12-08-imac-blackout/');
-    expect(video.kind).toBe('post');
-    // Without the post (a build with the synthetic posts of the end-to-end tests), no link.
-    const offline = timelineEntries(BUILDS, []).find((entry) => entry.id === video.id)!;
+    expect(video.href).toBe('/builds/local-ai-video-pipeline/');
+    expect(video.kind).toBe('build');
+    expect(PAGELESS_BUILDS.find((extra) => extra.id === 'local-ai-video-pipeline')!.page).toBe(
+      'local-ai-video-pipeline',
+    );
+    // Without the page, the entry links the post again, and without the post, nothing.
+    const others = BUILDS.filter((build) => build.id !== 'local-ai-video-pipeline');
+    const pageless = timelineEntries(others, POSTS).find((entry) => entry.id === video.id)!;
+    expect(pageless.href).toBe('/blog/2026-12-08-imac-blackout/');
+    expect(pageless.kind).toBe('post');
+    const offline = timelineEntries(others, []).find((entry) => entry.id === video.id)!;
     expect(offline.href).toBeUndefined();
     expect(offline.kind).toBe('none');
     // The Tracker Toolbox's page is a draft: no link; once the page is out, the page takes over.

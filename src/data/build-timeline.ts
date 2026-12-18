@@ -85,6 +85,8 @@ export const PAGELESS_BUILDS: readonly PagelessBuild[] = [
     areas: ['ai'],
     why: 'AI and LLMs: a whiteboard-video pipeline on local AI models, a zero-shot clone of his voice checked by Faster-Whisper forced alignment. The macOS power tool is software on the iMac (ioreg, caffeinate, pmset, osascript), not hardware he built, and no study is named.',
     post: '2026-12-08-imac-blackout',
+    // A build page since Dec 18, 2026 (D118): this entry gives way to it.
+    page: 'local-ai-video-pipeline',
     // First among the builds, as facts.md §7 lists it.
     order: 0.5,
   },

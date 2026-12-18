@@ -131,7 +131,8 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
    the knowledge pack, commit messages, or any file in this public repository. §15 itself names
    the few exceptions Jimmy made, word for word (his work-authorization line, D117).
 3. Status: use facts.md §2 exactly. Since D117 (Dec 17, 2026) §2 says Jimmy is open to research,
-   applied science, and AI engineering roles, and gives his work-authorization line word for word:
+   applied science, data science (D118), and AI engineering roles, and gives his
+   work-authorization line word for word:
    "U.S. work authorized · No visa sponsorship required · Open to relocation". They appear on the
    home page's status line, at the top of /cv and in /ask's answer `availability`. Nothing more
    about a job search (applications, interviews, offers, employers), location, availability or
@@ -173,8 +174,8 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
     `summary_en` that only summarizes the post, sets `lang="zh-CN"` on the body, and links the
     Zhihu original, with `/post-zhihu` (`.claude/skills/post-zhihu/`).
 11. Elsewhere links (facts.md §13): Google Scholar, LinkedIn (beside Scholar and GitHub, D117),
-    GitHub (JimmyRaoUF), YouTube, Zhihu. Show them in the intro strip's link row, on /about, on
-    /cv and in the footer.
+    GitHub (JimmyRaoUF), ORCID and dblp (D118), YouTube, Zhihu. Show them in the intro strip's
+    link row, on /about, on /cv and in the footer, and list them in the JSON-LD `sameAs`.
 12. The ongoing class study (facts.md §5.9, D69): its page describes the design only. Never name
     its instructor, teaching assistant or students, its course number or course title, or say
     who or how many take part: not in a page, a test, a file name, a commit message or a pull

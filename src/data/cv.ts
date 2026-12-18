@@ -31,10 +31,9 @@ export const EDUCATION: EducationItem[] = [
     when: 'Aug 2016 – Dec 2016',
   },
   {
-    // TODO(jimmy): degree wording — "B.S., Optical and Electrical Information Engineering" or the
-    // diploma's "Bachelor of Engineering, Optoelectronic Information Engineering" (facts.md §4
-    // VERIFY). The Summa Cum Laude line also waits on VERIFY.
-    degree: 'Bachelor’s degree',
+    // facts.md §4 (Jimmy, Dec 18, 2026; D118): "B.Eng.", as his December 2026 resumes write it.
+    // The Summa Cum Laude line still waits on VERIFY.
+    degree: 'B.Eng., Optical and Electrical Information Engineering',
     school: 'Huazhong University of Science and Technology (HUST), China',
     when: 'Sep 2012 – Jun 2016',
     details: [
@@ -43,12 +42,48 @@ export const EDUCATION: EducationItem[] = [
   },
 ];
 
+/**
+ * Selected builds (Jimmy, Dec 18, 2026; D118): the four 2026 builds a recruiter should see on /cv
+ * alone, newest first, each in facts.md §5.3 and §7's words, with its page.
+ */
+export const SELECTED_BUILDS: ReadonlyArray<{
+  title: string;
+  href: string;
+  when: string;
+  text: string;
+}> = [
+  {
+    title: 'Self-healing local AI video pipeline',
+    href: '/builds/local-ai-video-pipeline/',
+    when: 'Dec 2026',
+    text: 'A whiteboard-video pipeline that runs fully offline on a 16 GB Apple Silicon iMac (Metal MPS). Faster-Whisper forced alignment checks a zero-shot clone of my voice: 26 of 26 zero-diff transcripts.',
+  },
+  {
+    title: 'LociVision',
+    href: '/builds/locivision/',
+    when: '2026',
+    text: 'A home memory for where things are, with a public demo on a Cloudflare Worker and an enterprise backend on Amazon Bedrock (public repository). 1,177 automated tests across the app and its Worker.',
+  },
+  {
+    title: 'Feng Shui × HCI: Spatial Reading',
+    href: '/builds/fengshui-hci/',
+    when: '2026',
+    text: 'Claude reads a room photo against a knowledge base built once with BM25 and reciprocal rank fusion; a local MCP server (FastMCP) checks its quotations.',
+  },
+  {
+    title: 'CS-UDT flood digital twin',
+    href: '/builds/cs-udt/',
+    when: '2026',
+    text: 'A crowd-sourced urban digital twin for Jacksonville that confirms an event only when a sensor, a resident and a social post line up in the same map cell. Best Paper Mention, DTRUE 2026.',
+  },
+];
+
 /** facts.md §2: the conferred degree (Jimmy, Dec 15, 2026). */
 export const STATUS = {
   /** The role line of the home page's intro strip and /cv: the degree itself. */
   role: 'Ph.D., Human-Centered Computing, University of Florida, December 2026',
-  /** facts.md §2 (Jimmy, Dec 17, 2026; D117): the roles he is open to. */
-  openTo: 'Open to research, applied science, and AI engineering roles',
+  /** facts.md §2 (Jimmy, Dec 17, 2026; D117; data science since Dec 18, D118): his roles. */
+  openTo: 'Open to research, applied science, data science, and AI engineering roles',
   /** facts.md §2 and §15 (D117): Jimmy's own line, word for word, and no more. */
   workAuthorization: 'U.S. work authorized · No visa sponsorship required · Open to relocation',
   department:
@@ -268,6 +303,17 @@ export const SKILLS: Array<{ area: string; items: string }> = [
     items:
       'TypeScript/JavaScript (React), Node.js, Flask, Java/Android, C/C++, C#; Docker Compose, Git; microcontrollers (TI, micro:bit, Jetson), PCB CAD, FPGA, soldering, 3D printing',
   },
+  // The 2026 builds' stack, as facts.md §7 records it (Jimmy, Dec 18, 2026; D118).
+  {
+    area: 'Applied AI systems',
+    items:
+      'Amazon Bedrock (Converse API, toolConfig, Bedrock Guardrails, CloudWatch); Model Context Protocol (FastMCP); BM25 + reciprocal rank fusion retrieval; Qdrant vector search; Faster-Whisper forced alignment on Apple Silicon (Metal MPS)',
+  },
+  {
+    area: 'Web, cloud and testing',
+    items:
+      'FastAPI; Pyodide; Cloudflare Workers (Workers KV); Astro; GitHub Actions CI; pytest, Vitest, Playwright + axe-core',
+  },
 ];
 
 export interface TimelineItem {
@@ -285,7 +331,7 @@ export const TIMELINE: Array<{ group: string; items: TimelineItem[] }> = [
   {
     group: 'Education',
     items: [
-      { label: 'Bachelor’s degree, HUST', start: '2012-09', end: '2016-06', when: '2012–2016' },
+      { label: 'B.Eng., HUST', start: '2012-09', end: '2016-06', when: '2012–2016' },
       {
         label: 'Electrical engineering coursework, University of Houston',
         start: '2016-08',

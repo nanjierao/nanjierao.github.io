@@ -42,17 +42,18 @@ checked by Jimmy against the final dissertation before they appear on the site.
 - Wording: the bracketed status after "Ph.D." (Jimmy, Nov 16, 2026; D65) ended when the degree
   was conferred (Jimmy, Dec 15, 2026); the line is now the degree itself. Since Dec 17, 2026 the
   display heading is "Nanjie (Jimmy) Rao, Ph.D." (§1, D117), never with "Dr.".
-- Job-market status (Jimmy, Dec 17, 2026; D117), to match his December 2026 resumes: open to
-  research, applied science, and AI engineering roles. His work-authorization line, word for
-  word: "U.S. work authorized · No visa sponsorship required · Open to relocation". The home
+- Job-market status (Jimmy, Dec 17, 2026; D117; "data science" added Dec 18, 2026, D118), to
+  match his December 2026 resumes: open to research, applied science, data science, and AI
+  engineering roles. His work-authorization line, word for word: "U.S. work authorized · No visa
+  sponsorship required · Open to relocation". The home
   page's status line, the top of /cv and /ask's answer `availability` show these, and nothing
   else about a job search: no applications, interviews, offers, employers, places or dates, and
   nothing more about immigration (§15).
 
-Status line for the intro strip (Jimmy, Dec 17, 2026; D117): under the degree line, word for
-word, with the lab and advisor, the job-market status above: "Open to research, applied science,
-and AI engineering roles · U.S. work authorized · No visa sponsorship required · Open to
-relocation". (Earlier that day the session had picked "Now building spatial AI interfaces and
+Status line for the intro strip (Jimmy, Dec 17, 2026; D117; Dec 18, 2026; D118): under the
+degree line, word for word, with the lab and advisor, the job-market status above: "Open to
+research, applied science, data science, and AI engineering roles · U.S. work authorized · No visa
+sponsorship required · Open to relocation". (Earlier on Dec 17 the session had picked "Now building spatial AI interfaces and
 local-first, human-in-the-loop research tools" at his request; his second message the same day
 replaced it. His line in §3 stays on /about only.)
 
@@ -118,12 +119,14 @@ Long bio (≈150 words, DRAFT):
   Juan E. Gilbert, Lisa Anthony, Pavlo Antonenko.
 - Doctoral coursework, Electrical Engineering — Texas A&M University, Jan 2017 – May 2018
 - Doctoral coursework, Electrical Engineering — University of Houston, Aug 2016 – Dec 2016
-- B.S., Optical and Electrical Information Engineering — Huazhong University of Science and
+- B.Eng., Optical and Electrical Information Engineering — Huazhong University of Science and
   Technology (HUST), China, Sep 2012 – Jun 2016. Summa Cum Laude (**VERIFY** source of this
   honor). Outstanding Thesis Award (top 1% of undergraduates): *Humanoid Robot Behavior Imitation
   System* (Kinect-based human action recognition driving a humanoid robot over Wi-Fi).
-  Note: the official degree name on the HUST diploma is "Bachelor of Engineering, Optoelectronic
-  Information Engineering" — **VERIFY** which wording Jimmy wants on the site.
+  The degree (Jimmy, Dec 18, 2026; D118): a Bachelor of Engineering, written "B.Eng.", in
+  Optical and Electrical Information Engineering, word for word as his December 2026 resumes
+  give it; the site uses this wording. (The diploma's English name of the field reads
+  "Optoelectronic Information Engineering"; this file said "B.S." until Dec 18, 2026.)
 
 ## 5. Research themes (with verified numbers)
 
@@ -1056,7 +1059,7 @@ Optional (on Google Scholar, omitted from recent CVs — ask Jimmy): 饶正寿, 
 
 | Build | When | Facts | Media |
 |---|---|---|---|
-| Self-healing local AI video pipeline and native macOS power tool (the Dec 8, 2026 blog post; added Dec 9, 2026; no build page yet) | Dec 2026 | Jimmy, Dec 9, 2026, matching his Dec 8 post: a whiteboard-video pipeline that runs fully offline on a 16 GB Apple Silicon iMac (Metal MPS), with $0 in cloud API cost. An 18-second zero-shot clone of his own voice (VoiceStudio / OmniVoice) is checked by Faster-Whisper forced alignment across 26 segments: the check caught 7 slurred CLI acronyms, which he patched by keeping the code spelling on screen and changing only the speech input, reaching 26 of 26 zero-diff transcripts and about 30 ms audio-video sync while reusing the cached audio of the other 19 segments (73%). With it, a macOS blackout tool that runs no daemon (`ioreg` / `IOHIDSystem`, `caffeinate`, `pmset`, `osascript`) | blog post `/blog/2026-12-08-imac-blackout/` and his YouTube video `3cQPw02PDNg` (both already on the site) |
+| Self-healing local AI video pipeline and native macOS power tool (the Dec 8, 2026 blog post; added Dec 9, 2026; build page since Dec 18, 2026, D118, from this row and its "Hardest bug & fix") | Dec 2026 | Jimmy, Dec 9, 2026, matching his Dec 8 post: a whiteboard-video pipeline that runs fully offline on a 16 GB Apple Silicon iMac (Metal MPS), with $0 in cloud API cost. An 18-second zero-shot clone of his own voice (VoiceStudio / OmniVoice) is checked by Faster-Whisper forced alignment across 26 segments: the check caught 7 slurred CLI acronyms, which he patched by keeping the code spelling on screen and changing only the speech input, reaching 26 of 26 zero-diff transcripts and about 30 ms audio-video sync while reusing the cached audio of the other 19 segments (73%). With it, a macOS blackout tool that runs no daemon (`ioreg` / `IOHIDSystem`, `caffeinate`, `pmset`, `osascript`) | blog post `/blog/2026-12-08-imac-blackout/` and his YouTube video `3cQPw02PDNg` (both already on the site) |
 | CS-UDT flood digital twin (demo files on this site; the talk's version: 5.3) | 2026 | See 5.3 | demo files; `TODO` screenshots |
 | LociVision (public demo on Jimmy's Cloudflare Worker, D93, D101; AWS backend, D100; the static demo this site served, D92, retired by D101) | 2026 | See "LociVision" below | the public demo; `TODO` screenshots |
 | Feng Shui × HCI: Spatial Reading (LociVision's spatial reading, a demo of its own on the same Worker since Dec 4, 2026, D104) | 2026 | See "LociVision" below: the build in depth (D102) and the split (D104) | the public demo |
@@ -1068,7 +1071,7 @@ Optional (on Google Scholar, omitted from recent CVs — ask Jimmy): 饶正寿, 
 | AR smart-glasses apps | IEEE VR 2020 | Two Android apps for Vuzix Blade: display on object detection (real-time color detection) vs. on spoken request; N = 25; 92.9% inter-rater agreement on task performance | YouTube `9AHrOjfYdMc`; `ObjectInter.jpg` |
 | CTE activity recognition for bench electronics | `TODO` | Breadboarding and soldering recorded with Tobii Pro Glasses 3 (first-person video + gaze) and a GoPro; GPT-4o vision stage (frame extraction, prompt design, activity summaries); compared GPT-4o vs. GPT-4 task identification and API cost; revived the project's React/TypeScript + Node/Flask + Docker Compose dashboard; built with two student researchers | `TODO` |
 | Humanoid telepresence robot — ANA Avatar XPRIZE | Sept 2021 | On-site leader of four-person Team Limitless; 300+ lb humanoid telepresence robot (NVIDIA Jetson) with motion-capture teleoperation; 37 teams from 15 countries; semifinalist; re-scoped the system overnight after the power converter failed | YouTube `u9nYUBc-_s0` (XPRIZE channel; start at 74 s) |
-| Humanoid robot behavior imitation (B.S. thesis) | 2016 | Kinect-based human action recognition driving a humanoid robot over Wi-Fi; Outstanding Thesis Award (top 1%) | `TODO` |
+| Humanoid robot behavior imitation (B.Eng. thesis) | 2016 | Kinect-based human action recognition driving a humanoid robot over Wi-Fi; Outstanding Thesis Award (top 1%) | `TODO` |
 | Wearable baby thermometer (Galaxy Studio) | 2012–16 | Designed and iterated; later commercialized and sold in the U.S. | `TODO` |
 | IoT Curiosity Detector for Connected Learning: the Tracker Toolbox | 2020–22 | Tracker Toolbox, a Chrome extension (2020 to 2022, unpublished): it logs clicks, scrolls, searches and WebGazer.js gaze, maps them to page content, and asks learners two self-report questions every 60 seconds. Don't mention a competition placement. (Jimmy, Nov 24, 2026.) | YouTube `zzlthBSD1ns`, captioned neutrally "2021 UF IoT Design Competition entry video" (D85, decided Nov 29, 2026: the site does not say it shows the Tracker Toolbox and ties it to no paper) |
 | Engagement dashboards — The Teaching Lab (internship) | 2022 | Two interactive dashboards of student-engagement data for program directors; centralized web grading system | `TODO` |
@@ -1542,7 +1545,7 @@ outside review.
   COP 3530 (Fall 2026) had about 150 students in total across its discussion sections, with
   office hours in person and on Zoom at the same time. (About 150 in total across sections;
   don't write "a room of 150".)
-- English teacher (part-time), after-school program, during the B.S.: a class of six
+- English teacher (part-time), after-school program, during the B.Eng.: a class of six
   elementary-school students for a year and a half.
 - Tutor in English, mathematics, and science for elementary, middle, and high school students
   (2012–2016).
@@ -1621,11 +1624,25 @@ outside review.
 - Software & hardware: TypeScript/JavaScript (React), Node.js, Flask, Java/Android, C/C++, C#;
   Docker Compose, Git; microcontrollers (TI, micro:bit, Jetson), PCB CAD, FPGA, soldering,
   3D printing.
+- Applied AI systems: Amazon Bedrock (Converse API, toolConfig, Bedrock Guardrails, CloudWatch);
+  Model Context Protocol (FastMCP); BM25 + reciprocal rank fusion retrieval; Qdrant vector
+  search; Faster-Whisper forced alignment on Apple Silicon (Metal MPS).
+  - Source (Jimmy, Dec 18, 2026; D118): his 2026 builds as §7 records them: the AWS backend of
+    LociVision (Bedrock, the Converse API, `toolConfig`, Guardrails, CloudWatch, Qdrant), the
+    spatial reading (BM25 and reciprocal rank fusion, the local MCP server built with FastMCP)
+    and the Dec 8, 2026 video pipeline (Metal MPS, Faster-Whisper forced alignment).
+- Web, cloud & testing: FastAPI; Pyodide; Cloudflare Workers (Workers KV); Astro; GitHub Actions
+  CI; pytest, Vitest, Playwright + axe-core.
+  - Source (Jimmy, Dec 18, 2026; D118): LociVision and the spatial reading as §7 records them
+    (FastAPI, Pyodide, the Worker and Workers KV, GitHub Actions, pytest, Vitest, Playwright),
+    and this site's own repository (Astro, GitHub Actions, Vitest, Playwright and axe-core; see
+    its package.json and /credits).
 - Not a skill to list: SAS.
 
 ## 13. Links
 
-- Google Scholar: https://scholar.google.com/citations?user=EBetHqQAAAAJ
+- Google Scholar: https://scholar.google.com/citations?user=EBetHqQAAAAJ (checked by Jimmy as
+  his, Dec 18, 2026)
 - ELX Lab: https://elxlab.cise.ufl.edu/
 - Advisor: https://www.cise.ufl.edu/~slchu/
 - GitHub (personal account; activity and repos come from here): https://github.com/JimmyRaoUF
@@ -1636,9 +1653,11 @@ outside review.
 - Zhihu: https://www.zhihu.com/people/daozhu (his Chinese writing; blog posts link back here)
 - LinkedIn: https://www.linkedin.com/in/njraophd (Jimmy, Dec 17, 2026; D117), beside Google
   Scholar and GitHub wherever the site lists these links.
-- ORCID: 0000-0002-6038-8807, as the HCII 2021 authors' copy Jimmy sent
-  on Nov 29, 2026 prints it after his name (p. 1; its check digit is valid). `TODO(jimmy)`:
-  confirm it is yours before the site links it.
+- ORCID: https://orcid.org/0000-0002-6038-8807 (0000-0002-6038-8807, as the HCII 2021 authors'
+  copy Jimmy sent on Nov 29, 2026 prints it after his name; its check digit is valid). Checked
+  by Jimmy as his, Dec 18, 2026 (D118); in the Elsewhere links and the JSON-LD `sameAs`.
+- dblp: https://dblp.org/pid/252/6401.html. Checked by Jimmy as his, Dec 18, 2026 (D118); in the
+  Elsewhere links and the JSON-LD `sameAs`.
 - Old site: https://www.cise.ufl.edu/~nr0/ (since Oct 30, 2026 a 301 redirect to this site; see
   `migration/cise/HOWTO.md`)
 
@@ -1664,7 +1683,7 @@ outside review.
   health can read as §15 health) is reviewed and allowlisted. The publication timeline's 2024
   and 2025 marks, "Full-time dad", stay as D83 made them (§6).
 - Job-search activity (applications, interviews, offers) and references' contact details. The
-  status in §2 (open to research, applied science, and AI engineering roles) is not activity and
+  status in §2 (open to research, applied science, data science, and AI engineering roles) is not activity and
   goes up (D117).
 - Location or availability constraints, beyond "Open to relocation" in the line above (D117)
 - Study participant data, raw datasets, transcripts, participant quotations, reviewer comments,

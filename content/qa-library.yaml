@@ -47,7 +47,8 @@ items:
   - id: background
     q: "What is his academic background?"
     a: >-
-      A bachelor's degree from Huazhong University of Science and Technology in China (2016).
+      A B.Eng. in Optical and Electrical Information Engineering from Huazhong University of
+      Science and Technology in China (2016).
       Then doctoral coursework in electrical engineering at the University of Houston and
       Texas A&M (2016–2018). Then a Ph.D. in Human-Centered Computing at the University of
       Florida, conferred in December 2026, advised by Dr. Sharon Lynn Chu in the Embodied
@@ -291,9 +292,11 @@ items:
   - id: stack
     q: "What languages and tools does he use?"
     a: >-
-      Python, R, and SQL for analysis; TypeScript/JavaScript (React), Node.js, Flask, C#, C/C++,
-      and Java/Android for systems; Unity 3D for real-time 3D; PyTorch, scikit-learn, and OpenCV for
-      ML; Docker Compose and Git; MAXQDA and Taguette for qualitative coding.
+      Python, R, and SQL for analysis; TypeScript/JavaScript (React), Node.js, FastAPI, Flask,
+      C#, C/C++, and Java/Android for systems; Unity 3D for real-time 3D; PyTorch, scikit-learn,
+      and OpenCV for ML; Amazon Bedrock, Cloudflare Workers, the Model Context Protocol (FastMCP)
+      and Qdrant in his 2026 builds; pytest, Vitest and Playwright for tests; Docker Compose and
+      Git; MAXQDA and Taguette for qualitative coding.
     sources: [/cv/]
     audience: [industry]
     keywords: programming languages tools tech stack software code coding machine learning
@@ -436,18 +439,18 @@ items:
     audience: [general]
     keywords: online profiles social links scholar linkedin github youtube zhihu
     status: ready
-  # Jimmy, Dec 17, 2026 (facts.md §2 and §15, D117): his status line, word for word, so that a
-  # recruiter's search on /ask finds it.
+  # Jimmy, Dec 17 and 18, 2026 (facts.md §2 and §15, D117, D118): his status line, word for word,
+  # so that a recruiter's search on /ask finds it.
   - id: availability
-    q: "Is he open to new roles, and does he need visa sponsorship?"
+    q: "Is he open to research, data science or AI engineering roles, and does he need visa sponsorship?"
     a: >-
-      Yes, he is open to research, applied science, and AI engineering roles, having finished his
-      Ph.D. in Human-Centered Computing at the University of Florida in December 2026. In his
+      Yes, he is open to research, applied science, data science, and AI engineering roles,
+      having finished his Ph.D. in Human-Centered Computing at the University of Florida in December 2026. In his
       words: U.S. work authorized · No visa sponsorship required · Open to relocation. The
       quickest way to reach him is email: raon@ufl.edu.
     sources: [/cv/, /about/]
     audience: [industry, faculty, general]
-    keywords: hiring hire job jobs market search looking role roles position positions career recruit recruiter recruiting availability available open relocation relocate visa visas sponsorship sponsor sponsored work authorization authorized permit employment eligible industry applied scientist engineer
+    keywords: hiring hire job jobs market search looking role roles position positions career recruit recruiter recruiting availability available open relocation relocate visa visas sponsorship sponsor sponsored work authorization authorized permit employment eligible industry applied scientist engineer scientist learning analytics quantitative researcher
     status: ready
   - id: cv
     q: "Where is his CV?"
