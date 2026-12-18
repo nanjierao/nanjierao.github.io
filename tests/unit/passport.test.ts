@@ -78,6 +78,8 @@ const PASSPORTS = BUILDS.map((build) => ({ build, passport: buildPassport(build,
 
 /** What each build's evidence row links, as the front matter has it today (D111). */
 const LINKED: Record<string, EvidenceKind[]> = {
+  // A page since Dec 18, 2026 (D118): the video and the Dec 8 post.
+  'local-ai-video-pipeline': ['video', 'notes'],
   'cs-udt': ['paper', 'demo'],
   locivision: ['demo', 'code'],
   'fengshui-hci': ['demo'],

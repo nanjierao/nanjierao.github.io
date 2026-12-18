@@ -121,18 +121,20 @@ describe('every answer /ask shows', () => {
     }
   });
 
-  it('leaves out the wording facts.md marks VERIFY: the degree’s name and its honor (§4)', () => {
-    // §4 gives the bachelor's degree two names and asks which one Jimmy wants, and the source of
-    // "Summa Cum Laude"; /cv says "Bachelor's degree" until he answers (src/data/cv.ts).
+  it('names the bachelor’s degree as Jimmy settled it, and leaves out the honor facts.md marks VERIFY (§4)', () => {
+    // Jimmy, Dec 18, 2026 (D118): "B.Eng., Optical and Electrical Information Engineering", as his
+    // resumes write it. The source of "Summa Cum Laude" still waits on VERIFY.
     const education = FACTS.slice(FACTS.indexOf('## 4. Education'), FACTS.indexOf('## 5.'));
     expect(education).toMatch(/Summa Cum Laude \(\*\*VERIFY\*\*/);
-    expect(education).toMatch(/\*\*VERIFY\*\* which wording Jimmy wants/);
+    expect(education).toContain(
+      '- B.Eng., Optical and Electrical Information Engineering — Huazhong',
+    );
     for (const item of SHOWN)
-      expect(item.a, item.id).not.toMatch(
-        /Optical and Electrical|Optoelectronic|\bB\.\s?S\.|Bachelor of Engineering|Summa Cum Laude/i,
-      );
+      expect(item.a, item.id).not.toMatch(/Optoelectronic|\bB\.\s?S\.|Summa Cum Laude/i);
     const background = SHOWN.find((item) => item.id === 'background')!;
-    expect(background.a).toMatch(/^A bachelor's degree from Huazhong University/);
+    expect(background.a).toMatch(
+      /^A B\.Eng\. in Optical and Electrical Information Engineering from Huazhong University/,
+    );
   });
 
   it('keeps the §5.2 caveat beside the grounding numbers', () => {

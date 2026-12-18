@@ -13,6 +13,7 @@ import {
   EDUCATION,
   HONORS,
   MENTORING,
+  SELECTED_BUILDS,
   SKILLS,
   STATUS,
   TEACHING_ASSISTANT,
@@ -91,6 +92,24 @@ const cvPdf = hasCvPdf();
         </li>
       ))}
     </ul>
+  </section>
+
+  {/* Jimmy, Dec 18, 2026 (D118): the 2026 builds, for a reader of /cv alone. */}
+  <section aria-labelledby="cv-builds">
+    <h2 id="cv-builds">Selected builds</h2>
+    <ul class="section-list cv-list">
+      {SELECTED_BUILDS.map((build) => (
+        <li>
+          <a href={build.href}>
+            <strong>{build.title}</strong>
+          </a>{' '}
+          <span class="muted">({build.when})</span>. {build.text}
+        </li>
+      ))}
+    </ul>
+    <p class="small">
+      <a href="/builds/">All builds</a>
+    </p>
   </section>
 
   <section aria-labelledby="cv-research">
