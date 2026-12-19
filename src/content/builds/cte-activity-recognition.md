@@ -1,6 +1,6 @@
 ---
 title: CTE activity recognition for bench electronics
-order: 10
+order: 11
 summary: Can a vision model tell what someone is doing at an electronics bench? Breadboarding and soldering, filmed with eye-tracking glasses and a GoPro, then summarized from video frames by GPT-4o.
 datasheet:
   - { label: Recording, value: 'Breadboarding and soldering recorded with Tobii Pro Glasses 3 (first-person video + gaze) and a GoPro' }

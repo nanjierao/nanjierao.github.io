@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BuildCard from '../../components/BuildCard.astro';
+import GameEmbed from '../../components/GameEmbed.astro';
 import BuildMatrix from '../../components/figures/BuildMatrix.astro';
 import BuildTimeline from '../../components/figures/BuildTimeline.astro';
 import Figure from '../../components/figures/Figure.astro';
@@ -12,6 +13,8 @@ const builds = await getBuilds();
 const external = getExternalData();
 /** One build, featured above the list with its demo (src/content/schemas.ts `featured`). */
 const featured = builds.find((build) => build.data.featured && build.data.live);
+/** D119: builds played right here, each in a card of its own under the featured build. */
+const playable = builds.filter((build) => build.data.embed && build.data.live);
 /** D112: a page-less build on the timeline links its blog post when the site has it. */
 const posts = (await getPosts()).map((post) => post.id);
 ---
@@ -51,6 +54,46 @@ const posts = (await getPosts()).map((post) => post.id);
       </p>
     </section>
   )}
+
+  {playable.map((build) => {
+    const { embed, live, code, title, summary, when } = build.data;
+    const heading = `play-${build.id}-heading`;
+    return (
+      embed &&
+      live && (
+        <section class="play-build card" aria-labelledby={heading}>
+          <p class="featured-build__kicker small">Play it here{when ? `, ${when}` : ''}</p>
+          <h2 id={heading} class="featured-build__title">
+            <a href={`/builds/${build.id}/`}>{title}</a>
+          </h2>
+          <p>{summary}</p>
+          <GameEmbed
+            src={embed.src}
+            name={embed.title}
+            poster={embed.poster}
+            alt={embed.alt}
+            href={live.href}
+            note={embed.note}
+            idPrefix={`play-${build.id}`}
+            sizes="(min-width: 72rem) 66rem, 100vw"
+          />
+          <p class="featured-build__actions">
+            <a class="button" href={live.href}>
+              {live.label ?? 'Try it'}
+            </a>
+            {code && (
+              <a class="button" href={code.href}>
+                {code.label}
+              </a>
+            )}
+            <a class="button" href={`/builds/${build.id}/`}>
+              Read the story<span class="visually-hidden"> of {embed.title}</span>
+            </a>
+          </p>
+        </section>
+      )
+    );
+  })}
 
   {/*
     D112 (brief 08): two views of the same builds, "Timeline | Table". With scripts, the two
@@ -234,13 +277,15 @@ const posts = (await getPosts()).map((post) => post.id);
   /* Long words and addresses break rather than push a 320 px window sideways at 200% text
      (D112). At any usual size nothing changes: a word breaks only where it cannot fit a line. */
   .featured-build,
+  .play-build,
   .build-views,
   .card-grid,
   .builds-github {
     overflow-wrap: anywhere;
   }
 
-  .featured-build {
+  .featured-build,
+  .play-build {
     margin: 0 0 var(--space-6);
   }
 
