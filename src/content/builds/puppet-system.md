@@ -1,7 +1,7 @@
 ---
 title: Unity puppet storytelling system
 when: 2018–21
-order: 8
+order: 9
 summary: Move a 3D-printed puppet, and its double on screen moves with it. A camera finds where it is, a motion sensor how it turns, and Unity animates it live. Built for the NSF project To Enact, To Tell, To Write.
 datasheet:
   - { label: Puppets, value: '3D-printed puppets animated in Unity in real time' }

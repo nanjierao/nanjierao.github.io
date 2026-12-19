@@ -393,6 +393,9 @@ Visitor's browser ──(only if PUBLIC_API_URL is set)──▶ Cloudflare Work
 - Family content (D96, D97): Jimmy's own, when he sends it, real names, health and photos
   included; the privacy check lists family wording as warnings to review. Photos of other
   people's children stay off (D31). Fetched YouTube titles keep D54's strict family filter.
+- Embedded games (D119): Sweet Hop plays on its build page and on /builds behind a
+  click-to-play poster served from this site; its host (GitHub Pages) is asked for nothing until
+  the visitor presses play, and /privacy says what the game loads.
 - Analytics: none, or a cookieless beacon (Cloudflare Web Analytics works on any site) if Jimmy
   wants numbers later.
 - Translation (D95): the language menu in the header's Settings (D111) sends nothing to Google until a visitor picks a

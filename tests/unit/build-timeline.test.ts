@@ -78,6 +78,7 @@ const ROW_OF: Record<string, string> = {
   locivision: 'LociVision (',
   'fengshui-hci': 'Feng Shui × HCI: Spatial Reading',
   'lucky-purple-adventure': "Lucky's Purple Adventure",
+  'sweet-hop': 'Sweet Hop: a 3D clay bakery contraption game',
   'interest-extraction-pipeline': 'LLM interest-extraction pipeline',
   'gaze-log-platform': 'Gaze + interaction-log study platform',
   'academic-revision-checklist': 'Academic revision checklist',
@@ -106,6 +107,7 @@ const YEARS: Record<string, [number, number] | 'undated'> = {
   locivision: [2026, 2026], // 2026
   'fengshui-hci': [2026, 2026], // 2026
   'lucky-purple-adventure': [2026, 2026], // Dec 2, 2026
+  'sweet-hop': [2026, 2026], // Dec 2026
   'interest-extraction-pipeline': [2026, 2026], // ICALT 2026 study
   'gaze-log-platform': 'undated', // ICIDS 2026 study (TODO build year)
   'academic-revision-checklist': [2026, 2026], // Oct 2026 (v1.0.0 published Oct 29, 2026)
@@ -121,7 +123,7 @@ const YEARS: Record<string, [number, number] | 'undated'> = {
 
 describe('the timeline holds every build of facts.md §7, once', () => {
   it('maps each §7 row to one entry and each entry to one row', () => {
-    expect(FACTS_ROWS).toHaveLength(16);
+    expect(FACTS_ROWS).toHaveLength(17);
     expect(ENTRIES.map((entry) => entry.id).sort()).toEqual(Object.keys(ROW_OF).sort());
     for (const row of FACTS_ROWS) {
       const ids = Object.keys(ROW_OF).filter((id) => row.build.startsWith(ROW_OF[id]!));

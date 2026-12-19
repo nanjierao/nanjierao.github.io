@@ -123,8 +123,8 @@ export const BUILD_AREA_LABELS: Record<(typeof BUILD_AREAS)[number], string> = {
   study: 'User study',
 };
 
-/** Builds (facts.md §7), each with its own page. */
-export const buildSchema = <T extends z.ZodType>(image: ImageValidator<T>) =>
+/** Builds (facts.md §7), each with its own page: the fields, then the checks across them. */
+const buildFields = <T extends z.ZodType>(image: ImageValidator<T>) =>
   z.object({
     title: z.string().min(1),
     /** When, as facts.md gives it (e.g. "2018–21", "Sept 2021"); omitted where facts.md has a TODO. */
@@ -188,6 +188,23 @@ export const buildSchema = <T extends z.ZodType>(image: ImageValidator<T>) =>
         note: z.string().min(1),
       })
       .optional(),
+    /**
+     * D119: the build's web version, played in the page behind a click-to-play poster
+     * (src/components/GameEmbed.astro), on the build page and on /builds. Nothing is asked of
+     * its host until the visitor presses play. It goes with `live`, the same game on its own
+     * page, where the poster leads without scripts.
+     */
+    embed: z
+      .strictObject({
+        src: z.string().regex(/^https:\/\/[a-z0-9.-]+\/\S*$/),
+        /** The game's name, for the button and the frame's accessible name. */
+        title: z.string().min(1),
+        poster: image(),
+        alt: z.string().min(10),
+        /** What pressing play loads and how the game is played, under the box. */
+        note: z.string().min(1),
+      })
+      .optional(),
     themes: z.array(z.string()).default([]),
     /** Shown at the top of /builds with its demo button. At most one build is featured. */
     featured: z.boolean().default(false),
@@ -228,6 +245,15 @@ export const buildSchema = <T extends z.ZodType>(image: ImageValidator<T>) =>
     /** Hidden until the missing facts arrive (TODO(jimmy) in the file). */
     draft: z.boolean().default(false),
   });
+
+export const buildSchema = <T extends z.ZodType>(image: ImageValidator<T>) =>
+  buildFields(image).refine(
+    (build) =>
+      !build.embed ||
+      (build.live !== undefined &&
+        new URL(build.embed.src).host === new URL(build.live.href, 'https://localhost').host),
+    { error: 'An embed goes with `live`, the same game on its own page, on the same host' },
+  );
 
 /** Talks (facts.md §11). Dated talks get time-aware wording (D26). */
 export const talkSchema = z

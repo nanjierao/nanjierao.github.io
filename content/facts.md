@@ -1063,6 +1063,7 @@ Optional (on Google Scholar, omitted from recent CVs — ask Jimmy): 饶正寿, 
 | LociVision (public demo on Jimmy's Cloudflare Worker, D93, D101; AWS backend, D100; the static demo this site served, D92, retired by D101) | 2026 | See "LociVision" below | the public demo; `TODO` screenshots |
 | Feng Shui × HCI: Spatial Reading (LociVision's spatial reading, a demo of its own on the same Worker since Dec 4, 2026, D104) | 2026 | See "LociVision" below: the build in depth (D102) and the split (D104) | the public demo |
 | Lucky's Purple Adventure (D96) | Dec 2, 2026 | See "Lucky's Purple Adventure" below | the game's own page |
+| Sweet Hop: a 3D clay bakery contraption game (D119) | Dec 2026 | See "Sweet Hop" below | the web version on GitHub Pages and the public repository; the game's first screen, captured by the session as the poster of its click-to-play box |
 | LLM interest-extraction pipeline | ICALT 2026 study | Qualtrics front end, JavaScript backend, OpenAI API, five-step extraction prompt, no cross-call retention; used by 77 participants | `TODO` diagram |
 | Gaze + interaction-log study platform | ICIDS 2026 study (`TODO` build year) | WebGazer.js gaze stream synchronized with time-stamped scrubbing and keystrokes; each inferred episode anchored to a logged event to offset webcam gaze noise; N = 24 | `TODO` |
 | Academic revision checklist (open source, github.com/JimmyRaoUF/academic-revision-checklist) | Oct 2026 (v1.0.0 published Oct 29, 2026) | A revision checklist for academic English, written for a first-time reader: 66 rules (54 with a sentence from the dissertation before and after the fix, 62 with a way to check for it), a 16-item quick list, the method "one case, one rule, the whole document" (fix the sentence where a reader stopped, write the fix as a rule that can be checked, then check the whole document for it), reading protocols, and a script that lists candidates for the mechanical checks (Python 3, no other packages; reads .tex, .md and .txt). The rules come from five weeks and more than 60 revision rounds of his English-language HCI dissertation; each began as one sentence where a reader stopped. In his own revision an abbreviation check flagged 13 places, of which 3 were real problems (the v1.0.0 script has no abbreviation check). "Reads like AI" there means the places where a first-time reader stops or reads twice; it is not a tool for getting past AI detectors. Use: as a checklist, as a Claude Code skill, or pasted into another AI assistant. Rules written in Chinese with English example sentences; SKILL.md in English. Text CC BY 4.0, scripts MIT. First posted in a Zhihu answer. Source: the repository README, v1.0.0 | `TODO` screenshots |
@@ -1450,6 +1451,122 @@ his sessions, and his answer the same day.
     lines it does not hold, so a line it has spoken before in that browser is not sent again.
   - Its host sets a cookie of its own, GAESA, on its responses, which expires 30 days later.
     (Its value is not recorded here.)
+
+Sweet Hop (D119). Source: Jimmy's two messages of Dec 19, 2026, the second with his case study
+of the game (source material, kept out of this repository), and the session's reading of the
+game's public repository the same day. In the words the site uses:
+- What it is: his title, "Sweet Hop — 3D Clay Bakery Contraption Game", written on the site in
+  its sentence case as "Sweet Hop: a 3D clay bakery contraption game". An offline, ad-free 2D
+  physics game he built in December 2026 for his 4-year-old daughter, with 3D polymer-clay
+  sprites, 5 themed kitchens of contraptions and a web version anyone can play in the browser.
+- Why, in his words, shortened: he built it for her right before a long family road trip. Free
+  kids' games are packed with pop-up ads, store banners and paywalls that pull a 4-year-old out
+  of the game, and even good contraption games such as Pango Bakery (which inspired this one)
+  have tricky steps where she gets stuck, while he is driving and cannot reach back to help. His
+  question: using AI-assisted coding, image and music tools, could a dad build a 100% offline
+  bakery contraption game with no ads or pop-ups, made for his daughter, and ship it to her phone
+  and the web? Her favorite things are in it: lavender-frosted donuts, pink piglets and friendly
+  animal customers.
+- The passport (D111), from the lines above and below:
+  - Question: "Could a dad build an offline, ad-free game for his daughter with AI tools, and ship it to her phone and the web?"
+  - Role: "Designed and built it, with AI-assisted coding, image and music tools"
+  - Status: "On a Pixel phone and on the web; next, watching her play"
+- Addresses: the web version, https://jimmyraouf.github.io/sweet-hop/ (GitHub Pages, served from
+  `main` / `/docs`), and `?embed=1` added to it for an embed without the page's own header and
+  footer; the repository, https://github.com/JimmyRaoUF/sweet-hop. Stack, his tags: Kotlin,
+  Jetpack Compose Canvas, HTML5 Canvas, Web Audio API, an AI-assisted asset pipeline.
+- How it came together, his five stages:
+  1. A 5-level physics prototype on Android, in Kotlin and Jetpack Compose Canvas, made with
+     Google AI Studio's Android builder, in three acts. The storefront: animal customers order
+     pastries, and she picks a kitchen and a dough, then taps Bake!. The factory, three rooms of
+     contraptions in 5 themed kitchens (Mint Patisserie, Bunny Garden, Cookie Workshop, Space
+     Cocoa, Royal Bakery): ovens, frosting presses, topping carousels, reversible conveyors,
+     arcade buttons with airlock gates, waffle trampolines, spring plungers, cookie seesaws,
+     elevators, Ferris wheels, overhead claw cranes and glass vacuum tubes. Delivery: the pastry
+     drops from the ceiling pipe onto a plate, and tapping 3 gold coins or the cash register
+     checks out.
+  2. The clay look: flat vector art replaced by pre-rendered 3D polymer-clay sprites drawn with
+     the Compose Canvas. He generated 15 assets with shared material and studio-lighting style
+     anchors (5 pastries, 4 animal customers, 2 props, the oven and the cash register, and 4
+     parallax backdrops). A batch pipeline (macOS `sips`) keeps the full-size originals and
+     compresses what the game loads from 75 MB+ to 3.25 MB (512 px PNGs with transparency, 720p
+     JPEGs), checking that every sprite kept its alpha channel. Plan Mode in AI Studio showed each
+     change before code was touched: a camera 1.38x closer, clay pastries 1.45x larger, dark
+     walnut planks on open brass brackets instead of flat cabinet blocks, and bolted brass flange
+     rings on the glass vacuum pipes. The project syncs to the repository through AI Studio's
+     GitHub Sync.
+  3. Music and sound, after playtesting on a real Pixel phone showed what was missing: 5 looping
+     instrumental tracks of 60 seconds, one per kitchen (a French patisserie, a sunny garden, a
+     gingerbread music box, cosmic chocolate and a royal carnival finale), generated and
+     compressed to 128 kbps MP3 (about 4.45 MB in all); music that pauses and resumes with the app
+     and follows the mute button; a synthesized sound for every contraption; and a 3-bite
+     crunchy eating scene when a pastry is delivered (chewing, flying crumbs, a giggle, floating
+     hearts).
+  4. Toddler hardening on the Pixel phone, installed over WebUSB: Android App Pinning, so
+     landscape tapping never swipes out to the home screen, and a top bar she can use alone:
+     Home, Refresh and the two-stage Help button.
+  5. The web version: a Compose app cannot run inside a static site without a paid cloud
+     emulator, so he ported the game 1:1 to HTML5 Canvas with no dependencies, in `docs/`: all 5
+     levels with their coordinates and camera math, the 15 sprites, the 5 tracks, Web Audio
+     sounds and the Help button, published on GitHub Pages with the `?embed=1` mode.
+- Designing for a 4-year-old, his list: no reading (orders, pickers and contraptions speak in
+  chunky clay shapes, color and motion); generous tap targets, with a bounce and a sound on every
+  tap, and soft sparkles for a tap on empty space; no fail states and no timers: a pastry that
+  falls off a ledge floats back to a safe checkpoint on a cloud, with a giggle; the Help button
+  in two stages, the first tap (or 10 seconds idle) a golden ring and a bouncing hand over the
+  next contraption to tap, the second tap a smiling Magic Cloud that lifts the pastry over the
+  obstacle; frosting as a translucent glaze on the rim and sprinkles in an arc, never painted over
+  a pastry's face; motion matched to each sprite (the oven's window glows, its chimney steams and
+  it wiggles; the cash register bounces, rings its bell and curls out a receipt); no ads, no
+  analytics, no login and no network permissions.
+- How it is built, his outline: the sprites and music load once (with `runCatching` fallbacks)
+  into a sprite atlas and a music manager, so no frame decodes anything; the storefront and the
+  factory are drawn from them through the camera (1.38x zoom, 0.25x parallax); a tap is mapped
+  back through the camera to the game engine, where the physics (60 fps, 5 levels) and the
+  synthesized sounds are.
+- His four lessons from building with AI agents: keep visual upgrades out of the physics (the
+  zoom and the sprite scale live only in the rendering layer, with an exact inverse mapping of
+  taps, so no level's jump arcs or hitboxes needed retuning); load assets with graceful fallbacks
+  (`runCatching`, not compile-time `R.drawable` references), so builds stay green when an
+  optional or unfinished asset is missing; put risky refactors in focused passes, reviewing an
+  explicit plan before code changes, which kept the agent from changing the level physics while
+  it rebuilt the renderer; and keep assets in plain formats (512 px PNG, 720p JPEG, 128 kbps
+  MP3), so one asset pack serves the Android app and the web version.
+- Next, his plan, told on the site without a date: watching her play it on her own, without
+  coaching: which contraptions she understands on sight and where she hesitates or taps the
+  wrong spot; whether any target is too small or too fast (the claw crane, the Ferris wheel) and
+  whether App Pinning stops every accidental exit; whether she notices the glowing Help and
+  rescues herself with the Magic Cloud; and which moments make her laugh and play again. Each
+  snag becomes a focused fix in the public repository. Next contraptions, by what she enjoys: a
+  warm air blower, a candy magnet crane and a brass zipline, and perhaps a little clay baker as
+  host.
+- The web version's own how-to line, as it shows it: pick a pastry and tap Bake!; tap
+  contraptions (ovens, buttons, belts, springs, elevators, cranes, seesaws) to guide the pastry;
+  tap the light bulb any time for a hint or a cloud rescue.
+- Seen by this site's session on Dec 19, 2026, which cloned the repository and opened its web
+  version in a browser from those files:
+  - The repository's history: 7 commits, all dated Dec 19, 2026. It has no LICENSE file, so the
+    site links it and copies nothing from it but the poster below, a screenshot of the game.
+  - The Android app's manifest asks for no permissions at all, internet included; the Firebase
+    libraries of its template are commented out, and it uses no ad or analytics library.
+  - The web version asks for nothing from another site, sets no cookies and uses no browser
+    storage. Its music and sounds start at the first tap in the game. It takes taps and clicks
+    only, with no keyboard controls. Its first load is 4.45 MB (4,452,093 bytes: its code, the
+    15 sprites and the first kitchen's music); each other kitchen's music adds about 0.9 MB, for
+    8.2 MB in all. The sprites take 3,422,113 bytes (3.26 MiB, his "3.25 MB").
+  - The poster: the game's first screen at 1280 × 720, a clay piglet customer ordering a
+    purple-frosted donut beside a purple cash register, over a row of four pastries and the
+    Bake! button. No person is in it.
+- Not on the site until Jimmy confirms (`TODO(jimmy)`):
+  - "96dp+" tap targets: in the Android code the Help button measures 66 to 72 dp and the other
+    top-bar buttons 56 dp (the contraptions' tap areas were not measured). The site says the
+    targets are big, with no number.
+  - "Handcrafted" for the sprites: his case study's own second stage says they were generated.
+    The site says generated.
+  - Google Play Families compliance: not checked, and the game is not on Google Play.
+  - "User study" for watching her play: the site calls it watching her play, which is what it is,
+    and keeps the study cards (D112) for the research studies.
+  - "Open source" for the repository: it has no license file yet.
 
 The "Try it" hub's times (/try/, D109). Measured on Dec 11, 2026, by this site's session in an
 audit of the demos: the words each demo shows along its main path, read at 230 words a minute,
