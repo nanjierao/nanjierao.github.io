@@ -73,6 +73,7 @@ test.describe('/privacy', () => {
       'The CS-UDT demo',
       'LociVision and the spatial reading',
       'Lucky’s Purple Adventure',
+      'Sweet Hop',
     ]);
     const csudt = items.nth(4);
     await expect(csudt).toContainText(
@@ -99,9 +100,19 @@ test.describe('/privacy', () => {
       'The voice is on each time the game opens, even if you turned it off',
     );
     await expect(game.getByRole('link')).toHaveAttribute('href', '/builds/lucky-purple-adventure/');
+    // D119: the game played on its build page behind a poster from this site.
+    const sweet = items.nth(7);
+    await expect(sweet).toContainText('(jimmyraouf.github.io)');
+    await expect(sweet).toContainText('the game itself loads only when you press play there');
+    await expect(sweet).toContainText(
+      'The game sets no cookies, keeps nothing in your browser and sends nothing back',
+    );
+    await expect(sweet.getByRole('link')).toHaveAttribute('href', '/builds/sweet-hop/');
     // The page names hosts in words and links none of the demos' hosts.
     await expect(
-      page.locator('main a[href*="workers.dev"], main a[href*="ai.studio"]'),
+      page.locator(
+        'main a[href*="workers.dev"], main a[href*="ai.studio"], main a[href*="jimmyraouf.github.io"]',
+      ),
     ).toHaveCount(0);
     await expect(page.locator('main')).not.toContainText(/unpkg|cdnjs/);
     await expect(page.locator('main')).not.toContainText(/one-time notice|asks once/);

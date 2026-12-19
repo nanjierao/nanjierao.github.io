@@ -84,6 +84,8 @@ const LINKED: Record<string, EvidenceKind[]> = {
   locivision: ['demo', 'code'],
   'fengshui-hci': ['demo'],
   'lucky-purple-adventure': ['demo'],
+  // D119: the game, played on the page, and its repository.
+  'sweet-hop': ['demo', 'code'],
   'interest-extraction-pipeline': ['paper'],
   'gaze-log-platform': ['paper'],
   'academic-revision-checklist': ['code'],
@@ -133,6 +135,17 @@ const FROM_FACTS: Record<string, string[]> = {
   'System built; no user study yet': [
     'Status: system built; evaluation not started',
     'the site says "no user study yet" instead of "evaluation not started"',
+  ],
+  // §7, "Sweet Hop" (D119): the passport's three lines, as the block words them.
+  'Could a dad build an offline, ad-free game for his daughter with AI tools, and ship it to her phone and the web?':
+    [
+      'Question: "Could a dad build an offline, ad-free game for his daughter with AI tools, and ship it to her phone and the web?"',
+    ],
+  'Designed and built it, with AI-assisted coding, image and music tools': [
+    'Role: "Designed and built it, with AI-assisted coding, image and music tools"',
+  ],
+  'On a Pixel phone and on the web; next, watching her play': [
+    'Status: "On a Pixel phone and on the web; next, watching her play"',
   ],
   // §7, the checklist's row.
   'Open source; v1.0.0 published Oct 29, 2026': [

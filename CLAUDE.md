@@ -349,6 +349,8 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   work and threads are pinned and its numbers and sentences tested against facts.md; none from §15, the class
   study or the IEEE VR 2020 quiz result. The rest of the end-to-end suite runs on Plain (playwright.config.ts).
 - Videos as click-to-load YouTube facades on youtube-nocookie.com, never autoplaying iframes.
+  A game is the same (D119, `GameEmbed.astro`): Sweet Hop's web version plays in a 16:9 box
+  behind a poster from this site, and nothing is asked of its host until the visitor presses play.
 - Prefer a figure or a table to a paragraph of numbers (D59). Figures are build-time HTML/CSS
   components in `src/components/figures/` (no JavaScript); research pages are MDX so figures
   sit in the text. Figure numbers live in `src/data/figures.ts`, and tests check that every

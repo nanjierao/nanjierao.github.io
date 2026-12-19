@@ -5,7 +5,8 @@ import { PERSON } from '../data/site.ts';
 // the optional live assistant arrive (SITE_PLAN §11). Dec 11, 2026 (Jimmy: "改掉对不上的说明"):
 // "What third parties see" covers every demo the site links, as an audit of the demos observed
 // them that day (facts.md §7): CS-UDT with its libraries served from this site, the two demos on
-// the Worker, and the game on Google AI Studio.
+// the Worker, and the game on Google AI Studio. Dec 19, 2026 (D119): Sweet Hop, played on its
+// build page behind a click-to-play poster, as the session saw its web version that day.
 ---
 
 <BaseLayout
@@ -109,6 +110,15 @@ import { PERSON } from '../data/site.ts';
         is not sent again. The voice is on each time the game opens, even if you turned it off in
         its parent controls on an earlier visit. Its{' '}
         <a href="/builds/lucky-purple-adventure/">build page</a> has more.
+      </li>
+      <li>
+        <strong>Sweet Hop</strong>, another game I built, is served by GitHub Pages from my own
+        account (jimmyraouf.github.io), not from this site. Its build page and the Builds page show
+        a picture of its first screen from this site; the game itself loads only when you press play
+        there, or when you open it on its own page. Then GitHub sees your address, as it does for
+        this site. The game sets no cookies, keeps nothing in your browser and sends nothing back:
+        it only downloads its own code, pictures and music. Its{' '}
+        <a href="/builds/sweet-hop/">build page</a> has more.
       </li>
     </ul>
 
