@@ -38,14 +38,14 @@ live:
 code:
   href: https://github.com/JimmyRaoUF/sweet-hop
   label: View on GitHub
-  note: 'The Android app in Kotlin, and the web version in its docs folder.'
+  note: 'Open source under the MIT License: the Android app in Kotlin, and the web version in its docs folder.'
 links:
   - { label: 'Lucky’s Purple Adventure, another small game I built', href: '/builds/lucky-purple-adventure/' }
 facts: ['7']
 # D119 (Jimmy, Dec 19, 2026, with his case study; facts.md §7 "Sweet Hop"). Family content he
 # sent for the site (D96). TODO(jimmy): "96dp+" tap targets, "handcrafted" sprites, Google Play
-# Families compliance, "user study" and "open source" stay off the page until he confirms them
-# (facts.md lists why).
+# Families compliance and "user study" stay off the page until he confirms them (facts.md lists
+# why). "Open source" went up the same day, once his MIT License was in the repository.
 ---
 
 ## Why I built it
