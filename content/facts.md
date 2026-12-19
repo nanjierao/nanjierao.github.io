@@ -1474,8 +1474,9 @@ game's public repository the same day. In the words the site uses:
   - Status: "On a Pixel phone and on the web; next, watching her play"
 - Addresses: the web version, https://jimmyraouf.github.io/sweet-hop/ (GitHub Pages, served from
   `main` / `/docs`), and `?embed=1` added to it for an embed without the page's own header and
-  footer; the repository, https://github.com/JimmyRaoUF/sweet-hop. Stack, his tags: Kotlin,
-  Jetpack Compose Canvas, HTML5 Canvas, Web Audio API, an AI-assisted asset pipeline.
+  footer; the repository, https://github.com/JimmyRaoUF/sweet-hop, open source under the MIT
+  License since Dec 19, 2026 (below). Stack, his tags: Kotlin, Jetpack Compose Canvas, HTML5
+  Canvas, Web Audio API, an AI-assisted asset pipeline.
 - How it came together, his five stages:
   1. A 5-level physics prototype on Android, in Kotlin and Jetpack Compose Canvas, made with
      Google AI Studio's Android builder, in three acts. The storefront: animal customers order
@@ -1546,8 +1547,12 @@ game's public repository the same day. In the words the site uses:
   tap the light bulb any time for a hint or a cloud rescue.
 - Seen by this site's session on Dec 19, 2026, which cloned the repository and opened its web
   version in a browser from those files:
-  - The repository's history: 7 commits, all dated Dec 19, 2026. It has no LICENSE file, so the
-    site links it and copies nothing from it but the poster below, a screenshot of the game.
+  - The repository's history: 7 commits, all dated Dec 19, 2026. The site links it and copies
+    nothing from it but the poster below, a screenshot of the game.
+  - Its license (Jimmy, Dec 19, 2026: "已经在仓库加了 MIT LICENSE，可以写 open source"): an MIT
+    License, "Copyright (c) 2026 Nanjie Rao", added to the repository that day in commit `a5afed5`
+    and read there by the session. The site calls the repository open source under the MIT
+    License.
   - The Android app's manifest asks for no permissions at all, internet included; the Firebase
     libraries of its template are commented out, and it uses no ad or analytics library.
   - The web version asks for nothing from another site, sets no cookies and uses no browser
@@ -1567,7 +1572,6 @@ game's public repository the same day. In the words the site uses:
   - Google Play Families compliance: not checked, and the game is not on Google Play.
   - "User study" for watching her play: the site calls it watching her play, which is what it is,
     and keeps the study cards (D112) for the research studies.
-  - "Open source" for the repository: it has no license file yet.
 
 The "Try it" hub's times (/try/, D109). Measured on Dec 11, 2026, by this site's session in an
 audit of the demos: the words each demo shows along its main path, read at 230 words a minute,
