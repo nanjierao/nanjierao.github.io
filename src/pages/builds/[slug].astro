@@ -7,6 +7,7 @@ import ProjectPassport from '../../components/ProjectPassport.astro';
 import WhereFits from '../../components/page/WhereFits.astro';
 import { CONTEXT_LABELS } from '../../content/schemas.ts';
 import YouTubeFacade from '../../components/YouTubeFacade.astro';
+import GameEmbed from '../../components/GameEmbed.astro';
 import { clipsFor } from '../../data/clips.ts';
 import {
   getBuilds,
@@ -30,7 +31,7 @@ interface Props {
 }
 
 const { build } = Astro.props;
-const { title, summary, video, images, links, live, code, story } = build.data;
+const { title, summary, video, images, links, live, code, story, embed } = build.data;
 const { Content, headings } = await render(build);
 const themes = (await getThemes()).filter((theme) => build.data.themes.includes(theme.id));
 // The research contexts of the build's topics, for "Where this fits" (D111).
@@ -93,10 +94,52 @@ const { prev, next } = neighbours(
     </div>
   )}
   {/*
+    D119: a game played right here, behind a click-to-play poster, then its own page and its
+    source as two buttons under it, with what each opens.
+  */}
+  {embed && live && (
+    <div class="build-play" id={BUILD_ANCHORS.demo}>
+      <GameEmbed
+        src={embed.src}
+        name={embed.title}
+        poster={embed.poster}
+        alt={embed.alt}
+        href={live.href}
+        note={embed.note}
+        idPrefix="build"
+        sizes="(min-width: 72rem) 68rem, 100vw"
+      />
+      <p class="build-play__actions">
+        <a class="button" href={live.href} aria-describedby="build-live-note">
+          {live.label ?? 'Try it'}
+        </a>
+        {code && (
+          <a
+            class="button build-play__code"
+            id={BUILD_ANCHORS.code}
+            href={code.href}
+            aria-describedby="build-code-note"
+          >
+            {code.label}
+          </a>
+        )}
+      </p>
+      <p class="build-demo__note build-play__notes">
+        <span id="build-live-note">{live.note}</span>
+        {code && (
+          <>
+            {' '}
+            <span id="build-code-note">{code.note}</span>
+          </>
+        )}
+      </p>
+    </div>
+  )}
+  {/*
     D93, D101: the build's demo, run elsewhere, as the page's one primary button, with what it
     does. (D92's demo served from this site is retired.)
   */}
-  {live && (
+  {live && !embed && (
     <p class="build-demo" id={BUILD_ANCHORS.demo}>
       <a class="button button--primary" href={live.href} aria-describedby="build-live-note">
         {live.label ?? 'Try it'}
@@ -120,7 +163,7 @@ const { prev, next } = neighbours(
     </div>
   )}
   {/* D100: the build's public source, after the demos. */}
-  {code && (
+  {code && !embed && (
     <p class="build-demo" id={BUILD_ANCHORS.code}>
       <a class="button" href={code.href} aria-describedby="build-code-note">
         {code.label}
@@ -247,6 +290,29 @@ const { prev, next } = neighbours(
     flex: 1 1 18rem;
     min-width: 0;
     color: var(--color-text-muted);
+  }
+
+  /* D119: the game's box, then its two buttons side by side, then what each opens. */
+  .build-play {
+    margin: 0 0 var(--space-5);
+    scroll-margin-top: var(--space-4);
+  }
+
+  .build-play__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    margin: var(--space-4) 0 var(--space-2);
+  }
+
+  .build-play__code {
+    scroll-margin-top: var(--space-4);
+  }
+
+  .build-play__notes {
+    display: block;
+    max-width: var(--measure);
+    margin: 0;
   }
 
   /* The first steps: a short numbered list in the reading measure, set off by a rule at its
