@@ -66,6 +66,10 @@ test.describe('the Sweet Hop build page (D119)', () => {
     const github = page.getByRole('link', { name: 'View on GitHub' });
     await expect(github).toHaveAttribute('href', REPO);
     await expect(github).toHaveAttribute('id', 'build-code');
+    // Open source since Jimmy added an MIT License to the repository (Dec 19, 2026).
+    await expect(github).toHaveAccessibleDescription(
+      'Open source under the MIT License: the Android app in Kotlin, and the web version in its docs folder.',
+    );
     // The passport leads to the game and its source.
     const passport = page.getByRole('region', { name: 'Project passport' });
     await expect(passport.locator('dt')).toHaveText([
@@ -93,7 +97,7 @@ test.describe('the Sweet Hop build page (D119)', () => {
     await expect(page.locator('.prose ol').first().locator('li')).toHaveCount(5);
     // Words the case study used that facts.md holds back until Jimmy confirms them.
     const main = page.locator('main');
-    await expect(main).not.toContainText(/96 ?dp|handcrafted|Families|user study|open source/i);
+    await expect(main).not.toContainText(/96 ?dp|handcrafted|Families|user study/i);
     await expect(main).not.toContainText('—');
     expect(outside).toEqual([]);
   });
