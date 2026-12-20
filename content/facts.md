@@ -1064,6 +1064,7 @@ Optional (on Google Scholar, omitted from recent CVs — ask Jimmy): 饶正寿, 
 | Feng Shui × HCI: Spatial Reading (LociVision's spatial reading, a demo of its own on the same Worker since Dec 4, 2026, D104) | 2026 | See "LociVision" below: the build in depth (D102) and the split (D104) | the public demo |
 | Lucky's Purple Adventure (D96) | Dec 2, 2026 | See "Lucky's Purple Adventure" below | the game's own page |
 | Sweet Hop: a 3D clay bakery contraption game (D119) | Dec 2026 | See "Sweet Hop" below | the web version on GitHub Pages and the public repository; the game's first screen, captured by the session as the poster of its click-to-play box |
+| Which baseline? A Florida FAST reading audit (D120) | Dec 2026 | See "Which baseline?" below | the interactive comparison on GitHub Pages and the public repository |
 | LLM interest-extraction pipeline | ICALT 2026 study | Qualtrics front end, JavaScript backend, OpenAI API, five-step extraction prompt, no cross-call retention; used by 77 participants | `TODO` diagram |
 | Gaze + interaction-log study platform | ICIDS 2026 study (`TODO` build year) | WebGazer.js gaze stream synchronized with time-stamped scrubbing and keystrokes; each inferred episode anchored to a logged event to offset webcam gaze noise; N = 24 | `TODO` |
 | Academic revision checklist (open source, github.com/JimmyRaoUF/academic-revision-checklist) | Oct 2026 (v1.0.0 published Oct 29, 2026) | A revision checklist for academic English, written for a first-time reader: 66 rules (54 with a sentence from the dissertation before and after the fix, 62 with a way to check for it), a 16-item quick list, the method "one case, one rule, the whole document" (fix the sentence where a reader stopped, write the fix as a rule that can be checked, then check the whole document for it), reading protocols, and a script that lists candidates for the mechanical checks (Python 3, no other packages; reads .tex, .md and .txt). The rules come from five weeks and more than 60 revision rounds of his English-language HCI dissertation; each began as one sentence where a reader stopped. In his own revision an abbreviation check flagged 13 places, of which 3 were real problems (the v1.0.0 script has no abbreviation check). "Reads like AI" there means the places where a first-time reader stops or reads twice; it is not a tool for getting past AI detectors. Use: as a checklist, as a Claude Code skill, or pasted into another AI assistant. Rules written in Chinese with English example sentences; SKILL.md in English. Text CC BY 4.0, scripts MIT. First posted in a Zhihu answer. Source: the repository README, v1.0.0 | `TODO` screenshots |
@@ -1571,6 +1572,47 @@ game's public repository the same day. In the words the site uses:
   - Google Play Families compliance: not checked, and the game is not on Google Play.
   - "User study" for watching her play: the site calls it watching her play, which is what it is,
     and keeps the study cards (D112) for the research studies.
+
+Which baseline? A Florida FAST reading audit (D120). Source: Jimmy's request of Dec 20, 2026 to
+add it to /builds/ and /cv, and the session's reading of its public repository
+(https://github.com/JimmyRaoUF/which-baseline: README, DECISION_LOG.md, SOURCES.md, LICENSE) and
+of its live page (https://jimmyraouf.github.io/which-baseline/) the same day. In the words the
+site uses:
+- The passport (D111):
+  - Question, the README's first line: "Did Florida's fourth-grade reading rate fall?"
+  - Role: "Built it independently, with AI assistance, from public data only"
+  - Status: "Public since Dec 19, 2026; its model evaluation set is written but not yet run"
+- What it is, from the README: an independent, AI-assisted public-data exercise on public,
+  rounded Florida Department of Education (FLDOE) FAST ELA Reading end-of-year aggregates. The
+  original 2023 publication gives 58% for fourth grade; subtracting it from 53% in 2024 suggests
+  a five-point drop. The 2024 packet reports both years under a common standard, where 2023 is
+  52%, so the comparable change is +1 percentage point. Both baselines are useful for different
+  questions. In 46 of 67 district rows the displayed change depends on which baseline is used,
+  and 3 district rows switch between a printed tie and a directional change. The district data
+  pool grades 3 through 10; only the 8 statewide rows give one grade at a time. From the decision
+  record: statewide grade 3 is 50% (initial) or 51% (revised) against 55% in 2024, +5 or +4
+  points.
+- What it will not do (README and decision record): no student records, individual identifiers,
+  partner agreements, private research data or agency approvals; no causal or individual
+  learning claims; it never rebuilds a rate from rounded percentages or a count from a rounded
+  rate; no imputation; an unrecognized mark, blank rate, duplicate, unexpected scope or unmatched
+  row stops the build. It quantifies sensitivity to the publication choice and cannot isolate
+  the effect of the scoring change.
+- How it is built: Python 3.12 with the standard library; frozen numeric transcriptions of
+  selected PDF cells whose hashes the build verifies; a join checked in both directions in
+  SQLite; results compared with the 67 official printed changes; unit tests and a GitHub Actions
+  workflow; one static HTML page with a report, an audit trail and a quality summary. A 12-item
+  development set, a structured scorer and an evaluation protocol are included; no live model
+  evaluations have been run.
+- License: MIT for its original code, SQL, tests and documentation, "Copyright (c) 2026 Nanjie
+  (Jimmy) Rao", with a notice that FLDOE's reports and figures stay FLDOE's and are not
+  relicensed.
+- Seen by the session on Dec 20, 2026: the repository's two commits are dated Dec 19, 2026; the
+  live page matches the repository's index.html, asks nothing of another site, sets no cookies
+  and uses no browser storage; its links to FLDOE's PDF reports are plain links. It opens on
+  statewide grade 4, with buttons for Grade 4, Grade 3, Alachua and Washington and a list of
+  every statewide grade and district. `TODO(jimmy)`: the site gives it "Dec 2026" from the
+  repository's dates; say if it was built earlier.
 
 The "Try it" hub's times (/try/, D109). Measured on Dec 11, 2026, by this site's session in an
 audit of the demos: the words each demo shows along its main path, read at 230 words a minute,

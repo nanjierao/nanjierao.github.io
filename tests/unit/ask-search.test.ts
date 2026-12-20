@@ -106,7 +106,9 @@ describe('the search on /ask', () => {
     };
     expect(pages('what is LociVision')).toEqual(['/builds/locivision/']);
     expect(pages('feng shui')).toEqual(['/builds/fengshui-hci/']);
-    expect(pages('spatial reading')).toEqual(['/builds/fengshui-hci/']);
+    // The spatial reading first; a title holding half the words (D120's "reading audit") follows.
+    expect(pages('spatial reading')).toEqual(['/builds/fengshui-hci/', '/builds/which-baseline/']);
+    expect(pages('Florida reading baseline')).toEqual(['/builds/which-baseline/']);
     for (const query of ['what is LociVision', 'feng shui', 'spatial reading', 'LociVision demo']) {
       const outcome = index.search(query);
       expect(outcome.kind, query).toBe('pages');
