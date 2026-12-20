@@ -86,6 +86,8 @@ const LINKED: Record<string, EvidenceKind[]> = {
   'lucky-purple-adventure': ['demo'],
   // D119: the game, played on the page, and its repository.
   'sweet-hop': ['demo', 'code'],
+  // D120: the comparison on GitHub Pages and its repository.
+  'which-baseline': ['demo', 'code'],
   'interest-extraction-pipeline': ['paper'],
   'gaze-log-platform': ['paper'],
   'academic-revision-checklist': ['code'],
@@ -146,6 +148,16 @@ const FROM_FACTS: Record<string, string[]> = {
   ],
   'On a Pixel phone and on the web; next, watching her play': [
     'Status: "On a Pixel phone and on the web; next, watching her play"',
+  ],
+  // §7, "Which baseline?" (D120): the passport's three lines, as the block words them.
+  'Did Florida’s fourth-grade reading rate fall?': [
+    'Question, the README\'s first line: "Did Florida\'s fourth-grade reading rate fall?"',
+  ],
+  'Built it independently, with AI assistance, from public data only': [
+    'Role: "Built it independently, with AI assistance, from public data only"',
+  ],
+  'Public since Dec 19, 2026; its model evaluation set is written but not yet run': [
+    'Status: "Public since Dec 19, 2026; its model evaluation set is written but not yet run"',
   ],
   // §7, the checklist's row.
   'Open source; v1.0.0 published Oct 29, 2026': [

@@ -36,6 +36,7 @@ const PAGES = [
   '/builds/fengshui-hci/',
   '/builds/lucky-purple-adventure/',
   '/builds/sweet-hop/',
+  '/builds/which-baseline/',
   '/builds/interest-extraction-pipeline/',
   '/builds/gaze-log-platform/',
   '/builds/academic-revision-checklist/',

@@ -1,7 +1,7 @@
 ---
 title: AR smart-glasses apps
 when: IEEE VR 2020
-order: 10
+order: 11
 summary: When should smart glasses show you something, when they spot an object or when you ask? Two Android apps for the Vuzix Blade, compared in a study with 25 people.
 datasheet:
   - { label: Platform, value: 'Two Android apps for Vuzix Blade' }

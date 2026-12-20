@@ -97,8 +97,8 @@ export const PAGELESS_BUILDS: readonly PagelessBuild[] = [
     areas: ['sensing', 'web'],
     why: 'Sensing and tracking: it logs clicks, scrolls, searches and WebGazer.js gaze and maps them to page content. Web and dashboards: a Chrome extension. §7 names no study, no AI and no hardware.',
     page: 'iot-curiosity-detector',
-    // Between the thermometer (14) and the engagement dashboards (16), as facts.md §7 lists it.
-    order: 14.5,
+    // Between the thermometer (15) and the engagement dashboards (17), as facts.md §7 lists it.
+    order: 15.5,
   },
 ];
 

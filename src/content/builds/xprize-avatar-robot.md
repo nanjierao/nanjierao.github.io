@@ -1,7 +1,7 @@
 ---
 title: Humanoid telepresence robot — ANA Avatar XPRIZE
 when: Sept 2021
-order: 12
+order: 13
 summary: Team Limitless, which I led on site, was an ANA Avatar XPRIZE semifinalist with a 300+ lb humanoid telepresence robot. The night before testing, its power converter failed; we re-scoped the system overnight.
 datasheet:
   - { label: Role, value: 'On-site leader of four-person Team Limitless' }
