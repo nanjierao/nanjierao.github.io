@@ -74,6 +74,7 @@ test.describe('/privacy', () => {
       'LociVision and the spatial reading',
       'Lucky’s Purple Adventure',
       'Sweet Hop',
+      'Which baseline?',
     ]);
     const csudt = items.nth(4);
     await expect(csudt).toContainText(
@@ -108,6 +109,13 @@ test.describe('/privacy', () => {
       'The game sets no cookies, keeps nothing in your browser and sends nothing back',
     );
     await expect(sweet.getByRole('link')).toHaveAttribute('href', '/builds/sweet-hop/');
+    // D120: the public-data audit, linked from its build page.
+    const baseline = items.nth(8);
+    await expect(baseline).toContainText('(jimmyraouf.github.io); this site only links it');
+    await expect(baseline).toContainText(
+      'The page sets no cookies, keeps nothing in your browser and asks no other site for anything',
+    );
+    await expect(baseline.getByRole('link')).toHaveAttribute('href', '/builds/which-baseline/');
     // The page names hosts in words and links none of the demos' hosts.
     await expect(
       page.locator(
