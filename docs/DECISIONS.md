@@ -3,6 +3,12 @@
 Newest first. Status: **proposed** (drafted for Jimmy, in effect unless he objects) ·
 **needs Jimmy** (blocked on his choice) · **accepted** · **superseded**.
 
+## 2026-12-20 — Which baseline?, a public-data audit
+
+| ID | Decision | Why | Status |
+|---|---|---|---|
+| D120 | **"Which baseline? A Florida FAST reading audit" gets a build page, /builds/which-baseline/, and a line in /cv's Selected builds.** Its facts come from its public repository (README, decision record, source list, license) and its live page, read by the session on Dec 20, 2026, and recorded in facts.md §7 first: the grade 4 example (58% as first published, 52% on the 2024 standard, 53% in 2024), the 46 of 67 district rows whose displayed change depends on the baseline, its checks, and what it will not do (no student records, no causal or individual claims, no rebuilt rates or counts). The page links the comparison ("Try it") and the repository ("View on GitHub", open source under the MIT License, with FLDOE's reports left to FLDOE); /privacy says what the comparison loads. The builds after Sweet Hop move down one place. "Dec 2026" comes from the repository's dates until Jimmy says otherwise. | Jimmy's request of Dec 20, 2026 to add it to /builds/ and /cv. | accepted |
+
 ## 2026-12-19 — Sweet Hop, a game played on its build page
 
 | ID | Decision | Why | Status |

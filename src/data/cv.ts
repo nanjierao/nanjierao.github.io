@@ -76,6 +76,13 @@ export const SELECTED_BUILDS: ReadonlyArray<{
     when: '2026',
     text: 'A crowd-sourced urban digital twin for Jacksonville that confirms an event only when a sensor, a resident and a social post line up in the same map cell. Best Paper Mention, DTRUE 2026.',
   },
+  {
+    // D120 (Jimmy, Dec 20, 2026; facts.md §7 "Which baseline?").
+    title: 'Which baseline? A Florida FAST reading audit',
+    href: '/builds/which-baseline/',
+    when: 'Dec 2026',
+    text: 'A reproducible audit of public FLDOE reading aggregates: grade 4 fell five points or rose one, depending on the 2023 baseline. Python and SQLite, hash-checked inputs, open source (MIT).',
+  },
 ];
 
 /** facts.md §2: the conferred degree (Jimmy, Dec 15, 2026). */
