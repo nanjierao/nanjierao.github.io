@@ -3,6 +3,12 @@
 Newest first. Status: **proposed** (drafted for Jimmy, in effect unless he objects) ·
 **needs Jimmy** (blocked on his choice) · **accepted** · **superseded**.
 
+## 2026-12-23 — The note and the post of Dec 23
+
+| ID | Decision | Why | Status |
+|---|---|---|---|
+| D121 | **Jimmy's note and post of Dec 23, 2026, "备菜可以标准化，味道得人来定 / Standardize the prep, not the taste", go up in Chinese and English side by side (D98), with drawings made for them.** As he asked, this session ran his writing skills on both texts and drew the pictures, and the post gives its sources in one list across both columns. The lines were drawn with rough.js 4.6.6 (MIT) outside the repository; the site ships only the finished SVGs, so there is no new dependency. The note's drawing is also one of the post's, as on Dec 3 and Dec 15. **From now on (the session's proposal):** a draft he sends and asks to have revised is revised here, with his skills, adding nothing he did not say, and every change is listed for him; a drawing he describes in words is drawn here. | His request. | accepted (Jimmy, Dec 23, 2026); the rule from now on is **proposed** |
+
 ## 2026-12-20 — Which baseline?, a public-data audit
 
 | ID | Decision | Why | Status |

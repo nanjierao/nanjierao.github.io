@@ -9,7 +9,10 @@ side, with one drawing, and usually a blog post that tells it in full. It arrive
 Jimmy's drafting session, final, after his two writing skills (de-AI and plain speech):
 `DailyNote_<date>.md` with `[zh N]` / `[en N]` pairs and its `.svg`, and often a blog draft with
 its drawings. If he sends a note as plain text with no English or no drawing, ask whether his
-drafting session should prepare it first.
+drafting session should prepare it first. If he sends a draft and asks for it to be reviewed and
+revised here (D121), run his writing skills on it, add nothing he did not say and draw what he
+describes; then go on with step 1, with the revised text in place of his file. Once it is up,
+list every change for him.
 The file format is in `src/content/notes/README.md`. This repository is public, and a pushed
 branch is public even when it is never merged: whenever a step says to ask Jimmy and wait, the
 note is not in the repository at all (step 3).
