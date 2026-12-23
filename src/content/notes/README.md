@@ -38,7 +38,8 @@ full: '2026-12-03-short-english-slug'
   post names the note back (`note:` in its front matter). The link shows only when the post is
   built.
 - The words are Jimmy's, as his drafting session sent them after his two writing skills. Copy
-  them exactly; quoting, bold and the checks below are as in the first format.
+  them exactly; quoting, bold and the checks below are as in the first format. A draft he sends
+  to be revised goes through his skills here first, and he gets a list of every change (D121).
 
 ## Until November 2026: three items (D71)
 

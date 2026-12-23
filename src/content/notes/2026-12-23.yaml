@@ -1,0 +1,18 @@
+pairs:
+  - zh: '**常听人说，一件事只要标准化了，AI 就能做得更好。我觉得这话只对一半，动作可以标准化，结论得留给人。**'
+    en: "**People keep saying that once a task is standardized, AI can do it better. I think that's only half right. Standardize the moves, and leave the conclusions to people.**"
+  - zh: '这几天白天写论文，晚上随手刷到一篇讲科研的文章，里面有句话我一直记着，「你设计的方法不是你的创新点，问题才是」。那就先把问题问清楚，一件事要标准化，到底标准化哪一半？'
+    en: 'I''ve been writing papers by day. One night I came across an essay about research, and one line stuck with me: "Your contribution isn''t the method you designed. It''s the problem you posed." So, the question first. If you''re going to standardize a task, which half do you standardize?'
+  - zh: '打个比方。你开一辆老车去修，在前台聊了二十分钟，AI 写成一份摘要，递给后面的师傅。抖动、保养、火花塞，样样都在，光看这个就是满分。可你随口说的那句「就湿冷天早上，刚打着火那会儿抖两下」，没了。师傅要找毛病，等的偏偏是这句。'
+    en: 'Say you take an old car to the shop and talk at the front desk for twenty minutes. An AI turns that into a summary for the mechanic in the back. The shudder, the maintenance, the spark plugs, it''s all there. Graded on that alone, it would get a perfect score. What''s gone is something odd you said in passing: "It only shudders on cold, damp mornings, a couple of times, right when I start it." And that''s the very line the mechanic needed to find the fault.'
+  - zh: '哪句要紧，哪句算闲聊，摘要已经替你定了。这就是把结论给标准化了，等于端上来一份预制菜，味道早就定好了。真正的后厨也讲标准化，定下来的是动作，切配、焯水、吊汤、试味、装盘，翻来覆去就这几样。试味是规定动作，咸了还是淡了，厨师说了算。'
+    en: "The summary had already decided what mattered and what was small talk. That's standardizing the conclusion, and what you get is a microwave dinner with the flavor already set. A real kitchen standardizes too, but what it sets is the moves, the same few again and again: chop, blanch, simmer, taste, plate. Tasting is one of the moves. Whether the dish needs salt is the cook's call."
+  - zh: '别的活儿要是也能拆成这么几样动作，AI 就用不着什么都会写，把趁手的工具递过来就行。一个小模型也许就够了，普通电脑也跑得动。资料不能上云，电脑没有独立显卡，很多人只当是绑手绑脚。我倒觉得，真吃透了一行的手艺，这些限制反而指了条路。'
+    en: "If other work breaks down into a few moves too, the AI doesn't have to be able to write everything. It just has to hand you the right tool. A small model may be enough, and an ordinary computer can run it. Data that can't go to the cloud, a computer with no graphics card: a lot of people see only handcuffs. I think that once you really know a craft, limits like these point the way."
+  - zh: '还有件事更让我兴奋。有句话，像湿冷天那句，一开始觉得没用，读到后面又翻回去把它捡起来，这样的来回平时多半留不下来。动作定好了，它就留得下来。先留在自己电脑上，你愿意拿出来的话，以后的 AI 也许能学到一点，人是怎么抓住重点的。'
+    en: "There's something else that excites me even more. A line like the one about cold, damp mornings looks useless at first. Then something you read later sends you back for it. Most of the time, that trip back leaves no trace. Once the moves are set, it can leave one. That trace can stay on your own computer to begin with, and if you're willing to share it, a future AI might learn a little about how people find what matters."
+picture:
+  src: './2026-12-23.svg'
+  alt: 'Line drawing, "Which half do you standardize?" Left, "the conclusion": a hand-cranked grinder takes in different shapes and one orange star and turns out a sealed gray tray, a microwave dinner. Right, "the moves": a cook tastes at a counter with a tool for each move, chop, blanch, simmer, taste and plate, and wonders, "Does it need salt?" A small robot holds out the salt shaker.'
+  alt_zh: '标准化哪一半'
+full: '2026-12-23-standardize-the-prep'

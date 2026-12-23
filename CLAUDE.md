@@ -193,12 +193,14 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
     reader (国内书虫系列), stacked on phones (D99: `src/components/bilingual/`; the first such
     note is Dec 3, 2026, and the one before it stays as it is). The note and the post arrive
     final from his drafting session, which runs the skills; copy them exactly, and nothing goes
-    in that he did not say. A drawing is a plain SVG: take out the hidden `<metadata>` block a
-    chat export adds, and never redraw it. facts.md does not hold the notes, and no other page takes facts from them (the
-    home page card and /blog/ only repeat the newest notes). Rules 2 and 12 still apply: a line
-    that touches facts.md §15 or the class study is not written to the repository; ask Jimmy
-    instead. A note's pull request quotes the note and shows its drawing; the end-to-end tests,
-    run on the real build, check it.
+    in that he did not say. When he asks this session to revise a draft instead (D121), run the
+    skills here, still add nothing he did not say, and list every change for him. A drawing is a
+    plain SVG: take out the hidden `<metadata>` block a chat export adds, and never redraw it; one
+    he only describes in words is drawn here (D121). facts.md does not hold the notes, and no
+    other page takes facts from them (the home page card and /blog/ only repeat the newest
+    notes). Rules 2 and 12 still apply: a line that touches facts.md §15 or the class study is
+    not written to the repository; ask Jimmy instead. A note's pull request quotes the note and
+    shows its drawing; the end-to-end tests, run on the real build, check it.
 
 ## Design rules
 
