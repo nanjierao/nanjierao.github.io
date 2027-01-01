@@ -293,7 +293,7 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   percentage or level of a skill, in data or on screen. A skill's link to a piece of evidence needs
   one sentence, backed by facts.md, that shows it; a kind of work's link to a skill needs a piece of
   evidence under both; the build and `tests/unit/capabilities.test.ts` stop on anything else. Say who
-  did what: AI-assisted, a teammate's hosting, a teaching assistant's course, a co-author's place. A
+  did what: AI-assisted, a teammate's server, a teaching assistant's course, a co-author's place. A
   headline figure must be on the page it opens. Demo, code and paper addresses are looked up from the
   build or the publication, never written twice. One kind of work, one question, any number of
   skills, kept in the address with `replaceState`; `?view=table` opens the table. Without scripts
@@ -380,9 +380,11 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   Links (Paper · Figure data · Related project), then a closed "Figure data" table with every
   number it draws. Found is small multiples, each panel on its own scale from zero ("Each panel
   has its own scale, starting at zero."), values printed beside the bars; grounded and inferred
-  parts keep D30's marks and the facts.md §5.2 caveat; a link with nothing behind it is muted
-  and says "none yet". A new empirical study gets a card; `tests/unit/study-cards.test.ts` pins
-  its numbers and sentences to facts.md.
+  parts keep D30's marks and the facts.md §5.2 caveat; the 44.7% and the 38.2% are the
+  dissertation's and carry its page (pp. 123 and 122), never IEEE ICALT 2026 (D123,
+  `tests/unit/provenance.test.ts`); a link with nothing behind it is muted and says "none yet".
+  A new empirical study gets a card; `tests/unit/study-cards.test.ts` pins its numbers and
+  sentences to facts.md.
 
 ## Images and media (D31)
 

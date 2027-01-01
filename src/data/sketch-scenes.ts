@@ -321,13 +321,13 @@ export const CARRIED = {
   also: 'Also in the learner model, from browsing history.',
   both: {
     big: '38.2%',
-    text: 'of each student’s validated interests, on average: confirmed interests the two sources added that were missing from the self-report form.',
+    text: 'of each student’s validated interests, on average: confirmed interests the two sources added that were missing from the self-report form (dissertation, p. 122).',
   } satisfies Result,
   bothLocked: 'Do the dorm scene as well to see what the two sources add together.',
 } as const;
 
 const LEARNER_SOURCE =
-  'Sample student, synthetic. Numbers from the dissertation’s records study (IEEE ICALT 2026), 32 participants after data-quality screening.';
+  'Sample student, synthetic. Numbers from the dissertation’s records study (2026), 32 participants after data-quality screening.';
 
 const LEARNER_NOTE =
   'The student, the interests and the records in this scene are made up for illustration. Privacy protocol in the study: participant self-curation, sensitive-content filtering, non-retention.';
@@ -842,7 +842,7 @@ export const SCENES: Scene[] = [
       'CS-UDT flood prototype for Jacksonville (DTRUE 2026, with Jatin Verma and Ava Prator).',
     // The LLM step as Jimmy confirmed it on Nov 29, 2026 (facts.md §5.3, D87): the live demo parsed
     // with Claude on a server; the copy on this site uses keyword rules only.
-    note: 'Everything in this scene is simulated: the replay is modeled on a past hurricane, and the reports and posts are synthetic. In the live demo at DTRUE 2026, a server sent each report and post to an LLM (Claude) to parse into a hazard event, with keyword rules as a fallback. The copy on this site has no server and uses keyword rules only.',
+    note: 'Everything in this scene is simulated: the replay is modeled on a past hurricane, and the reports and posts are synthetic. For the live demo at DTRUE 2026, co-author Jatin Verma built and ran a server that sent each report and post to an LLM (Claude) to parse into a hazard event, with keyword rules as a fallback. The copy on this site has no server and uses keyword rules only.',
     paper: 'dtrue-2026-csudt-framework',
   },
   {

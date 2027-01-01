@@ -119,7 +119,7 @@ export const MAP_NODES: readonly MapNode[] = [
     themes: ['interest-identification', 'grounding'],
     cells: ['records-rely', 'records-accuracy', 'records-privacy'],
     reason:
-      'Rely: browsing history against social media posts as sources of a student’s interests. Accuracy: students confirmed about 70% of the interests from browsing history and 56% of those from posts. Nearly half of the explanations’ units (44.7%) were inferred: not shown in the student’s material, which does not make them false. Privacy: a protocol of self-curation, sensitive-content filtering and non-retention.',
+      'Rely: browsing history against social media posts as sources of a student’s interests. Accuracy: students confirmed about 70% of the interests from browsing history and 56% of those from posts. Nearly half of the explanations’ units (44.7%) were inferred: the explanations showed nothing from the student to support them (dissertation, p. 123), which does not make them false. Privacy: a protocol of self-curation, sensitive-content filtering and non-retention.',
     facts: '§5.1, §5.2, §6 [2]',
   },
   {

@@ -86,9 +86,9 @@ describe('the findings of the backgrounds (D80)', () => {
       '77 initial participants, 32 retained after data-quality screening',
     );
     const CAVEAT =
-      /^Inferred does not mean false, and an inferred claim may still be true\. The check compares claims with what the student provided; it does not test truth\.$/;
+      /^Inferred does not mean false, and an inferred claim may still be true\. The check looks at what each explanation showed from the student; it does not test truth\.$/;
     const CAVEAT_FACTS =
-      /an inferred claim may still be true\. The check compares claims with what the student provided; it does not test truth/;
+      /an inferred claim may still be true\. The check looks at what each explanation showed from the student; it does not test truth/;
     const I21 = 'icalt-2021-visual-efficiency';
     const I26 = 'icalt-2026-interest-extraction';
     const CITY = 'dtrue-2026-csudt-framework';
@@ -158,14 +158,16 @@ describe('the findings of the backgrounds (D80)', () => {
           ),
         ],
       },
+      // The dissertation prints this figure and the two below (facts.md §5.1, §5.2; D123).
       'What the two sources added': {
-        work: I26,
+        work: DISSERTATION,
         threads: ['asking vs. reading records'],
         big: '38.2%',
         lead: true,
         text: /^38\.2% of each student’s validated interests, on average: confirmed interests the two sources added that were missing from the self-report form\.$/,
-        note: RECORDS,
+        note: /^32 participants after data-quality screening\. Dissertation, Section 6\.6\.1, p\. 122\.$/,
         facts: [
+          /Where the 38\.2% is printed .{0,80}: the dissertation, Chapter 6, Section 6\.6\.1 \(Accuracy, RQ2\.1\), p\. 122/,
           study2(
             "Together they added confirmed interests missing from the self-report form: 38\\.2% of each participant's validated interests on average",
           ),
@@ -173,7 +175,7 @@ describe('the findings of the backgrounds (D80)', () => {
         ],
       },
       'Situational interests the sources added': {
-        work: I26,
+        work: DISSERTATION,
         threads: ['asking vs. reading records'],
         big: '54%',
         lead: true,
@@ -187,13 +189,14 @@ describe('the findings of the backgrounds (D80)', () => {
         ],
       },
       'Inferred units in the explanations': {
-        work: I26,
+        work: DISSERTATION,
         threads: ['grounded vs. inferred'],
         big: '44.7%',
-        text: /^In the records study \(IEEE ICALT 2026\) I checked every unit of information the LLM stated about a student\. Nearly half of the units in its explanations \(44\.7%\) were inferred: the student’s own material did not show them\.$/,
+        text: /^In the dissertation’s records study I checked every unit of information the LLM stated about a student\. Nearly half of the units in its explanations \(44\.7%\) were inferred: the explanations showed nothing from the student to support them \(dissertation, p\. 123\)\.$/,
         note: CAVEAT,
         facts: [
-          /5\.2 Grounding: .{0,300}Study 2 extractor \(IEEE ICALT 2026\): the 384 explanations contained 1,130 units . 625 grounded and 505 \(44\.7%\) inferred/,
+          /5\.2 Grounding: .{0,300}The dissertation's Study 2 extractor: the 384 explanations contained 1,130 units . 625 grounded and 505 \(44\.7%\) inferred/,
+          /only in the Ph\.D\. dissertation \(University of Florida, December 2026\), Chapter 6, Section 6\.6\.2 \(Depth, RQ2\.2\), p\. 123/,
           CAVEAT_FACTS,
         ],
       },
@@ -282,7 +285,7 @@ describe('the findings of the backgrounds (D80)', () => {
       /three-channel convergence rule \(sensor anomaly \+ citizen report \+ social post in the same map cell\)/,
     );
     expect(FACTS_LINE).toContain(
-      'In the live demo at DTRUE 2026, a server sent each report and post to an LLM (Claude) to parse into a hazard event, with keyword rules as a fallback. The copy on this site has no server and uses keyword rules only.',
+      'For the live demo at DTRUE 2026, co-author Jatin Verma built and ran a server that sent each report and post to an LLM (Claude) to parse into a hazard event, with keyword rules as a fallback. The copy on this site has no server and uses keyword rules only.',
     );
     expect(postsLine).not.toMatch(/flood(?:ing)? [^;]*LLM|LLM[^;]*flood/i);
   });
@@ -384,7 +387,7 @@ describe('the findings of the backgrounds (D80)', () => {
       const count = FINDINGS.filter((f) => f.threads.includes(thread.term)).length;
       expect(count, thread.term).toBeGreaterThanOrEqual(thread.term === 'hand enactment' ? 1 : 2);
     }
-    // The card draws a timeline only where a finding's thread reaches another paper; these three
+    // The card draws a timeline only where a finding's thread reaches another work; these two
     // stay inside their own paper, and the card links its research page instead.
     const inside = FINDINGS.filter(
       (f) =>
@@ -392,11 +395,7 @@ describe('the findings of the backgrounds (D80)', () => {
           FINDINGS.some((other) => other.work !== f.work && other.threads.includes(term)),
         ),
     ).map((f) => f.short);
-    expect(inside).toEqual([
-      'Inferred units in the explanations',
-      'Returning to hand enactments',
-      'By hour 19 of the replay',
-    ]);
+    expect(inside).toEqual(['Returning to hand enactments', 'By hour 19 of the replay']);
     // The word cloud's blurb is used wherever no line of its own is written.
     for (const [i, thread] of THREADS.entries())
       if (!thread.line)

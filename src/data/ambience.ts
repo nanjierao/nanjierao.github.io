@@ -214,21 +214,23 @@ export const FINDINGS: Finding[] = [
     big: scene('dining').results[1]!.big,
   },
   {
-    work: 'icalt-2026-interest-extraction',
+    // The dissertation prints the 38.2% (p. 122); the IEEE ICALT 2026 paper prints its complement
+    // (facts.md §5.1, D123).
+    work: DISSERTATION,
     threads: ['asking vs. reading records'],
     short: 'What the two sources added',
     big: addedBySources.value,
     lead: true,
     text: sentence(`${addedBySources.value} ${addedBySources.label}`),
-    note: sentences(SOURCES_FIGURE.note)[0],
+    note: `${sentences(SOURCES_FIGURE.note)[0]} Dissertation, Section 6.6.1, p. 122.`,
   },
   {
-    // facts.md §5.1 gives the 54% to Study 2 (IEEE ICALT 2026), in the sentence with the 38.2%:
-    // the two sources "added confirmed interests missing from the self-report form"; "54% of
-    // those missing interests were in the two situational phases". The words are the
+    // facts.md §5.1, whose source is the dissertation, gives the 54% in the sentence with the
+    // 38.2%: the two sources "added confirmed interests missing from the self-report form"; "54%
+    // of those missing interests were in the two situational phases". The words are the
     // sentence /research/interest-identification/ shows under that study; "self-report missed"
     // is framing facts.md retires.
-    work: 'icalt-2026-interest-extraction',
+    work: DISSERTATION,
     threads: ['asking vs. reading records'],
     short: 'Situational interests the sources added',
     big: '54%',
@@ -237,8 +239,8 @@ export const FINDINGS: Finding[] = [
     note: sentences(SOURCES_FIGURE.note)[0],
   },
   {
-    // facts.md §5.2 gives the 44.7% to Study 2's extractor, the records study (IEEE ICALT 2026).
-    work: 'icalt-2026-interest-extraction',
+    // Printed in the dissertation only, p. 123 (facts.md §5.2, D123).
+    work: DISSERTATION,
     threads: ['grounded vs. inferred'],
     short: 'Inferred units in the explanations',
     big: share(inferred(extractorUnits).share),

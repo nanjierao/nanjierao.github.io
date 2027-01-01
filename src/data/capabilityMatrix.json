@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.1.0",
-  "updatedAt": "2026-12-31",
+  "updatedAt": "2027-01-01",
   "teaser": {
     "text": "Developing offline-first AI tools and evaluation methods for qualitative research (preprints forthcoming January 2027).",
     "until": "2027-01-31"
@@ -333,17 +333,18 @@
       "year": "2026",
       "tag": "Dissertation and paper",
       "line": "An AI guessed students’ interests from their browsing and posts. Each student checked the guesses, and every reason was checked against their own material.",
-      "key": "1,130 AI claims checked one by one",
+      "key": "1,130 AI claims checked one by one, in the dissertation",
       "chips": [
         "70.0% confirmed from browsing",
         "56.0% from social posts",
-        "1,130 AI claims checked"
+        "1,130 AI claims checked (dissertation)"
       ],
       "more": [
-        "505 of those claims (44.7%) were inferred: the student’s own material doesn’t show them. Inferred doesn’t mean false",
+        "505 of those claims (44.7%) were inferred: the AI’s explanation showed nothing from the student to support them. Inferred doesn’t mean false",
         "The two sources added interests the self-report form lacked: 38.2% of a student’s confirmed interests, on average",
+        "Both figures are in my dissertation: the 44.7% in Section 6.6.2 (p. 123) and Appendix D.4 (pp. 203–204), the 38.2% in Section 6.6.1 (p. 122)",
+        "One person sorted the 1,130 claims. The agreement scores in my ICALT 2026 paper, κ = .85 and .88, are for other coding",
         "77 students began, 32 were kept after data-quality screening",
-        "Coders agreed at κ = .85 and .88",
         "Repeated-measures MANOVA, partial η² = 0.24",
         "The model kept nothing from one call to the next"
       ],
@@ -352,7 +353,8 @@
       "skills": {
         "llm-apis-rag": "A five-step prompt through the OpenAI API, used by 77 students.",
         "r-stats": "Paired t-tests with Wilcoxon checks, a repeated-measures MANOVA, and an ANCOVA in Study 1.",
-        "qualitative-coding": "Every claim in 384 explanations coded as grounded or inferred."
+        "qualitative-coding": "Every claim in 384 explanations coded as grounded or inferred, by one coder (dissertation).",
+        "psychometrics-ux": "7-point scales for perceived accuracy, satisfaction and privacy, and the IMI, in my dissertation."
       },
       "links": [
         {
@@ -502,15 +504,14 @@
         "A 30-hour simulated storm"
       ],
       "more": [
-        "Written and built with Jatin Verma and Ava Prator",
+        "I led the work on the design framework, the three-signal rule and the browser simulation, and wrote the paper with Jatin Verma and Ava Prator",
         "The replay shows how the rule behaves, not how well it finds floods",
-        "Jatin Verma hosted the conference version, which stored no exact coordinates"
+        "Jatin Verma built and ran the conference version’s server, including the step where Claude read each report and post. It stored no exact coordinates"
       ],
       "pillarIds": ["offline-edge-ai", "hcai-eval"],
       "themeIds": ["primary-evidence-grounding", "privacy-by-design", "shared-control-autonomy"],
       "skills": {
-        "ts-react-astro": "The citizen client and the dashboard are JavaScript in the browser.",
-        "llm-apis-rag": "At the conference, Claude parsed reports and posts. The demo here uses keyword rules."
+        "ts-react-astro": "The citizen client and the dashboard are JavaScript in the browser."
       },
       "build": "cs-udt",
       "links": [
@@ -834,13 +835,14 @@
       "chips": ["108 stories", "12 storytellers", "16 children, aged 8 to 12"],
       "more": [
         "First author of the ICIDS 2019 study: F(2, 70) = 45.66 across its three conditions",
-        "Co-author of the CHI 2020 study"
+        "Co-author of the CHI 2020 study, fourth of five authors. Its scales: Writing Apprehension, Creative Self-Efficacy, personality (ICID-S), game experience (GEQ) and Avatar Identification"
       ],
       "pillarIds": ["hcai-eval", "3d-compiled-ux"],
       "themeIds": ["embodied-multimodal-interaction"],
       "skills": {
         "r-stats": "ANOVAs across conditions that every participant tried.",
-        "qualitative-coding": "Stories scored with narrative rubrics."
+        "qualitative-coding": "Stories scored with narrative rubrics.",
+        "psychometrics-ux": "Five 5-point scales in the CHI 2020 study I co-authored, Creative Self-Efficacy among them."
       },
       "links": [
         {

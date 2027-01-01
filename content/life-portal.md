@@ -110,9 +110,9 @@ Computed in the browser from the visitor's confirmations:
 
 Shown beside Jimmy's study results with links: precision 70.0% (browsing history) vs. 56.0%
 (posts), N = 32; posts carried more grounded units per confirmed interest; together the sources
-added 38.2% of validated interests missing from self-report; 44.7% of the units in the study's
-explanations were inferred. Caveat line: "One person and one run aren't a study. This shows the
-method, not a result about you."
+added 38.2% of validated interests missing from self-report (dissertation, p. 122); 44.7% of the
+units in the study's explanations were inferred (dissertation, p. 123). Caveat line: "One person
+and one run aren't a study. This shows the method, not a result about you."
 
 Self-curation note, from the dissertation's own limitations: "You chose what to share, so
 this shows what you were willing to share, not everything you do. My Study 2 had the same limit:

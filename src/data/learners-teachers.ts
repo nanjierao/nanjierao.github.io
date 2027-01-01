@@ -184,8 +184,8 @@ export const SOURCES_FIGURE = {
 
 /** The check behind "what those observations are worth" (facts.md §5.2, with its caveat). */
 export const GROUNDING_NOTE = [
-  'In the records study (IEEE ICALT 2026) I also checked every unit of information the LLM stated about a student. Nearly half of the units in its explanations (44.7%) were inferred: the student’s own material did not show them.',
-  'Inferred does not mean false, and an inferred claim may still be true. The check compares claims with what the student provided; it does not test truth.',
+  'In the dissertation’s records study I also checked every unit of information the LLM stated about a student. Nearly half of the units in its explanations (44.7%) were inferred: the explanations showed nothing from the student to support them (dissertation, p. 123).',
+  'Inferred does not mean false, and an inferred claim may still be true. The check looks at what each explanation showed from the student; it does not test truth.',
 ];
 
 export const TEACHER_INTRO =

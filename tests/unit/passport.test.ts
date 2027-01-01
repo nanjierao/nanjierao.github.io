@@ -127,6 +127,10 @@ const FROM_FACTS: Record<string, string[]> = {
   'How do you find something you know you have at home?': [
     'on the problem of knowing you have something at home and not finding it',
   ],
+  // §5.3, "Who built what" (D123).
+  'Led the work on the design framework, the three-channel rule and the browser simulation': [
+    'Jimmy\'s role, as the build page words it: "Led the work on the design framework, the three-channel rule and the browser simulation"',
+  ],
   // §7, the XPRIZE row.
   'On-site leader of four-person Team Limitless': ['On-site leader of four-person Team Limitless'],
   // §9.

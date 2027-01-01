@@ -87,11 +87,11 @@ export const STUDY2_STATS: Stat[] = [
 
 /**
  * facts.md §5.2: grounded vs. inferred units in what the model asserted about students, in the
- * records study (Study 2, IEEE ICALT 2026).
+ * dissertation's records study (Study 2). Printed in the dissertation only, p. 123 (D123).
  */
 export const GROUNDING: SplitRow[] = [
   {
-    label: 'IEEE ICALT 2026 extractor: 384 explanations',
+    label: 'Dissertation, Study 2: 384 explanations',
     total: { value: 1130, display: '1,130', unit: 'units' },
     segments: [
       { value: 625, display: '625', label: 'grounded', kind: 'grounded' },

@@ -214,6 +214,39 @@ describe('the capability map’s data (D122)', () => {
     expect([...listed].sort()).toEqual([...papers].sort());
   });
 
+  it('counts the scales of his own and of co-authored studies alike, and says which is which', () => {
+    // Jimmy, Jan 1, 2027 (D123): the dissertation's scales count, and CHI 2020's as HCOMP 2020's do.
+    expect(
+      raw.evidence.filter((item) => 'psychometrics-ux' in item.skills).map((e) => e.id),
+    ).toEqual(
+      expect.arrayContaining([
+        'dissertation-icalt-2026',
+        'creative-storytelling-studies',
+        'movie-rec-explanations',
+      ]),
+    );
+    for (const scale of [
+      'Writing Apprehension',
+      'Creative Self-Efficacy',
+      'ICID-S',
+      'GEQ',
+      'Avatar Identification',
+    ]) {
+      expect(piece('creative-storytelling-studies').more.join(' '), scale).toContain(scale);
+      expect(FACTS_LINE, scale).toContain(scale);
+    }
+    expect(FACTS_LINE).toContain('"The co-authored ACM CHI 2020 study (fourth author) measured');
+    expect(piece('creative-storytelling-studies').more.join(' ')).toContain('fourth of five');
+    expect(FACTS_LINE).toContain('on 7-point post-task scales (Ch. 6 §6.4.6–6.4.7, pp. 115–116');
+    // Seven points there, five here, and each sentence says whose study it is.
+    expect(piece('dissertation-icalt-2026').skills['psychometrics-ux']).toBe(
+      '7-point scales for perceived accuracy, satisfaction and privacy, and the IMI, in my dissertation.',
+    );
+    expect(piece('creative-storytelling-studies').skills['psychometrics-ux']).toBe(
+      'Five 5-point scales in the CHI 2020 study I co-authored, Creative Self-Efficacy among them.',
+    );
+  });
+
   it('carries as many links as facts.md §18 says', () => {
     const links = raw.evidence.reduce((sum, item) => sum + Object.keys(item.skills).length, 0);
     expect(FACTS_LINE).toContain(

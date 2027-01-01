@@ -3,7 +3,8 @@
 // gives the replay's counts with the conditions they come with, and facts.md §5.3 quotes it. It
 // also says that the demo substitutes keyword rules for the LLM step; for the live demo at DTRUE
 // 2026, Jimmy's word holds instead: a server sent each report and post to Claude, with keyword
-// rules as a fallback, and the copy on this site uses keyword rules only. Every page that
+// rules as a fallback, and the copy on this site uses keyword rules only. Jatin Verma built and
+// ran that server, its Claude parser included (Jimmy, Jan 1, 2027; D123). Every page that
 // describes the prototype's LLM step says so in the same two sentences, word for word; no page
 // gives counts "at the storm's peak" or an official-only sensor in the rule, and the replay's
 // numbers come with their conditions and with the abstract's sentence on what a confirmation
@@ -71,13 +72,13 @@ const ABSTRACT = {
 
 /**
  * What the site says of the prototype's LLM step, word for word wherever it describes it (Jimmy,
- * Nov 29, 2026; facts.md §5.3, D87).
+ * Nov 29, 2026, and Jan 1, 2027 for who built the server; facts.md §5.3, D87, D123).
  */
 const LIVE_DEMO =
-  'In the live demo at DTRUE 2026, a server sent each report and post to an LLM (Claude) to parse into a hazard event, with keyword rules as a fallback. The copy on this site has no server and uses keyword rules only.';
+  'For the live demo at DTRUE 2026, co-author Jatin Verma built and ran a server that sent each report and post to an LLM (Claude) to parse into a hazard event, with keyword rules as a fallback. The copy on this site has no server and uses keyword rules only.';
 /** How the talk's version is hosted, in the words of facts.md §5.3 and the build page (D87). */
 const HOSTING =
-  "The talk's version runs on Cloudflare Workers with a D1 database. It stores no exact coordinates, strips photo metadata before storing a photo, and keeps device ids only as hashes.";
+  "Jatin Verma built and deployed the live demo's server, which runs on Cloudflare Workers with a D1 database. It stores no exact coordinates, strips photo metadata before storing a photo, and keeps device ids only as hashes.";
 /** D86's design-only reading of the LLM step, which D87 replaced on every page. */
 const D86_READING =
   /In the design, an LLM|demo substitutes keyword rules|keyword rules stand in for the LLM|in this demo, keyword rules do/i;
@@ -367,7 +368,8 @@ describe('the live demo at DTRUE 2026 as Jimmy confirmed it on Nov 29, 2026 (D87
     expect(datasheet.Hosting!.replace(/’/g, "'")).toBe(line(HOSTING));
     // The matrix on /builds answers "what has he built with X?": the live demo parsed with an LLM.
     expect(build.data.areas).toEqual(['ai', 'web']);
-    expect(build.data.tags).toContain('LLM pipeline');
+    // The tag would read as his own pipeline; the parser is Jatin Verma's (D123).
+    expect(build.data.tags).not.toContain('LLM pipeline');
     expect(read('src', 'content', 'builds', 'cs-udt.md')).not.toContain('No AI mark');
   });
 
@@ -409,9 +411,45 @@ describe('the live demo at DTRUE 2026 as Jimmy confirmed it on Nov 29, 2026 (D87
     );
     expect(answers['talk-dtrue']!.replace(/\s+/g, ' ')).toContain(LIVE_DEMO);
     expect(answers['talk-dtrue']).not.toMatch(/from the talk is live/);
-    // The answer on his LLM work does not count the flood twin among his own examples: who built
-    // the live demo's server step is not in facts.md (D87 leaves it to Jimmy).
+    // The answer on his LLM work does not count the flood twin among his own examples: the live
+    // demo's Claude parser is Jatin Verma's (Jimmy, Jan 1, 2027; facts.md §5.3, D123).
     expect(answers['llm-skills']).not.toMatch(/flood/i);
+  });
+
+  it('says who built what: the server and its parser are Jatin Verma’s (D123)', () => {
+    expect(CIVIC).toContain(
+      'Who built what (Jimmy, Jan 1, 2027; D123). Jimmy led the three-tier Sense–Engage–Govern design framework, the three-channel convergence rule, the static browser simulation',
+    );
+    expect(CIVIC).toMatch(
+      /Jatin Verma owned, built and deployed the whole server side of the live DTRUE 2026 demo: the Cloudflare Workers backend with its D1 database, and the Claude parser/,
+    );
+    // He built the server side, not the whole of the talk's version: the pages in the browser are
+    // the simulation Jimmy led.
+    expect(CIVIC).not.toMatch(/Jatin Verma built and deployed the talk's version/);
+    // No page tells of the live demo's server, or of Claude reading the reports, without his name
+    // in the same sentence.
+    for (const [page, text] of Object.entries(PAGES))
+      for (const sentence of sentencesOf(text.replace(/’/g, "'")))
+        if (
+          /\bClaude\b|Cloudflare|\ba server that\b/.test(sentence) &&
+          !/^\s*(?:#|\/\/)/.test(sentence)
+        )
+          expect(sentence, page).toMatch(/Jatin Verma/);
+    expect(datasheet.Role).toBe(
+      'Led the work on the design framework, the three-channel rule and the browser simulation',
+    );
+    // On the capability map the flood twin stands for his browser code alone.
+    const map = JSON.parse(read('src', 'data', 'capabilityMatrix.json')) as {
+      evidence: Array<{ id: string; more: string[]; skills: Record<string, string> }>;
+    };
+    const twin = map.evidence.find((piece) => piece.id === 'dtrue-2026-flood-twin')!;
+    for (const sentence of strings(twin).flatMap(sentencesOf))
+      if (/\bClaude\b|\bLLM\b|Cloudflare|\bserver\b/.test(sentence))
+        expect(sentence).toMatch(/Jatin Verma/);
+    expect(Object.keys(twin.skills)).toEqual(['ts-react-astro']);
+    expect(twin.more.join(' ')).toContain(
+      'Jatin Verma built and ran the conference version’s server, including the step where Claude read each report and post',
+    );
   });
 });
 

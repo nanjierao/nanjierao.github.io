@@ -1159,7 +1159,7 @@ test('the CS-UDT pages say what the live demo did and what the replay shows (D86
   const meaning =
     'With a citywide simulated pressure drop, confirmations mark where reports and posts coincided: mechanism behavior, not detection performance';
   const liveDemo =
-    'In the live demo at DTRUE 2026, a server sent each report and post to an LLM (Claude) to parse into a hazard event, with keyword rules as a fallback. The copy on this site has no server and uses keyword rules only';
+    'For the live demo at DTRUE 2026, co-author Jatin Verma built and ran a server that sent each report and post to an LLM (Claude) to parse into a hazard event, with keyword rules as a fallback. The copy on this site has no server and uses keyword rules only';
   await page.goto('/research/civic-digital-twins/');
   const civic = page.locator('main');
   await expect(civic).toContainText(`${liveDemo}.`);
@@ -1185,7 +1185,7 @@ test('the CS-UDT pages say what the live demo did and what the replay shows (D86
     );
   expect(rows.Pipeline).toBe(liveDemo);
   expect(rows.Hosting).toBe(
-    'The talk’s version runs on Cloudflare Workers with a D1 database. It stores no exact coordinates, strips photo metadata before storing a photo, and keeps device ids only as hashes',
+    'Jatin Verma built and deployed the live demo’s server, which runs on Cloudflare Workers with a D1 database. It stores no exact coordinates, strips photo metadata before storing a photo, and keeps device ids only as hashes',
   );
   expect(rows.Verification).toBe(
     'Three-channel convergence rule: a sensor anomaly, a citizen report and a social post in the same ~2.8 km grid cell, within ±4 h of one of them, whatever their content',
@@ -1198,7 +1198,8 @@ test('the CS-UDT pages say what the live demo did and what the replay shows (D86
   );
   await expect(page.locator('main')).not.toContainText('In the design');
 
-  // On /builds the prototype has the "AI and LLMs" mark and the "LLM pipeline" tag (D61, D87);
+  // On /builds the prototype has the "AI and LLMs" mark (D61, D87) but no "LLM pipeline" tag: the
+  // live demo's parser is Jatin Verma's (D123);
   // the matrix is the Table view since D112.
   await page.goto('/builds/?view=table');
   const row = page
@@ -1211,7 +1212,8 @@ test('the CS-UDT pages say what the live demo did and what the replay shows (D86
   const card = page
     .locator('.build-card')
     .filter({ has: page.getByRole('link', { name: 'CS-UDT flood digital twin' }) });
-  await expect(card.locator('.tag-list')).toContainText('LLM pipeline');
+  await expect(card.locator('.tag-list')).toContainText('digital twin');
+  await expect(card.locator('.tag-list')).not.toContainText('LLM pipeline');
 
   await page.goto('/demos/csudt/');
   // The two sentences, then the note on the copy's own labels (facts.md §5.3, D87).
@@ -1646,7 +1648,7 @@ test.describe('sketch scenes on /scenes/ (D68, D109)', () => {
     // The note under the scene says what the live demo did and what the copy on this site does
     // (facts.md §5.3, D87).
     await expect(city.locator('.sk__source')).toContainText(
-      'In the live demo at DTRUE 2026, a server sent each report and post to an LLM (Claude) to parse into a hazard event, with keyword rules as a fallback. The copy on this site has no server and uses keyword rules only.',
+      'For the live demo at DTRUE 2026, co-author Jatin Verma built and ran a server that sent each report and post to an LLM (Claude) to parse into a hazard event, with keyword rules as a fallback. The copy on this site has no server and uses keyword rules only.',
     );
 
     await report.uncheck();
@@ -3654,7 +3656,7 @@ test.describe('the Experiments page (D74)', () => {
     await isolate(page);
     await page.goto('/research/interest-identification/');
     await expect(page.locator('main')).toContainText(
-      'My dissertation is two evaluations of AI in learning. Study 1 asks what an LLM tutor finds out by asking students about their interests. Study 2, my IEEE ICALT 2026 paper, asks how accurately an LLM reads those interests from the browsing history and social media posts of 32 students.',
+      'My dissertation is two evaluations of AI in learning. Study 1 asks what an LLM tutor finds out by asking students about their interests. Study 2, the study behind my IEEE ICALT 2026 paper, asks how accurately an LLM reads those interests from the browsing history and social media posts of 32 students.',
     );
     await page.goto('/research/');
     await expect(page.locator('main')).toContainText(
