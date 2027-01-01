@@ -103,6 +103,21 @@ describe('the dissertation’s two figures (D123)', () => {
         }
     // Each place above shows at least one of them.
     expect(seen).toBeGreaterThanOrEqual(Object.keys(PLACES).length);
+    // A file that shows one and is not listed here is a new place: add it to PLACES, with its page.
+    expect(
+      SITE.filter(({ text }) => INFERRED.share.test(text) || MISSING.share.test(text))
+        .map(({ file }) => file)
+        .sort(),
+    ).toEqual([
+      'content/qa-library.yaml',
+      'src/content/themes/interest-identification.mdx',
+      'src/data/capabilityMatrix.json',
+      'src/data/figures.ts',
+      'src/data/learners-teachers.ts',
+      'src/data/research-map.ts',
+      'src/data/sketch-scenes.ts',
+      'src/pages/research/index.astro',
+    ]);
   });
 
   it('name the dissertation as their source, with the right section and page', () => {
@@ -148,7 +163,7 @@ describe('the dissertation’s two figures (D123)', () => {
     // student's own material doesn't show a claim.
     for (const { file, text } of SITE)
       expect(text, file).not.toMatch(
-        /(?:material|data) (?:does|did)(?:n’t|n't| not) show|not shown in the student|compares claims with what the student provided/,
+        /student(?:’s|'s) (?:own )?(?:material|data) (?:does|did)(?:n’t|n't| not) show|not shown in the student|compares claims with what the student provided/,
       );
   });
 

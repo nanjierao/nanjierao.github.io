@@ -426,15 +426,15 @@ describe('the live demo at DTRUE 2026 as Jimmy confirmed it on Nov 29, 2026 (D87
     // He built the server side, not the whole of the talk's version: the pages in the browser are
     // the simulation Jimmy led.
     expect(CIVIC).not.toMatch(/Jatin Verma built and deployed the talk's version/);
-    // No page tells of the live demo's server, or of Claude reading the reports, without his name
-    // in the same sentence.
+    // No page tells of the live demo's server, or of Claude reading the reports, without saying in
+    // the same sentence that he built it (or runs it: the demo page's own comment).
     for (const [page, text] of Object.entries(PAGES))
       for (const sentence of sentencesOf(text.replace(/’/g, "'")))
         if (
           /\bClaude\b|Cloudflare|\ba server that\b/.test(sentence) &&
           !/^\s*(?:#|\/\/)/.test(sentence)
         )
-          expect(sentence, page).toMatch(/Jatin Verma/);
+          expect(sentence, page).toMatch(/Jatin Verma (?:\/\/ )?(?:built|runs)/);
     expect(datasheet.Role).toBe(
       'Led the work on the design framework, the three-channel rule and the browser simulation',
     );
@@ -445,7 +445,7 @@ describe('the live demo at DTRUE 2026 as Jimmy confirmed it on Nov 29, 2026 (D87
     const twin = map.evidence.find((piece) => piece.id === 'dtrue-2026-flood-twin')!;
     for (const sentence of strings(twin).flatMap(sentencesOf))
       if (/\bClaude\b|\bLLM\b|Cloudflare|\bserver\b/.test(sentence))
-        expect(sentence).toMatch(/Jatin Verma/);
+        expect(sentence).toMatch(/^Jatin Verma built/);
     expect(Object.keys(twin.skills)).toEqual(['ts-react-astro']);
     expect(twin.more.join(' ')).toContain(
       'Jatin Verma built and ran the conference version’s server, including the step where Claude read each report and post',
