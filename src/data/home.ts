@@ -68,4 +68,11 @@ export const FEATURED: readonly Featured[] = [
     text: 'A flood map that waits for three signals in the same map cell: a sensor anomaly, a resident’s report and a social post. Watch a simulated hurricane replay, then file a report of your own.',
     parts: ['cs-udt'],
   },
+  {
+    // D122 (Jimmy, Dec 31, 2026): version 3.0, beside the other two.
+    id: 'sweet-hop',
+    title: 'Sweet Hop, a 3D clay bakery game',
+    text: 'I built this game so my four-year-old could play in the backseat, with no ads and no dead ends. Then she and my wife compared it with Pango Bakery, the game that inspired it, and mine looked flat. So I rebuilt it in 3D.',
+    parts: ['sweet-hop'],
+  },
 ];

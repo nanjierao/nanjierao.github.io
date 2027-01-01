@@ -15,6 +15,7 @@ import MarkLegend from '../components/MarkLegend.astro';
 import SketchScenes from '../components/SketchScenes.astro';
 import TimeAware from '../components/TimeAware.astro';
 import { HEADSHOT_ALT, PERSON, POSITIONING, UMBRELLA } from '../data/site.ts';
+import { CAPABILITIES_HREF } from '../data/capabilities.ts';
 import { TITLE as SCENES_TITLE } from '../data/learners-teachers.ts';
 import { SCENES } from '../data/sketch-scenes.ts';
 import { FEATURED, FEATURED_TITLE, evidence } from '../data/home.ts';
@@ -101,6 +102,11 @@ const buildCount = (await getBuilds()).length;
       <li>
         <a class="button" href="/publications/">
           Publications
+        </a>
+      </li>
+      <li>
+        <a class="button" href={CAPABILITIES_HREF}>
+          Skills
         </a>
       </li>
       <li>
@@ -468,15 +474,16 @@ const buildCount = (await getBuilds()).length;
     grid-area: links;
   }
 
-  /* On a phone the four buttons share one row where they fit (a 412 px screen), so the
+  /* On a phone the five buttons share one row where they fit (from a 360 px screen, D122), so the
      evidence stays in the first screen. */
   @media (max-width: 29.99rem) {
-    .intro__actions {
-      gap: var(--space-2);
+    .intro .intro__actions {
+      gap: 0.375rem;
     }
 
     .intro__actions .button {
-      padding-inline: var(--space-3);
+      padding-inline: 0.5rem;
+      font-size: var(--text-sm);
     }
   }
 

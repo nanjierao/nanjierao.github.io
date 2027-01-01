@@ -57,7 +57,8 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   The home page itself has no island: React's client runtime is about 68 KB gzipped, more than
   the page's JavaScript budget, so its interactive pieces (the sketch scenes, D68) are small
   plain scripts over HTML that is complete without them; so are the research map and the keyword
-  index (D111).
+  index (D111). The one island so far is the capability map (D122, /capabilities/), in React at
+  Jimmy's request and over the JavaScript budget on that page alone.
 - Styling: plain CSS with design tokens as custom properties (`src/styles/tokens.css`).
   No Tailwind, no CSS-in-JS, no UI kit. Each page carries its CSS inline
   (`build.inlineStylesheets: 'always'`, D73), so no page waits for a stylesheet.
@@ -205,49 +206,49 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
 ## Design rules
 
 - Follow `docs/DESIGN.md`. Until it exists, use the neutral baseline in SITE_PLAN §8.
-- Homepage (D111, amending D109's order): the compact intro strip first, about 300 px high at
-  1280 px (name with 饶楠杰, headshot, role line from facts.md §2 with its status line under it,
-  D117, then the core claim, the positioning line of facts.md §3 (D82); CV / Publications / Try
-  it / Email and the Elsewhere
-  links; the key to the marks and three evidence pills, each a solid-line claim with its source
-  card, `src/data/home.ts`), then "How AI learns about people and places" (D68): all eleven sketch
-  scenes switching in place under their group tabs (Learners · Hands · City · Home · Teachers),
-  its heading in the lower half of a 1280 × 800 first screen and showing at the foot of a phone's,
-  with a link to /scenes/; then "Featured builds" (LociVision with the spatial reading and CS-UDT,
-  D114; their links come from the /try/ hub's data), then Research (the contexts, Ongoing and
-  Experiments in one grid, D74, and the Research overview link), then Recent. No island: the
-  scenes stay the plain script of D68. Since D113 a line over the tiles says what happens; "Skip
-  drawing" ends a drawing without answering; the first drawing starts once a fifth of it, or 60
-  px of it, is in the window. Three scenes ask first: a guess in Hands as Narrators and on the
-  classroom tablet, made with "Check my guess" or Enter and never by moving through the options
-  (Hands as Narrators then shows all five counts with the guess marked), and a sorting in the
-  staff room; the judging scenes put the visitor's share beside the study's. Each scene ends with
-  "Next scene" (the focus stays in the window), a done step ticks its tile (icon and "Step done"),
-  the address follows the open scene (replaceState, `#sk-<id>`), and every line a step can show
-  holds its room from the start (`tests/e2e/scenes.spec.ts`). /scenes/ holds the eleven scenes
-  under that heading and the positioning line: the seven on learners, hands (the puppet and Hands as Narrators, D89), a city
-  and a home (LociVision's garage shelf, D94) and then the four teacher scenes (D73, D75, D76),
-  each with one hands-on step (the home's has two) and, when it comes from a paper, that paper's
-  reference with, where facts.md §6 has one, its DOI link; `/#sk-<id>` opens a scene on the home
-  page. /research/teacher-support/ lists the teacher scenes and links each to /scenes/. The
-  research overview opens with a visible lede, the umbrella line as a question (D114), and holds
-  the research map (D111: a 4 × 4 table of where knowledge of a person or
-  place comes from by what the research asks, `src/data/research-map.ts`, `#research-map`), the
-  keyword index under it (it replaced the word cloud; every keyword at least 28 px high), the
-  learner and teacher studies (D66, under their original title "Modeling learners and teachers")
-  and "How to read this site", the explainer of the solid and dotted marks (`#how-to-read`). Old
-  links to the home page's sections go on to their new pages (a small script at the end of the
-  home page). /try/ is the "Try it" hub: every demo with its time (measured, D113), data and what
-  leaves the browser, the first load of the two demos on the Worker, a "New here?" line that points
-  to CS-UDT's three steps, and five cards in rows of two from 44rem: the four demos, then Ask
-  (/ask, a card since D116). /about opens with the core claim (D82), then the degree, the lab and
-  advisor, the umbrella line and "What I'm building next", Jimmy's Dec 15 line from facts.md §3,
-  word for word and on /about only (D114). The footer carries the annotation legend (D30), the
-  public email address (D70), a link to the Daily notes and, beside it, one to the "Try it" hub;
-  at 320 px its links take two rows. In Recent, the cards after the three news items start with
-  Daily notes, which links to /notes/ and shows the newest note: a note in pairs by its opening pair, in
-  Chinese and in English (D99); a note of items by each item, one with a bold lead by its lead
-  alone (D71).
+- Homepage (D111, amending D109's order): the compact intro strip first, about 300 px high at 1280
+  px (name with 饶楠杰, headshot, role line from facts.md §2 with its status line under it, D117, then
+  the core claim, the positioning line of facts.md §3 (D82); CV / Publications / Skills / Try it / Email
+  (Skills is /capabilities/, D122) and the Elsewhere links; the key to the marks and three evidence pills, each
+  a solid-line claim with its source card, `src/data/home.ts`), then "How AI learns about people and
+  places" (D68): all eleven sketch scenes switching in place under their group tabs (Learners ·
+  Hands · City · Home · Teachers), its heading in the lower half of a 1280 × 800 first screen and
+  showing at the foot of a phone's, with a link to /scenes/; then "Featured builds" (LociVision with
+  the spatial reading, CS-UDT and Sweet Hop, D114, D122; their links come from the /try/ hub's
+  data), then Research (the contexts, Ongoing and Experiments in one grid, D74, and the Research
+  overview link), then Recent. No island: the scenes stay the plain script of D68. Since D113 a line
+  over the tiles says what happens; "Skip drawing" ends a drawing without answering; the first
+  drawing starts once a fifth of it, or 60 px of it, is in the window. Three scenes ask first: a
+  guess in Hands as Narrators and on the classroom tablet, made with "Check my guess" or Enter and
+  never by moving through the options (Hands as Narrators then shows all five counts with the guess
+  marked), and a sorting in the staff room; the judging scenes put the visitor's share beside the
+  study's. Each scene ends with "Next scene" (the focus stays in the window), a done step ticks its
+  tile (icon and "Step done"), the address follows the open scene (replaceState, `#sk-<id>`), and
+  every line a step can show holds its room from the start (`tests/e2e/scenes.spec.ts`). /scenes/
+  holds the eleven scenes under that heading and the positioning line: the seven on learners, hands
+  (the puppet and Hands as Narrators, D89), a city and a home (LociVision's garage shelf, D94) and
+  then the four teacher scenes (D73, D75, D76), each with one hands-on step (the home's has two)
+  and, when it comes from a paper, that paper's reference with, where facts.md §6 has one, its DOI
+  link; `/#sk-<id>` opens a scene on the home page. /research/teacher-support/ lists the teacher
+  scenes and links each to /scenes/. The research overview opens with a visible lede, the umbrella
+  line as a question (D114), and holds the research map (D111: a 4 × 4 table of where knowledge of a
+  person or place comes from by what the research asks, `src/data/research-map.ts`,
+  `#research-map`), the keyword index under it (it replaced the word cloud; every keyword at least
+  28 px high), the learner and teacher studies (D66, under their original title "Modeling learners
+  and teachers") and "How to read this site", the explainer of the solid and dotted marks
+  (`#how-to-read`). Old links to the home page's sections go on to their new pages (a small script
+  at the end of the home page). /try/ is the "Try it" hub: every demo with its time (measured,
+  D113), data and what leaves the browser, the first load of the two demos on the Worker, a "New
+  here?" line that points to CS-UDT's three steps, and six cards in rows of two from 44rem: the five
+  demos (Sweet Hop since D122), then Ask (/ask, a card since D116). /about opens with the core claim
+  (D82), then the degree, the lab and advisor, the umbrella line and "What I'm building next",
+  Jimmy's Dec 15 line from facts.md §3, word for word and on /about only (D114); "What I can do",
+  five cards that open the capability map on their kind of work (D122), follows. The footer carries
+  the annotation legend (D30), the public email address (D70), a link to the Daily notes and, beside
+  it, one to the "Try it" hub; at 320 px its links take two rows. In Recent, the cards after the
+  three news items start with Daily notes, which links to /notes/ and shows the newest note: a note
+  in pairs by its opening pair, in Chinese and in English (D99); a note of items by each item, one
+  with a bold lead by its lead alone (D71).
 - The header (D111): the name, six tabs (Research, Builds, Publications, Teaching, Writing,
   About; `src/data/site.ts`), a CV button and Settings, a popover (`SiteSettings.astro`) with the
   theme, the language (Translate, D95) and the background (D80); Enter opens it, Escape closes
@@ -286,6 +287,20 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   year; a "Timeline | Table" toggle (`?view=table`) whose Table is the build matrix. Without
   scripts both show, the table first; below a 50rem container the timeline is a list, newest
   first. A build without a page appears only where §7 gives its year.
+- Capability map (D122): /capabilities/, the tab "About" current on it.
+  `src/data/capabilityMatrix.json` holds Jimmy's matrix of Dec 31, 2026 (facts.md §18): 5 kinds of
+  work, 5 questions, 20 skills, 17 pieces of evidence. It counts and never rates: no score, bar,
+  percentage or level of a skill, in data or on screen. A skill's link to a piece of evidence needs
+  one sentence, backed by facts.md, that shows it; a kind of work's link to a skill needs a piece of
+  evidence under both; the build and `tests/unit/capabilities.test.ts` stop on anything else. Say who
+  did what: AI-assisted, a teammate's hosting, a teaching assistant's course, a co-author's place. A
+  headline figure must be on the page it opens. Demo, code and paper addresses are looked up from the
+  build or the publication, never written twice. One kind of work, one question, any number of
+  skills, kept in the address with `replaceState`; `?view=table` opens the table. Without scripts
+  both views show and the controls are disabled. Every text is the only child of its element: the
+  translation (D95) marks words before React starts, and a bare text node beside an element makes
+  React throw the map away. The line on upcoming work is Jimmy's, word for word, with the day it
+  comes down (`teaser.until`).
 - Translate (D95): the language menu in the header's Settings (`TranslateMenu.astro`,
   `src/scripts/translate.ts`, `src/data/translate.ts`) loads nothing from Google until a visitor picks a language; then
   Google's page widget translates the page in place for the rest of the visit, and "Original
@@ -304,7 +319,8 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
 - Light and dark themes from the same tokens: respect `prefers-color-scheme` and offer a toggle.
 - Performance budgets on content pages (mobile Lighthouse): Performance ≥ 95,
   Accessibility 100, Best Practices ≥ 95, SEO 100; ≤ 50 KB gzipped JS; LCP < 2.0 s; CLS < 0.05.
-  Demo pages may exceed the JS budget but must lazy-load it. LociVision's demo is the one Jimmy
+  Demo pages may exceed the JS budget but must lazy-load it, and so may /capabilities/ (D122:
+  React, about 75 KB gzipped, loaded when the browser is idle). LociVision's demo is the one Jimmy
   runs on a Cloudflare Worker (D93, D101), the one `workers.dev` host the repository may hold, at
   two paths since D104: /builds/locivision/ links its `/demos/locivision/` once, as its "Try it",
   beside his public repository of its AWS backend, `JimmyRaoUF/locivision-aws-bedrock` (D100);
@@ -351,8 +367,10 @@ on license, maintenance, bundle size and accessibility, and pick one. Start from
   work and threads are pinned and its numbers and sentences tested against facts.md; none from §15, the class
   study or the IEEE VR 2020 quiz result. The rest of the end-to-end suite runs on Plain (playwright.config.ts).
 - Videos as click-to-load YouTube facades on youtube-nocookie.com, never autoplaying iframes.
-  A game is the same (D119, `GameEmbed.astro`): Sweet Hop's web version plays in a 16:9 box
-  behind a poster from this site, and nothing is asked of its host until the visitor presses play.
+  A game is the same (D119, `GameEmbed.astro`): Sweet Hop's web version (3.0 since D122) plays in a
+  16:9 box behind a poster from this site, and nothing is asked of its host until the visitor
+  presses play. Its numbers are facts.md §7's; simulated taps are never called a study, and the 17
+  clay models keep terms of their own.
 - Prefer a figure or a table to a paragraph of numbers (D59). Figures are build-time HTML/CSS
   components in `src/components/figures/` (no JavaScript); research pages are MDX so figures
   sit in the text. Figure numbers live in `src/data/figures.ts`, and tests check that every

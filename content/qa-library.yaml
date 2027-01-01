@@ -297,7 +297,7 @@ items:
       and OpenCV for ML; Amazon Bedrock, Cloudflare Workers, the Model Context Protocol (FastMCP)
       and Qdrant in his 2026 builds; pytest, Vitest and Playwright for tests; Docker Compose and
       Git; MAXQDA and Taguette for qualitative coding.
-    sources: [/cv/]
+    sources: [/capabilities/, /cv/]
     audience: [industry]
     keywords: programming languages tools tech stack software code coding machine learning
     status: ready

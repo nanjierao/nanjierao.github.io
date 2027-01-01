@@ -1,0 +1,29 @@
+/* The colors of the five kinds of work (D122): Jimmy's own accents in the light theme, and a
+   lighter step of each in the dark one. Both sets pass the checks of the dataviz palette validator
+   in the order of the map (neighbors stay apart for color-blind eyes, 3:1 or more against the
+   page). A color never stands alone: everything that wears one also says its name. */
+.cap-accents {
+  --cap-hcai-eval: #2563eb;
+  --cap-hardware-xr-robotics: #d97706;
+  --cap-offline-edge-ai: #0d9488;
+  --cap-verification-engineering: #dc2626;
+  --cap-3d-compiled-ux: #7c3aed;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .cap-accents {
+    --cap-hcai-eval: #5b8def;
+    --cap-hardware-xr-robotics: #d98a1f;
+    --cap-offline-edge-ai: #14a396;
+    --cap-verification-engineering: #e5625e;
+    --cap-3d-compiled-ux: #9b7bf0;
+  }
+}
+
+:root[data-theme='dark'] .cap-accents {
+  --cap-hcai-eval: #5b8def;
+  --cap-hardware-xr-robotics: #d98a1f;
+  --cap-offline-edge-ai: #14a396;
+  --cap-verification-engineering: #e5625e;
+  --cap-3d-compiled-ux: #9b7bf0;
+}

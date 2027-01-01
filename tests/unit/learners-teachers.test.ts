@@ -1136,6 +1136,8 @@ describe('the papers the scenes come from, and the teacher scenes (D73)', () => 
       [join('src', 'data', 'learners-teachers.ts')]: 1,
       // The answers on teacher tools and on awards.
       [join('content', 'qa-library.yaml')]: 2,
+      // The capability map's entry on the teacher papers (D122): its key fact and its first fact.
+      [join('src', 'data', 'capabilityMatrix.json')]: 2,
     });
     // Each mention sits with ICALT 2021's paper; the other teacher papers' lines name no award.
     const recognized = (text: string) => /award|best\s+(?:short\s+)?paper|nominat/i.test(text);

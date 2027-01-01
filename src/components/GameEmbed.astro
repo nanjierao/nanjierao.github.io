@@ -12,6 +12,8 @@ interface Props {
   src: string;
   /** The game's name, for the button and the frame's accessible name. */
   name: string;
+  /** The button's words, where they are not "Play <name> here" (D122). */
+  button?: string | undefined;
   poster: ImageMetadata;
   alt: string;
   /** The game on its own page: where the button leads without scripts. */
@@ -23,7 +25,7 @@ interface Props {
   sizes: string;
 }
 
-const { src, name, poster, alt, href, note, idPrefix, sizes } = Astro.props;
+const { src, name, button, poster, alt, href, note, idPrefix, sizes } = Astro.props;
 const noteId = `${idPrefix}-embed-note`;
 ---
 
@@ -41,7 +43,20 @@ const noteId = `${idPrefix}-embed-note`;
         <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20">
           <path d="M7 4.5v15l12.5-7.5z" fill="currentColor"></path>
         </svg>
-        Play {name} here
+        {button ? (
+          <>
+            {/* On a phone the whole phrase would cover the picture: "Play" stands in for it. */}
+            <span class="game-embed__words">
+              {button}
+              <span class="visually-hidden"> ({name})</span>
+            </span>
+            <span class="game-embed__short" aria-hidden="true">
+              Play
+            </span>
+          </>
+        ) : (
+          `Play ${name} here`
+        )}
       </span>
     </a>
   </div>
@@ -69,6 +84,7 @@ const noteId = `${idPrefix}-embed-note`;
         // The click is the visitor's go-ahead, so the game may start its music after their
         // first tap inside it. Its own origin keeps its pictures and canvas working; it may not
         // open windows or move this page.
+        iframe.loading = 'lazy';
         iframe.allow = 'autoplay; fullscreen';
         iframe.allowFullscreen = true;
         iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin');
@@ -91,6 +107,7 @@ const noteId = `${idPrefix}-embed-note`;
   /* The 16:9 box keeps its size from poster to game, so nothing on the page moves when the game
      loads. 16 px corners, as Jimmy asked for the game's frame. */
   .game-embed__stage {
+    container: game-embed / inline-size;
     position: relative;
     width: 100%;
     max-width: 100%;
@@ -130,6 +147,25 @@ const noteId = `${idPrefix}-embed-note`;
     color: var(--color-bg);
     font-weight: 700;
     box-shadow: 0 2px 10px rgb(0 0 0 / 35%);
+  }
+
+  .game-embed__short {
+    display: none;
+  }
+
+  @container game-embed (max-width: 30rem) {
+    .game-embed__short {
+      display: inline;
+    }
+
+    .game-embed__words {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 
   .game-embed__link:hover .game-embed__button {

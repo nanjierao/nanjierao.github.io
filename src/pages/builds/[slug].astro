@@ -102,6 +102,7 @@ const { prev, next } = neighbours(
       <GameEmbed
         src={embed.src}
         name={embed.title}
+        button={embed.button}
         poster={embed.poster}
         alt={embed.alt}
         href={live.href}
@@ -259,6 +260,11 @@ const { prev, next } = neighbours(
 <style>
   .build-figure {
     margin: 0 0 var(--space-5);
+  }
+
+  /* The text's first heading, under the datasheet's box, keeps the room every other one has. */
+  .prose--wide > :global(h2:first-child) {
+    margin-top: var(--space-7);
   }
 
   /* The opening paragraphs: the reading measure, a little room before the demo's button. */

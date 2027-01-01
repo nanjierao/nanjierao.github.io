@@ -334,29 +334,26 @@ test.describe('the LociVision build page (D92)', () => {
     ]);
   });
 
-  test('opens Recent on the home page, with its page and the demo, loading nothing from it (D93, D101)', async ({
+  test('is featured on the home page with its page and the demo, loading nothing from it (D93, D101)', async ({
     page,
   }) => {
     const requested: string[] = [];
     page.on('request', (request) => requested.push(new URL(request.url()).href));
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    // Found by its date and its name, wherever newer items put it (ICIDS 2026 shares its date).
-    const first = page
-      .locator('.news__item')
-      .filter({ has: page.locator('time[datetime="2026-11-30"]') })
-      .filter({ hasText: 'Put LociVision online' });
-    await expect(first).toHaveCount(1);
-    await expect(first.locator('time')).toHaveAttribute('datetime', '2026-11-30');
-    await expect(first.locator('.news__text')).toHaveText(
-      'Put LociVision online, a home memory for where things are. Browse a made-up household with sample photos and readings Claude made in advance, or send a photo of your own for Claude to read. LociVision · Try the demo',
+    // Its news item of Nov 30, 2026 left Recent's three newest when Sweet Hop 3.0 came (D122).
+    await expect(
+      page.locator('.news__item').filter({ hasText: 'Put LociVision online' }),
+    ).toHaveCount(0);
+    const card = page.getByRole('article', { name: 'LociVision and the spatial reading' });
+    await expect(card.getByRole('link', { name: 'Try it (LociVision)' })).toHaveAttribute(
+      'href',
+      LIVE,
     );
-    await expect(first.getByRole('link', { name: 'LociVision' })).toHaveAttribute(
+    await expect(card.getByRole('link', { name: 'How it was built (LociVision)' })).toHaveAttribute(
       'href',
       '/builds/locivision/',
     );
-    await expect(first.getByRole('link', { name: 'Try the demo' })).toHaveAttribute('href', LIVE);
-    await expect(first).not.toContainText('\u2014');
     // The home page links the demo but loads nothing from it, and never names this site's old
     // address.
     const origin = new URL(page.url()).origin;

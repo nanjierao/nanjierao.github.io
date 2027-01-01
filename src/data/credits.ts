@@ -31,14 +31,14 @@ export const SITE_CREDITS: Credit[] = [
     pkg: '@astrojs/react',
     license: 'MIT',
     url: 'https://github.com/withastro/astro',
-    use: 'React islands for the interactive portals (none on these pages yet).',
+    use: 'The capability map, an interactive island on a page that reads complete without it.',
   },
   {
     name: 'React',
     pkg: 'react',
     license: 'MIT',
     url: 'https://react.dev/',
-    use: 'UI library for future interactive islands.',
+    use: 'Runs the capability map, on that page alone.',
   },
   {
     name: '@astrojs/sitemap',

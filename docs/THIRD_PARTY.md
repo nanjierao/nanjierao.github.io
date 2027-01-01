@@ -32,7 +32,7 @@ Shipped or used to build pages (also on `/credits`):
 | Package | Version | License | Why |
 |---|---|---|---|
 | `astro` | 7.4.2 | MIT | Static site; Node 24 (Astro 7.4.2 needs Node ≥ 22.23.4). |
-| `@astrojs/react`, `react`, `react-dom` | 7.1.1, 19.3.1 | MIT | Islands for the portals; no island ships on S1 pages. |
+| `@astrojs/react`, `react`, `react-dom` | 7.1.1, 19.3.1 | MIT | The capability map (/capabilities/, D122) is the first island; later the portals. React loads on that page alone: about 75 KB gzipped with the map's own code. |
 | `@astrojs/sitemap`, `@astrojs/rss` | 3.7.4, 4.0.19 | MIT | Sitemap and blog RSS. |
 | `@fontsource-variable/inter`, `@fontsource-variable/source-serif-4`, `@fontsource/ibm-plex-mono` | 5.3.0, 5.3.1, 5.3.0 | OFL-1.1 | Self-hosted fonts (SITE_PLAN §8 baseline). |
 | `fast-xml-parser` | 5.11.2 | MIT | Parses the YouTube RSS feed in the build script. |

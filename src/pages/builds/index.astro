@@ -8,6 +8,7 @@ import Figure from '../../components/figures/Figure.astro';
 import RepoList from '../../components/RepoList.astro';
 import { getBuilds, getPosts } from '../../lib/content.ts';
 import { getExternalData } from '../../lib/external.ts';
+import { CAPABILITIES_HREF } from '../../data/capabilities.ts';
 
 const builds = await getBuilds();
 const external = getExternalData();
@@ -26,8 +27,13 @@ const posts = (await getPosts()).map((post) => post.id);
   <h1>Builds</h1>
   <p class="lede">
     Things I have built or helped build, in software and hardware: a home memory you can try in your
-    browser, a flood map that waits for three signals, study platforms and LLM pipelines, tracked
-    puppets, AR glasses apps and a humanoid telepresence robot.
+    browser, a flood map that waits for three signals, a 3D bakery game you can play, study
+    platforms and LLM pipelines, tracked puppets, AR glasses apps and a humanoid telepresence robot.
+  </p>
+  {/* D122: the same work by skill, for a reader who starts from a skill instead of a project. */}
+  <p class="builds-by-skill">
+    Looking for a skill instead of a project? <a href={CAPABILITIES_HREF}>See what I can do</a>,
+    with the builds and papers behind each skill.
   </p>
 
   {featured && featured.data.live && (
@@ -62,20 +68,23 @@ const posts = (await getPosts()).map((post) => post.id);
       embed &&
       live && (
         <section class="play-build card" aria-labelledby={heading}>
-          <p class="featured-build__kicker small">Play it here{when ? `, ${when}` : ''}</p>
-          <h2 id={heading} class="featured-build__title">
-            <a href={`/builds/${build.id}/`}>{title}</a>
-          </h2>
-          <p>{summary}</p>
+          <div class="play-build__head">
+            <p class="featured-build__kicker small">Play it here{when ? `, ${when}` : ''}</p>
+            <h2 id={heading} class="featured-build__title">
+              <a href={`/builds/${build.id}/`}>{title}</a>
+            </h2>
+            <p>{summary}</p>
+          </div>
           <GameEmbed
             src={embed.src}
             name={embed.title}
+            button={embed.button}
             poster={embed.poster}
             alt={embed.alt}
             href={live.href}
             note={embed.note}
             idPrefix={`play-${build.id}`}
-            sizes="(min-width: 72rem) 66rem, 100vw"
+            sizes="(min-width: 60rem) 34rem, 100vw"
           />
           <p class="featured-build__actions">
             <a class="button" href={live.href}>
@@ -287,6 +296,31 @@ const posts = (await getPosts()).map((post) => post.id);
   .featured-build,
   .play-build {
     margin: 0 0 var(--space-6);
+  }
+
+  /* On a wide screen the game sits beside its words (D122), so the card is about as tall as the
+     featured build's above it. */
+  @media (min-width: 60rem) {
+    .play-build {
+      display: grid;
+      grid-template:
+        'head game' auto
+        'actions game' 1fr / minmax(0, 1fr) 34rem;
+      column-gap: var(--space-6);
+    }
+
+    .play-build__head {
+      grid-area: head;
+    }
+
+    .play-build :global(.game-embed) {
+      grid-area: game;
+    }
+
+    .play-build .featured-build__actions {
+      grid-area: actions;
+      align-self: start;
+    }
   }
 
   .featured-build__kicker {

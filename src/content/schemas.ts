@@ -199,6 +199,8 @@ const buildFields = <T extends z.ZodType>(image: ImageValidator<T>) =>
         src: z.string().regex(/^https:\/\/[a-z0-9.-]+\/\S*$/),
         /** The game's name, for the button and the frame's accessible name. */
         title: z.string().min(1),
+        /** The play button's words, in place of "Play <title> here" (D122). */
+        button: z.string().min(1).optional(),
         poster: image(),
         alt: z.string().min(10),
         /** What pressing play loads and how the game is played, under the box. */

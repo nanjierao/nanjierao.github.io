@@ -130,7 +130,7 @@ export interface NavItem {
 /**
  * The tabs (D111, brief 01): six, with the CV as a button beside them (CV_LINK). "Writing" holds
  * the blog and the daily notes, whose archive is /notes/ (D90 named the tab "Blog & notes").
- * /scenes/ and /try/ belong to Research and Builds.
+ * /scenes/ and /try/ belong to Research and Builds, the capability map (D122) to About.
  */
 export const NAV: readonly NavItem[] = [
   { href: '/research/', label: 'Research', also: ['/scenes/'] },
@@ -138,7 +138,7 @@ export const NAV: readonly NavItem[] = [
   { href: '/publications/', label: 'Publications' },
   { href: '/teaching/', label: 'Teaching' },
   { href: '/blog/', label: 'Writing', also: ['/notes/'] },
-  { href: '/about/', label: 'About' },
+  { href: '/about/', label: 'About', also: ['/capabilities/'] },
 ];
 
 /** The header's CV button (D111). */

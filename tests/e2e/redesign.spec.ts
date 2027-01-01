@@ -38,6 +38,7 @@ test.describe('the home page in three layers (D109, brief 02)', () => {
     await expect(page.getByRole('list', { name: 'Quick links' }).getByRole('link')).toHaveText([
       /^CV/,
       'Publications',
+      'Skills',
       'Try it',
       'Email',
     ]);
@@ -77,7 +78,18 @@ test.describe('the home page in three layers (D109, brief 02)', () => {
     await expect(featured.locator('h3')).toHaveText([
       'LociVision and the spatial reading',
       'CS-UDT flood digital twin',
+      'Sweet Hop, a 3D clay bakery game',
     ]);
+    // D122: version 3.0, played on its own page or read about on its build page.
+    const sweet = featured.getByRole('article', { name: 'Sweet Hop, a 3D clay bakery game' });
+    await expect(sweet.getByRole('link', { name: /^Try it/ })).toHaveAttribute(
+      'href',
+      'https://jimmyraouf.github.io/sweet-hop/',
+    );
+    await expect(sweet.getByRole('link', { name: /^How it was built/ })).toHaveAttribute(
+      'href',
+      '/builds/sweet-hop/',
+    );
     await expect(
       featured.getByRole('link', { name: 'How it was built (Feng Shui × HCI: Spatial Reading)' }),
     ).toHaveAttribute('href', '/builds/fengshui-hci/');
@@ -191,19 +203,21 @@ test.describe('the "Try it" hub (D109, brief 09)', () => {
       'LociVision',
       'Feng Shui × HCI: Spatial Reading',
       'CS-UDT flood digital twin',
+      'Sweet Hop: a 3D clay bakery contraption game',
       'Eleven sketch scenes',
       'Ask about my work',
     ]);
-    // Dec 11, 2026: the two demos on the Worker say what their first load costs.
+    // Dec 11, 2026: the two demos on the Worker say what their first load costs, and the 3D game
+    // does too (D122).
     const facts = ['Time', 'Data', 'Leaves your browser'];
     const withLoad = ['Time', 'First load', 'Data', 'Leaves your browser'];
     for (const [index, card] of (await cards.all()).entries()) {
-      await expect(card.locator('dt')).toHaveText([0, 1].includes(index) ? withLoad : facts);
+      await expect(card.locator('dt')).toHaveText([0, 1, 3].includes(index) ? withLoad : facts);
       await expect(card.locator('dd').last()).toHaveText(/^Nothing/);
       await expect(card.getByRole('link', { name: /^Try it \(/ })).toHaveCount(1);
       await expect(
         card.getByRole('link', {
-          name: index === 4 ? /^All the answers \(/ : /^How it was built \(/,
+          name: index === 5 ? /^All the answers \(/ : /^How it was built \(/,
         }),
       ).toHaveCount(1);
     }
@@ -227,12 +241,12 @@ test.describe('the "Try it" hub (D109, brief 09)', () => {
     await expect(page.locator('.try-later')).toHaveText(
       /^Still being built, so not here yet: Hands/,
     );
-    // Ask is the fifth card (Jimmy, Dec 17, 2026), no longer a line under the cards.
+    // Ask is the last card (Jimmy, Dec 17, 2026), no longer a line under the cards.
     await expect(page.locator('.try-ask')).toHaveCount(0);
     await expect(
-      cards.nth(4).getByRole('link', { name: 'Try it (Ask about my work)' }),
+      cards.nth(5).getByRole('link', { name: 'Try it (Ask about my work)' }),
     ).toHaveAttribute('href', '/ask/');
-    // Every link on this site answers; the Worker's demos are on their own site.
+    // Every link on this site answers; the Worker's demos and the game are on sites of their own.
     const hrefs = await page
       .locator('.try-card a')
       .evaluateAll((links) => links.map((link) => link.getAttribute('href')!));
@@ -245,6 +259,7 @@ test.describe('the "Try it" hub (D109, brief 09)', () => {
     expect(hrefs.filter((h) => !h.startsWith('/'))).toEqual([
       'https://locivision-demo.raon-3fc.workers.dev/demos/locivision/',
       'https://locivision-demo.raon-3fc.workers.dev/demos/fengshui/',
+      'https://jimmyraouf.github.io/sweet-hop/',
     ]);
   });
 
@@ -255,12 +270,13 @@ test.describe('the "Try it" hub (D109, brief 09)', () => {
     const tops = await page
       .locator('.try-card .button--primary')
       .evaluateAll((buttons) => buttons.map((b) => Math.round(b.getBoundingClientRect().top)));
-    // Rows of two (Dec 15, 2026): the four demos fill two rows, and Ask starts a third (Dec 17).
-    expect(tops).toHaveLength(5);
+    // Rows of two (Dec 15, 2026): with Sweet Hop the six cards fill three rows (D122).
+    expect(tops).toHaveLength(6);
     expect(new Set(tops.slice(0, 2)).size, `first row: ${tops.slice(0, 2)}`).toBe(1);
     expect(new Set(tops.slice(2, 4)).size, `second row: ${tops.slice(2, 4)}`).toBe(1);
     expect(tops[2]!, `second row: ${tops.slice(2, 4)}`).toBeGreaterThan(tops[0]!);
-    expect(tops[4]!, `third row: ${tops[4]}`).toBeGreaterThan(tops[2]!);
+    expect(new Set(tops.slice(4)).size, `third row: ${tops.slice(4)}`).toBe(1);
+    expect(tops[4]!, `third row: ${tops.slice(4)}`).toBeGreaterThan(tops[2]!);
     // The line on where a demo runs sits above its button, not under it.
     for (const card of await page.locator('.try-card:has(.try-card__where)').all())
       expect(

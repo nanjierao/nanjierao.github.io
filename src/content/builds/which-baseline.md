@@ -12,8 +12,8 @@ datasheet:
   - { label: Data, value: 'Public, rounded FLDOE FAST ELA Reading end-of-year aggregates: 8 statewide grade rows and 67 combined-grade district rows; no student records' }
   - { label: Finding, value: 'Grade 4 in 2023 was 58% as first published and 52% on the 2024 standard, against 53% in 2024: a five-point drop or a one-point rise' }
   - { label: Districts, value: 'In 46 of 67 district rows the displayed change depends on the baseline; 3 switch between a printed tie and a change' }
-  - { label: Checks, value: 'Hash-verified transcriptions, a SQLite join checked in both directions, and a match against the 67 official printed changes; any unknown mark, blank, duplicate or unmatched row stops the build' }
-  - { label: Built with, value: 'Python 3.12 standard library, SQLite, unit tests and a GitHub Actions workflow; one static HTML page' }
+  - { label: Checks, value: 'Hash-verified transcriptions, a SQLite join checked in both directions, and a match against the 67 official printed changes (402 of 402 district figures agree: 67 districts, six figures each); any unknown mark, blank, duplicate or unmatched row stops the build' }
+  - { label: Built with, value: 'Python 3.12 standard library, SQLite, 16 unit tests and a GitHub Actions workflow; one static HTML page' }
   - { label: Evaluation set, value: 'A 12-item development set with a structured scorer and protocol; no live model evaluations run yet' }
 tags: [public data, education, Python, SQLite, reproducibility]
 # The marks (D61): an interactive page on the web.

@@ -64,5 +64,6 @@ export const ASK_PAGES: Readonly<Record<string, { title: string; file: string }>
   '/privacy/': { title: 'Privacy', file: 'src/pages/privacy.astro' },
   '/try/': { title: 'Try it', file: 'src/pages/try.astro' },
   '/scenes/': { title: 'Sketch scenes', file: 'src/pages/scenes.astro' },
+  '/capabilities/': { title: 'What I can do', file: 'src/pages/capabilities.astro' },
   '/demos/csudt/': { title: 'CS-UDT demo', file: 'src/pages/demos/csudt/index.astro' },
 };

@@ -1,0 +1,924 @@
+{
+  "schemaVersion": "1.1.0",
+  "updatedAt": "2026-12-31",
+  "teaser": {
+    "text": "Developing offline-first AI tools and evaluation methods for qualitative research (preprints forthcoming January 2027).",
+    "until": "2027-01-31"
+  },
+  "stats": [
+    {
+      "id": "publications",
+      "value": "12",
+      "label": "peer-reviewed papers, 9 as first author",
+      "href": "/publications/"
+    },
+    {
+      "id": "controlled-studies",
+      "value": "9",
+      "label": "controlled studies with people, 6 as first author",
+      "href": "/research/experiments/"
+    },
+    {
+      "id": "sweet-hop-3d",
+      "value": "12",
+      "label": "levels in an offline 3D game, 17 clay models",
+      "href": "/builds/sweet-hop/#datasheet-heading"
+    },
+    {
+      "id": "data-audit",
+      "value": "402 of 402",
+      "label": "numbers agree in my audit of public data",
+      "href": "/builds/which-baseline/#datasheet-heading"
+    },
+    {
+      "id": "teaching",
+      "value": "8",
+      "label": "courses as a teaching assistant, 11 semesters",
+      "href": "/teaching/"
+    }
+  ],
+  "pillars": [
+    {
+      "id": "hcai-eval",
+      "title": "Human-centered AI and mixed-methods evaluation",
+      "shortTitle": "Human-centered AI and evaluation",
+      "column": "Evaluation",
+      "summary": "I check whether what an AI says matches the evidence, and whether it helps people or only pleases them.",
+      "accentColor": "#2563EB"
+    },
+    {
+      "id": "hardware-xr-robotics",
+      "title": "XR, sensing and robotics",
+      "shortTitle": "XR, sensing and robotics",
+      "column": "Sensing and XR",
+      "summary": "I started in electrical engineering, and it shows: smart glasses, a puppet with motion sensors, a robot of more than 300 pounds.",
+      "accentColor": "#D97706"
+    },
+    {
+      "id": "offline-edge-ai",
+      "title": "Offline and edge AI, from the model to the app",
+      "shortTitle": "Offline and full-stack AI",
+      "column": "AI and apps",
+      "summary": "I take AI from the model to the app, and keep it on your own device where I can.",
+      "accentColor": "#0D9488"
+    },
+    {
+      "id": "verification-engineering",
+      "title": "Verification, data audits and review by a second AI",
+      "shortTitle": "Verification and auditing",
+      "column": "Auditing",
+      "summary": "I build checks that stop when something is off, instead of passing quietly.",
+      "accentColor": "#DC2626"
+    },
+    {
+      "id": "3d-compiled-ux",
+      "title": "3D graphics and interaction computed in advance",
+      "shortTitle": "3D graphics and simulation",
+      "column": "Graphics",
+      "summary": "I do the heavy 3D and physics work ahead of time, so the finished thing just runs.",
+      "accentColor": "#7C3AED"
+    }
+  ],
+  "themes": [
+    {
+      "id": "primary-evidence-grounding",
+      "title": "Can you check it?",
+      "question": "Can you trace what an AI says, or a dashboard shows, back to the record it came from?"
+    },
+    {
+      "id": "shared-control-autonomy",
+      "title": "Who stays in charge?",
+      "question": "What can software take off your hands while you stay in charge?"
+    },
+    {
+      "id": "offline-compute-runtime",
+      "title": "Can it run offline?",
+      "question": "How much of the heavy computing can be done in advance, so that the finished thing runs offline?"
+    },
+    {
+      "id": "privacy-by-design",
+      "title": "Is it private?",
+      "question": "How do you build something helpful that takes no more of your data than it needs?"
+    },
+    {
+      "id": "embodied-multimodal-interaction",
+      "title": "Does the body help?",
+      "question": "How do hands, gaze, voice and 3D space change what people notice and learn?"
+    }
+  ],
+  "skillCategories": [
+    "Research methods",
+    "Hardware, XR and robotics",
+    "AI, machine learning and data",
+    "Full-stack, cloud and mobile",
+    "Testing and release",
+    "3D and interactive graphics"
+  ],
+  "skills": [
+    {
+      "id": "r-stats",
+      "label": "Experimental statistics",
+      "tools": "R, paired t-tests, ANOVA, MANOVA, ANCOVA",
+      "category": "Research methods",
+      "pillarIds": ["hcai-eval"]
+    },
+    {
+      "id": "qualitative-coding",
+      "label": "Qualitative coding",
+      "tools": "focus groups, coder agreement",
+      "category": "Research methods",
+      "pillarIds": ["hcai-eval"]
+    },
+    {
+      "id": "psychometrics-ux",
+      "label": "Psychometrics and UX scales",
+      "tools": "NASA-TLX, Paas, IMI, PSSUQ, SUS, ARI",
+      "category": "Research methods",
+      "pillarIds": ["hcai-eval", "hardware-xr-robotics"]
+    },
+    {
+      "id": "webgazer-gaze",
+      "label": "Eye tracking",
+      "tools": "WebGazer.js, with synced logs",
+      "category": "Hardware, XR and robotics",
+      "pillarIds": ["hcai-eval", "hardware-xr-robotics"]
+    },
+    {
+      "id": "xr-imu-robotics",
+      "label": "Smart glasses, sensors and robots",
+      "tools": "Vuzix, Bluetooth IMU, Jetson",
+      "category": "Hardware, XR and robotics",
+      "pillarIds": ["hardware-xr-robotics"]
+    },
+    {
+      "id": "yolo-opencv",
+      "label": "Computer vision",
+      "tools": "YOLO, OpenCV, Kinect",
+      "category": "AI, machine learning and data",
+      "pillarIds": ["hardware-xr-robotics"]
+    },
+    {
+      "id": "llm-apis-rag",
+      "label": "LLM apps and retrieval",
+      "tools": "OpenAI, Claude, Gemini, Bedrock, Qdrant",
+      "category": "AI, machine learning and data",
+      "pillarIds": ["hcai-eval", "offline-edge-ai"]
+    },
+    {
+      "id": "python",
+      "label": "Python",
+      "tools": "PyTorch, NumPy, pandas, statsmodels, scikit-learn",
+      "category": "AI, machine learning and data",
+      "pillarIds": ["hcai-eval", "offline-edge-ai", "verification-engineering"]
+    },
+    {
+      "id": "apple-metal-mps",
+      "label": "On-device AI",
+      "tools": "Apple Metal (MPS), Faster-Whisper",
+      "category": "AI, machine learning and data",
+      "pillarIds": ["offline-edge-ai", "verification-engineering"]
+    },
+    {
+      "id": "android-webview-kotlin",
+      "label": "Android",
+      "tools": "Kotlin, Java, offline WebView",
+      "category": "Full-stack, cloud and mobile",
+      "pillarIds": ["hardware-xr-robotics", "offline-edge-ai", "3d-compiled-ux"]
+    },
+    {
+      "id": "fastapi-flask",
+      "label": "FastAPI and Flask",
+      "tools": "and Pyodide, Python inside a browser",
+      "category": "Full-stack, cloud and mobile",
+      "pillarIds": ["offline-edge-ai"]
+    },
+    {
+      "id": "sql-sqlite",
+      "label": "SQL",
+      "tools": "SQLite, audits that stop on a mismatch",
+      "category": "Full-stack, cloud and mobile",
+      "pillarIds": ["offline-edge-ai", "verification-engineering"]
+    },
+    {
+      "id": "aws-cloudflare",
+      "label": "AWS and Cloudflare",
+      "tools": "Bedrock, CloudWatch, Workers",
+      "category": "Full-stack, cloud and mobile",
+      "pillarIds": ["offline-edge-ai", "verification-engineering"]
+    },
+    {
+      "id": "ts-react-astro",
+      "label": "TypeScript and JavaScript",
+      "tools": "React, Astro, Node.js",
+      "category": "Full-stack, cloud and mobile",
+      "pillarIds": ["offline-edge-ai", "verification-engineering", "3d-compiled-ux"]
+    },
+    {
+      "id": "ci-docker",
+      "label": "CI and automation",
+      "tools": "GitHub Actions, Docker Compose, Canvas API",
+      "category": "Testing and release",
+      "pillarIds": ["offline-edge-ai", "verification-engineering"]
+    },
+    {
+      "id": "adversarial-testing",
+      "label": "Automated testing",
+      "tools": "Playwright, Vitest, pytest, a second AI as reviewer",
+      "category": "Testing and release",
+      "pillarIds": ["verification-engineering", "3d-compiled-ux"]
+    },
+    {
+      "id": "unity-csharp",
+      "label": "Unity",
+      "tools": "C#",
+      "category": "3D and interactive graphics",
+      "pillarIds": ["hardware-xr-robotics", "3d-compiled-ux"]
+    },
+    {
+      "id": "threejs-webgl2",
+      "label": "Three.js and WebGL2",
+      "tools": "real-time 3D in the browser",
+      "category": "3D and interactive graphics",
+      "pillarIds": ["offline-edge-ai", "3d-compiled-ux"]
+    },
+    {
+      "id": "hunyuan3d-glb",
+      "label": "Picture-to-3D models",
+      "tools": "Hunyuan3D-2, glTF (.glb)",
+      "category": "3D and interactive graphics",
+      "pillarIds": ["offline-edge-ai", "3d-compiled-ux"]
+    },
+    {
+      "id": "cem-physics",
+      "label": "Physics tuned in simulation",
+      "tools": "cross-entropy method, in batches",
+      "category": "3D and interactive graphics",
+      "pillarIds": ["verification-engineering", "3d-compiled-ux"]
+    }
+  ],
+  "groups": [
+    {
+      "id": "systems",
+      "title": "Systems and tools"
+    },
+    {
+      "id": "research",
+      "title": "Published research"
+    },
+    {
+      "id": "practice",
+      "title": "Hardware and teaching"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "sweet-hop-v3",
+      "group": "systems",
+      "title": "Sweet Hop",
+      "year": "2026",
+      "tag": "Offline 3D game",
+      "line": "A clay bakery my four-year-old can run from the backseat, rebuilt in true 3D after my own family reviewed version 1.",
+      "key": "A script plays all 12 levels to the end",
+      "chips": ["12 levels", "17 clay models", "Android and web"],
+      "more": [
+        "Designed and built by me, with AI-assisted coding, 3D-model, image and music tools",
+        "11 kinds of contraption, from a hoist to musical pegboards",
+        "In simulation, the bellows carry the pastry up whether a child taps once, slowly or five times a second",
+        "In simulation, the jelly trampoline catches the pastry whenever the tap falls within an 800-millisecond window",
+        "Each clay model was slimmed down for a phone, to 379 to 623 KiB"
+      ],
+      "pillarIds": [
+        "3d-compiled-ux",
+        "offline-edge-ai",
+        "verification-engineering",
+        "hardware-xr-robotics"
+      ],
+      "themeIds": [
+        "offline-compute-runtime",
+        "privacy-by-design",
+        "embodied-multimodal-interaction"
+      ],
+      "skills": {
+        "threejs-webgl2": "One Three.js scene draws the whole game.",
+        "hunyuan3d-glb": "17 clay models, made from pictures with Hunyuan3D-2.",
+        "cem-physics": "The newest contraptions were tuned in batched simulations before release.",
+        "android-webview-kotlin": "A Kotlin app feeds the game to a WebView with no network access.",
+        "ts-react-astro": "The game and its test script are JavaScript.",
+        "adversarial-testing": "A script plays every level, and a second AI model reviewed the code."
+      },
+      "build": "sweet-hop",
+      "links": [
+        {
+          "type": "demo",
+          "label": "Play",
+          "ref": "live"
+        },
+        {
+          "type": "code",
+          "label": "Code",
+          "ref": "code"
+        },
+        {
+          "type": "page",
+          "label": "Read more",
+          "ref": "page"
+        }
+      ],
+      "factsRefs": ["7", "18"]
+    },
+    {
+      "id": "dissertation-icalt-2026",
+      "group": "research",
+      "title": "Can AI read your interests?",
+      "year": "2026",
+      "tag": "Dissertation and paper",
+      "line": "An AI guessed students’ interests from their browsing and posts. Each student checked the guesses, and every reason was checked against their own material.",
+      "key": "1,130 AI claims checked one by one",
+      "chips": [
+        "70.0% confirmed from browsing",
+        "56.0% from social posts",
+        "1,130 AI claims checked"
+      ],
+      "more": [
+        "505 of those claims (44.7%) were inferred: the student’s own material doesn’t show them. Inferred doesn’t mean false",
+        "The two sources added interests the self-report form lacked: 38.2% of a student’s confirmed interests, on average",
+        "77 students began, 32 were kept after data-quality screening",
+        "Coders agreed at κ = .85 and .88",
+        "Repeated-measures MANOVA, partial η² = 0.24",
+        "The model kept nothing from one call to the next"
+      ],
+      "pillarIds": ["hcai-eval"],
+      "themeIds": ["primary-evidence-grounding", "privacy-by-design"],
+      "skills": {
+        "llm-apis-rag": "A five-step prompt through the OpenAI API, used by 77 students.",
+        "r-stats": "Paired t-tests with Wilcoxon checks, a repeated-measures MANOVA, and an ANCOVA in Study 1.",
+        "qualitative-coding": "Every claim in 384 explanations coded as grounded or inferred."
+      },
+      "links": [
+        {
+          "type": "page",
+          "label": "Read more",
+          "href": "/research/interest-identification/"
+        }
+      ],
+      "publicationIds": ["icalt-2026-interest-extraction"],
+      "factsRefs": ["5.1", "5.2", "18"]
+    },
+    {
+      "id": "locivision",
+      "group": "systems",
+      "title": "LociVision",
+      "year": "2026",
+      "tag": "Home memory with AI",
+      "line": "You know it’s somewhere at home. LociVision remembers where: AI reads your photos, and nothing is saved until you say so.",
+      "key": "1,177 automated checks",
+      "chips": ["1,177 automated checks", "Runs in your browser", "English and Chinese"],
+      "more": [
+        "AI-assisted engineering, led by me, with Claude Code",
+        "In its spatial reading, what a photo can’t show is listed as not assessable, never guessed"
+      ],
+      "pillarIds": ["offline-edge-ai", "verification-engineering"],
+      "themeIds": ["primary-evidence-grounding", "shared-control-autonomy", "privacy-by-design"],
+      "skills": {
+        "llm-apis-rag": "Claude drafts records from photos; its spatial reading may cite only checked passages.",
+        "ts-react-astro": "A React and TypeScript front end.",
+        "fastapi-flask": "A FastAPI backend that runs inside your browser, through Pyodide.",
+        "sql-sqlite": "The app keeps its records in SQLite.",
+        "aws-cloudflare": "A Cloudflare Worker passes photos on to Claude, keeps none and counts calls.",
+        "adversarial-testing": "pytest, Vitest, Playwright and contract checks of its API."
+      },
+      "build": "locivision",
+      "links": [
+        {
+          "type": "demo",
+          "label": "Demo",
+          "ref": "live"
+        },
+        {
+          "type": "page",
+          "label": "Read more",
+          "ref": "page"
+        },
+        {
+          "type": "page",
+          "label": "Spatial reading",
+          "href": "/builds/fengshui-hci/"
+        }
+      ],
+      "factsRefs": ["7"]
+    },
+    {
+      "id": "icids-2026-hands-narrators",
+      "group": "research",
+      "title": "Hands as Narrators",
+      "year": "2026",
+      "tag": "Paper, ICIDS",
+      "line": "Writers acted out a story with their hands, then wrote it down. How often did they go back to the video, and why?",
+      "key": "397 returns to the video, coded by hand",
+      "chips": [
+        "24 writers",
+        "397 returns to the video",
+        "About a quarter of the time, rewatching"
+      ],
+      "more": [
+        "5 reasons and 4 strategies; forgotten details were the reason 249 times",
+        "Coders agreed on the reasons at κ = .87"
+      ],
+      "pillarIds": ["hcai-eval", "hardware-xr-robotics"],
+      "themeIds": ["primary-evidence-grounding", "embodied-multimodal-interaction"],
+      "skills": {
+        "webgazer-gaze": "Webcam gaze on the same clock as every scrub and keystroke.",
+        "ts-react-astro": "The study ran on a web platform built around WebGazer.js.",
+        "qualitative-coding": "397 returns coded by hand, the reasons by two coders."
+      },
+      "links": [
+        {
+          "type": "page",
+          "label": "Read more",
+          "href": "/research/embodied-learning/"
+        },
+        {
+          "type": "page",
+          "label": "Platform",
+          "href": "/builds/gaze-log-platform/"
+        }
+      ],
+      "publicationIds": ["icids-2026-hands-as-narrators"],
+      "factsRefs": ["5.4"]
+    },
+    {
+      "id": "which-baseline",
+      "group": "systems",
+      "title": "Which baseline? A Florida reading audit",
+      "year": "2026",
+      "tag": "Public-data audit",
+      "line": "Did Florida’s fourth-grade reading rate fall five points or rise one? It depends on which published baseline you subtract.",
+      "key": "402 of 402 district figures reconciled",
+      "chips": ["402 of 402 figures reconciled", "67 Florida districts", "16 automated tests"],
+      "more": [
+        "Built independently, with AI assistance, from public data only",
+        "Statewide, grade 4: −5 points against the first 2023 release, +1 on the 2024 standard",
+        "In 46 of 67 districts (grades 3 to 10 together), the change depends on the baseline",
+        "It stops on any missing, duplicate or unexpected row"
+      ],
+      "pillarIds": ["verification-engineering"],
+      "themeIds": ["primary-evidence-grounding"],
+      "skills": {
+        "python": "All Python, with nothing beyond the standard library.",
+        "sql-sqlite": "SQLite joins the two releases both ways and rejects any unmatched row.",
+        "adversarial-testing": "16 tests, for missing, duplicate and unexpected rows among others."
+      },
+      "build": "which-baseline",
+      "links": [
+        {
+          "type": "demo",
+          "label": "Demo",
+          "ref": "live"
+        },
+        {
+          "type": "code",
+          "label": "Code",
+          "ref": "code"
+        },
+        {
+          "type": "page",
+          "label": "Read more",
+          "ref": "page"
+        }
+      ],
+      "factsRefs": ["7", "18"]
+    },
+    {
+      "id": "dtrue-2026-flood-twin",
+      "group": "research",
+      "title": "CS-UDT flood digital twin",
+      "year": "2026",
+      "tag": "Extended abstract, DTRUE",
+      "line": "A flood map for Jacksonville that waits: a sensor, a resident and a social post must line up before it confirms anything.",
+      "key": "Best Paper Mention, DTRUE 2026",
+      "chips": [
+        "Best Paper Mention, DTRUE 2026",
+        "3 signals in one map cell",
+        "A 30-hour simulated storm"
+      ],
+      "more": [
+        "Written and built with Jatin Verma and Ava Prator",
+        "The replay shows how the rule behaves, not how well it finds floods",
+        "Jatin Verma hosted the conference version, which stored no exact coordinates"
+      ],
+      "pillarIds": ["offline-edge-ai", "hcai-eval"],
+      "themeIds": ["primary-evidence-grounding", "privacy-by-design", "shared-control-autonomy"],
+      "skills": {
+        "ts-react-astro": "The citizen client and the dashboard are JavaScript in the browser.",
+        "llm-apis-rag": "At the conference, Claude parsed reports and posts. The demo here uses keyword rules."
+      },
+      "build": "cs-udt",
+      "links": [
+        {
+          "type": "demo",
+          "label": "Demo",
+          "ref": "live"
+        },
+        {
+          "type": "page",
+          "label": "Read more",
+          "ref": "page"
+        }
+      ],
+      "publicationIds": ["dtrue-2026-csudt-framework"],
+      "factsRefs": ["5.3"]
+    },
+    {
+      "id": "vrw-2020-smart-glasses",
+      "group": "research",
+      "title": "Learning with smart glasses",
+      "year": "2020",
+      "tag": "Workshop paper, IEEE VR",
+      "line": "Most people preferred the glasses that showed facts on their own. They learned more from the ones that waited to be asked.",
+      "key": "Quiz: 52.9 when asked, 38.9 when automatic",
+      "chips": [
+        "25 people analyzed, of 30",
+        "Quiz 52.9 asked, 38.9 automatic",
+        "17 of 25 preferred automatic"
+      ],
+      "more": [
+        "Paired t-test on the quiz, t(24) = 5.06",
+        "The automatic app felt more immersive and more usable",
+        "Raters agreed 92.9% of the time on how well each task was done"
+      ],
+      "pillarIds": ["hardware-xr-robotics", "hcai-eval"],
+      "themeIds": ["embodied-multimodal-interaction", "shared-control-autonomy"],
+      "skills": {
+        "android-webview-kotlin": "Two Android apps, one that waits for a question and one that doesn’t.",
+        "xr-imu-robotics": "Built for the Vuzix Blade smart glasses.",
+        "psychometrics-ux": "Usability on the SUS scale, immersion on the ARI scale.",
+        "r-stats": "Paired t-tests: each person is their own comparison."
+      },
+      "build": "ar-smart-glasses",
+      "links": [
+        {
+          "type": "page",
+          "label": "Read more",
+          "ref": "page"
+        }
+      ],
+      "publicationIds": ["ieeevr-2020-ar-smart-glasses"],
+      "factsRefs": ["5.4", "5.10", "18"]
+    },
+    {
+      "id": "xprize-galaxy-iot",
+      "group": "practice",
+      "title": "Robots and hardware",
+      "year": "2012–2021",
+      "tag": "XPRIZE, thesis and product",
+      "line": "The night before testing, our humanoid robot’s power converter failed. Also here: a thesis robot that copied your moves, and a baby thermometer sold in stores.",
+      "key": "ANA Avatar XPRIZE semifinalist",
+      "chips": [
+        "ANA Avatar XPRIZE semifinalist",
+        "Led the crew of four on site",
+        "Thermometer sold in the U.S."
+      ],
+      "more": [
+        "37 teams from 15 countries competed",
+        "That night I disconnected the drive train, ran on a borrowed, lower-rated unit and kept the scored task",
+        "The thesis robot won a top 1% thesis award at HUST in 2016",
+        "Founder and team lead of Galaxy Studio, a student hardware and software studio"
+      ],
+      "pillarIds": ["hardware-xr-robotics"],
+      "themeIds": ["embodied-multimodal-interaction"],
+      "skills": {
+        "xr-imu-robotics": "A humanoid on NVIDIA Jetson, steered by motion capture.",
+        "yolo-opencv": "The thesis robot recognized human actions through a Kinect."
+      },
+      "links": [
+        {
+          "type": "page",
+          "label": "Robot",
+          "href": "/builds/xprize-avatar-robot/"
+        },
+        {
+          "type": "page",
+          "label": "Thesis",
+          "href": "/builds/robot-imitation-thesis/"
+        },
+        {
+          "type": "page",
+          "label": "Thermometer",
+          "href": "/builds/baby-thermometer/"
+        }
+      ],
+      "factsRefs": ["7", "9", "10"]
+    },
+    {
+      "id": "hcii-2021-digital-puppet",
+      "group": "research",
+      "title": "A puppet with a twin on screen",
+      "year": "2021",
+      "tag": "Paper, HCII",
+      "line": "Move the puppet in your hand, and its twin moves on screen. Made at low cost, for elementary classrooms.",
+      "key": "A camera and motion sensors, live in Unity",
+      "chips": ["A camera and motion sensors", "148 labeled images", "Animated live in Unity"],
+      "more": [
+        "Used on site with elementary-school teachers",
+        "A perception study with 23 online participants",
+        "Funded by the National Science Foundation"
+      ],
+      "pillarIds": ["hardware-xr-robotics", "3d-compiled-ux"],
+      "themeIds": ["embodied-multimodal-interaction", "shared-control-autonomy"],
+      "skills": {
+        "unity-csharp": "The twin is animated live in Unity.",
+        "yolo-opencv": "A YOLO detector, trained on 148 labeled images, finds the puppet.",
+        "xr-imu-robotics": "Bluetooth motion sensors give the puppet’s rotation.",
+        "r-stats": "A 2 × 2 study, analyzed with a mixed ANOVA."
+      },
+      "build": "puppet-system",
+      "links": [
+        {
+          "type": "page",
+          "label": "Read more",
+          "ref": "page"
+        }
+      ],
+      "publicationIds": ["hcii-2021-puppet-system"],
+      "factsRefs": ["7", "5.10"]
+    },
+    {
+      "id": "locivision-aws-bedrock",
+      "group": "systems",
+      "title": "LociVision on AWS",
+      "year": "2026",
+      "tag": "Cloud AI backend",
+      "line": "LociVision’s photo reading, ported to Amazon Bedrock. It masks or blocks personal data and logs every call with its estimated cost.",
+      "key": "12 of 12 tests pass",
+      "chips": [
+        "12 of 12 tests pass",
+        "Personal data masked or blocked",
+        "Estimated cost logged per call"
+      ],
+      "more": [
+        "Latency, tokens and estimated cost go to CloudWatch with every call",
+        "Claude Sonnet 4.6 through Bedrock’s Converse API",
+        "Made-up inventory records only"
+      ],
+      "pillarIds": ["offline-edge-ai", "verification-engineering"],
+      "themeIds": ["privacy-by-design", "primary-evidence-grounding"],
+      "skills": {
+        "python": "A Python service, tested with pytest.",
+        "fastapi-flask": "FastAPI serves the readings.",
+        "llm-apis-rag": "Claude on Bedrock, with vector search in Qdrant.",
+        "aws-cloudflare": "Bedrock, its Guardrails, and CloudWatch logs and metrics.",
+        "adversarial-testing": "12 tests: 10 offline, 2 against live AWS."
+      },
+      "build": "locivision",
+      "links": [
+        {
+          "type": "code",
+          "label": "Code",
+          "ref": "code"
+        },
+        {
+          "type": "page",
+          "label": "Read more",
+          "ref": "page"
+        }
+      ],
+      "factsRefs": ["7", "18"]
+    },
+    {
+      "id": "teacher-support-series",
+      "group": "research",
+      "title": "Helping teachers know their students",
+      "year": "2021–2023",
+      "tag": "Three papers",
+      "line": "How can a teacher use what a class cares about, without one more thing to juggle? Three studies took that on.",
+      "key": "Best Short Paper nomination, ICALT 2021",
+      "chips": ["Best Short Paper nomination, ICALT 2021", "13 K-12 teachers in 4 focus groups"],
+      "more": [
+        "70 university students compared plain text, a mind map and a story drawing",
+        "8 people taught simulated online classes, with and without the system",
+        "Workload, usability and motivation on NASA-TLX, PSSUQ and IMI"
+      ],
+      "pillarIds": ["hcai-eval"],
+      "themeIds": ["shared-control-autonomy", "primary-evidence-grounding"],
+      "skills": {
+        "psychometrics-ux": "NASA-TLX, PSSUQ and IMI in one study, the Paas scale in another.",
+        "r-stats": "ANOVAs with Tukey tests, and paired t-tests.",
+        "qualitative-coding": "Focus groups with teachers, sorted into kinds of context."
+      },
+      "links": [
+        {
+          "type": "page",
+          "label": "Read more",
+          "href": "/research/teacher-support/"
+        }
+      ],
+      "publicationIds": [
+        "icalt-2023-context-for-contextualizing",
+        "hcii-2022-information-retrieval",
+        "icalt-2021-visual-efficiency"
+      ],
+      "factsRefs": ["5.5", "5.10", "18"]
+    },
+    {
+      "id": "local-metal-video-pipeline",
+      "group": "systems",
+      "title": "A video pipeline that listens to itself",
+      "year": "2026",
+      "tag": "On-device AI",
+      "line": "It narrates in a clone of my own voice, listens back, and flags the lines it slurred so I can respell them. All on one iMac.",
+      "key": "26 of 26 lines match the script",
+      "chips": ["26 of 26 lines match the script", "7 slurred lines caught", "$0 in cloud costs"],
+      "more": ["Sound and picture about 30 ms apart"],
+      "pillarIds": ["offline-edge-ai", "verification-engineering"],
+      "themeIds": ["offline-compute-runtime", "primary-evidence-grounding"],
+      "skills": {
+        "apple-metal-mps": "The voice model runs on Metal; Faster-Whisper checks it on the same 16 GB iMac.",
+        "python": "A Python script sends each line to the voice model.",
+        "adversarial-testing": "Faster-Whisper transcribes every line and compares it with the script."
+      },
+      "build": "local-ai-video-pipeline",
+      "links": [
+        {
+          "type": "page",
+          "label": "Read more",
+          "ref": "page"
+        },
+        {
+          "type": "page",
+          "label": "Write-up",
+          "href": "/blog/2026-12-08-imac-blackout/"
+        }
+      ],
+      "factsRefs": ["7"]
+    },
+    {
+      "id": "movie-rec-explanations",
+      "group": "research",
+      "title": "Why this movie? Two recommender studies",
+      "year": "2020–2023",
+      "tag": "Two co-authored papers",
+      "line": "One study recommends films based on your everyday posts. The other asks which explanation helps, depending on why you’re watching.",
+      "key": "26,780+ movies to pick from",
+      "chips": [
+        "26,780+ movies to pick from",
+        "21 people judged the picks",
+        "78 people, 3 kinds of explanation"
+      ],
+      "more": [
+        "I’m a co-author: fourth on one paper, third on the other",
+        "Python, Flask and MongoDB, with IBM Watson’s language service",
+        "The explanations were tested against 3 reasons for watching"
+      ],
+      "pillarIds": ["hcai-eval", "offline-edge-ai"],
+      "themeIds": ["shared-control-autonomy", "primary-evidence-grounding"],
+      "skills": {
+        "python": "I co-built the recommender, in Python.",
+        "fastapi-flask": "The recommender we built runs on Flask and MongoDB.",
+        "r-stats": "Paired t-tests and a mixed ANOVA.",
+        "psychometrics-ux": "Reasons for watching, from the Entertainment Motivations Scale."
+      },
+      "links": [
+        {
+          "type": "page",
+          "label": "Read more",
+          "href": "/research/experiments/"
+        }
+      ],
+      "publicationIds": ["interact-2023-everyday-inspired-movies", "hcomp-2020-explanation-types"],
+      "factsRefs": ["5.6", "5.10", "18"]
+    },
+    {
+      "id": "academic-revision-checklist",
+      "group": "systems",
+      "title": "Academic revision checklist",
+      "year": "2026",
+      "tag": "Open-source tool",
+      "line": "Every rule began as one sentence where a reader stopped. Now you can run the list on your own draft.",
+      "key": "66 rules, 62 with a way to check",
+      "chips": ["66 rules", "62 with a way to check", "You decide every fix"],
+      "more": [
+        "From more than 60 revision rounds of my dissertation",
+        "In my own revision, an abbreviation check (not in the script) flagged 13 places, and 3 were real problems",
+        "The rules are in Chinese, with English example sentences",
+        "Works as a Claude Code skill",
+        "The text is CC BY 4.0, the scripts MIT"
+      ],
+      "pillarIds": ["verification-engineering"],
+      "themeIds": ["primary-evidence-grounding", "shared-control-autonomy"],
+      "skills": {
+        "python": "A Python 3 script lists the passages that may break a rule."
+      },
+      "build": "academic-revision-checklist",
+      "links": [
+        {
+          "type": "code",
+          "label": "Code",
+          "href": "https://github.com/JimmyRaoUF/academic-revision-checklist"
+        },
+        {
+          "type": "page",
+          "label": "Read more",
+          "ref": "page"
+        }
+      ],
+      "factsRefs": ["7"]
+    },
+    {
+      "id": "creative-storytelling-studies",
+      "group": "research",
+      "title": "Who are you in the story? Two storytelling studies",
+      "year": "2019–2020",
+      "tag": "Two papers, ICIDS and CHI",
+      "line": "Does stirring up a feeling change the story people tell? Do children tell a different one when they play a character from it?",
+      "key": "108 stories from 12 storytellers",
+      "chips": ["108 stories", "12 storytellers", "16 children, aged 8 to 12"],
+      "more": [
+        "First author of the ICIDS 2019 study: F(2, 70) = 45.66 across its three conditions",
+        "Co-author of the CHI 2020 study"
+      ],
+      "pillarIds": ["hcai-eval", "3d-compiled-ux"],
+      "themeIds": ["embodied-multimodal-interaction"],
+      "skills": {
+        "r-stats": "ANOVAs across conditions that every participant tried.",
+        "qualitative-coding": "Stories scored with narrative rubrics."
+      },
+      "links": [
+        {
+          "type": "page",
+          "label": "Read more",
+          "href": "/research/embodied-learning/"
+        }
+      ],
+      "publicationIds": ["icids-2019-emotional-priming", "chi-2020-self-avatars"],
+      "factsRefs": ["5.4", "5.10", "18"]
+    },
+    {
+      "id": "portfolio-ci-architecture",
+      "group": "systems",
+      "title": "This website",
+      "year": "2026",
+      "tag": "Astro, TypeScript, React",
+      "line": "You’re on it. Every change has to pass the tests, an accessibility check and a privacy scan before it goes live.",
+      "key": "Every change is tested before it goes live",
+      "chips": ["11 scenes to play with", "Privacy scan on every change", "No trackers"],
+      "more": [
+        "Claude Code wrote the code, working from written instructions and a decision log",
+        "Browser and accessibility tests run before every merge, outside GitHub Actions, with Playwright and axe-core",
+        "The scenes are drawn in SVG, in light and dark"
+      ],
+      "pillarIds": ["offline-edge-ai", "verification-engineering", "3d-compiled-ux"],
+      "themeIds": ["privacy-by-design", "primary-evidence-grounding"],
+      "skills": {
+        "ts-react-astro": "Astro and TypeScript, with this explorer in React.",
+        "adversarial-testing": "Vitest, Playwright and axe-core, and a privacy scanner.",
+        "ci-docker": "GitHub Actions checks every change and publishes it."
+      },
+      "links": [
+        {
+          "type": "code",
+          "label": "Code",
+          "href": "https://github.com/nanjierao/nanjierao.github.io"
+        },
+        {
+          "type": "page",
+          "label": "How it was built",
+          "href": "/credits/"
+        }
+      ],
+      "factsRefs": ["12", "18"]
+    },
+    {
+      "id": "teaching-analytics-ops",
+      "group": "practice",
+      "title": "Teaching and its tools",
+      "year": "2021–2026",
+      "tag": "University of Florida",
+      "line": "Eleven semesters as a teaching assistant, from data structures to cryptology, and the dashboards and scripts behind the scenes.",
+      "key": "Teaching assistant for 8 courses over 11 semesters",
+      "chips": ["8 courses", "11 semesters", "10 student researchers mentored"],
+      "more": [
+        "About 150 students in data structures",
+        "Two dashboards for program directors and a web grading system, at The Teaching Lab (2022)"
+      ],
+      "pillarIds": ["hcai-eval", "verification-engineering"],
+      "themeIds": ["shared-control-autonomy", "primary-evidence-grounding"],
+      "skills": {
+        "ci-docker": "A lab dashboard revived with Docker Compose, and Canvas API scripts for grades.",
+        "ts-react-astro": "I brought an inherited React and TypeScript dashboard back to life."
+      },
+      "links": [
+        {
+          "type": "page",
+          "label": "Teaching",
+          "href": "/teaching/"
+        },
+        {
+          "type": "page",
+          "label": "Dashboards",
+          "href": "/builds/engagement-dashboards/"
+        }
+      ],
+      "factsRefs": ["7", "8", "18"]
+    }
+  ]
+}
