@@ -4,7 +4,8 @@
 // leaves the browser, then links the demo and the page that explains how it was built. Portals
 // still being built are named in one line at the end, never shown as empty cards. Dec 11, 2026:
 // a line on where to start for a visitor with no context, and the first load of the two demos on
-// the Worker, before the button that opens them. Dec 17, 2026: Ask (/ask/, D113) as the fifth card.
+// the Worker, before the button that opens them. Dec 17, 2026: Ask (/ask/, D113) as the last card.
+// Dec 31, 2026 (D122): Sweet Hop, after CS-UDT.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { TRY_LATER, TRY_LEDE, TRY_START, TRY_TITLE } from '../data/try.ts';
 import { getTryCards } from '../lib/try.ts';
@@ -14,7 +15,7 @@ const cards = await getTryCards();
 
 <BaseLayout
   title={TRY_TITLE}
-  description="Demos by Nanjie (Jimmy) Rao that run in your browser: LociVision, a spatial reading of a room, a flood digital twin, eleven sketch scenes and Ask, each with its time, data and what leaves your browser."
+  description="Demos by Nanjie (Jimmy) Rao that run in your browser: LociVision, a spatial reading of a room, a flood digital twin, a 3D bakery game, eleven sketch scenes and Ask, each with its time, data and what leaves your browser."
 >
   <h1>{TRY_TITLE}</h1>
   <p class="lede">{TRY_LEDE}</p>
@@ -77,7 +78,7 @@ const cards = await getTryCards();
     margin-top: var(--space-5);
   }
 
-  /* Cards in rows of two wherever two fit: the four demos fill two rows, and Ask starts a third. */
+  /* Cards in rows of two wherever two fit: six cards, three rows. */
   @media (min-width: 44rem) {
     .try-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));

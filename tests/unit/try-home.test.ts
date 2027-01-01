@@ -71,6 +71,7 @@ describe('the "Try it" hub (D109, brief 09)', () => {
       'locivision',
       'fengshui-hci',
       'cs-udt',
+      'sweet-hop', // Dec 31, 2026 (D122)
       'scenes',
       'ask',
     ]);
@@ -87,6 +88,7 @@ describe('the "Try it" hub (D109, brief 09)', () => {
       locivision: 'About 3 minutes after the first load',
       'fengshui-hci': 'About 3 minutes to read the sample, longer to read every card',
       'cs-udt': 'About 3 minutes, with a report filed',
+      'sweet-hop': 'About 1 minute a level, by taps or clicks (no keyboard controls)',
       scenes: 'About 1 minute each',
       ask: 'About 1 minute for two or three questions',
     });
@@ -99,6 +101,7 @@ describe('the "Try it" hub (D109, brief 09)', () => {
       '- CS-UDT: about 3 minutes with a report filed',
       '- The sketch scenes: about 1 minute each',
       '- Ask (Dec 17, 2026): about 1 minute for two or three questions',
+      '- Sweet Hop (Dec 31, 2026, D122): about 1 minute a level',
     ])
       expect(FACTS, line).toContain(line);
   });
@@ -108,6 +111,11 @@ describe('the "Try it" hub (D109, brief 09)', () => {
       if (['locivision', 'fengshui-hci'].includes(card.id))
         expect(card.load, card.id).toBe(
           'About 17 MB the first time (Python running in your browser): about 10 to 25 seconds on home broadband, about 9 seconds on later visits',
+        );
+      // Sweet Hop, on GitHub Pages (measured Dec 31, 2026; D122).
+      else if (card.id === 'sweet-hop')
+        expect(card.load).toBe(
+          'About 9 MB the first time, then about 0.9 MB of music for each new kitchen theme',
         );
       // The demos on this site load in a moment: no line about it.
       else expect(card.load, card.id).toBeUndefined();
@@ -119,6 +127,8 @@ describe('the "Try it" hub (D109, brief 09)', () => {
       'downloads about 17 MB (17,091 KB in 32 requests for LociVision, 33 for the spatial reading)',
       'It could be used after 10.6 s on a fast line, 22.7 s at 10 Mbps and 97 s at 1.6 Mbps',
       'a later visit, with the files cached, took about 9 s',
+      'Its first load is about 9.1 MB over the wire',
+      'the music of each other theme adds about 0.9 MB',
       'The site says "about 17 MB" and "about 10 to 25 seconds on home broadband the first time, about 9 seconds on later visits"',
     ])
       expect(flat, measured).toContain(measured);
@@ -183,9 +193,14 @@ describe('the "Try it" hub (D109, brief 09)', () => {
       if ('build' in card.tryIt) {
         const href = build(card.tryIt.build)?.live?.href;
         expect(href, card.id).toBeTruthy();
-        // The LociVision Worker is the one other site a demo runs on (D93).
+        // Two other sites run a demo: the LociVision Worker (D93) and, for Sweet Hop, GitHub Pages
+        // under Jimmy's own account (D119, D122).
         if (/^https:/.test(href!))
-          expect(href, card.id).toMatch(/^https:\/\/locivision-demo\.raon-3fc\.workers\.dev\//);
+          expect(href, card.id).toMatch(
+            card.id === 'sweet-hop'
+              ? /^https:\/\/jimmyraouf\.github\.io\/sweet-hop\/$/
+              : /^https:\/\/locivision-demo\.raon-3fc\.workers\.dev\//,
+          );
         else expect(isPage(href!), href).toBe(true);
       } else expect(isPage(card.tryIt.href), card.tryIt.href).toBe(true);
       expect(isPage(card.built), card.built).toBe(true);
@@ -217,7 +232,7 @@ describe('the "Try it" hub (D109, brief 09)', () => {
       expect(read('src', 'pages', `${page}.astro`), page).toContain('ComingSoon');
   });
 
-  it('shows Ask as the fifth card, after the demos (Jimmy, Dec 17, 2026; D113)', () => {
+  it('shows Ask as the last card, after the demos (Jimmy, Dec 17, 2026; D113)', () => {
     expect(read('src', 'pages', 'ask.astro')).not.toContain('ComingSoon');
     const ask = TRY_CARDS.at(-1)!;
     expect(ask.id).toBe('ask');
@@ -233,10 +248,11 @@ describe('the "Try it" hub (D109, brief 09)', () => {
 });
 
 describe('the home page’s three layers (D109, brief 02)', () => {
-  it('features LociVision with the spatial reading, and CS-UDT, from the hub’s cards', () => {
+  it('features LociVision with the spatial reading, CS-UDT and Sweet Hop, from the hub’s cards', () => {
     expect(FEATURED.map((card) => card.parts)).toEqual([
       ['locivision', 'fengshui-hci'],
       ['cs-udt'],
+      ['sweet-hop'], // Dec 31, 2026 (D122)
     ]);
     const ids = TRY_CARDS.map((card) => card.id);
     for (const card of FEATURED) for (const part of card.parts) expect(ids).toContain(part);

@@ -1,0 +1,137 @@
+---
+// The capability map in brief, for /about (D122): the five kinds of work, each with its count of
+// evidence and a link that opens the map with that kind of work already chosen. Plain HTML: the
+// choice travels in the link's address.
+import { CAPABILITIES_HREF, pieces, workOf } from '../data/capabilities.ts';
+import { getCapabilities } from '../lib/capabilities.ts';
+import './capabilities/accents.css';
+
+const map = await getCapabilities();
+---
+
+<div class="preview cap-accents">
+  <ul class="preview__list plain-list">
+    {map.pillars.map((pillar) => {
+      const count = workOf(map.evidence, 'pillar', pillar.id).length;
+      return (
+        <li style={`--accent: var(--cap-${pillar.id})`}>
+          <a href={`${CAPABILITIES_HREF}?pillar=${pillar.id}#evidence`}>{pillar.shortTitle}</a>
+          <span class="preview__count">
+            <span class="preview__marks" aria-hidden="true">
+              {Array.from({ length: count }, () => (
+                <i />
+              ))}
+            </span>
+            {pieces(count)}
+          </span>
+          <p>{pillar.summary}</p>
+        </li>
+      );
+    })}
+  </ul>
+  <p class="preview__all">
+    <a class="button" href={CAPABILITIES_HREF}>
+      See all {map.skills.length} skills
+    </a>
+    <span class="small">Each one opens the projects and papers that show it.</span>
+  </p>
+</div>
+
+<style>
+  .preview__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-3);
+    margin: 0 0 var(--space-4);
+  }
+
+  .preview__list li {
+    position: relative;
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-rule);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius);
+  }
+
+  .preview__list li:hover {
+    border-color: var(--accent);
+  }
+
+  .preview__list a {
+    font-family: var(--font-serif);
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  /* The whole card follows the link. */
+  .preview__list a::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  @supports selector(:has(a)) {
+    .preview__list a:focus-visible {
+      outline: none;
+    }
+
+    .preview__list li:has(a:focus-visible) {
+      outline: var(--focus-ring);
+      outline-offset: 2px;
+    }
+  }
+
+  .preview__list p {
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-sm);
+    line-height: 1.45;
+    color: var(--color-text-muted);
+  }
+
+  .preview__count {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    margin-top: var(--space-1);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  .preview__marks {
+    display: inline-flex;
+    gap: 2px;
+  }
+
+  .preview__marks i {
+    width: 3px;
+    height: 0.75rem;
+    background: var(--color-grounded);
+    border-radius: 1px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .preview__marks i:nth-child(5n + 1):not(:first-child) {
+    margin-left: 3px;
+  }
+
+  .preview__all {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    align-items: center;
+    margin: 0;
+  }
+
+  .preview__all .small {
+    color: var(--color-text-muted);
+  }
+
+  @media (forced-colors: active) {
+    .preview__marks i {
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+</style>

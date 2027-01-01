@@ -32,7 +32,7 @@
   {
     "file": "src/content/builds/sweet-hop.md",
     "fingerprint": "fa51b911d1b4353a",
-    "reason": "D96, D119: Sweet Hop's summary and its \"Why I built it\" section, from Jimmy's own words of Dec 19, 2026 (his message and case study); family content he sent for the site."
+    "reason": "D96, D119: Sweet Hop's summary and its \"Why I built it\" section, from Jimmy's own words of Dec 19, 2026 (his message and case study) and Dec 31, 2026 (his request for version 3.0); family content he sent for the site."
   },
   {
     "file": "src/content/builds/sweet-hop.md",
@@ -42,12 +42,12 @@
   {
     "file": "dist/builds/index.html",
     "fingerprint": "fa51b911d1b4353a",
-    "reason": "D96, D119: Sweet Hop's summary and its \"Why I built it\" section, from Jimmy's own words of Dec 19, 2026 (his message and case study); family content he sent for the site. Shown on its card and in its playable card on /builds."
+    "reason": "D96, D119: Sweet Hop's summary and its \"Why I built it\" section, from Jimmy's own words of Dec 19, 2026 (his message and case study) and Dec 31, 2026 (his request for version 3.0); family content he sent for the site. Shown on its card and in its playable card on /builds."
   },
   {
     "file": "dist/builds/sweet-hop/index.html",
     "fingerprint": "fa51b911d1b4353a",
-    "reason": "D96, D119: Sweet Hop's summary and its \"Why I built it\" section, from Jimmy's own words of Dec 19, 2026 (his message and case study); family content he sent for the site. Also in the page's description metadata."
+    "reason": "D96, D119: Sweet Hop's summary and its \"Why I built it\" section, from Jimmy's own words of Dec 19, 2026 (his message and case study) and Dec 31, 2026 (his request for version 3.0); family content he sent for the site. Also in the page's description metadata."
   },
   {
     "file": "dist/builds/sweet-hop/index.html",
@@ -193,5 +193,75 @@
     "file": "content/qa-library.yaml",
     "fingerprint": "97705e58965f7c0e",
     "reason": "D117: a search word of /ask's answer `availability` (Jimmy, Dec 17, 2026), never shown, so that a recruiter's search finds his status line."
+  },
+  {
+    "file": "src/data/capabilityMatrix.json",
+    "fingerprint": "ba182c290add09b8",
+    "reason": "D96, D122: Sweet Hop's entry on the capability map, from Jimmy's own words of Dec 31, 2026 (his request for version 3.0); family content he sent for the site."
+  },
+  {
+    "file": "src/content/builds/sweet-hop.md",
+    "fingerprint": "9b49b297806c964c",
+    "reason": "D96, D122: the family playtest in Sweet Hop's story, from Jimmy's own words of Dec 31, 2026 (his request for version 3.0); family content he sent for the site."
+  },
+  {
+    "file": "src/content/builds/sweet-hop.md",
+    "fingerprint": "0ba1aba94e672060",
+    "reason": "D96, D122: the family playtest in Sweet Hop's story, from Jimmy's own words of Dec 31, 2026 (his request for version 3.0); family content he sent for the site."
+  },
+  {
+    "file": "src/content/news.yaml",
+    "fingerprint": "0ba1aba94e672060",
+    "reason": "D96, D122: the news item on Sweet Hop 3.0, from Jimmy's own words of Dec 31, 2026 (his request for version 3.0); family content he sent for the site."
+  },
+  {
+    "file": "src/data/home.ts",
+    "fingerprint": "ba182c290add09b8",
+    "reason": "D96, D122: Sweet Hop's card among the home page's featured builds, from Jimmy's own words of Dec 31, 2026 (his request for version 3.0); family content he sent for the site."
+  },
+  {
+    "file": "src/data/try.ts",
+    "fingerprint": "fa51b911d1b4353a",
+    "reason": "D96, D122: Sweet Hop's card on the \"Try it\" hub, from Jimmy's own words of Dec 19, 2026; family content he sent for the site."
+  },
+  {
+    "file": "dist/builds/sweet-hop/index.html",
+    "fingerprint": "9b49b297806c964c",
+    "reason": "D96, D122: the family playtest in Sweet Hop's story, from Jimmy's own words of Dec 31, 2026 (his request for version 3.0); family content he sent for the site."
+  },
+  {
+    "file": "dist/builds/sweet-hop/index.html",
+    "fingerprint": "0ba1aba94e672060",
+    "reason": "D96, D122: the family playtest in Sweet Hop's story, from Jimmy's own words of Dec 31, 2026 (his request for version 3.0); family content he sent for the site."
+  },
+  {
+    "file": "dist/index.html",
+    "fingerprint": "ba182c290add09b8",
+    "reason": "D96, D122: Sweet Hop's card among the home page's featured builds, from Jimmy's own words of Dec 31, 2026 (his request for version 3.0); family content he sent for the site."
+  },
+  {
+    "file": "dist/index.html",
+    "fingerprint": "0ba1aba94e672060",
+    "reason": "D96, D122: the news item on Sweet Hop 3.0 in Recent, from Jimmy's own words of Dec 31, 2026 (his request for version 3.0); family content he sent for the site."
+  },
+  {
+    "file": "dist/try/index.html",
+    "fingerprint": "fa51b911d1b4353a",
+    "reason": "D96, D122: Sweet Hop's card on the \"Try it\" hub, from Jimmy's own words of Dec 19, 2026; family content he sent for the site."
+  },
+  {
+    "file": "src/data/home.ts",
+    "fingerprint": "9b49b297806c964c",
+    "reason": "D96, D122: the family playtest in Sweet Hop's card among the home page's featured builds, from Jimmy's own words of Dec 31, 2026 (his request for version 3.0); family content he sent for the site."
+  },
+  {
+    "file": "dist/index.html",
+    "fingerprint": "9b49b297806c964c",
+    "reason": "D96, D122: the family playtest in Sweet Hop's card among the home page's featured builds, from Jimmy's own words of Dec 31, 2026 (his request for version 3.0); family content he sent for the site."
+  },
+  {
+    "file": "dist/capabilities/index.html",
+    "fingerprint": "ba182c290add09b8",
+    "reason": "D96, D122: Sweet Hop's entry on the capability map, from Jimmy's own words of Dec 31, 2026 (his request for version 3.0); family content he sent for the site."
   }
 ]

@@ -138,16 +138,16 @@ const FROM_FACTS: Record<string, string[]> = {
     'Status: system built; evaluation not started',
     'the site says "no user study yet" instead of "evaluation not started"',
   ],
-  // §7, "Sweet Hop" (D119): the passport's three lines, as the block words them.
+  // §7, "Sweet Hop" (D119, D122): the passport's three lines, as the block words them.
   'Could a dad build an offline, ad-free game for his daughter with AI tools, and ship it to her phone and the web?':
     [
       'Question: "Could a dad build an offline, ad-free game for his daughter with AI tools, and ship it to her phone and the web?"',
     ],
-  'Designed and built it, with AI-assisted coding, image and music tools': [
-    'Role: "Designed and built it, with AI-assisted coding, image and music tools"',
+  'Designed and built it, with AI-assisted coding, 3D-model, image and music tools': [
+    'Role: "Designed and built it, with AI-assisted coding, 3D-model, image and music tools"',
   ],
-  'On a Pixel phone and on the web; next, watching her play': [
-    'Status: "On a Pixel phone and on the web; next, watching her play"',
+  'Version 3.0 since Dec 31, 2026, for Android and the web': [
+    'Status: "Version 3.0 since Dec 31, 2026, for Android and the web"',
   ],
   // §7, "Which baseline?" (D120): the passport's three lines, as the block words them.
   'Did Florida’s fourth-grade reading rate fall?': [
@@ -383,9 +383,10 @@ describe('one name for each build on /try/ and the home page (D111: no drift)', 
   });
 
   it('takes a featured card’s sentence from its build’s summary, unless written for the card', () => {
-    // LociVision's card speaks for two builds, and CS-UDT's says how a flood event is confirmed:
-    // sentences written for the home page (D109). Any other card opens its build's summary.
-    const OWN_WORDS = ['locivision', 'cs-udt'];
+    // LociVision's card speaks for two builds, CS-UDT's says how a flood event is confirmed, and
+    // Sweet Hop's tells in two sentences why it was built twice (D122): sentences written for the
+    // home page (D109). Any other card opens its build's summary.
+    const OWN_WORDS = ['locivision', 'cs-udt', 'sweet-hop'];
     for (const card of FEATURED) {
       const { summary } = byId(card.parts[0]!).data;
       expect(summary.startsWith(card.text), card.id).toBe(!OWN_WORDS.includes(card.id));

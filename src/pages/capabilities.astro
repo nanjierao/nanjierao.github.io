@@ -1,0 +1,155 @@
+---
+// The capability map (D122): one address for "what can this person do?", with the work behind
+// every answer. The head is plain HTML: five headline figures, each a link to the page that shows
+// it. The map itself is the site's first React island (Jimmy asked for React here, Dec 31, 2026);
+// its data is his matrix in src/data/capabilityMatrix.json (facts.md §18), checked at build time.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CapabilityExplorer from '../components/capabilities/CapabilityExplorer.tsx';
+import { CAPABILITIES_LEDE, CAPABILITIES_TITLE } from '../data/capabilities.ts';
+import { getCapabilities } from '../lib/capabilities.ts';
+
+const { stats, teaser, ...map } = await getCapabilities();
+---
+
+<BaseLayout
+  title="What I can do"
+  description="Five kinds of work, twenty skills, and the public projects and papers behind each one: a map of what Nanjie (Jimmy) Rao, Ph.D., can do, and how to check it."
+>
+  <h1>{CAPABILITIES_TITLE}</h1>
+  <p class="lede">{CAPABILITIES_LEDE}</p>
+  <noscript>
+    <p class="small">
+      Without JavaScript nothing lights up, but the evidence is all here: as cards, then as a table.
+    </p>
+  </noscript>
+
+  <ul class="figures plain-list" aria-label="In numbers">
+    {stats.map((stat) => (
+      <li>
+        <a href={stat.href}>
+          <strong>{stat.value}</strong>
+          <span>{stat.label}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  {teaser && (
+    <p class="teaser small">
+      <strong>Next:</strong> {teaser}
+    </p>
+  )}
+
+  {/* An address with a choice in it (D122): see "arriving with a choice" in capabilities.css. */}
+  <script is:inline>
+    (function () {
+      const params = new URLSearchParams(location.search);
+      if (!['pillar', 'question', 'skill', 'view'].some((name) => params.has(name))) return;
+      const root = document.documentElement;
+      root.classList.add('cap-wait');
+      setTimeout(() => root.classList.remove('cap-wait'), 3000);
+    })();
+  </script>
+  <CapabilityExplorer client:idle map={map} />
+</BaseLayout>
+
+<style>
+  h1 {
+    margin-bottom: var(--space-2);
+  }
+
+  .lede {
+    max-width: 52rem;
+    margin-bottom: var(--space-4);
+    text-wrap: pretty;
+  }
+
+  /* Five figures in a row: the number, and beside it what it counts. Each is a link to the page
+     that shows it; the number carries the link's look. */
+  .figures {
+    display: grid;
+    gap: 0 var(--space-5);
+    /* The space above the map is this block's own: the line under it comes down one day. */
+    margin: 0 0 var(--space-5);
+    padding-block: var(--space-2);
+    border-block: 1px solid var(--color-rule);
+  }
+
+  .figures li {
+    margin: 0;
+  }
+
+  .figures a {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.6rem;
+    align-items: center;
+    height: 100%;
+    min-height: 2.75rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .figures strong {
+    flex: none;
+    min-width: 6.5rem;
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    color: var(--color-link);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .figures span {
+    flex: 1 1 8.5rem;
+    min-width: 0;
+    font-size: var(--text-sm);
+    line-height: 1.35;
+    color: var(--color-text-muted);
+  }
+
+  .figures a:hover strong {
+    color: var(--color-link-hover);
+    text-decoration-thickness: 2px;
+  }
+
+  .figures a:hover span {
+    color: var(--color-text);
+  }
+
+  @media (min-width: 48rem) and (max-width: 63.99rem) {
+    .figures {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .figures {
+      grid-template-columns: repeat(5, auto);
+      justify-content: space-between;
+    }
+
+    .figures a {
+      flex-wrap: nowrap;
+    }
+
+    .figures strong {
+      min-width: 0;
+      font-size: 1.5rem;
+    }
+
+    .figures span {
+      flex: 0 1 auto;
+      max-width: 10.25rem;
+      font-size: var(--text-xs);
+    }
+  }
+
+  .teaser {
+    margin: calc(var(--space-3) - var(--space-5)) 0 var(--space-5);
+    color: var(--color-text-muted);
+  }
+</style>

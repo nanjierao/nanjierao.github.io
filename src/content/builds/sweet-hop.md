@@ -3,88 +3,105 @@ title: 'Sweet Hop: a 3D clay bakery contraption game'
 when: Dec 2026
 # After Lucky's Purple Adventure, as facts.md §7 lists it (D119).
 order: 5
-summary: 'I built this bakery contraption game for my four-year-old daughter before a long family road trip: no ads, no reading, no way to lose, and a Help button for when I’m driving and can’t reach back.'
+# D122: the page's words were last revised then, for version 3.0.
+updated: '2026-12-31'
+summary: 'I built this bakery contraption game for my four-year-old daughter ahead of a winter road trip: no ads, no reading, no way to lose. Version 3 is a true 3D toy, and you can play it right here.'
 # The passport (D111): the question, role and status as facts.md's "Sweet Hop" block words them.
 question: 'Could a dad build an offline, ad-free game for his daughter with AI tools, and ship it to her phone and the web?'
 datasheet:
-  - { label: Role, value: 'Designed and built it, with AI-assisted coding, image and music tools' }
-  - { label: Status, value: 'On a Pixel phone and on the web; next, watching her play' }
-  - { label: Made for, value: 'My daughter at four, playing on her own: nothing to read, no ads, no timers, no way to fail, and no network needed' }
-  - { label: Kitchens, value: '5 themed kitchens of contraptions, from Mint Patisserie to Royal Bakery, each with its own 60-second looping tune' }
-  - { label: Help, value: 'Two stages: the first tap (or 10 seconds idle) points a bouncing hand at the next contraption; the second calls a Magic Cloud to lift the pastry past it' }
-  - { label: Look, value: '15 pre-rendered 3D polymer-clay sprites and parallax backdrops, generated with shared style anchors, on a Canvas at 60 fps' }
-  - { label: Asset pipeline, value: 'Batch-compressed from 75 MB+ to 3.25 MB (512 px PNGs, 720p JPEGs), every sprite checked for its transparency; music at 128 kbps' }
-  - { label: Built with, value: 'Kotlin and Jetpack Compose Canvas, tested on a Pixel phone; a 1:1 port to HTML5 Canvas and the Web Audio API for the web' }
-tags: [Kotlin, Jetpack Compose Canvas, HTML5 Canvas, Web Audio API, AI-assisted asset pipeline]
-# The marks (D61): an AI-assisted asset pipeline, and a web version.
-areas: [ai, web]
-# D119: the game's web version, played here behind a click-to-play poster (the game's first
-# screen, captured by the session from the repository's own files on Dec 19, 2026).
+  - { label: Role, value: 'Designed and built it, with AI-assisted coding, 3D-model, image and music tools' }
+  - { label: Status, value: 'Version 3.0 since Dec 31, 2026, for Android and the web' }
+  - { label: Made for, value: 'My daughter at four, playing on her own in the backseat' }
+  - { label: Levels, value: '12, from Mint Patisserie to Grand Royal Finale, built from 11 kinds of contraption and ordered so that each stretches her a little' }
+  - { label: Models, value: '17 polymer-clay characters, pastries and props, made with Hunyuan3D-2 on a cloud GPU (NVIDIA L4): 8,000 or 12,000 faces and 379 to 623 KiB each' }
+  - { label: Engine, value: 'Three.js r172 on WebGL2: physically based clay, soft shadows, a cutaway 3D bakery. The same files run on Android and on the web' }
+  - { label: Offline, value: 'Works with no network on Android. The app asks for no permissions' }
+  - { label: Physics, value: 'Fixed steps of 1/60 of a second. The newest contraptions’ settings were searched for in simulation beforehand and ship as a table' }
+  - { label: Sound, value: '5 looping tunes, one per kitchen theme, and sounds made by code' }
+  - { label: Checks, value: 'A script plays all 12 levels to the end, through the 8 steps of the bakery finale, and fails if one is skipped' }
+tags: [Three.js, WebGL2, Kotlin, Android WebView, Hunyuan3D-2, offline simulation, Web Audio API]
+# The marks (D61): AI-made models and music, real-time 3D since version 3.0 (D122), and the web.
+areas: [ai, spatial, web]
+# D119, D122: the game's web version, played here behind a click-to-play poster (version 3.0's
+# first screen, captured by the session from the repository's own files on Dec 31, 2026).
 embed:
   src: https://jimmyraouf.github.io/sweet-hop/?embed=1
   title: Sweet Hop
-  poster: ../../assets/images/sweet-hop-first-screen.jpg
-  alt: 'The game’s first screen: a clay piglet in a red dress orders a purple-frosted donut beside a purple cash register, above a row of four pastries and a Bake! button.'
-  note: 'Pressing play loads 4.45 MB from GitHub Pages, then about 0.9 MB of music for each other kitchen. Sound starts at your first tap in the game. It takes taps and clicks only, with no keyboard controls.'
+  button: Play 3D demo in browser
+  poster: ../../assets/images/sweet-hop-v3-first-screen.jpg
+  alt: 'The game’s first screen: a clay piglet in a red dress waits at the counter of a cutaway 3D bakery, with a little girl chef behind it, a purple cash register, a frosted donut on a plate and a Bake! button.'
+  note: 'The game loads only when you press play: about 9 MB from GitHub Pages, then about 0.9 MB of music for each new kitchen theme. Sound starts at your first tap. Taps and clicks only, no keyboard controls.'
 live:
   href: https://jimmyraouf.github.io/sweet-hop/
-  label: Play fullscreen
+  label: Open fullscreen
   note: 'Opens the game on its own page on GitHub Pages, at the size of your window.'
-  # The web version's own how-to line (facts.md §7, "Sweet Hop").
   start:
-    - 'Pick a pastry and tap Bake!'
-    - 'Tap the contraptions (ovens, buttons, belts, springs, elevators, cranes, seesaws) to guide it along.'
-    - 'Stuck? Tap the light bulb for a hint, and tap it again for a cloud rescue.'
+    - 'Pick a level and a pastry, then tap Bake!'
+    - 'Tap the contraption that is waiting: a belt, a hoist, a pair of bellows, a magnet. A golden ring shows you which.'
+    - 'Stuck? Tap the light bulb for an arrow, and tap it again for a ride on the Magic Cloud.'
 code:
   href: https://github.com/JimmyRaoUF/sweet-hop
-  label: View on GitHub
-  note: 'Open source under the MIT License: the Android app in Kotlin, and the web version in its docs folder.'
+  label: GitHub source (MIT)
+  note: 'The code is open source under the MIT License: the 3D engine, the Android app in Kotlin and the test script. The 17 clay models have terms of their own, from Tencent’s Hunyuan3D-2.'
 links:
+  - { label: 'The clay models’ terms (NOTICE, on GitHub)', href: 'https://github.com/JimmyRaoUF/sweet-hop/blob/main/NOTICE' }
   - { label: 'Lucky’s Purple Adventure, another small game I built', href: '/builds/lucky-purple-adventure/' }
 facts: ['7']
-# D119 (Jimmy, Dec 19, 2026, with his case study; facts.md §7 "Sweet Hop"). Family content he
-# sent for the site (D96). TODO(jimmy): "96dp+" tap targets, "handcrafted" sprites, Google Play
-# Families compliance and "user study" stay off the page until he confirms them (facts.md lists
-# why). "Open source" went up the same day, once his MIT License was in the repository.
+# D122 (Jimmy, Dec 31, 2026; facts.md §7 "Sweet Hop"): version 3.0 and the family playtest that led
+# to it, in his words, over the page of Dec 19 (D119). Family content he sent for the site (D96).
+# TODO(jimmy): "96dp+" tap targets, "handcrafted", Google Play Families compliance and "user
+# study" stay off the page until he confirms them (facts.md lists why).
 ---
 
 ## Why I built it
 
-I built Sweet Hop for my four-year-old daughter right before a long family road trip. If you have ever handed a phone to a preschooler in the backseat, you know the two things that end the peace within five minutes.
+If you have ever handed a phone to a preschooler in the backseat, you know the two things that end the peace within five minutes.
 
-Free kids' games are packed with pop-up ads, store banners and paywalls that yank a four-year-old right out of the game. And even a good contraption game, like Pango Bakery, which inspired this one, has a tricky step where she gets stuck, while I'm on the highway and can't reach back to help.
+The first is the ads. Free kids' games are packed with pop-ups, store banners and paywalls that yank a four-year-old right out of the game. The second is the dead end. Even a good contraption game, like Pango Bakery, which inspired this one, has a tricky step where she gets stuck, while I'm on the highway and can't reach back to help.
 
-So I asked a builder's question: with AI tools for code, pictures and music, could a dad make a bakery contraption game that runs fully offline, with no ads and no pop-ups, stocked with her favorite things (lavender-frosted donuts, pink piglets, friendly animal customers), and ship it to her phone and the web?
+So I asked: with AI tools for code, pictures and music, could a dad build her one? It had to run offline, with no ads and no pop-ups. And it had to hold her favorite things: lavender-frosted donuts, pink piglets and friendly animal customers.
 
-## How it came together
+## The review that sent me back to the kitchen
 
-1. **A physics prototype on Android.** I built the core loop in Kotlin and Jetpack Compose Canvas with Google AI Studio's Android builder, in three acts. At the storefront an animal customer orders, and she picks a kitchen and a dough and taps Bake! In the factory the pastry rides through rooms of contraptions: ovens, frosting presses, topping carousels, reversible conveyors, arcade buttons with airlock gates, waffle trampolines, spring plungers, cookie seesaws, elevators, Ferris wheels, claw cranes and glass vacuum tubes. At the end it drops from a ceiling pipe onto a plate, and a tap on the gold coins or the cash register rings it up.
-2. **The clay look.** Flat vector art gave way to pre-rendered 3D polymer-clay sprites drawn on the Compose Canvas. I generated the pastries, the animal customers, the oven, the cash register and the backdrops with shared material and studio-lighting anchors, so they look like one set. A small batch script (macOS `sips`) keeps the full-size originals and shrinks what the game loads from over 75 MB to 3.25 MB, checking that every sprite kept its transparency. Before each change, AI Studio's Plan Mode showed me the plan: a camera 1.38 times closer, pastries 1.45 times larger, walnut planks on brass brackets instead of flat cabinet blocks, and bolted brass rings on the glass vacuum pipes.
-3. **Music and crunch.** The first playtest on a real Pixel phone showed what was missing: warmth, and sounds that answer every action. Each kitchen got its own generated 60-second looping tune, from a French patisserie to a royal carnival, which pauses and resumes with the app and follows the mute button. Every contraption got a synthesized sound, and each delivery now ends in three crunchy bites, flying crumbs, a giggle and floating hearts.
-4. **Backseat hardening.** I installed it on the Pixel over WebUSB and turned on Android's App Pinning, so excited tapping in landscape never swipes out to the home screen. A top bar gives her what she needs on her own: Home, Refresh and Help.
-5. **A web version for you.** A Compose app can't run inside a static website without a paid cloud emulator, so I ported the game 1:1 to HTML5 Canvas, with no dependencies: every kitchen with its exact coordinates and camera math, the sprites, the music, Web Audio sounds and the Help button. GitHub Pages serves it, with an embed mode that hides its own header and footer so it fits the box at the top of this page.
+Version 1 had five levels, drawn with flat pictures of clay. Then my wife and my daughter tried it side by side with Pango Bakery. Their feedback was candid and immediate: next to toys with real depth and real shadows, mine felt like the simplified version.
 
-## Designing for a four-year-old
+So I rebuilt the whole game as a true 3D toy. That is version 3.
 
-- **Nothing to read.** Orders, pickers and contraptions talk in chunky clay shapes, color and motion.
-- **Forgiving fingers.** Tap targets are big, every tap bounces and makes a sound, and even a tap on empty space earns a few sparkles.
-- **No timers, no failing, no backseat tears.** A pastry that falls off a ledge floats back to a safe spot on a cloud, with a giggle.
-- **Help in two steps.** The first tap on the light bulb, or ten seconds of waiting, puts a golden ring and a bouncing hand on the next contraption. The second tap sends a smiling Magic Cloud to lift the pastry past it.
-- **Faces stay clean.** The clay pastries already have eyes and rosy cheeks, so frosting is a see-through glaze on the rim and sprinkles sit in an arc on top, never over a face.
-- **Motion that fits the sprite.** Instead of drawing needles or drawers over a still picture, the oven's window glows, its chimney puffs steam and it wiggles; the cash register bounces, rings its bell and curls out a receipt.
-- **Nothing to leak.** No ads, no analytics, no login, and the Android app asks for no network access at all.
+## What version 3 is made of
 
-## Guardrails for building with AI agents
+- **One 3D engine, no network.** Everything now runs on Three.js and WebGL2: soft shadows, clay that catches the light, and a cutaway bakery for the finale. On Android, a small server inside the app hands the game its own files and refuses everything else.
+- **Seventeen clay models.** A pipeline on a cloud GPU turned pictures into textured 3D models with Hunyuan3D-2, then slimmed each one down for a phone. One of them is a little girl chef who waves from behind the counter.
+- **Physics rehearsed for small fingers.** How hard should a pair of bellows blow when a four-year-old might tap once, or mash the button five times a second? I didn't want to guess, and I didn't want the phone to work it out while she plays. So I simulated three ways a four-year-old might tap, let a search find settings that survive all of them, and shipped the answers as a small table.
+- **A test that can't skip a step.** A script plays every level from the first conveyor to the last crumb, and fails if any step of the finale is missing. Then a second AI model, allowed to read the code but not to touch it, went looking for trouble. It found drawing calls that older Android versions don't have and graphics memory that was never given back. Both are fixed.
 
-The pictures and music load once into a sprite atlas and a music manager, so no frame decodes anything. The storefront and the factory draw from them through a camera, and every tap travels back through that camera to the game engine, where the physics and the synthesized sounds live. I built it with AI coding agents, and four rules kept them from breaking what already worked:
+<div class="table-wrap">
+<table>
+<caption>What the rehearsal found</caption>
+<thead><tr><th scope="col">Contraption</th><th scope="col">What could go wrong</th><th scope="col">In simulation</th></tr></thead>
+<tbody>
+<tr><th scope="row">Bellows and windmill</th><td>Too much air, and the pastry hits the ceiling</td><td>100% reach the balcony, for each of 3 ways of tapping. A valve lets the extra air out</td></tr>
+<tr><th scope="row">Magnet and jelly trampoline</th><td>She lets go too early, or too late</td><td>100% caught, whenever the tap falls within 800 milliseconds</td></tr>
+<tr><th scope="row">Musical pegboards</th><td>A pastry jams between two pegs</td><td>99.5% to 100% come out the other side</td></tr>
+</tbody>
+</table>
+</div>
 
-1. **Keep looks out of the physics.** The closer camera and the bigger sprites live only in the rendering layer, with an exact inverse mapping from a tap on the screen to the game world, so no kitchen's jump arcs or hitboxes needed retuning.
-2. **Let missing assets fail softly.** Sprites load from a folder with fallbacks (`runCatching`) instead of compile-time references, so the build stays green when an asset is missing or unfinished.
-3. **Plan risky changes in their own pass.** Reading the agent's plan before any code changed kept the renderer overhaul from touching the level physics.
-4. **One asset pack, two platforms.** Plain PNG and JPEG pictures and MP3 music let the same files power the Android app and the web version.
+These are simulated taps, not a study with children.
 
-## Next up: watching her play
+## Designed for a four-year-old
 
-Building it was half the job. Next I'm watching her play on her own, with no coaching: which contraptions she gets at a glance and where she hesitates or taps the wrong spot; whether any target is too small or too quick for her fingers, like the claw crane or the Ferris wheel; whether she spots the glowing Help and rescues herself with the Magic Cloud; and which moments make her laugh and play again. Each snag becomes a small fix in the public repository.
+- **No reading needed.** Orders and menus are little pictures, and the contraptions talk in chunky shapes, arrows and color.
+- **It shows her where to tap.** After 1.2 seconds of waiting, a golden ring pulses around the next thing to tap.
+- **Easy on small fingers.** Where shapes overlap, the tap goes to the contraption that is waiting for her.
+- **No way to fail.** No pits, no timers, no game over. A hoist or a ramp in the wrong position just holds the pastry in a cup until she taps.
+- **Help in two steps.** The first tap on the light bulb, or eight seconds of waiting, brings a golden arrow. The second tap sends a smiling Magic Cloud to carry the pastry across.
+- **Nothing to leak.** No ads, no analytics, no login and no links out, and the Android app asks for no permissions at all.
 
-If she loves the machines, a warm air blower, a candy magnet crane and a brass zipline are next, maybe with a little clay baker as host.
+## What building with AI agents taught me
+
+I build this game with AI coding agents. Four habits keep them from breaking what already works:
+
+1. **Keep looks out of the physics.** The simulation runs without a screen, which is why a script can play the whole game in seconds.
+2. **Let missing pieces fail softly.** Until a model has loaded, a simple clay shape stands in for it, so the game never waits for a model.
+3. **Plan risky changes in their own pass.** In version 1, reading the agent's plan before any code changed kept a new renderer from touching the level physics.
+4. **One set of files, two homes.** The phone and the browser run the same game, so a fix for one is a fix for both.

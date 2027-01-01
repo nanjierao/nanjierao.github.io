@@ -50,6 +50,7 @@ const PAGES = [
   '/teaching/',
   '/cv/',
   '/about/',
+  '/capabilities/',
   '/blog/',
   '/notes/',
   '/privacy/',
@@ -238,7 +239,7 @@ test.describe('time-aware wording (D26)', () => {
       'Nanjie (Jimmy) Rao, Ph.D.',
     );
     await expect(page.locator('main')).not.toContainText(/\bDr\.? Nanjie|\bDr\.? Rao\b/);
-    // Recent opens with the commencement, a dated item in plain past tense.
+    // Recent has the commencement, a dated item in plain past tense.
     const item = page.locator('.news__item', {
       has: page.locator('time[datetime="2026-12-11"]'),
     });

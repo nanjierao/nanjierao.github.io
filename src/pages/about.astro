@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CapabilityPreview from '../components/CapabilityPreview.astro';
 import ChineseName from '../components/ChineseName.astro';
 import ElsewhereLinks from '../components/ElsewhereLinks.astro';
 import TalkList from '../components/TalkList.astro';
@@ -66,6 +67,12 @@ import headshot from '../assets/images/nanjie-rao-headshot.jpg';
       <p>Pronouns: he/him.</p>
     </div>
   </div>
+
+  {/* D122: what I can do, in five cards that open the capability map. */}
+  <section aria-labelledby="about-capabilities">
+    <h2 id="about-capabilities">What I can do</h2>
+    <CapabilityPreview />
+  </section>
 
   <section aria-labelledby="about-mentoring">
     <h2 id="about-mentoring">Mentoring and reviewing</h2>

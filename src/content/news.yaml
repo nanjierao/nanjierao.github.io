@@ -1,6 +1,13 @@
 # Dated news for "Recent" on the homepage (newest first by date; the homepage shows three).
 # Dates are only as precise as content/facts.md. Time-aware items (D26) use `event`.
 
+# facts.md §7, "Sweet Hop" (Jimmy, Dec 31, 2026; D122): version 3.0.
+- id: sweet-hop-v3
+  date: '2026-12-31'
+  text: 'Rebuilt Sweet Hop, the bakery game I made for my daughter, as a true 3D toy: 12 levels of clay contraptions, fully offline on Android and playable in your browser.'
+  link: { href: /builds/sweet-hop/, label: Sweet Hop }
+  facts: ['7']
+
 # facts.md §2 (Jimmy, Dec 15, 2026): the degree conferred, commencement on Dec 11, 2026.
 - id: commencement
   date: '2026-12-11'

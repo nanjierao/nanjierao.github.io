@@ -91,6 +91,10 @@ teaching (teaching assistant for eight courses at UF, Fall 2021 to Fall 2026, D8
                        /builds/locivision has one "Try it" to that demo (D93, D101), and
                        /builds/fengshui-hci one to the spatial reading's, on the same Worker
 /talks/dtrue-2026      Talk page (the talk's QR codes open the talk's version of the demo, D87)
+/capabilities          What I can do, and how you can check it (D122): five kinds of work, twenty
+                       skills, five questions and the 17 pieces of evidence behind them, as a map
+                       with cards or as a table; the choice stays in the address. /about shows it
+                       in five cards
 /teaching · /cv (HTML + PDF) · /about · /privacy · /credits · /404
 /ambience/findings.json Built data, not a page: the backgrounds' findings (D80)
 /zh/...                Later (S10)
@@ -108,9 +112,9 @@ the first screen. The page is about 3,900 px high on a wide screen.
   where an AI’s knowledge of a person should come from, and how anyone can check it." Under the
   role line, the status of facts.md §2 (D117, D118): "Open to research, applied science, data
   science, and AI engineering roles · U.S. work authorized · No visa sponsorship required · Open
-  to relocation". Four actions: CV (PDF), Publications, Try it (/try/) and Email. Small
-  "Elsewhere" links: Google Scholar, LinkedIn, GitHub (JimmyRaoUF), ORCID, dblp, YouTube and
-  Zhihu (facts.md §13; D117, D118); on a wide screen these links share the row of the actions
+  to relocation". Five actions: CV (PDF), Publications, Skills (/capabilities/, D122),
+  Try it (/try/) and Email. Small "Elsewhere" links: Google Scholar, LinkedIn, GitHub (JimmyRaoUF),
+  ORCID, dblp, YouTube and Zhihu (facts.md §13; D117, D118); on a wide screen these links share the row of the actions
   (D79). /cv (D118) opens, after Education, with "Selected builds": the four 2026 builds, each
   with its page. Then the key to the marks and three pieces of evidence, each a solid-line
   claim that opens a card with its source (`src/data/home.ts`): the count of peer-reviewed papers
@@ -122,8 +126,9 @@ the first screen. The page is about 3,900 px high on a wide screen.
   · City · Home · Teachers, with a link to /scenes/. A link to a scene (`/#sk-…`) opens it here;
   links to the home page's old sections go on to the pages that hold them now (a small script at
   the end of the page).
-- **Featured builds** (a minute): LociVision with the spatial reading, and the CS-UDT flood
-  digital twin, each with "Try it" and "How it was built" links taken from the /try/ hub's data;
+- **Featured builds** (a minute): LociVision with the spatial reading, the CS-UDT flood digital
+  twin and Sweet Hop (D122), each with "Try it" and "How it was built" links taken from the /try/
+  hub's data;
   then links to all builds, to /try/, and to the newest blog post. /builds features LociVision
   above the list.
 - **Research** (ten minutes): the umbrella line over the three contexts, Ongoing and Experiments,
@@ -219,8 +224,8 @@ the first screen. The page is about 3,900 px high on a wide screen.
   first, and shows one to three closest answers; if nothing is close, the site's pages whose titles
   match, else "not covered on this site" and the email address. Nothing typed leaves the browser
   or is stored. The answers were drafted from facts.md; Jimmy's read of them is pending (D113
-  amends D109's "reviewed before launch"). /try/ shows it as its fifth card, after the four demos
-  (D116; one line under the cards from D111 to D116).
+  amends D109's "reviewed before launch"). /try/ shows it as its last card, after the demos
+  (D116; one line under the cards from D111 to D116; the sixth card since Sweet Hop joined, D122).
 - **Live (S8, optional)**: when `PUBLIC_API_URL` is set, an "Ask anything" tab sends free text to
   the Worker: Claude with the library and the site's knowledge pack, citations to site pages, third
   person, "not in Jimmy's public materials" when unknown, declines for facts.md §15 topics. A
@@ -393,7 +398,7 @@ Visitor's browser ──(only if PUBLIC_API_URL is set)──▶ Cloudflare Work
 - Family content (D96, D97): Jimmy's own, when he sends it, real names, health and photos
   included; the privacy check lists family wording as warnings to review. Photos of other
   people's children stay off (D31). Fetched YouTube titles keep D54's strict family filter.
-- Embedded games (D119): Sweet Hop plays on its build page and on /builds behind a
+- Embedded games (D119; Sweet Hop 3.0 since D122): Sweet Hop plays on its build page and on /builds behind a
   click-to-play poster served from this site; its host (GitHub Pages) is asked for nothing until
   the visitor presses play, and /privacy says what the game loads.
 - Analytics: none, or a cookieless beacon (Cloudflare Web Analytics works on any site) if Jimmy

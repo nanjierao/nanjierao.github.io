@@ -413,8 +413,8 @@ research statement wherever they differ.
 - Self-avatars and story-relevant avatars in children's creative storytelling (ACM CHI 2020,
   co-author).
 - AR smart glasses for everyday learning (IEEE VR 2020): Latin-square within-subjects study,
-  **N = 25**; speech-triggered display produced better learning and task scores (see §5.10:
-  `TODO(jimmy)` on which app scored higher on the quiz);
+  **N = 25**; speech-triggered display produced better learning and task scores (the quiz: 52.9 with
+  it, 38.9 with the object-triggered app; §5.10, §18);
   object-anchored display produced higher immersion and usability.
 
 ### 5.5 Teacher support technologies
@@ -504,8 +504,8 @@ scene.
   scores. §5.4 also says "task scores" (check against the paper; if task scores did not differ,
   §5.4, the TL;DR draft for [12], the embodied-learning page and the Q&A answer need the same fix).
   Also, §5.10 (Jimmy's table of Nov 25, 2026) lists "quiz 52.9 vs. 38.9" after "Object-triggered
-  vs. speech-triggered"; read in that order it contradicts the speech-triggered result above.
-  `TODO(jimmy)`: which app scored 52.9?
+  vs. speech-triggered"; read in that order it contradicted the speech-triggered result above.
+  Answered by his matrix of Dec 31, 2026 (§18): the speech-triggered app scored 52.9.
 
 ### 5.8 Sketch scenes (D68, D73, D76, D79, D89)
 Source: Jimmy's design notes and sketch prototype of Nov 24, 2026 (not in this repository), for
@@ -776,10 +776,13 @@ Source column and rest on the same check by Jimmy.
 - The older studies show their design only; results appear only where this file already has
   them.
 - The IEEE VR 2020 row shows its analysis method only. Its results (quiz 52.9 vs. 38.9,
-  t(24) = 5.06; 17 of 25 preferred the object-triggered app) stay off the site: it is an older
-  study, and read in the table's order the quiz scores contradict §5.4, which says the
-  speech-triggered display produced better learning. `TODO(jimmy)`: which app scored 52.9 on the
-  quiz, and which 38.9?
+  t(24) = 5.06; 17 of 25 preferred the object-triggered app) stayed off the site until Dec 31,
+  2026: it is an older study, and read in the table's order the quiz scores contradicted §5.4,
+  which says the speech-triggered display produced better learning. Jimmy's matrix of that day
+  (§18) says which is which: 52.9 with the speech-triggered app, 38.9 with the object-triggered
+  one. /capabilities/ and the build page's datasheet show
+  them (D122); the experiments page and the study card keep the design and the direction of the
+  results.
 - Working with AI in research (Jimmy's wording): "When I use AI in research, every reported
   number is re-derived from the data, every claim traces to a source, and every decision is
   logged."
@@ -1058,12 +1061,12 @@ Optional (on Google Scholar, omitted from recent CVs — ask Jimmy): 饶正寿, 
 
 | Build | When | Facts | Media |
 |---|---|---|---|
-| Self-healing local AI video pipeline and native macOS power tool (the Dec 8, 2026 blog post; added Dec 9, 2026; build page since Dec 18, 2026, D118, from this row and its "Hardest bug & fix") | Dec 2026 | Jimmy, Dec 9, 2026, matching his Dec 8 post: a whiteboard-video pipeline that runs fully offline on a 16 GB Apple Silicon iMac (Metal MPS), with $0 in cloud API cost. An 18-second zero-shot clone of his own voice (VoiceStudio / OmniVoice) is checked by Faster-Whisper forced alignment across 26 segments: the check caught 7 slurred CLI acronyms, which he patched by keeping the code spelling on screen and changing only the speech input, reaching 26 of 26 zero-diff transcripts and about 30 ms audio-video sync while reusing the cached audio of the other 19 segments (73%). With it, a macOS blackout tool that runs no daemon (`ioreg` / `IOHIDSystem`, `caffeinate`, `pmset`, `osascript`) | blog post `/blog/2026-12-08-imac-blackout/` and his YouTube video `3cQPw02PDNg` (both already on the site) |
+| Self-healing local AI video pipeline and native macOS power tool (the Dec 8, 2026 blog post; added Dec 9, 2026; build page since Dec 18, 2026, D118, from this row and its "Hardest bug & fix") | Dec 2026 | Jimmy, Dec 9, 2026, matching his Dec 8 post: a whiteboard-video pipeline that runs fully offline on a 16 GB Apple Silicon iMac (Metal MPS), with $0 in cloud API cost. An 18-second zero-shot clone of his own voice (VoiceStudio / OmniVoice) is checked by Faster-Whisper forced alignment across 26 segments, which a Python script of his (`make_voice_clone.py`, named in the post) sends to the local voice engine: the check caught 7 slurred CLI acronyms, which he patched by keeping the code spelling on screen and changing only the speech input, reaching 26 of 26 zero-diff transcripts and about 30 ms audio-video sync while reusing the cached audio of the other 19 segments (73%). With it, a macOS blackout tool that runs no daemon (`ioreg` / `IOHIDSystem`, `caffeinate`, `pmset`, `osascript`) | blog post `/blog/2026-12-08-imac-blackout/` and his YouTube video `3cQPw02PDNg` (both already on the site) |
 | CS-UDT flood digital twin (demo files on this site; the talk's version: 5.3) | 2026 | See 5.3 | demo files; `TODO` screenshots |
 | LociVision (public demo on Jimmy's Cloudflare Worker, D93, D101; AWS backend, D100; the static demo this site served, D92, retired by D101) | 2026 | See "LociVision" below | the public demo; `TODO` screenshots |
 | Feng Shui × HCI: Spatial Reading (LociVision's spatial reading, a demo of its own on the same Worker since Dec 4, 2026, D104) | 2026 | See "LociVision" below: the build in depth (D102) and the split (D104) | the public demo |
 | Lucky's Purple Adventure (D96) | Dec 2, 2026 | See "Lucky's Purple Adventure" below | the game's own page |
-| Sweet Hop: a 3D clay bakery contraption game (D119) | Dec 2026 | See "Sweet Hop" below | the web version on GitHub Pages and the public repository; the game's first screen, captured by the session as the poster of its click-to-play box |
+| Sweet Hop: a 3D clay bakery contraption game (D119; version 3.0, D122) | Dec 2026 | See "Sweet Hop" below | the web version on GitHub Pages and the public repository; the game's first screen, captured by the session as the poster of its click-to-play box |
 | Which baseline? A Florida FAST reading audit (D120) | Dec 2026 | See "Which baseline?" below | the interactive comparison on GitHub Pages and the public repository |
 | LLM interest-extraction pipeline | ICALT 2026 study | Qualtrics front end, JavaScript backend, OpenAI API, five-step extraction prompt, no cross-call retention; used by 77 participants | `TODO` diagram |
 | Gaze + interaction-log study platform | ICIDS 2026 study (`TODO` build year) | WebGazer.js gaze stream synchronized with time-stamped scrubbing and keystrokes; each inferred episode anchored to a logged event to offset webcam gaze noise; N = 24 | `TODO` |
@@ -1213,8 +1216,8 @@ the words the site uses:
   FastAPI serves it; every answer is a draft that needs human review. Synthetic fixtures only.
   A Kiro spec holds its requirements (in EARS form, "WHEN … THE System SHALL …"), design and
   tasks. 12 tests: 10 offline (AWS calls stubbed with botocore's Stubber, Qdrant in memory,
-  FastAPI's TestClient) and 2 that run only against live AWS, with credentials. The repository
-  reports no test results, so the site does not say that the live ones passed. Jimmy's message
+  FastAPI's TestClient) and 2 that run only against live AWS, with credentials. The repository reports no test results, so the site did not say that the live ones passed;
+  since Dec 31, 2026 (§18) /capabilities/ says that all 12 pass, on his run. Jimmy's message
   of Dec 4, 2026 also called its search "hybrid" (混合语义检索); the code shows cosine search only,
   so the site says that.
 - The build in depth (Jimmy, Dec 4, 2026; D102). Source: his "Build Fact Sheet" for LociVision's
@@ -1453,9 +1456,101 @@ his sessions, and his answer the same day.
   - Its host sets a cookie of its own, GAESA, on its responses, which expires 30 days later.
     (Its value is not recorded here.)
 
-Sweet Hop (D119). Source: Jimmy's two messages of Dec 19, 2026, the second with his case study
-of the game (source material, kept out of this repository), and the session's reading of the
-game's public repository the same day. In the words the site uses:
+Sweet Hop (D119; version 3.0 since Dec 31, 2026, D122). Source: Jimmy's message of Dec 31, 2026
+with his capability matrix (§18); the game's public repository as it stood that day (commit
+`15982ec`: README, NOTICE, the code and `compiled_expansion.json`); and the session's own run, the
+same night, of the repository's test script and of its web version. What he told of version 1 on
+Dec 19, 2026 follows below, under its own heading. In the words the site uses:
+- What it is: "Sweet Hop: a 3D clay bakery contraption game", an offline, ad-free 3D game he built
+  in December 2026 for his 4-year-old daughter. A pastry rides through 12 levels of contraptions
+  to a bakery, on Android and in the browser.
+- Why, in his words, shortened: he built it for her ahead of a winter road trip, so that she would
+  not hit predatory ad banners or backseat dead ends while he was driving. His Dec 19 words on the
+  same reason are in the first version's "Why" below.
+- The critique that led to version 3.0 (his words, Dec 31, 2026): "When my wife and 4-year-old
+  daughter tested the initial 5-level 2D sprite version alongside *Pango Bakery*, their feedback
+  was candid and immediate—flat 2D sprites felt like a simplified version next to tactile,
+  shadowed 3D toy mechanisms."
+- The passport (D111), from the lines above and below:
+  - Question: "Could a dad build an offline, ad-free game for his daughter with AI tools, and ship it to her phone and the web?"
+  - Role: "Designed and built it, with AI-assisted coding, 3D-model, image and music tools"
+  - Status: "Version 3.0 since Dec 31, 2026, for Android and the web"
+- Addresses, as before: https://jimmyraouf.github.io/sweet-hop/ , the same with `?embed=1`, and
+  https://github.com/JimmyRaoUF/sweet-hop .
+- One 3D engine: Three.js (r172) on WebGL2, with physically based materials, filmic tone mapping
+  (`ACESFilmicToneMapping`), soft shadows, reflections from a studio environment and a cutaway 3D
+  bakery for the finale; the repository aims at 60 frames a second on phones. On Android it runs
+  in a hardware-accelerated WebView: an asset server written with the plain Android SDK
+  (`Web3DAssetServer.kt`) hands it every file from the app itself, over an https address that
+  exists only inside the app, and refuses everything else. The manifest asks for no permissions.
+  A music manager in Kotlin (`BgmManager.kt`) pauses and resumes the music with the app. The
+  oldest Android it supports is API level 24. The web version is a copy of the same files.
+- 17 polymer-clay models (`.glb`): 5 pastries (one of them the raw dough), 5 characters (a little
+  girl patisserie chef who waves behind the counter, and 4 animal customers) and 7 props (the
+  oven, the cash register, a candle, a pumpkin lantern, the bellows, a magnet, a windmill). Made
+  from pictures with Tencent's Hunyuan3D-2 (Turbo, a pinned commit) on a cloud GPU (NVIDIA L4),
+  cut to 8,000 or 12,000 faces and 379 to 623 KiB each, with a SHA-256 hash for each in the
+  repository's manifest, and with simple clay shapes drawn by code in their place until a model
+  has loaded.
+- 12 levels and 11 kinds of contraption: slat conveyor, selector station (frosting or topping),
+  counterweight hoist, grooved shuttle, dial ramp, carrier steps, piston loop, pedestal suction,
+  bellows and windmill, magnet swing with a jelly trampoline, and 3 musical pegboards. The levels,
+  by name: Mint Patisserie, Bunny Garden, Cookie Workshop, Space Cocoa, Royal Bakery, Bellows
+  Breeze, Magnet Bounce, Windmill Concerto, Cosmic Magnet Loop, Starlight Pinball, Carousel
+  Symphony, Grand Royal Finale. Jimmy calls them sequenced for a child's zone of proximal
+  development (ZPD); in plain words, each stretches her a little.
+- Physics computed in advance: the game steps its own physics at a fixed 1/60 of a second. The
+  newest contraptions' constants were not guessed and are not solved while she plays: batched
+  simulations on the cloud GPU (the cross-entropy method, his word) searched for them, against
+  simulated ways a 4-year-old taps, and the game carries only the resulting table
+  (`compiled_expansion.json`). In simulation, as that table records it:
+  - the bellows and windmill, with a Venturi pressure-relief clamp: the pastry reaches the balcony
+    in 100% of runs for each of 3 ways of tapping (one tap, two slow taps, 5 taps a second), and
+    stays 0.119 m under the ceiling;
+  - the magnet swing and its curved jelly trampoline: 100% caught, whenever the tap falls within a
+    window of 800 milliseconds (a mean landing error of 0.1474 m);
+  - the 3 musical pegboards, tuned to pentatonic notes: 99.5% to 100% of drops leave without
+    jamming, with at least 1.077 m between pegs.
+- Designed for a 4-year-old, from the README: nothing to read; no pits, no timers, no game-over
+  screen, no ads, no links out; a shuttle, hoist or ramp in the wrong position holds the pastry
+  in a cup until it is tapped; a golden ring breathes around the next handle after 1.2 seconds of
+  waiting; help in two stages, a golden arrow at the first tap of the light bulb (or by itself
+  after 8 seconds of waiting, as the code has it), then a smiling Magic Cloud that carries the
+  pastry across; where shapes overlap, a tap goes to the contraption that is waiting; a 3-bite
+  finale; friendly to Android's App Pinning.
+- Music: 5 looping instrumental tracks (MP3), one per kitchen theme, and sounds made by code.
+- Checks: `verify_sweet_hop.mjs`, a Node script with no screen, plays all 12 levels to the end,
+  through the 8 steps of the bakery finale, and fails if one is skipped; it also checks the 17
+  hashes, the two copies of the files, the 3 ways of tapping and the magnet swing. A second AI
+  model, allowed to read but not to change anything, reviewed the code; its findings led to fixes
+  for drawing calls that old Android WebViews (API 24) lack and for GPU memory that was not given
+  back. Then playtests in a real browser with WebGL2 (his account of the last two).
+- Licenses, from the repository's README and NOTICE: the source code is under the MIT License
+  (since Dec 19, 2026). The 17 models are not: they are outputs of Tencent Hunyuan3D-2,
+  under the Tencent Hunyuan 3D 2.0 Community License Agreement, whose terms the NOTICE gives. The
+  site says that the code is MIT and that the models have terms of their own, and links the NOTICE.
+- Seen by this site's session on Dec 31, 2026 (US Eastern):
+  - The live web version is the repository's, file for file (51 files); the repository has 10
+    commits, the two of version 3.0 dated Dec 31, 2026.
+  - The test script passes here, every assertion, all 12 levels with 3 of 3 stars.
+  - The web version, run in the same sandboxed frame this site uses: it asks nothing of another
+    site, sets no cookies and uses no browser storage; taps and clicks only, no keyboard controls;
+    its music and sounds start at the first tap. It no longer has a header or footer of its own,
+    so `?embed=1` shows the same page.
+  - Its first load is about 9.1 MB over the wire (models 7.9 MB, code 0.3 MB, the first music
+    0.9 MB); the music of each other theme adds about 0.9 MB, for about 12.9 MB in all.
+  - The poster: the game's first screen, a clay piglet in a red dress in front of the counter of a
+    cutaway bakery, a little girl chef behind it, a purple cash register, a donut on a plate and
+    the Bake! button. No person is in it.
+- Not on the site until Jimmy confirms (`TODO(jimmy)`), as before: "96dp+" tap targets,
+  "handcrafted" (the models are generated), Google Play Families compliance, and "user study" for
+  his family's playtest.
+
+Sweet Hop, version 1 (D119), as it was from Dec 19 to Dec 31, 2026: a 2D game on canvas. The site
+described it in these words until version 3.0 replaced it (D122); only its reason, its critique
+and its lessons are still told. Source: Jimmy's two messages of Dec 19, 2026, the second with his
+case study of the game (source material, kept out of this repository), and the session's reading
+of the game's public repository the same day.
 - What it is: his title, "Sweet Hop — 3D Clay Bakery Contraption Game", written on the site in
   its sentence case as "Sweet Hop: a 3D clay bakery contraption game". An offline, ad-free 2D
   physics game he built in December 2026 for his 4-year-old daughter, with 3D polymer-clay
@@ -1468,10 +1563,6 @@ game's public repository the same day. In the words the site uses:
   bakery contraption game with no ads or pop-ups, made for his daughter, and ship it to her phone
   and the web? Her favorite things are in it: lavender-frosted donuts, pink piglets and friendly
   animal customers.
-- The passport (D111), from the lines above and below:
-  - Question: "Could a dad build an offline, ad-free game for his daughter with AI tools, and ship it to her phone and the web?"
-  - Role: "Designed and built it, with AI-assisted coding, image and music tools"
-  - Status: "On a Pixel phone and on the web; next, watching her play"
 - Addresses: the web version, https://jimmyraouf.github.io/sweet-hop/ (GitHub Pages, served from
   `main` / `/docs`), and `?embed=1` added to it for an embed without the page's own header and
   footer; the repository, https://github.com/JimmyRaoUF/sweet-hop, open source under the MIT
@@ -1563,15 +1654,10 @@ game's public repository the same day. In the words the site uses:
   - The poster: the game's first screen at 1280 × 720, a clay piglet customer ordering a
     purple-frosted donut beside a purple cash register, over a row of four pastries and the
     Bake! button. No person is in it.
-- Not on the site until Jimmy confirms (`TODO(jimmy)`):
-  - "96dp+" tap targets: in the Android code the Help button measures 66 to 72 dp and the other
-    top-bar buttons 56 dp (the contraptions' tap areas were not measured). The site says the
-    targets are big, with no number.
-  - "Handcrafted" for the sprites: his case study's own second stage says they were generated.
-    The site says generated.
-  - Google Play Families compliance: not checked, and the game is not on Google Play.
-  - "User study" for watching her play: the site calls it watching her play, which is what it is,
-    and keeps the study cards (D112) for the research studies.
+- Kept off the site then, with the reasons: "96dp+" tap targets (in the Android code the Help
+  button measured 66 to 72 dp and the other top-bar buttons 56 dp), "handcrafted" for the sprites
+  (his case study says they were generated), Google Play Families compliance (not checked; the
+  game is not on Google Play), and "user study" for watching her play.
 
 Which baseline? A Florida FAST reading audit (D120). Source: Jimmy's request of Dec 20, 2026 to
 add it to /builds/ and /cv, and the session's reading of its public repository
@@ -1626,6 +1712,9 @@ minutes" each card said (Jimmy's estimate of Dec 9, 2026), which was too short (
 - CS-UDT: about 3 minutes with a report filed (the explainer, the dashboard's replay and the
   citizen client: 158 s).
 - The sketch scenes: about 1 minute each (39 to 87 s a scene), as before.
+- Sweet Hop (Dec 31, 2026, D122): about 1 minute a level (each of the 12 levels played in the
+  game's own simulation with a pause before every tap: 31 to 43 s with a pause of 1.5 s, 46 to
+  63 s with one of 4 s), after the first load (about 9 MB).
 - Ask (Dec 17, 2026): about 1 minute for two or three questions (Jimmy put Ask on the hub as a
   card that day; picking or typing a question takes about 10 s, and the 32 answers then marked ready,
   11 to 110 words each, take 3 to 29 s to read at 230 words a minute).
@@ -1781,8 +1870,8 @@ outside review.
   - Jimmy's word on this line (Dec 4, 2026, D103): drop GEE and jackknife, keep bootstrap, and list
     what his final dissertation uses: ANCOVA, paired t-tests with Wilcoxon checks, mixed and
     repeated-measures MANOVA, and Benjamini–Hochberg FDR control. The line above reads so, and
-    /cv shows it. MANOVA rests on his word: §5's tables of designs and analyses do not name it, so
-    no study's analysis on the site does either. Multilevel models and Holm stay as they were.
+    /cv shows it. MANOVA rests on his word: §5's tables of designs and analyses do not name it, so no study's analysis on the site did either; since Dec 31, 2026 (§18)
+  /capabilities/ names it for IEEE ICALT 2026 and the dissertation. Multilevel models and Holm stay as they were.
 - Software & hardware: TypeScript/JavaScript (React), Node.js, Flask, Java/Android, C/C++, C#;
   Docker Compose, Git; microcontrollers (TI, micro:bit, Jetson), PCB CAD, FPGA, soldering,
   3D printing.
@@ -1882,3 +1971,58 @@ nothing in it is copied or traced from them. /credits names both works.
   mirrors and small photographs, in the Harn's exhibition "Layered Lives" (web search, Nov 29,
   2026: The Independent Florida Alligator, Sept 2026; the Harn's announcement,
   https://harn.ufl.edu/news/harn-museum-of-art-announces-layered-lives-a-landmark-exhibition-of-contemporary-cuban-art-by-women/).
+
+## 18. Capability map (Jimmy, Dec 31, 2026; D122)
+
+Source: Jimmy's "Public Capability Matrix" of Dec 31, 2026 (two files, JSON and Markdown, which he
+calls public-safe), for the page /capabilities/. The site's copy is
+`src/data/capabilityMatrix.json`: his 5 pillars, 5 research questions, 20 skills in 6 groups and
+17 pieces of evidence, with his ids, in the site's words. What it says beyond the sections above:
+
+- Which baseline (§7): 402 of 402 district cells reconciled, 0 mismatches, 16 automated tests. The
+  session recomputed them from the repository's two input files the same night: 67 districts with
+  6 figures each (the first 2023 rate, the revised 2023 rate, the 2024 rate, and the change as
+  mixed, as comparable and as printed) make 402, and all agree; the repository's 16 tests pass.
+- LociVision's AWS backend (§7): all 12 tests pass, the 2 against live AWS included (his run, in
+  10.97 s).
+- The Dec 8 video pipeline (§7): subtitles start within 40 ms of the voice. The site keeps "about
+  30 ms", the figure of his post.
+- IEEE ICALT 2026 and the dissertation (§5.1): coders agreed at Cohen's κ = .85 and .88; a
+  repeated-measures MANOVA with partial η² = 0.24; participants were kept who passed at least 80%
+  of the attention checks (77 to 32).
+- IEEE VR 2020 (§5.10): the quiz score was 52.9 with the speech-triggered app and 38.9 with the
+  object-triggered one, t(24) = 5.06; 17 of 25 preferred the object-triggered app. Usability was
+  measured with SUS and immersion with the ARI scale.
+- Teacher support (§5.5): ICALT 2021 measured mental effort on the Paas scale; HCII 2022 used
+  NASA-TLX, PSSUQ and IMI; ICALT 2023 held 4 focus groups with 13 K-12 teachers.
+- INTERACT 2023 (§5.6; fourth author): the recommender, which he co-built, runs on Python, Flask and MongoDB with
+  IBM Watson's language service, over 26,780+ MovieLens titles and OMDb, with keywords a researcher
+  can edit. HCOMP 2020 (third author): 3 explanation types by 3 motivations, from the
+  Entertainment Motivations Scale.
+- ICIDS 2019 (§5.4): 108 stories from its 12 participants; F(2, 70) = 45.66. Stories were scored
+  with narrative rubrics.
+- Hardware (§7, §9): the ANA Avatar XPRIZE semifinals took place in Miami; the Galaxy Studio
+  thermometer is sold by Amazon and Sam's Club.
+- Teaching and its tools (§8, §7): 10 student researchers mentored; grade imports and checks
+  automated with the Canvas API; a lab dashboard recovered with Docker Compose; at The Teaching
+  Lab, two dashboards, a longitudinal survey and a web grading app that teaching teams adopted.
+  (The Canvas line left /teaching on Nov 29, 2026 at his request, D88; his matrix brings it back,
+  and only /capabilities/ shows it.)
+- This website: 11 sketch scenes in SVG; GitHub Actions runs the type checks, the unit tests, the
+  privacy scan and the build on every change; Playwright and axe-core run in the session before
+  every merge (D67).
+- The line for upcoming work, word for word, approved by him for the site (Dec 31, 2026):
+  "Developing offline-first AI tools and evaluation methods for qualitative research (preprints
+  forthcoming January 2027)." The page drops it after January 2027.
+
+How the site words it:
+- The map carries 56 links between a skill and a piece of evidence, each with the sentence that
+  shows it, and 38 between a kind of work and a skill, each with evidence under both. The small
+  print beside a skill names tools he uses, from his matrix (NumPy, Gemini and OpenCV among them);
+  the number counts only what the map shows, and the page says so.
+- LociVision: the spatial reading's own word for what a photo can't show is `not_assessable`, so
+  the site says
+  "listed as not assessable, never guessed".
+- The 44.7% and the 38.2%: §5.1 and §5.2 give them to IEEE ICALT 2026 (his words of Dec 15, 2026);
+  his matrix gives them to the dissertation. The entry names both. `TODO(jimmy)`: which of the two
+  prints them?

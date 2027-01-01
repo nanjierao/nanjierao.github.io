@@ -9,15 +9,18 @@
 // words a minute, plus its actions and loading; facts.md §7, "The Try it hub's times"), the two
 // demos on the Worker say what their first load costs, and the hub opens with where to start.
 //
-// Dec 17, 2026 (Jimmy): Ask (/ask/, D113) joins the hub as its fifth card, after the four demos;
+// Dec 17, 2026 (Jimmy): Ask (/ask/, D113) joins the hub as its last card, after the demos;
 // it was one line under the cards before (D111).
+//
+// Dec 31, 2026 (Jimmy; D122): Sweet Hop 3.0 joins after CS-UDT, timed that day with the game's own
+// simulation (facts.md §7).
 
 export interface TryCard {
   id: string;
   title: string;
   /** What you do there: plain words first, a newcomer's sentence, then any specialist words. */
   what: string;
-  /** Measured on Dec 11, 2026 (facts.md §7): reading at 230 words a minute, plus the actions. */
+  /** Measured (facts.md §7): reading at 230 words a minute, plus the actions. */
   time: string;
   /** What the first visit downloads before the demo can be used, where that is a real wait. */
   load?: string;
@@ -92,6 +95,19 @@ export const TRY_CARDS: readonly TryCard[] = [
     leaves: 'Nothing you enter. The map asks OpenStreetMap for its tiles',
     tryIt: { href: '/demos/csudt/' },
     built: '/builds/cs-udt/',
+  },
+  {
+    // D122. The time: each of the 12 levels, played in the game's own simulation with a pause of
+    // 1.5 to 4 seconds before every tap, takes 31 to 63 seconds.
+    id: 'sweet-hop',
+    title: 'Sweet Hop: a 3D clay bakery contraption game',
+    what: 'I built this game for my four-year-old daughter. Pick a pastry, tap Bake!, then tap each contraption that carries it to the shop. No reading needed, and no way to lose.',
+    time: 'About 1 minute a level, by taps or clicks (no keyboard controls)',
+    load: 'About 9 MB the first time, then about 0.9 MB of music for each new kitchen theme',
+    data: '12 levels, 17 clay models and 5 tunes; nothing about you',
+    leaves: 'Nothing: the game only downloads its own files, from GitHub Pages',
+    tryIt: { build: 'sweet-hop' },
+    built: '/builds/sweet-hop/',
   },
   {
     id: 'scenes',

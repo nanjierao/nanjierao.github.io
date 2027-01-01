@@ -4,7 +4,7 @@ when: Oct 2026
 order: 9
 summary: An open checklist for revising academic English for a first-time reader, drawn from five weeks and more than 60 revision rounds of my dissertation. It also installs as a Claude Code skill.
 datasheet:
-  - { label: Contents, value: '66 rules, a 16-item quick list, reading protocols, and a script' }
+  - { label: Contents, value: '66 rules (62 with a way to check), a 16-item quick list, reading protocols, and a script' }
   - { label: Method, value: 'One case, one rule, the whole document: fix the sentence where a reader stopped, write the fix as a rule that can be checked, then check the whole document for it' }
   - { label: Source, value: 'Five weeks and more than 60 revision rounds of my English-language HCI dissertation; each rule began as one sentence where a reader stopped' }
   - { label: Script, value: 'Python 3, no other packages; lists candidates for the mechanical checks in .tex, .md and .txt files, and reading decides' }
