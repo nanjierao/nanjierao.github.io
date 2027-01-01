@@ -9,9 +9,9 @@ marks: true
 facts: ['5.1', '4']
 publications: [icalt-2026-interest-extraction]
 builds: [interest-extraction-pipeline]
-# TODO(jimmy): GitHub URL for the extraction prompts, and the UF Digital Collections link once
-# the dissertation is released (facts.md §5.1). The two-study synthesis (in preparation) is listed
-# only if you approve working papers (D28).
+# The dissertation has no open full text to link yet (facts.md §5.1; Jimmy, Jan 1, 2027).
+# TODO(jimmy): GitHub URL for the extraction prompts. The two-study synthesis (in preparation) is
+# listed only if you approve working papers (D28).
 ---
 
 import Figure from '../../components/figures/Figure.astro';
@@ -28,13 +28,14 @@ large language model (LLM) tutors could scale it if they could find each student
 their own.
 
 My dissertation is two evaluations of AI in learning. Study 1 asks what an LLM tutor finds out by
-asking students about their interests. Study 2, my IEEE ICALT 2026 paper, asks how accurately an
-LLM reads those interests from the browsing history and social media posts of 32 students.
+asking students about their interests. Study 2, the study behind my IEEE ICALT 2026 paper, asks
+how accurately an LLM reads those interests from the browsing history and social media posts of 32
+students.
 
 The short answer from Study 2: browsing history names the right interest more often (students
-confirmed about 70% of the interests it surfaced), while posts say more about each one. And nearly
-half of what the AI’s explanations said about a student was inferred: the student’s own material
-didn’t show it, which doesn’t make it false.
+confirmed about 70% of the interests it surfaced), while posts say more about each one. And by the
+dissertation’s count, nearly half of what the AI’s explanations said about a student was inferred:
+they showed nothing from the student to support it. Inferred doesn’t mean false.
 
 ## A tutor teaches from what reaches it
 
@@ -91,30 +92,35 @@ their digital footprints.
 
 <Stats stats={STUDY2_STATS} />
 
-Posts also placed a smaller share of interests in the early, situational phases, and 54% of the
-interests missing from self-report were in the two situational phases. Units count as grounded
-under the [grounding check](/research/grounding/). Privacy protocol: participant self-curation,
-sensitive-content filtering, and non-retention. The study was supported by NSF CAREER #1942937.
+**Where the 38.2% comes from:** my dissertation, Section 6.6.1 (p. 122). My ICALT 2026 paper puts
+it the other way around: the self-report form covered 61.8% of a student’s confirmed interests on
+average, so “nearly 40%” were absent from it.
+
+In the dissertation, posts also placed a smaller share of interests in the early, situational
+phases, and 54% of the interests missing from self-report were in the two situational phases.
+Units count as grounded under the [grounding check](/research/grounding/). Privacy protocol:
+participant self-curation, sensitive-content filtering, and non-retention. The study was supported
+by NSF CAREER #1942937.
 
 ## What it adds up to
 
 <div class="table-wrap">
 
-| Source             | Suits                       | Evidence                                                                                                             |
-| ------------------ | --------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Browsing history   | finding the right interest  | 70.0% of its interests confirmed (SD = 18.7), vs. 56.0% for posts (SD = 18.4)                                        |
-| Social-media posts | learning about the interest | 2.14 vs. 1.58 grounded units per confirmed interest                                                                  |
-| Both together      | covering more interests     | added confirmed interests missing from the self-report form: 38.2% of each student’s validated interests, on average |
+| Source             | Suits                       | Evidence                                                                                                                                    |
+| ------------------ | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Browsing history   | finding the right interest  | 70.0% of its interests confirmed (SD = 18.7), vs. 56.0% for posts (SD = 18.4)                                                               |
+| Social-media posts | learning about the interest | 2.14 vs. 1.58 grounded units per confirmed interest                                                                                         |
+| Both together      | covering more interests     | added confirmed interests missing from the self-report form: 38.2% of each student’s validated interests, on average (dissertation, p. 122) |
 
 </div>
 
 > “Browsing history suits finding the right interest, posts suit learning about it, and both suit
 > covering more interests.”
 
-The appendices publish the materials for reuse: the coding scheme with worked examples and
-rules, the survey instrument, and the extraction prompts with synthetic examples.
+The appendices hold the materials for reuse: the coding scheme with worked examples and rules, the
+survey instrument, and the extraction prompts with synthetic examples.
 
 **Dissertation:** _Toward Scalable Interest-Based Learning: Comparing Data Sources for AI-Based
 Automated Identification of Students’ Personal Interests._ Ph.D. in Human-Centered Computing,
-University of Florida. Committee: Sharon Lynn Chu (chair), Juan E. Gilbert, Lisa Anthony,
-Pavlo Antonenko.
+University of Florida, 2026. Committee: Sharon Lynn Chu (chair), Juan E. Gilbert, Lisa Anthony,
+Pavlo Antonenko. There is no open-access copy to link to yet.

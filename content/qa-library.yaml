@@ -98,11 +98,12 @@ items:
   - id: study2
     q: "Which is better for finding interests: browsing history or social media?"
     a: >-
-      It depends on the goal. His IEEE ICALT 2026 study had 32 students check the interests an
-      AI read from their records. Browsing history named the right interest more often (about 70%
-      confirmed, against 56% for posts), while posts said more about each one. Together the
-      two sources added interests missing from the self-report form: 38.2% of each student's
-      validated interests, on average. In the dissertation's words, browsing history suits
+      It depends on the goal. For Study 2 of his dissertation, also his IEEE ICALT 2026
+      paper, he had 32 students check the interests an AI read from their records. Browsing
+      history named the right interest more often (about 70% confirmed, against 56% for
+      posts), while posts said more about each one. Together the two sources added interests
+      missing from the self-report form: 38.2% of each student's validated interests, on
+      average (dissertation, p. 122). In the dissertation's words, browsing history suits
       finding the right interest, posts suit learning about it.
     sources: [/research/interest-identification/, /publications/]
     audience: [faculty, industry, general]
@@ -111,10 +112,10 @@ items:
   - id: grounding
     q: "What is the 'grounded vs. inferred' check?"
     a: >-
-      Each fact a model writes about a student is checked against the student's own material:
-      grounded if the material shows it, inferred if not. In his IEEE ICALT 2026 study, nearly
-      half of the units in the AI's explanations were inferred (44.7%). Inferred doesn't mean
-      false; it means the student's data doesn't show it.
+      Each claim a model makes about a student gets one question: does the model's explanation
+      show something from the student's own material to support it? If yes, the claim is grounded;
+      if no, it is inferred. In Study 2 of his dissertation, nearly half of the claims in the AI's
+      explanations were inferred (44.7%, p. 123). Inferred doesn't mean false.
     sources: [/research/grounding/]
     audience: [faculty, industry]
     keywords: grounded inferred claims hallucination check checking
@@ -364,9 +365,10 @@ items:
     a: >-
       He presented the Sense–Engage–Govern framework orally on Nov 20, 2026, at DTRUE on UF's
       Jacksonville campus, where it received a Best Paper Mention. A version of the talk's
-      flood demo runs on this site. In the live demo at DTRUE 2026, a server sent each report
-      and post to an LLM (Claude) to parse into a hazard event, with keyword rules as a
-      fallback. The copy on this site has no server and uses keyword rules only.
+      flood demo runs on this site. For the live demo at DTRUE 2026, co-author Jatin Verma built
+      and ran a server that sent each report and post to an LLM (Claude) to parse into a hazard
+      event, with keyword rules as a fallback. The copy on this site has no server and uses
+      keyword rules only.
     sources: [/research/civic-digital-twins/, /demos/csudt/]
     audience: [general, faculty]
     keywords: talk talks presentation presented conference oral

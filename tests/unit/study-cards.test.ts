@@ -292,6 +292,17 @@ describe('study cards: every number and sentence from facts.md', () => {
         (study2.found.panels[3] as { title: string }).title,
         /^Units in the LLM’s 384 explanations$/,
       ],
+      // The card's Paper link opens the conference paper, which does not print this count (D123).
+      [
+        /only in the Ph\.D\. dissertation \(University of Florida, December 2026\), Chapter 6, Section 6\.6\.2 \(Depth, RQ2\.2\), p\. 123/,
+        study2.found.panels[3]!.note!,
+        /^From the dissertation \(Section 6\.6\.2, p\. 123\); the ICALT 2026 paper doesn’t give this count\./,
+      ],
+      [
+        /Who coded them: one coder, with no inter-rater reliability estimate \(pp\. 138–139\)/,
+        study2.found.panels[3]!.note!,
+        /One person sorted the units, with no second reader to compare against\.$/,
+      ],
       // Hands as Narrators
       [/Hands as Narrators \(ICIDS 2026, full paper\)/, hands.where, /^ICIDS 2026, full paper$/],
       [
@@ -414,10 +425,10 @@ describe('study cards: every number and sentence from facts.md', () => {
 
   it('quote §5.2’s caveat, whole, wherever 44.7% appears, and draw inferred parts as inferred', () => {
     expect(FACTS_LINE).toContain(
-      `"inferred" means the student's material doesn't show it, not that it is false — an inferred claim may still be true. The check compares claims with what the student provided; it does not test truth.`,
+      `"inferred" means the explanation did not display supporting material from the student, not that the claim is false — an inferred claim may still be true. The check looks at what each explanation showed from the student; it does not test truth.`,
     );
     expect(plain(INFERRED_CAVEAT)).toBe(
-      `"Inferred" means the student's material doesn't show it, not that it is false: an inferred claim may still be true. The check compares claims with what the student provided; it does not test truth.`,
+      `"Inferred" means the explanation did not display supporting material from the student, not that the claim is false: an inferred claim may still be true. The check looks at what each explanation showed from the student; it does not test truth.`,
     );
     let seen = 0;
     for (const item of CARDS) {

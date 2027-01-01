@@ -152,9 +152,9 @@ describe('copy of the home page section and its sketch scenes', () => {
         /^in the asking study, two coders double-coded 25 of the transcripts$/,
       ],
       [
-        /Study 2 extractor \(IEEE ICALT 2026\)/,
+        /The dissertation's Study 2 extractor: the 384 explanations/,
         page.GROUNDING_NOTE[0]!,
-        /^In the records study \(IEEE ICALT 2026\) I also checked/,
+        /^In the dissertation’s records study I also checked/,
       ],
       [
         /Teaser \(Jimmy, Dec 15, 2026\): .{0,200}the full tutoring-dialogue paper is in preparation/,
@@ -358,7 +358,7 @@ describe('sketch scenes (D68)', () => {
     // DTRUE 2026 parsed with Claude on a server, and the copy on this site uses keyword rules
     // only. The rule takes any sensor's anomaly, not only an official one (D86).
     const liveDemo =
-      'In the live demo at DTRUE 2026, a server sent each report and post to an LLM (Claude) to parse into a hazard event, with keyword rules as a fallback. The copy on this site has no server and uses keyword rules only.';
+      'For the live demo at DTRUE 2026, co-author Jatin Verma built and ran a server that sent each report and post to an LLM (Claude) to parse into a hazard event, with keyword rules as a fallback. The copy on this site has no server and uses keyword rules only.';
     const civicLine = civic.replace(/\s+/g, ' ');
     expect(civicLine).toContain(
       'an LLM step that parses citizen reports and social posts into hazard events',
@@ -372,7 +372,7 @@ describe('sketch scenes (D68)', () => {
     const llm = [...words('city').matchAll(/[^.]*\bLLM\b[^.]*\./g)].map((m) => m[0].trim());
     expect(llm).toEqual([
       'An LLM parses it into a hazard event.',
-      'In the live demo at DTRUE 2026, a server sent each report and post to an LLM (Claude) to parse into a hazard event, with keyword rules as a fallback.',
+      'For the live demo at DTRUE 2026, co-author Jatin Verma built and ran a server that sent each report and post to an LLM (Claude) to parse into a hazard event, with keyword rules as a fallback.',
     ]);
     expect(scene('city').note.endsWith(` ${liveDemo}`)).toBe(true);
     expect(words('city')).not.toMatch(/In the design|keyword rules stand in/);

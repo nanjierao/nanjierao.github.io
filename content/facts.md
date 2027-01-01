@@ -169,7 +169,7 @@ research statement wherever they differ.
   - Coding: two coders double-coded 25 of the transcripts; disagreements were resolved under
     written rules.
   - Its results stay off the site and out of this file until that paper is out (Jimmy, Dec 15,
-    2026). The earlier text is in this file's history.
+    2026).
 - Study 2 (reading records; IEEE ICALT 2026): within-subjects; **77** initial participants,
   **32** retained after data-quality screening. An LLM extracted interests, with explanations,
   from each student's samples of browsing history and social-media posts; students confirmed or
@@ -185,25 +185,50 @@ research statement wherever they differ.
   - The two sources overlapped only partly (Jaccard .31). Together they added confirmed interests
     missing from the self-report form: **38.2%** of each participant's validated interests on
     average; 54% of those missing interests were in the two situational phases.
+  - Where the 38.2% is printed (Jimmy, Jan 1, 2027, from the primary PDFs; D123): the
+    dissertation, Chapter 6, Section 6.6.1 (Accuracy, RQ2.1), p. 122: "self-report (S) covered
+    61.8% (SD = 15.3)... The remaining 38.2% was absent from the initial self-report form". The
+    IEEE ICALT 2026 paper (pp. 59–63; Section IV.A, p. 62) prints its complement: self-report
+    covered 61.8% (SD = 15.3), and "nearly 40%" were absent from the initial self-reports. So the
+    site cites the dissertation for the 38.2%, not the paper. `TODO(jimmy)`: does the paper also
+    print the Jaccard values (.44, .24, .31), 2.14 vs. 1.58 and the 54%, and on which pages of
+    the dissertation are they?
   - Privacy protocol: participant self-curation, sensitive-content filtering, non-retention.
     Supported by NSF CAREER #1942937.
 - Takeaway (the dissertation's own wording, OK to quote): "Browsing history suits finding the
   right interest, posts suit learning about it, and both suit covering more interests."
-- Reusable materials published in the appendices: the coding scheme with worked examples and
-  rules, the survey instrument, and the extraction prompts with synthetic examples.
-  (`TODO(jimmy)`: GitHub URL for the prompts, and a UF Digital Collections link once the
-  dissertation is released.)
+- Scales, in Jimmy's words (Jan 1, 2027; D123): "In the Ph.D. dissertation (University of
+  Florida, 2026), Study 2 evaluated perceived accuracy, overall satisfaction, perceived privacy
+  concern (4 items), and continuance intention on 7-point post-task scales (Ch. 6 §6.4.6–6.4.7,
+  pp. 115–116; Appendix D Table D-5, p. 205), and Study 1 evaluated tutoring sessions with
+  multi-item 7-point Intrinsic Motivation Inventory (IMI) subscales (Ch. 5, Table 5-2, p. 71)."
+  This entry names the instruments only.
+- Reusable materials in the appendices: the coding scheme with worked examples and rules, the
+  survey instrument, and the extraction prompts with synthetic examples. (`TODO(jimmy)`: GitHub
+  URL for the prompts.)
+- Full text: no open link yet. The UF Graduate School's Final Approval (Nov 12, 2026) carries a
+  2-year UF campus restriction, with the ETD sent to ProQuest, so UF Digital Collections has no
+  open full text to link (Jimmy, Jan 1, 2027).
 - Manuscript: two-study synthesis in preparation.
 - Retired framing — do not use: "decision matrix", "self-report missed 38%".
 
 ### 5.2 Grounding: checking what models assert about people
 - Unit-level check of every claim a model made about a student: is it **grounded** in the
   student's own material, or **inferred**?
-- Study 2 extractor (IEEE ICALT 2026): the 384 explanations contained **1,130** units — 625
+- The dissertation's Study 2 extractor: the 384 explanations contained **1,130** units — 625
   grounded and **505 (44.7%) inferred**. Only grounded units count toward Depth and Richness.
-- Required caveat wherever these numbers appear: "inferred" means the student's material doesn't
-  show it, not that it is false — an inferred claim may still be true. The check compares claims
-  with what the student provided; it does not test truth.
+- Where these numbers are printed (Jimmy, Jan 1, 2027, from the primary PDFs; D123): only in the
+  Ph.D. dissertation (University of Florida, December 2026), Chapter 6, Section 6.6.2 (Depth,
+  RQ2.2), p. 123, and Appendix D, Section D.4 (The Inferred Units), pp. 203–204 (Tables D-2 to
+  D-4). The 5-page IEEE ICALT 2026 paper does not print them, so the site cites the dissertation.
+- Who coded them: one coder, with no inter-rater reliability estimate (pp. 138–139). An agreement
+  figure from other coding never stands beside them unexplained. `TODO(jimmy)`: was the one coder
+  you? The pages say "I checked every claim".
+- Required caveat wherever these numbers appear (Jimmy's wording since Jan 1, 2027): "inferred"
+  means the explanation did not display supporting material from the student, not that the claim
+  is false — an inferred claim may still be true. The check looks at what each explanation showed
+  from the student; it does not test truth. (That last sentence said "compares claims with what
+  the student provided" until Jan 1, 2027.)
 
 ### 5.3 Civic AI: crowd-sourced urban digital twins (DTRUE 2026, with Jatin Verma and Ava Prator)
 - Authors, in this order: Nanjie (Jimmy) Rao, Jatin Verma, Ava Prator, for the title in §6 [10].
@@ -231,24 +256,34 @@ research statement wherever they differ.
   of the prototype, called the sensor anomaly "official" and said "when two agree" (D86). D86 then
   had it say, from the abstract, that the LLM step was the design's and that the demo substituted
   keyword rules for it; D87 replaced that the same day with Jimmy's word on the live demo.
-- The live demo's LLM step (D87). Jimmy, Nov 29, 2026: "我们线下演示确实是claude 后台解析"
-  (in plain English: our in-person demo at DTRUE did parse the reports with Claude on the
-  backend). The site says it in these words: "In the live demo at DTRUE 2026, a server sent each
-  report and post to an LLM (Claude) to parse into a hazard event, with keyword rules as a
-  fallback. The copy on this site has no server and uses keyword rules only." The fallback, like
-  the QR target and the hosting below, comes from Jimmy's message of the same day, which relayed
-  his teammate Jatin Verma's notes on running the talk's version (the notes stay out of the
-  repository). The copy on this site is the two demo files in `public/demos/csudt/` (below): no
-  server, keyword rules only. The abstract's own words (below: "the demo
-  substitutes keyword rules for the LLM") and the talk slides (pp. 17 and 31, which mark the
-  parser "planned") say otherwise; for the live demo, the site follows Jimmy's confirmation of
-  Nov 29, 2026.
+- The live demo's LLM step (D87). Jimmy, Nov 29, 2026: "我们线下演示确实是claude 后台解析" (in plain English:
+  our in-person demo at DTRUE did parse the reports with Claude on the backend). The site says it
+  in these words: "For the live demo at DTRUE 2026, co-author Jatin Verma built and ran a server
+  that sent each report and post to an LLM (Claude) to parse into a hazard event, with keyword
+  rules as a fallback. The copy on this site has no server and uses keyword rules only." The
+  fallback, like the QR target and the hosting below, comes from Jimmy's message of the same day,
+  which relayed his teammate Jatin Verma's notes on running the talk's version (the notes stay
+  out of the repository). The copy on this site is the two demo files in `public/demos/csudt/`
+  (below): no server, keyword rules only. The abstract's own words (below: "the demo substitutes
+  keyword rules for the LLM") and the talk slides (pp. 17 and 31, which mark the parser
+  "planned") say otherwise; for the live demo, the site follows Jimmy's confirmation of Nov 29,
+  2026.
 - Where the talk pointed (Jimmy, Nov 29, 2026; D87): the demo address the talk slides print on
   pp. 19 and 28 and their two QR codes open a build of the demo that Jatin Verma runs on
   Cloudflare, the talk's version, not /demos/csudt/. This file does not record its address.
-- Hosting of the talk's version (Jimmy, Nov 29, 2026; D87), in the words the site uses: "The
-  talk's version runs on Cloudflare Workers with a D1 database. It stores no exact coordinates,
-  strips photo metadata before storing a photo, and keeps device ids only as hashes."
+- Hosting of the talk's version (Jimmy, Nov 29, 2026, D87; who built its server, Jan 1, 2027,
+  D123), in the words the site uses: "Jatin Verma built and deployed the live demo's server,
+  which runs on Cloudflare Workers with a D1 database. It stores no exact coordinates, strips
+  photo metadata before storing a photo, and keeps device ids only as hashes."
+- Who built what (Jimmy, Jan 1, 2027; D123). Jimmy led the three-tier Sense–Engage–Govern design
+  framework, the three-channel convergence rule, the static browser simulation (the copy on this
+  site, keyword rules only) and the first client-side prompt and hazard-event JSON schema, a
+  stub. Jatin Verma owned, built and deployed the whole server side of the live DTRUE 2026 demo:
+  the Cloudflare Workers backend with its D1 database, and the Claude parser of text and photos
+  that ran on it. So the site names Jatin Verma wherever it describes that server, and on the
+  capability map CS-UDT stands for Jimmy's browser work only. Jimmy's role, as the build page
+  words it: "Led the work on the design framework, the three-channel rule and the browser
+  simulation".
 - `TODO(jimmy)` (an option, not on the site; nothing changes until you say so): whether the
   CS-UDT page should say that its hosting follows your LociVision approach. LociVision itself is
   on the site since D92 (§7).
@@ -1987,9 +2022,9 @@ calls public-safe), for the page /capabilities/. The site's copy is
   10.97 s).
 - The Dec 8 video pipeline (§7): subtitles start within 40 ms of the voice. The site keeps "about
   30 ms", the figure of his post.
-- IEEE ICALT 2026 and the dissertation (§5.1): coders agreed at Cohen's κ = .85 and .88; a
-  repeated-measures MANOVA with partial η² = 0.24; participants were kept who passed at least 80%
-  of the attention checks (77 to 32).
+- IEEE ICALT 2026 (§5.1): coders agreed at Cohen's κ = .85 and .88; a repeated-measures MANOVA
+  with partial η² = 0.24; participants were kept who passed at least 80% of the attention checks
+  (77 to 32). The two κ are the paper's; the 1,130 units of §5.2 had one coder.
 - IEEE VR 2020 (§5.10): the quiz score was 52.9 with the speech-triggered app and 38.9 with the
   object-triggered one, t(24) = 5.06; 17 of 25 preferred the object-triggered app. Usability was
   measured with SUS and immersion with the ARI scale.
@@ -2001,6 +2036,11 @@ calls public-safe), for the page /capabilities/. The site's copy is
   Entertainment Motivations Scale.
 - ICIDS 2019 (§5.4): 108 stories from its 12 participants; F(2, 70) = 45.66. Stories were scored
   with narrative rubrics.
+- ACM CHI 2020 (§5.4, §6 [8]; DOI 10.1145/3313831.3376331, pp. 6–7, Table 2), in Jimmy's words
+  (Jan 1, 2027): "The co-authored ACM CHI 2020 study (fourth author) measured children's
+  storytelling experience with five 5-point psychometric and UX scales: Writing Apprehension,
+  Creative Self-Efficacy, ICID-S (Five-Factor personality), Game Experience Questionnaire (GEQ),
+  and Avatar Identification."
 - Hardware (§7, §9): the ANA Avatar XPRIZE semifinals took place in Miami; the Galaxy Studio
   thermometer is sold by Amazon and Sam's Club.
 - Teaching and its tools (§8, §7): 10 student researchers mentored; grade imports and checks
@@ -2016,13 +2056,18 @@ calls public-safe), for the page /capabilities/. The site's copy is
   forthcoming January 2027)." The page drops it after January 2027.
 
 How the site words it:
-- The map carries 56 links between a skill and a piece of evidence, each with the sentence that
+- The map carries 57 links between a skill and a piece of evidence, each with the sentence that
   shows it, and 38 between a kind of work and a skill, each with evidence under both. The small
   print beside a skill names tools he uses, from his matrix (NumPy, Gemini and OpenCV among them);
   the number counts only what the map shows, and the page says so.
 - LociVision: the spatial reading's own word for what a photo can't show is `not_assessable`, so
   the site says
   "listed as not assessable, never guessed".
-- The 44.7% and the 38.2%: §5.1 and §5.2 give them to IEEE ICALT 2026 (his words of Dec 15, 2026);
-  his matrix gives them to the dissertation. The entry names both. `TODO(jimmy)`: which of the two
-  prints them?
+- The 44.7% and the 38.2% are the dissertation's (§5.1, §5.2; Jimmy, Jan 1, 2027). The entry gives
+  the section and page of each, and says that one person sorted the 1,130 units.
+- CS-UDT counts as his browser work only: the live demo's server and its Claude parser are Jatin
+  Verma's (§5.3).
+- Scales count as psychometrics for the dissertation (its 7-point scales and the IMI, §5.1) and
+  for the co-authored CHI 2020 and HCOMP 2020 studies, whose cards say that he is a co-author
+  (Jimmy, Jan 1, 2027). The set of 57 links is the one he settled on that day: add none without
+  his word.

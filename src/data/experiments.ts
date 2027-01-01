@@ -62,7 +62,7 @@ export const FIRST_AUTHOR: ExperimentRow[] = [
       "Paired t-tests with Wilcoxon signed-rank checks; precision 70.0% (SD = 18.7) vs. 56.0% (SD = 18.4), as the paper's Table I prints it",
   },
   {
-    // TODO(jimmy): the dissertation's UF Digital Collections link once it is released.
+    // No open full text to link yet (facts.md §5.1; Jimmy, Jan 1, 2027).
     study: {
       authors: ['Rao, N.'],
       year: 2026,

@@ -11,9 +11,9 @@ import { GROUNDING, STUDY2_SOURCES, type SplitRow } from './figures.ts';
 /** The caveat every card with panels carries, word for word (brief 06). */
 export const SCALE_CAVEAT = 'Each panel has its own scale, starting at zero.';
 
-/** facts.md §5.2's caveat, wherever 44.7% appears. */
+/** facts.md §5.2's caveat, wherever 44.7% appears (Jimmy's wording since Jan 1, 2027). */
 export const INFERRED_CAVEAT =
-  '“Inferred” means the student’s material doesn’t show it, not that it is false: an inferred claim may still be true. The check compares claims with what the student provided; it does not test truth.';
+  '“Inferred” means the explanation did not display supporting material from the student, not that the claim is false: an inferred claim may still be true. The check looks at what each explanation showed from the student; it does not test truth.';
 
 /** a: solid, the first series; b: hatched, the second; base: muted, a baseline. */
 export type BarTone = 'a' | 'b' | 'base';
@@ -105,8 +105,8 @@ const STUDY_1: StudyCard = {
   caveats: [
     'A secondary analysis of a colleague’s experiment: what students disclosed was not assigned, so the study reports associations, not effects.',
   ],
-  // TODO(jimmy): the UF Digital Collections link once the dissertation is released (facts.md
-  // §5.1); until then the card's Paper is muted. Study 1 has no build page of its own.
+  // The dissertation has no open full text to link yet (facts.md §5.1; Jimmy, Jan 1, 2027), so
+  // the card's Paper is muted. Study 1 has no build page of its own.
 };
 
 /** facts.md §5.1, §5.2, §5.10: Study 2 of the dissertation, the records study (IEEE ICALT 2026). */
@@ -137,7 +137,13 @@ const STUDY_2: StudyCard = {
         })),
         ...(metric.note ? { note: metric.note } : {}),
       })),
-      { kind: 'split', title: 'Units in the LLM’s 384 explanations', row: extractorUnits! },
+      {
+        kind: 'split',
+        title: 'Units in the LLM’s 384 explanations',
+        row: extractorUnits!,
+        // The card's Paper link opens the conference paper, which has no such count (D123).
+        note: 'From the dissertation (Section 6.6.2, p. 123); the ICALT 2026 paper doesn’t give this count. One person sorted the units, with no second reader to compare against.',
+      },
     ],
   },
   caveats: [SCALE_CAVEAT, INFERRED_CAVEAT],
