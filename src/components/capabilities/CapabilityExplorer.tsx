@@ -406,16 +406,16 @@ export default function CapabilityExplorer({ map }: { map: CapabilityMap }) {
     );
   }, []);
 
-  /** "Show all" takes itself away, so the focus returns to what had been chosen. */
+  /**
+   * "Show all" takes itself away, so the focus returns to what had been chosen, or stays with the
+   * evidence once that is reached. From the keyboard the window follows; a click leaves it there.
+   */
   const clear = (event: MouseEvent) => {
     const chosenControl = (event.currentTarget as Element)
       .closest('.cap')
       ?.querySelector<HTMLElement>('li button[aria-pressed="true"]');
     go(NOTHING, view);
-    // From the keyboard the window follows the focus; a click leaves it where it is. At the
-    // evidence the focus stays with the evidence.
-    if (arrived) head.current?.focus({ preventScroll: true });
-    else chosenControl?.focus({ preventScroll: event.detail > 0 });
+    (arrived ? head.current : chosenControl)?.focus({ preventScroll: event.detail > 0 });
   };
 
   // A longer status line makes the strip at the foot taller: what was just chosen stays above it.
@@ -680,7 +680,8 @@ export default function CapabilityExplorer({ map }: { map: CapabilityMap }) {
             );
           })}
         </ul>
-        <p className="cap-questions__full" aria-hidden="true">
+        {/* A question's sentence is its button's description already; the note is said only here. */}
+        <p className="cap-questions__full" aria-hidden={question ? true : undefined}>
           {question?.question ?? QUESTIONS_NOTE}
         </p>
       </section>

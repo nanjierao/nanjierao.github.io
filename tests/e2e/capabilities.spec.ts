@@ -399,11 +399,16 @@ test.describe('choosing on the capability map', () => {
     await page.keyboard.press('Enter');
     await page.keyboard.press('Tab');
     await page.keyboard.press('Enter');
-    await expect(page.locator('.cap-head h2')).toBeInViewport();
+    const heading = page.locator('.cap-head h2');
+    await expect(heading).toBeInViewport();
     await reset(page).focus();
+    // Scrolled just past the heading, with the button still in the window: the window follows.
+    await heading.evaluate((h2) => window.scrollBy(0, h2.getBoundingClientRect().bottom + 4));
+    await expect(heading).not.toBeInViewport();
+    await expect(reset(page)).toBeInViewport();
     await page.keyboard.press('Enter');
     await expect(page.locator('#evidence')).toBeFocused();
-    await expect(page.locator('.cap-head h2')).toBeInViewport();
+    await expect(heading).toBeInViewport();
   });
 
   test('hides no focused control on a phone either, with three skills chosen', async ({ page }) => {
@@ -571,8 +576,13 @@ test.describe('the capability map in words', () => {
     await expect(skill(page, 'unity-csharp')).toHaveAccessibleDescription(
       'Part of: XR, sensing and robotics; 3D graphics and simulation.',
     );
-    // A question is described by its own sentence, whichever one is showing.
+    // The note under the questions is read out; a question's sentence is not read twice.
+    const line = page.locator('.cap-questions__full');
+    await expect(line).toHaveText(/^I keep coming back to these/);
+    await expect(line).not.toHaveAttribute('aria-hidden');
     await question(page, 'Is it private?').click();
+    await expect(line).toHaveAttribute('aria-hidden', 'true');
+    // A question is described by its own sentence, whichever one is showing.
     for (const theme of DATA.themes)
       await expect(question(page, theme.title)).toHaveAccessibleDescription(theme.question);
     await expect(status(page)).toContainText('Runs through: Human-centered AI and evaluation;');
